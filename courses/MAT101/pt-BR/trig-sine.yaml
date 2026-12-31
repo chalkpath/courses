@@ -3,6 +3,8 @@
   to: "Trigonometria e a onda senoidal"
 - from: "After this you can describe a sine wave by its amplitude, frequency and phase, and calculate its value at any moment."
   to: "Depois desta lição, você descreve uma onda senoidal pela amplitude, frequência e fase e calcula o valor dela em qualquer instante."
+- from: "A sine wave is the height of a turning pin: find the angle first, then its sine gives the voltage at any moment."
+  to: "Uma onda senoidal é a altura de um pino que gira: ache primeiro o ângulo, e o seno dele dá a tensão em qualquer instante."
 - from: "Sine, cosine and tangent as ratios of the sides of a right-angled triangle."
   to: "Seno, cosseno e tangente como razões entre os lados de um triângulo retângulo."
 - from: "Follow a point around a circle of radius 1 and plot its height: the sine wave appears."
