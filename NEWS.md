@@ -14,10 +14,13 @@ You find them below the class, under **Related videos**, each with a line that s
 
 Every course stands alone now. Do you only want [Digital logic](courses/CMP201/course.html)? Then take only that one.
 
-A learning path puts courses in a good order towards one goal. There are two:
+A learning path puts courses in a good order towards one goal. There are five:
 
 - [Electronics and mechatronics](paths/EMEC-01.yaml): design, build and program a product or a machine.
-- [Embedded developer](paths/EMBD-01.yaml), which is new: write the firmware of a small device, and understand the circuit it runs on.
+- [Embedded developer](paths/EMBD-01.yaml): write the firmware of a small device, and understand the circuit it runs on.
+- [Circuit designer](paths/CIRC-01.yaml): design a board with analog, digital and power on it, and prove that it works.
+- [Power and motor drives](paths/DRIV-01.yaml): choose a motor, build the electronics that drive it, and control it.
+- [Robotics and automation](paths/ROBO-01.yaml): build a machine that senses, decides and moves.
 
 What you do in a course counts in every path that has it. Nothing has to be done twice.
 

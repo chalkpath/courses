@@ -1,0 +1,19 @@
+title: Robotics and automation
+goal: Build and program a machine that senses, decides and moves, and make it safe for people.
+description: >-
+  Robots need nearly everything: electronics, firmware, sensors, motors, mechanics and control. So this is the second
+  longest path. Compared with Electronics and mechatronics it leaves out circuit board design and professional practice.
+channels: ../channels.yaml
+stages:
+  - title: Foundations
+    outcome: You can analyse any resistor, capacitor and inductor circuit on paper and confirm it on a bench.
+    courses: [MAT101, ELE101, ELE102, MAT201, ELE201]
+  - title: The brain and its nerves
+    outcome: You can program a microcontroller and give it clean signals from the real world.
+    courses: [ELE202, CMP201, CMP301, ELE301, AUT301]
+  - title: The muscles
+    outcome: You can size mechanics, motors and their power supply, and control them without swinging.
+    courses: [ELE302, MEC201, MEC301, AUT302]
+  - title: The robot
+    outcome: You can put all of it together with PLCs, cameras and robot software, and make the machine safe.
+    courses: [AUT401]

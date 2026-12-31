@@ -1,0 +1,19 @@
+title: Circuit designer
+goal: Design a circuit board with analog, digital and power on it, have it made, and prove that it works.
+description: >-
+  The path to the drawing table and the bench: op-amps, power supplies and circuit boards, with enough firmware
+  to test what you built. Motors, mechanics and control are not part of it.
+channels: ../channels.yaml
+stages:
+  - title: Foundations
+    outcome: You can analyse any resistor, capacitor and inductor circuit on paper and confirm it on a bench.
+    courses: [MAT101, ELE101, ELE102, MAT201, ELE201]
+  - title: Parts that think and switch
+    outcome: You can choose and drive transistors, design logic, and write the firmware that tests your own board.
+    courses: [ELE202, CMP201, CMP301]
+  - title: Design
+    outcome: You can take a sensor signal and a supply from an idea to a board that somebody else can manufacture.
+    courses: [ELE301, ELE302, ELE303]
+  - title: Profession
+    outcome: You can write the requirements, test against them, and show the finished design to an employer.
+    courses: [ELE401]

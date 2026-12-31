@@ -1,0 +1,19 @@
+title: Power and motor drives
+goal: Choose a motor, build the electronics that drive it, and control its speed and position.
+description: >-
+  For everybody who wants things to move: power supplies, transistors that switch large currents, motors with their
+  gears, and the control that keeps them steady. Precise analog design, sensors in depth and circuit boards are not part of it.
+channels: ../channels.yaml
+stages:
+  - title: Foundations
+    outcome: You can analyse any resistor, capacitor and inductor circuit on paper and confirm it on a bench.
+    courses: [MAT101, ELE101, ELE102, MAT201, ELE201]
+  - title: Switch and command
+    outcome: You can switch large currents from a microcontroller, and design a supply that stays cool.
+    courses: [ELE202, CMP201, CMP301, ELE302]
+  - title: Move
+    outcome: You can size a motor with its gear for a real load, and drive it without damage to the electronics.
+    courses: [MEC201, MEC301]
+  - title: Control
+    outcome: You can close the loop, so that the machine reaches its speed or place fast and without swinging.
+    courses: [AUT302]
