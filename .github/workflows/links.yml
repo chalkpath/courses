@@ -2,8 +2,8 @@ name: Videos and links
 
 on:
   schedule:
-    # Monday morning in Brazil. Not on the hour, when GitHub is busy.
-    - cron: '23 9 * * 1'
+    # The first of the month, in the morning in Brazil. Not on the hour, when GitHub is busy.
+    - cron: '23 9 1 * *'
   workflow_dispatch:
 
 permissions:
@@ -62,7 +62,7 @@ jobs:
             exit
           fi
           {
-            echo "The weekly check found these. It replaces this list every week and closes the issue when nothing is left. [Last run]($RUN)."
+            echo "The monthly check found these. It replaces this list every month and closes the issue when nothing is left. [Last run]($RUN)."
             echo
             sed -nE '1,/^[0-9]+ problems$/d;s/^(.+)$/- \1/p' report.txt | head -c 60000
           } > body.md
