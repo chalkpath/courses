@@ -1,0 +1,6 @@
+# Every folder in courses/ is a course, every file in paths/ a learning path. Nothing has to be listed here.
+format: 1
+title: Chalkpath courses
+authors: [Jamillo Santos]
+# What the AI teacher has to know about the field of these courses.
+subject: { name: electronics and mechatronics, guide: professor.md }

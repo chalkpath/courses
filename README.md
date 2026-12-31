@@ -1,14 +1,15 @@
 # Chalkpath courses
 
-The courses of [Chalkpath](https://github.com/chalkpath/app). The first graduation is **Electronics and mechatronics**: from zero to circuit designer, 17 courses in four stages.
+The courses of [Chalkpath](https://github.com/chalkpath/app): electronics, programming, mechanics and control, from zero. Every course stands alone. Two learning paths collect them towards a goal: **Electronics and mechatronics** (`EMEC-01`) and **Embedded developer** (`EMBD-01`).
 
 ```text
-courses.yaml                    which courses there are, in which order, and what each one needs
-courses/ELE101/course.html      a course: its lessons, project, resources and symbols
+repository.yaml                 title, authors, and what the courses are about
+paths/EMEC-01.yaml              a learning path: its goal, and its courses in stages
+courses/ELE101/course.html      a course: what it needs, its lessons, project, resources and symbols
 courses/ELE101/dividers.html    a lesson: videos, notes and exercises
+courses/ELE101/videos.yaml      titles and lengths of its videos, written by the checker
 channels.yaml                   YouTube channels worth following
 professor.md                    what the AI teacher has to know about this field
-videos.yaml                     titles and lengths of the videos, written by the checker
 ```
 
 A lesson is a text file with tags, like a web page. The [guide](https://github.com/chalkpath/app/blob/main/docs/language.md) explains them all, and `courses/ELE101/ohms-law.html` is a good one to look at first.
@@ -18,6 +19,14 @@ A lesson is a text file with tags, like a web page. The [guide](https://github.c
 1. Clone the app, and this repository into its folder `courses`.
 2. In the app, `bun install` and `bun run dev`: the page follows every save.
 3. `bun run check --offline` proves everything: it works out every formula with all its numbers, solves every circuit, runs every program and tries the goals of every lab. `bun run check ELE101` does it for one course and also looks for its videos and links.
+
+## Add a course or a path
+
+A course is a new folder in `courses/`, named by its code: 2 to 4 letters and 3 digits, the first digit is the level. There is no list to add it to. Say in its `requires` which courses come before it.
+
+A path is a new file in `paths/`. It names courses that exist, also those of other repositories, and never copies anything: what somebody has done in a course counts in every path that has it.
+
+## Keep the names
 
 Never change the code of a course, the name of a lesson file or the `id` of an exercise or a skill: the progress of the learners hangs on them.
 

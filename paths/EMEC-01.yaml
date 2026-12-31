@@ -1,0 +1,19 @@
+title: Electronics and mechatronics
+goal: Design, build and program an electronic product or a machine.
+description: >-
+  From zero to a working circuit designer, with the breadth of a mechatronics engineer: electronics,
+  firmware, power, boards, mechanics, motors, control and robotics.
+channels: ../channels.yaml
+stages:
+  - title: Foundations
+    outcome: You can analyse any resistor, capacitor and inductor circuit on paper and confirm it on a bench.
+    courses: [MAT101, ELE101, ELE102, MAT201, ELE201]
+  - title: Circuit design
+    outcome: You can design, lay out, order and bring up a board with analog, digital, power and firmware on it.
+    courses: [ELE202, ELE301, CMP201, CMP301, ELE302, ELE303]
+  - title: Mechatronics
+    outcome: "You can make a machine move: sense it, size its motors and mechanics, and close the loop."
+    courses: [AUT301, MEC201, MEC301, AUT302, AUT401]
+  - title: Professional practice
+    outcome: You can take a product from requirements to a tested, documented design, and show it to an employer.
+    courses: [ELE401]

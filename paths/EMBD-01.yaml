@@ -1,0 +1,20 @@
+title: Embedded developer
+goal: Write and debug the firmware of a small device, and understand the circuit it runs on.
+description: >-
+  Half of the bugs in firmware are in the circuit. You learn enough electronics to read a schematic, connect
+  sensors, LEDs and motors without damage and measure what really happens, then digital logic, and then C on
+  microcontrollers, from the first blinking LED to an RTOS. Designing your own boards is not part of it.
+channels: ../channels.yaml
+stages:
+  - title: Circuits on the bench
+    outcome: You can read a simple schematic, build it on a breadboard and find a fault with a multimeter or an oscilloscope.
+    courses: [MAT101, ELE101, ELE102]
+  - title: Logic
+    outcome: You can read and write binary and hexadecimal, and design a small circuit of gates, flip-flops and states.
+    courses: [CMP201]
+  - title: Around the microcontroller
+    outcome: You can choose the resistors, capacitors and transistors that stand between a pin and the real world.
+    courses: [MAT201, ELE201, ELE202]
+  - title: Firmware
+    outcome: You can write firmware in C with timers, interrupts and buses, debug it on the chip and keep it running.
+    courses: [CMP301]

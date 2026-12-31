@@ -1,0 +1,35 @@
+# What YouTube says about the videos of these lessons. Written by `bun run check`, not by hand.
+FFDMzbrEXaE: { title: "Number Systems Introduction - Decimal, Binary, Octal & Hexadecimal", channel: "The Organic Chemistry Tutor", seconds: 657 }
+"4qH4unVtJkE": { title: "Twos complement: Negative numbers in binary", channel: "Ben Eater", seconds: 829 }
+lKTsv6iVxV4: { title: "Binary: Plusses & Minuses (Why We Use Two's Complement) - Computerphile", channel: "Computerphile", seconds: 976 }
+INEtYZqtjTo: { title: "Understanding Logic Gates", channel: "Spanning Tree", seconds: 448 }
+RMe69AdlFdI: { title: "The Laws of Boolean Algebra Explained", channel: "ALL ABOUT ELECTRONICS", seconds: 1140 }
+W7YTfLaPWRY: { title: "De Morgan's Law in Boolean Algebra Explained (with Solved Examples)", channel: "ALL ABOUT ELECTRONICS", seconds: 955 }
+"1rZyGL1K5QI": { title: "Building logic gates from MOSFET transistors", channel: "EngMicroLectures", seconds: 649 }
+"3vkMgTmieZI": { title: "Karnaugh Maps – Introduction", channel: "Computer Science Lessons", seconds: 825 }
+YJSqf_Z024w: { title: "Karnaugh Maps with 4 Variables", channel: "Computer Science Lessons", seconds: 299 }
+ZayoUTi2tsA: { title: "Don't Care Conditions in Karnaugh Map (with Solved Examples)", channel: "ALL ABOUT ELECTRONICS", seconds: 717 }
+"0iQJsKVpSUY": { title: "HOW TO: Combinational logic: Truth Table → Karnaugh Map → Minimal Form → Gate Diagram", channel: "Steven", seconds: 1651 }
+wvJc9CZcvBc: { title: "Learn how computers add numbers and build a 4 bit adder circuit", channel: "Ben Eater", seconds: 819 }
+GRjLp6GXoqQ: { title: "Multiplexers and Decoders", channel: "Computer Engineering with Colin", seconds: 556 }
+"7zffjsXqATg": { title: "Designing a 7-segment hex decoder", channel: "Ben Eater", seconds: 933 }
+yj6wo5SCObY: { title: "How do computers add numbers so quickly?", channel: "Spanning Tree", seconds: 555 }
+KM0DdEaY5sY: { title: "SR latch", channel: "Ben Eater", seconds: 778 }
+YW-_GkUguMM: { title: "D flip-flop", channel: "Ben Eater", seconds: 961 }
+ikrNRrIRyMk: { title: "Registers and Counters", channel: "Down to the Wires", seconds: 1158 }
+peCh_859q7Q: { title: "D latch", channel: "Ben Eater", seconds: 556 }
+"6fVbJbNPrEU": { title: "How Shift Registers Work!", channel: "Kevin Darrah", seconds: 710 }
+hJIST1cEf6A: { title: "Finite State Machines explained", channel: "Abelardo Pardo", seconds: 853 }
+Z4Zz7n-Lj0g: { title: "From a Finite State Machine to a Circuit", channel: "Abelardo Pardo", seconds: 619 }
+S352lyPZP00: { title: "Mealy vs. Moore Machines Overview", channel: "Bruce Boatner", seconds: 746 }
+gv5fQrD8XUo: { title: "Ep 063: Introduction to State Machines: Designing a Simple Traffic Signal", channel: "Intermation", seconds: 3297 }
+"0vzEeHG3v_M": { title: "Output/input logic levels (VOH, VOL, VIH, VIL)", channel: "Texas Instruments", seconds: 316 }
+"2V41i4xVTZ8": { title: "Setup, Hold, Propagation Delay, Timing Errors, Metastability in FPGA", channel: "nandland", seconds: 668 }
+"4bitY6zHLP0": { title: "Logic Level Shifting: Voltage Divider vs MOSFET vs Chip — Best Option?", channel: "Playduino", seconds: 1154 }
+n00XBZ5fpEU: { title: "Noise Margin and Fan-out of Logic Gate Explained", channel: "ALL ABOUT ELECTRONICS", seconds: 966 }
+wxjerCHCEMg: { title: "Pull Up Resistor Tutorial | AddOhms #15", channel: "AddOhms", seconds: 232 }
+lLg1AgA2Xoo: { title: "Introduction to FPGA Part 1 - What is an FPGA? | Digi-Key Electronics", channel: "DigiKey", seconds: 921 }
+"2IReMT_zjK8": { title: "The best way to start learning Verilog", channel: "Visual Electric", seconds: 890 }
+tzxaf-CNU3Q: { title: "State Machines - coding in Verilog with testbench and implementation on an FPGA", channel: "Visual Electric", seconds: 859 }
+NXlqdrYga9M: { title: "EDA Playground Introduction -- Simulate Verilog from a Web Browser", channel: "EDA Playground", seconds: 666 }
+dXU1py-Od1g: { title: "Introduction to FPGA Part 10 - Metastability and Clock Domain Crossing | Digi-Key Electronics", channel: "DigiKey", seconds: 806 }
