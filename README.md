@@ -10,6 +10,7 @@ courses/ELE101/dividers.html    a lesson: videos, notes and exercises
 courses/ELE101/videos.yaml      titles and lengths of its videos, written by the checker
 channels.yaml                   YouTube channels worth following
 professor.md                    what the AI teacher has to know about this field
+NEWS.md                         what is new, for the learners
 ```
 
 A lesson is a text file with tags, like a web page. The [guide](https://github.com/chalkpath/app/blob/main/docs/language.md) explains them all, and `courses/ELE101/ohms-law.html` is a good one to look at first.
@@ -25,6 +26,10 @@ A lesson is a text file with tags, like a web page. The [guide](https://github.c
 A course is a new folder in `courses/`, named by its code: 2 to 4 letters and 3 digits, the first digit is the level. There is no list to add it to. Say in its `requires` which courses come before it.
 
 A path is a new file in `paths/`. It names courses that exist, also those of other repositories, and never copies anything: what somebody has done in a course counts in every path that has it.
+
+## Tell the learners
+
+Write what you did into `NEWS.md`, commit, push. Learners get both with the next sync: the app looks for a new version of these courses when it starts and every six hours. The newest stands on top and is the first thing that they see on Home, so begin with a heading and the few lines that matter most. A link names the file, such as `courses/ELE101/ohms-law.html`, so it works here and in the app.
 
 ## Keep the names
 
