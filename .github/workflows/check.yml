@@ -33,11 +33,29 @@ jobs:
             echo '::error title=The secret APP_DEPLOY_KEY is missing::The checker is in the private repository chalkpath/app. docs/releasing.md there says how to make the key. A pull request from a fork or from Dependabot never gets it.'
             exit 1
           }
+      # A change of both has a pull request in each, from branches of the same name: they are checked together.
+      - name: Is there a branch of the app with this name?
+        id: app
+        env:
+          BRANCH: ${{ github.head_ref }}
+          KEY: ${{ secrets.APP_DEPLOY_KEY }}
+          GIT_TERMINAL_PROMPT: 0
+        run: |
+          [ -n "$BRANCH" ] || exit 0
+          from=https://github.com/chalkpath/app.git
+          if [ -n "$KEY" ]; then
+            from=git@github.com:chalkpath/app.git
+            (umask 077 && printf '%s\n' "$KEY" > "$RUNNER_TEMP/app")
+            export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/app -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          fi
+          if git ls-remote --exit-code "$from" "refs/heads/$BRANCH" > /dev/null; then echo "ref=refs/heads/$BRANCH" >> "$GITHUB_OUTPUT"; fi
+          rm -f "$RUNNER_TEMP/app"
       # The checker is part of the app, which looks for the courses in its folder courses/.
       # Without a key this uses the token of the run, which can read the app once it is public.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: chalkpath/app
+          ref: ${{ steps.app.outputs.ref }}
           ssh-key: ${{ secrets.APP_DEPLOY_KEY }}
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
