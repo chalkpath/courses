@@ -1,0 +1,5 @@
+# course.html in pt-BR. Correct it by hand where it is not good: bun run translate keeps what stands here.
+- from: "Diodes and transistors"
+  to: "Diodos e transistores"
+- from: "Every supply, motor driver, sensor interface and chip input is built around diodes and transistors. If you can choose and drive them, you can connect a microcontroller to the real world."
+  to: "Diodos e transistores são a base de toda fonte de alimentação, circuito de acionamento de motor, interface de sensor e entrada de chip. Se você sabe escolher e acionar esses componentes, consegue ligar um microcontrolador ao mundo real."

@@ -1,0 +1,203 @@
+# Como as palavras da área se chamam em português do Brasil, para que todas as lições e o professor usem as mesmas.
+# English: português. Between brackets stands when to use it.
+
+# ---- grandezas
+voltage: tensão (nunca "voltagem")
+amps, amperes: amperes (nunca "ampères")
+milliamps: miliamperes
+volts: volts ("how many volts" é "quantos volts")
+voltage drop: queda de tensão
+potential difference: diferença de potencial
+current: corrente
+charge: carga (elétrica)
+resistance: resistência
+conductance: condutância
+power: potência
+energy: energia
+heat: calor
+frequency: frequência
+capacitance: capacitância
+inductance: indutância
+impedance: impedância
+reactance: reatância
+phase: fase
+amplitude: amplitude
+efficiency: rendimento
+gain: ganho
+rating: valor nominal (o que o componente suporta; de potência é "potência nominal")
+power rating: potência nominal
+tolerance: tolerância
+capacity (of a battery): capacidade
+running time: autonomia
+
+# ---- circuitos
+circuit: circuito
+node: nó (plural nós)
+branch: ramo
+loop: malha
+mesh: malha
+mesh current: corrente de malha
+nodal analysis: análise nodal
+mesh analysis: análise de malhas
+Kirchhoff's current law: lei de Kirchhoff das correntes, ou lei dos nós (a sigla KCL fica, com "LKC" na primeira vez)
+Kirchhoff's voltage law: lei de Kirchhoff das tensões, ou lei das malhas (a sigla KVL fica, com "LKT" na primeira vez)
+Ohm's law: lei de Ohm
+in series: em série
+in parallel: em paralelo
+voltage divider: divisor de tensão
+current divider: divisor de corrente
+load: carga (o que é alimentado; quando puder confundir com carga elétrica, "a carga ligada")
+loading: efeito de carga (a queda da saída quando algo é ligado)
+source: fonte
+voltage source: fonte de tensão
+current source: fonte de corrente
+supply: fonte de alimentação, ou fonte
+supply voltage: tensão de alimentação
+adjustable supply: fonte ajustável
+source resistance: resistência da fonte
+internal resistance: resistência interna
+Thévenin equivalent: equivalente de Thévenin
+Norton equivalent: equivalente de Norton
+maximum power transfer: máxima transferência de potência
+ground: terra (o ponto de 0 V de um circuito; em placas também "GND")
+grounding, protective earth: aterramento (a ligação de proteção com a terra)
+reference point: ponto de referência
+short circuit: curto-circuito (coloquial "curto")
+shorted: em curto
+open (a broken connection): aberto (o circuito está interrompido)
+open circuit: circuito aberto
+open-circuit voltage: tensão em aberto
+short-circuit current: corrente de curto-circuito
+closed (switch): fechada
+input: entrada
+output: saída
+stage: estágio
+bridge: ponte
+schematic: esquema, ou diagrama elétrico
+wire: fio
+terminal: terminal
+lead (of a part): terminal, "perna"
+test lead: ponta de prova
+polarity: polaridade
+direction of the current: sentido da corrente
+
+# ---- componentes
+part, component: componente
+resistor: resistor (nunca "resistência" para o componente)
+capacitor: capacitor
+inductor: indutor
+coil: bobina
+transformer: transformador
+diode: diodo
+LED: LED
+transistor: transistor
+switch: chave
+push button: botão
+fuse: fusível
+potentiometer: potenciômetro
+knob: botão (de girar)
+lamp: lâmpada
+battery: bateria (uma célula AA é "pilha"; de carro é "bateria")
+AA cell: pilha AA
+9 V block: bateria de 9 V
+rechargeable battery: bateria recarregável
+charger: carregador
+op-amp: amplificador operacional
+comparator: comparador
+sensor: sensor
+relay: relé
+motor: motor
+heater: aquecedor
+microcontroller: microcontrolador
+chip: chip
+pin: pino
+colour bands, rings (of a resistor): faixas de cores
+band: faixa
+brown: marrom
+orange: laranja
+violet: violeta
+grey: cinza
+standard value: valor comercial (série E12)
+E12 series: série E12
+
+# ---- bancada e montagem
+bench: bancada
+breadboard: protoboard
+printed circuit board, PCB: placa de circuito impresso, ou placa
+board: placa
+trace: trilha
+pad: ilha
+via: via
+ground plane: plano de terra
+to solder: soldar
+soldering iron: ferro de solda
+multimeter, meter: multímetro
+voltmeter: voltímetro
+ammeter: amperímetro
+oscilloscope, scope: osciloscópio
+probe: ponta de prova
+range (of a meter): escala
+reading: leitura
+to measure: medir
+datasheet: datasheet (folha de dados)
+simulator: simulador
+fault: defeito
+fault finding: busca de defeitos
+healthy circuit: circuito em bom estado
+mains: rede elétrica (a tomada)
+socket, outlet: tomada
+cable: cabo
+crocodile clip: garra jacaré
+heatsink: dissipador
+to burn out: queimar
+
+# ---- sinais e matemática
+signal: sinal
+waveform: forma de onda
+sine wave: onda senoidal
+square wave: onda quadrada
+direct current, DC: corrente contínua (CC; DC em nomes de produtos)
+alternating current, AC: corrente alternada (CA; AC em nomes de produtos)
+RMS value: valor eficaz (RMS)
+peak: pico
+average: média
+slope: inclinação
+curve: curva
+axis: eixo
+unknown: incógnita
+equation: equação
+to solve: resolver
+ratio: razão, ou relação
+rate of change: taxa de variação
+to add up: somar
+digit: algarismo
+decimal point: vírgula
+prefix: prefixo
+scale factor: fator
+
+# ---- curso
+lesson: lição
+course: curso
+learning path: trilha
+exercise: exercício
+practice: prática
+assignment: trabalho
+exam: prova
+grade: nota
+rubric: critérios de correção
+hint: dica
+feedback: retorno
+skill: habilidade
+goal: objetivo
+mission: missão
+lab: laboratório
+class (animated): aula animada
+solution: solução
+hands-on: mão na massa
+notes (the short text of a lesson): resumo
+settings (of the app): configurações
+settings (of a lab): ajustes
+app: app (nunca "aplicativo")
+desktop app: app para computador
+midterm: prova parcial
+proficiency exam: prova de proficiência

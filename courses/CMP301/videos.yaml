@@ -1,35 +1,35 @@
 # What YouTube says about the videos of these lessons. Written by `bun run check`, not by hand.
-KJgsSFOSQv0: { title: "C Programming Tutorial for Beginners", channel: "freeCodeCamp.org", seconds: 13573 }
-"2ybLD6_2gKM": { title: "you will never ask about pointers again after watching this video", channel: "Low Level", seconds: 483 }
-KQBBWvY-s0o: { title: "What Actually is Embedded C/C++? Is it different from C/C++?", channel: "Jacob Sorber", seconds: 665 }
-FKekzzj5844: { title: "How to Blink an LED with Arduino (Lesson #2)", channel: "Science Buddies", seconds: 957 }
-AgQW81zzR18: { title: "Arduino Tutorial 27: Understanding Pushbuttons and Pull Up and Pull Down Resistors", channel: "Paul McWhorter", seconds: 1502 }
-DfKAwrBievM: { title: "Arduino - Debounce a Push Button (+ Visual Explanation)", channel: "Robotics Back-End", seconds: 561 }
-igIjGxF2J-w: { title: "Bitwise Operators and WHY we use them", channel: "Alex Hyett", seconds: 521 }
-F9742wnBWRc: { title: "How do I Set, Clear, and Toggle a Single Bit?", channel: "Jacob Sorber", seconds: 566 }
-tBq3sO1Z-7o: { title: "Bare-Metal MCU #1 - Intro to registers", channel: "Mitch Davis", seconds: 790 }
-W8REqKlGzDY: { title: "Bare-Metal MCU #2 - Set Registers by Memory Address", channel: "Mitch Davis", seconds: 874 }
-V6ZF74eJDPc: { title: "STM32 Tutorial - 8: Datasheet vs. Reference Manual (Stop Guessing)", channel: "Steppe School", seconds: 604 }
-BYKQ9rk0FEQ: { title: "Arduino Sketch with millis() instead of delay()", channel: "Programming Electronics Academy", seconds: 867 }
-IdL0_ZJ7V2s: { title: "Electronic Basics #30: Microcontroller (Arduino) Timers", channel: "GreatScott!", seconds: 559 }
-"2kr5A350H7E": { title: "Level Up Your Arduino Code: Timer Interrupts", channel: "SparkFun Electronics", seconds: 1042 }
-"6tIWFEzzx9I": { title: "How to use the volatile keyword in C?", channel: "Jacob Sorber", seconds: 408 }
-sTHckUyxwp8: { title: "Understanding UART", channel: "Rohde & Schwarz", seconds: 371 }
-"0nVNwozXsIc": { title: "Understanding SPI", channel: "Rohde & Schwarz", seconds: 710 }
-CAvawEcxoPU: { title: "Understanding I2C", channel: "Rohde & Schwarz", seconds: 658 }
-MCi7dCBhVpQ: { title: "SPI: The serial peripheral interface", channel: "Ben Eater", seconds: 1980 }
-jocVpFqlpOo: { title: "Decoding UART, I2C and a non-standard signal // With Saleae logic analyzer and temperature sensors", channel: "Sayanee Basu", seconds: 1004 }
-rLtWj2y9niM: { title: "STM32 Beginner Tutorial: Create Your First Project & Blink an LED (CubeMX + CubeIDE)", channel: "ControllersTech", seconds: 872 }
-CUgPXt4JE_c: { title: "1. STM32 Clock configuration Explained", channel: "CMTEQ", seconds: 676 }
-wgoxaknslw8: { title: "How to Debug STM32 in STM32CubeIDE (Beginner Guide)", channel: "ControllersTech", seconds: 762 }
-Hffw-m9fuxc: { title: "STM32 Guide #2: Registers + HAL (Blink example)", channel: "Mitch Davis", seconds: 1802 }
-txnViYePocg: { title: "STM32 Guide #4: Generated Code, HAL, and Bare Metal", channel: "Mitch Davis", seconds: 1580 }
-F321087yYy4: { title: "Introduction to RTOS Part 1 - What is a Real-Time Operating System (RTOS)? | Digi-Key Electronics", channel: "DigiKey", seconds: 694 }
-"95yUbClyf3E": { title: "Introduction to RTOS Part 3 - Task Scheduling | Digi-Key Electronics", channel: "DigiKey", seconds: 659 }
-I55auRpbiTs: { title: "Introduction to RTOS Part 6 - Mutex | Digi-Key Electronics", channel: "DigiKey", seconds: 824 }
-pHJ3lxOoWeI: { title: "Introduction to RTOS Part 5 - Queue | Digi-Key Electronics", channel: "DigiKey", seconds: 721 }
-C2xKhxROmhA: { title: "Introduction to RTOS Part 11 - Priority Inversion | Digi-Key Electronics", channel: "DigiKey", seconds: 755 }
-jeWLei8C0S0: { title: "Using The Watchdog Timer To Find Bugs? Embedded System Explained", channel: "TheFabytm", seconds: 617 }
-UtQhc4XV8k4: { title: "STM32 Stop Mode Tutorial | Save Power Efficiently", channel: "ControllersTech", seconds: 1165 }
-o3eyz1gEqGU: { title: "Beyond the RTOS - Part 1: Concurrency & \"spaghetti\" as main challenges of professional developers", channel: "Quantum Leaps, LLC", seconds: 1137 }
-NTEHRjiAY2I: { title: "How to Code a State Machine | Embedded System Project Series #26", channel: "Artful Bytes", seconds: 3781 }
+KJgsSFOSQv0: { title: "C Programming Tutorial for Beginners", channel: "freeCodeCamp.org", channelUrl: "https://www.youtube.com/@freecodecamp", seconds: 13573 }
+"2ybLD6_2gKM": { title: "you will never ask about pointers again after watching this video", channel: "Low Level", channelUrl: "https://www.youtube.com/@LowLevelTV", seconds: 483 }
+KQBBWvY-s0o: { title: "What Actually is Embedded C/C++? Is it different from C/C++?", channel: "Jacob Sorber", channelUrl: "https://www.youtube.com/@JacobSorber", seconds: 665 }
+FKekzzj5844: { title: "How to Blink an LED with Arduino (Lesson #2)", channel: "Science Buddies", channelUrl: "https://www.youtube.com/@Science.Buddies", seconds: 957 }
+AgQW81zzR18: { title: "Arduino Tutorial 27: Understanding Pushbuttons and Pull Up and Pull Down Resistors", channel: "Paul McWhorter", channelUrl: "https://www.youtube.com/@paulmcwhorter", seconds: 1502 }
+DfKAwrBievM: { title: "Arduino - Debounce a Push Button (+ Visual Explanation)", channel: "Robotics Back-End", channelUrl: "https://www.youtube.com/@RoboticsBackEnd", seconds: 561 }
+igIjGxF2J-w: { title: "Bitwise Operators and WHY we use them", channel: "Alex Hyett", channelUrl: "https://www.youtube.com/@alexhyettdev", seconds: 521 }
+F9742wnBWRc: { title: "How do I Set, Clear, and Toggle a Single Bit?", channel: "Jacob Sorber", channelUrl: "https://www.youtube.com/@JacobSorber", seconds: 566 }
+tBq3sO1Z-7o: { title: "Bare-Metal MCU #1 - Intro to registers", channel: "Mitch Davis", channelUrl: "https://www.youtube.com/@MitchDavis2", seconds: 790 }
+W8REqKlGzDY: { title: "Bare-Metal MCU #2 - Set Registers by Memory Address", channel: "Mitch Davis", channelUrl: "https://www.youtube.com/@MitchDavis2", seconds: 874 }
+V6ZF74eJDPc: { title: "STM32 Tutorial - 8: Datasheet vs. Reference Manual (Stop Guessing)", channel: "Steppe School", channelUrl: "https://www.youtube.com/@steppeschool3629", seconds: 604 }
+BYKQ9rk0FEQ: { title: "Arduino Sketch with millis() instead of delay()", channel: "Programming Electronics Academy", channelUrl: "https://www.youtube.com/@programmingelectronics", seconds: 867 }
+IdL0_ZJ7V2s: { title: "Electronic Basics #30: Microcontroller (Arduino) Timers", channel: "GreatScott!", channelUrl: "https://www.youtube.com/@greatscottlab", seconds: 559 }
+"2kr5A350H7E": { title: "Level Up Your Arduino Code: Timer Interrupts", channel: "SparkFun Electronics", channelUrl: "https://www.youtube.com/@sparkfun", seconds: 1042 }
+"6tIWFEzzx9I": { title: "How to use the volatile keyword in C?", channel: "Jacob Sorber", channelUrl: "https://www.youtube.com/@JacobSorber", seconds: 408 }
+sTHckUyxwp8: { title: "Understanding UART", channel: "Rohde & Schwarz", channelUrl: "https://www.youtube.com/@Rohde-Schwarz", seconds: 371 }
+"0nVNwozXsIc": { title: "Understanding SPI", channel: "Rohde & Schwarz", channelUrl: "https://www.youtube.com/@Rohde-Schwarz", seconds: 710 }
+CAvawEcxoPU: { title: "Understanding I2C", channel: "Rohde & Schwarz", channelUrl: "https://www.youtube.com/@Rohde-Schwarz", seconds: 658 }
+MCi7dCBhVpQ: { title: "SPI: The serial peripheral interface", channel: "Ben Eater", channelUrl: "https://www.youtube.com/@BenEater", seconds: 1980 }
+jocVpFqlpOo: { title: "Decoding UART, I2C and a non-standard signal // With Saleae logic analyzer and temperature sensors", channel: "Sayanee Basu", channelUrl: "https://www.youtube.com/@sayanee", seconds: 1004 }
+rLtWj2y9niM: { title: "STM32 Beginner Tutorial: Create Your First Project & Blink an LED (CubeMX + CubeIDE)", channel: "ControllersTech", channelUrl: "https://www.youtube.com/@ControllersTech", seconds: 872 }
+CUgPXt4JE_c: { title: "1. STM32 Clock configuration Explained", channel: "CMTEQ", channelUrl: "https://www.youtube.com/@CMTEQ", seconds: 676 }
+wgoxaknslw8: { title: "How to Debug STM32 in STM32CubeIDE (Beginner Guide)", channel: "ControllersTech", channelUrl: "https://www.youtube.com/@ControllersTech", seconds: 762 }
+Hffw-m9fuxc: { title: "STM32 Guide #2: Registers + HAL (Blink example)", channel: "Mitch Davis", channelUrl: "https://www.youtube.com/@MitchDavis2", seconds: 1802 }
+txnViYePocg: { title: "STM32 Guide #4: Generated Code, HAL, and Bare Metal", channel: "Mitch Davis", channelUrl: "https://www.youtube.com/@MitchDavis2", seconds: 1580 }
+F321087yYy4: { title: "Introduction to RTOS Part 1 - What is a Real-Time Operating System (RTOS)? | Digi-Key Electronics", channel: "DigiKey", channelUrl: "https://www.youtube.com/@digikey", seconds: 694 }
+"95yUbClyf3E": { title: "Introduction to RTOS Part 3 - Task Scheduling | Digi-Key Electronics", channel: "DigiKey", channelUrl: "https://www.youtube.com/@digikey", seconds: 659 }
+I55auRpbiTs: { title: "Introduction to RTOS Part 6 - Mutex | Digi-Key Electronics", channel: "DigiKey", channelUrl: "https://www.youtube.com/@digikey", seconds: 824 }
+pHJ3lxOoWeI: { title: "Introduction to RTOS Part 5 - Queue | Digi-Key Electronics", channel: "DigiKey", channelUrl: "https://www.youtube.com/@digikey", seconds: 721 }
+C2xKhxROmhA: { title: "Introduction to RTOS Part 11 - Priority Inversion | Digi-Key Electronics", channel: "DigiKey", channelUrl: "https://www.youtube.com/@digikey", seconds: 755 }
+jeWLei8C0S0: { title: "Using The Watchdog Timer To Find Bugs? Embedded System Explained", channel: "TheFabytm", channelUrl: "https://www.youtube.com/@TheFabytm", seconds: 617 }
+UtQhc4XV8k4: { title: "STM32 Stop Mode Tutorial | Save Power Efficiently", channel: "ControllersTech", channelUrl: "https://www.youtube.com/@ControllersTech", seconds: 1165 }
+o3eyz1gEqGU: { title: "Beyond the RTOS - Part 1: Concurrency & \"spaghetti\" as main challenges of professional developers", channel: "Quantum Leaps, LLC", channelUrl: "https://www.youtube.com/@StateMachineCOM", seconds: 1137 }
+NTEHRjiAY2I: { title: "How to Code a State Machine | Embedded System Project Series #26", channel: "Artful Bytes", channelUrl: "https://www.youtube.com/@artfulbytes", seconds: 3781 }

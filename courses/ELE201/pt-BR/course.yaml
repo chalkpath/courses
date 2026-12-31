@@ -1,0 +1,5 @@
+# course.html in pt-BR. Correct it by hand where it is not good: bun run translate keeps what stands here.
+- from: "Capacitors, inductors and AC"
+  to: "Capacitores, indutores e corrente alternada"
+- from: "Every supply, filter, sensor input and motor drive depends on parts that store energy. When you can think in time constants and in frequency, most circuits stop being mysterious."
+  to: "Toda fonte de alimentação, todo filtro, toda entrada de sensor e todo acionamento de motor dependem de componentes que armazenam energia. Quando você aprende a pensar em termos de constantes de tempo e frequência, a maioria dos circuitos deixa de ser um mistério."

@@ -1,0 +1,5 @@
+# course.html in pt-BR. Correct it by hand where it is not good: bun run translate keeps what stands here.
+- from: "PCB design"
+  to: "Projeto de placas de circuito impresso"
+- from: "The board is part of the circuit: its copper adds resistance, inductance and antennas that no schematic shows. This is also the skill that employers and clients can see at once, because a finished board is proof."
+  to: "A placa faz parte do circuito. O cobre da placa acrescenta resistência e indutância e forma antenas que não aparecem em nenhum esquema. Essa também é uma habilidade que empregadores e clientes reconhecem de imediato, porque a placa pronta é a prova."

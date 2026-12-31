@@ -1,0 +1,5 @@
+# course.html in pt-BR. Correct it by hand where it is not good: bun run translate keeps what stands here.
+- from: "Maths for circuits"
+  to: "Matemática para circuitos"
+- from: "Circuit design is choosing numbers. This is the small part of school maths that you will use every day: prefixes, formulas, graphs, sine waves and decibels."
+  to: "Projetar circuitos é escolher valores. Aqui está a pequena parte da matemática da escola que você vai usar todos os dias: prefixos, fórmulas, gráficos, ondas senoidais e decibéis."

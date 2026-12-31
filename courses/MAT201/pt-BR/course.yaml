@@ -1,0 +1,5 @@
+# course.html in pt-BR. Correct it by hand where it is not good: bun run translate keeps what stands here.
+- from: "Calculus, complex numbers and linear algebra"
+  to: "Cálculo, números complexos e álgebra linear"
+- from: "Capacitors, coils, motors and controllers all react to how fast something changes. This maths lets you predict what they will do before you build them."
+  to: "Capacitores, bobinas, motores e controladores reagem à velocidade com que algo muda. Com essa matemática, você consegue prever como eles vão se comportar antes mesmo de construí-los."

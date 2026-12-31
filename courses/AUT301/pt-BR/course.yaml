@@ -1,0 +1,5 @@
+# course.html in pt-BR. Correct it by hand where it is not good: bun run translate keeps what stands here.
+- from: "Sensors and signals"
+  to: "Sensores e sinais"
+- from: "A machine can only control what it can measure. This module takes you from a physical quantity to a number in firmware that you can trust, with its error written next to it."
+  to: "Uma máquina só consegue controlar o que consegue medir. Neste módulo, você vai partir de uma grandeza física e chegar a um número confiável no firmware, com o erro indicado ao lado."

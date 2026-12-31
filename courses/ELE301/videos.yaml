@@ -1,32 +1,32 @@
 # What YouTube says about the videos of these lessons. Written by `bun run check`, not by hand.
-K03Rom3Cs28: { title: "#75: Basics of Opamp circuits - a tutorial on how to understand most opamp circuits", channel: "w2aew", seconds: 819 }
-"7FYHt5XviKc": { title: "EEVblog #600 - OpAmps Tutorial - What is an Operational Amplifier?", channel: "EEVblog", seconds: 2972 }
-idJEMYhrIfs: { title: "Operational Amplifiers - Inverting & Non Inverting Op-Amps", channel: "The Organic Chemistry Tutor", seconds: 722 }
-p4FQyOwjhLA: { title: "Summing Amplifiers - Op Amp Circuits", channel: "The Organic Chemistry Tutor", seconds: 352 }
-ltVspUteuuI: { title: "Operational Amplifier: Op-Amp as Differential Amplifier or Op-Amp as subtractor (With Examples)", channel: "ALL ABOUT ELECTRONICS", seconds: 860 }
-J62AVFREwxQ: { title: "Integrator - Operational Amplifier | Basic Circuits #14", channel: "CircuitBread", seconds: 1028 }
-vqtFsU97qw8: { title: "3 Op Amp Circuits All Electrical & Computer Engineers Should Know by Heart (ECE Design Fundamentals)", channel: "Lantertronics", seconds: 852 }
-UooUGC7tNRg: { title: "#172: Basics of Op Amp Gain Bandwidth Product and Slew Rate Limit", channel: "w2aew", seconds: 932 }
-F4Huv8O_TiI: { title: "Vos and Ib - Specifications", channel: "Texas Instruments", seconds: 885 }
-"6w6vu7LyJQg": { title: "Opamp Stability", channel: "Old Hack EE", seconds: 829 }
-D60-68JcQD0: { title: "TI Precision Labs - Op amps: Input and output limitations - Common mode voltage", channel: "Texas Instruments", seconds: 881 }
-L6ecVTDJ2-4: { title: "Isolation resistor", channel: "Texas Instruments", seconds: 405 }
-y0Q0ERSP24A: { title: "Comparator tutorial & clapper circuit", channel: "Afrotechmods", seconds: 279 }
-"5-ohKRWeod4": { title: "Schmitt Trigger Explained (Design of Inverting and Non-inverting Schmitt Trigger using Op-Amp)", channel: "ALL ABOUT ELECTRONICS", seconds: 1202 }
-c59My7goiAE: { title: "How to solve comparator noise problems with hysteresis", channel: "Texas Instruments", seconds: 685 }
-iURc2C_QHbU: { title: "Pros and cons of using an op-amp as a comparator", channel: "Texas Instruments", seconds: 692 }
-gEeF8sEQTEc: { title: "Active Low Pass Filter and Active High Pass Filter Explained", channel: "ALL ABOUT ELECTRONICS", seconds: 993 }
-I9pc29rCdEM: { title: "How to design active filters using Sallen Key circuits (2 - Active Filters)", channel: "Aaron Danner", seconds: 255 }
-DEV7l66D6Ys: { title: "Filtering 101: Multi Pole Filters with Sallen-Key", channel: "Analog Devices, Inc.", seconds: 399 }
-JXcbbBMrLYE: { title: "Filter Approximations: Overview of Butterworth, Chebyshev, Elliptic and Bessel Filter Approximation", channel: "ALL ABOUT ELECTRONICS", seconds: 593 }
-DOcswpeB9ts: { title: "Sallen-Key Filter Analysis", channel: "Old Hack EE", seconds: 529 }
-VfJ2AHO2aHg: { title: "Instrumentation Amplifiers Explained (Amplifiers #7)", channel: "Aaron Danner", seconds: 574 }
-ywChrIRIXWQ: { title: "Calculating Spectral Noise Density to RMS Noise", channel: "Analog Devices, Inc.", seconds: 325 }
-ZhvdfHGORdQ: { title: "Calculating RMS noise", channel: "Texas Instruments", seconds: 707 }
-ktKTxEsQzlg: { title: "When to use an instrumentation amplifier", channel: "Texas Instruments", seconds: 318 }
-Y0jkPLuFdnM: { title: "EEVblog #528 - Opamp Input Noise Voltage Tutorial", channel: "EEVblog", seconds: 2400 }
-gbUXbaxvX94: { title: "Wien Bridge Oscillator (using op-amp) Explained", channel: "ALL ABOUT ELECTRONICS", seconds: 819 }
-i0SNb__dkYI: { title: "How a 555 Timer IC Works", channel: "How To Mechatronics", seconds: 643 }
-iJYm_BGqa1A: { title: "555 Timer as Astable Multivibrator (Working, Design and Derivations)", channel: "ALL ABOUT ELECTRONICS", seconds: 1252 }
-kjOAkHqlQw0: { title: "EEVblog 1614 - Circuit Design TIP: Crystal Oscillators", channel: "EEVblog", seconds: 488 }
-YzcKQWwkzWs: { title: "Crystal Oscillator Explained", channel: "ALL ABOUT ELECTRONICS", seconds: 956 }
+K03Rom3Cs28: { title: "#75: Basics of Opamp circuits - a tutorial on how to understand most opamp circuits", channel: "w2aew", channelUrl: "https://www.youtube.com/@w2aew", seconds: 819 }
+"7FYHt5XviKc": { title: "EEVblog #600 - OpAmps Tutorial - What is an Operational Amplifier?", channel: "EEVblog", channelUrl: "https://www.youtube.com/@EEVblog", seconds: 2972 }
+idJEMYhrIfs: { title: "Operational Amplifiers - Inverting & Non Inverting Op-Amps", channel: "The Organic Chemistry Tutor", channelUrl: "https://www.youtube.com/@TheOrganicChemistryTutor", seconds: 722 }
+p4FQyOwjhLA: { title: "Summing Amplifiers - Op Amp Circuits", channel: "The Organic Chemistry Tutor", channelUrl: "https://www.youtube.com/@TheOrganicChemistryTutor", seconds: 352 }
+ltVspUteuuI: { title: "Operational Amplifier: Op-Amp as Differential Amplifier or Op-Amp as subtractor (With Examples)", channel: "ALL ABOUT ELECTRONICS", channelUrl: "https://www.youtube.com/@ALLABOUTELECTRONICS", seconds: 860 }
+J62AVFREwxQ: { title: "Integrator - Operational Amplifier | Basic Circuits #14", channel: "CircuitBread", channelUrl: "https://www.youtube.com/@CircuitBread", seconds: 1028 }
+vqtFsU97qw8: { title: "3 Op Amp Circuits All Electrical & Computer Engineers Should Know by Heart (ECE Design Fundamentals)", channel: "Lantertronics", channelUrl: "https://www.youtube.com/@Lantertronics", seconds: 852 }
+UooUGC7tNRg: { title: "#172: Basics of Op Amp Gain Bandwidth Product and Slew Rate Limit", channel: "w2aew", channelUrl: "https://www.youtube.com/@w2aew", seconds: 932 }
+F4Huv8O_TiI: { title: "Vos and Ib - Specifications", channel: "Texas Instruments", channelUrl: "https://www.youtube.com/@TexasInstruments", seconds: 885 }
+"6w6vu7LyJQg": { title: "Opamp Stability", channel: "Old Hack EE", channelUrl: "https://www.youtube.com/@oldhackee3915", seconds: 829 }
+D60-68JcQD0: { title: "TI Precision Labs - Op amps: Input and output limitations - Common mode voltage", channel: "Texas Instruments", channelUrl: "https://www.youtube.com/@TexasInstruments", seconds: 881 }
+L6ecVTDJ2-4: { title: "Isolation resistor", channel: "Texas Instruments", channelUrl: "https://www.youtube.com/@TexasInstruments", seconds: 405 }
+y0Q0ERSP24A: { title: "Comparator tutorial & clapper circuit", channel: "Afrotechmods", channelUrl: "https://www.youtube.com/@Afrotechmods", seconds: 279 }
+"5-ohKRWeod4": { title: "Schmitt Trigger Explained (Design of Inverting and Non-inverting Schmitt Trigger using Op-Amp)", channel: "ALL ABOUT ELECTRONICS", channelUrl: "https://www.youtube.com/@ALLABOUTELECTRONICS", seconds: 1202 }
+c59My7goiAE: { title: "How to solve comparator noise problems with hysteresis", channel: "Texas Instruments", channelUrl: "https://www.youtube.com/@TexasInstruments", seconds: 685 }
+iURc2C_QHbU: { title: "Pros and cons of using an op-amp as a comparator", channel: "Texas Instruments", channelUrl: "https://www.youtube.com/@TexasInstruments", seconds: 692 }
+gEeF8sEQTEc: { title: "Active Low Pass Filter and Active High Pass Filter Explained", channel: "ALL ABOUT ELECTRONICS", channelUrl: "https://www.youtube.com/@ALLABOUTELECTRONICS", seconds: 993 }
+I9pc29rCdEM: { title: "How to design active filters using Sallen Key circuits (2 - Active Filters)", channel: "Aaron Danner", channelUrl: "https://www.youtube.com/@adanner", seconds: 255 }
+DEV7l66D6Ys: { title: "Filtering 101: Multi Pole Filters with Sallen-Key", channel: "Analog Devices, Inc.", channelUrl: "https://www.youtube.com/@analogdevicesinc", seconds: 399 }
+JXcbbBMrLYE: { title: "Filter Approximations: Overview of Butterworth, Chebyshev, Elliptic and Bessel Filter Approximation", channel: "ALL ABOUT ELECTRONICS", channelUrl: "https://www.youtube.com/@ALLABOUTELECTRONICS", seconds: 593 }
+DOcswpeB9ts: { title: "Sallen-Key Filter Analysis", channel: "Old Hack EE", channelUrl: "https://www.youtube.com/@oldhackee3915", seconds: 529 }
+VfJ2AHO2aHg: { title: "Instrumentation Amplifiers Explained (Amplifiers #7)", channel: "Aaron Danner", channelUrl: "https://www.youtube.com/@adanner", seconds: 574 }
+ywChrIRIXWQ: { title: "Calculating Spectral Noise Density to RMS Noise", channel: "Analog Devices, Inc.", channelUrl: "https://www.youtube.com/@analogdevicesinc", seconds: 325 }
+ZhvdfHGORdQ: { title: "Calculating RMS noise", channel: "Texas Instruments", channelUrl: "https://www.youtube.com/@TexasInstruments", seconds: 707 }
+ktKTxEsQzlg: { title: "When to use an instrumentation amplifier", channel: "Texas Instruments", channelUrl: "https://www.youtube.com/@TexasInstruments", seconds: 318 }
+Y0jkPLuFdnM: { title: "EEVblog #528 - Opamp Input Noise Voltage Tutorial", channel: "EEVblog", channelUrl: "https://www.youtube.com/@EEVblog", seconds: 2400 }
+gbUXbaxvX94: { title: "Wien Bridge Oscillator (using op-amp) Explained", channel: "ALL ABOUT ELECTRONICS", channelUrl: "https://www.youtube.com/@ALLABOUTELECTRONICS", seconds: 819 }
+i0SNb__dkYI: { title: "How a 555 Timer IC Works", channel: "How To Mechatronics", channelUrl: "https://www.youtube.com/@HowToMechatronics", seconds: 643 }
+iJYm_BGqa1A: { title: "555 Timer as Astable Multivibrator (Working, Design and Derivations)", channel: "ALL ABOUT ELECTRONICS", channelUrl: "https://www.youtube.com/@ALLABOUTELECTRONICS", seconds: 1252 }
+kjOAkHqlQw0: { title: "EEVblog 1614 - Circuit Design TIP: Crystal Oscillators", channel: "EEVblog", channelUrl: "https://www.youtube.com/@EEVblog", seconds: 488 }
+YzcKQWwkzWs: { title: "Crystal Oscillator Explained", channel: "ALL ABOUT ELECTRONICS", channelUrl: "https://www.youtube.com/@ALLABOUTELECTRONICS", seconds: 956 }

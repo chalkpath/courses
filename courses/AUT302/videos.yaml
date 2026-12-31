@@ -1,35 +1,35 @@
 # What YouTube says about the videos of these lessons. Written by `bun run check`, not by hand.
-O-OqgFE9SD4: { title: "Control Systems Lectures - Closed Loop Control", channel: "Brian Douglas", seconds: 553 }
-C5dyU_7nBBM: { title: "Block Diagrams in Control Systems | Control Systems 1.4 | CircuitBread Electronics Tutorials", channel: "CircuitBread", seconds: 897 }
-HCnMdfQgDmI: { title: "How to Model a DC Motor as a System of ODEs", channel: "DMD Engineering", seconds: 525 }
-Oj7eAZCtJRk: { title: "Modeling Dynamic Systems", channel: "MATLAB", seconds: 814 }
-Mbx5IMICS_Y: { title: "A real control system - how to start designing", channel: "Brian Douglas", seconds: 1618 }
-KqokoYr_h1A: { title: "Intro to the Laplace Transform & Three Examples", channel: "Dr. Trefor Bazett", seconds: 725 }
-c6YnYr8KsSo: { title: "Inverse Laplace Transform Example using Partial Fractions", channel: "Dr. Trefor Bazett", seconds: 533 }
-"2Xl7--Df3g8": { title: "What are Transfer Functions? | Control Systems in Practice", channel: "MATLAB", seconds: 607 }
-j0wJBEZdwLs: { title: "But what is a Laplace Transform?", channel: "3Blue1Brown", seconds: 2081 }
-FE-hM1kRK4Y: { title: "Why Laplace transforms are so useful", channel: "3Blue1Brown", seconds: 1385 }
-USH75nuHV6w: { title: "The Step Response | Control Systems in Practice", channel: "MATLAB", seconds: 896 }
-ZqzLugaRiJs: { title: "Intro to Control - 9.2 Second-Order System Time Response", channel: "Engineering with Prof. Kim", seconds: 418 }
-pzRTyxf31fw: { title: "Intro to Control - 9.3 Second Order System: Damping & Natural Frequency", channel: "Engineering with Prof. Kim", seconds: 598 }
-J8MeWZ3WJao: { title: "Second Order Systems - Control Systems 2.3", channel: "CircuitBread", seconds: 1265 }
-wkfEZmsQqiA: { title: "What Is PID Control? | Understanding PID Control, Part 1", channel: "MATLAB", seconds: 702 }
-NVLXCwc8HzM: { title: "Anti-windup for PID control | Understanding PID Control, Part 2", channel: "MATLAB", seconds: 644 }
-sFOEsA0Irjs: { title: "A PID Tuning Guide | Understanding PID Control, Part 4", channel: "MATLAB", seconds: 725 }
-"7dUVdrs1e18": { title: "Noise Filtering in PID Control | Understanding PID Control, Part 3", channel: "MATLAB", seconds: 713 }
-XfAt6hNV8XM: { title: "Simple Examples of PID Control", channel: "Brian Douglas", seconds: 790 }
-yf09OrHa520: { title: "Stability of Closed Loop Control Systems", channel: "Brian Douglas", seconds: 696 }
-ThoA4amCAX4: { title: "Gain and Phase Margins Explained!", channel: "Brian Douglas", seconds: 834 }
-CRvVDoQJjYI: { title: "The Root Locus Method - Introduction", channel: "Brian Douglas", seconds: 790 }
-pEH9mDOey7c: { title: "Understanding Root Locus: A visual guide to building intuition", channel: "MATLAB", seconds: 848 }
-sof3meN96MA: { title: "Nyquist Stability Criterion, Part 1", channel: "Brian Douglas", seconds: 1000 }
-hpeKrMG-WP0: { title: "Introduction to State-Space Equations | State Space, Part 1", channel: "MATLAB", seconds: 852 }
-E_RDCFOlJx4: { title: "What Is Linear Quadratic Regulator (LQR) Optimal Control? | State Space, Part 4", channel: "MATLAB", seconds: 1044 }
-"4OerJmPpkRg": { title: "State Observers | Understanding Kalman Filters, Part 2", channel: "MATLAB", seconds: 466 }
-FXSpHy8LvmY: { title: "What is Pole Placement (Full State Feedback) | State Space, Part 2", channel: "MATLAB", seconds: 895 }
-"1_UobILf3cc": { title: "Linear Quadratic Regulator (LQR) Control for the Inverted Pendulum on a Cart [Control Bootcamp]", channel: "Steve Brunton", seconds: 784 }
-"14cMhrp5wlk": { title: "Discrete control #1: Introduction and overview", channel: "Brian Douglas", seconds: 1342 }
-zOByx3Izf5U: { title: "PID Controller Implementation in Software - Phil's Lab #6", channel: "Phil’s Lab", seconds: 1206 }
-yetLPW9sQaI: { title: "Discrete control #3: Designing for the zero-order hold", channel: "Brian Douglas", seconds: 787 }
-rL_1oWrOplk: { title: "Discrete control #2: Discretize! Going from continuous to discrete domain", channel: "Brian Douglas", seconds: 1475 }
-RZW1PsfgVEI: { title: "Arduino PID Controller - From Scratch!", channel: "Ian Carey", seconds: 1791 }
+O-OqgFE9SD4: { title: "Control Systems Lectures - Closed Loop Control", channel: "Brian Douglas", channelUrl: "https://www.youtube.com/@BrianBDouglas", seconds: 553 }
+C5dyU_7nBBM: { title: "Block Diagrams in Control Systems | Control Systems 1.4 | CircuitBread Electronics Tutorials", channel: "CircuitBread", channelUrl: "https://www.youtube.com/@CircuitBread", seconds: 897 }
+HCnMdfQgDmI: { title: "How to Model a DC Motor as a System of ODEs", channel: "DMD Engineering", channelUrl: "https://www.youtube.com/@dmdengineering", seconds: 525 }
+Oj7eAZCtJRk: { title: "Modeling Dynamic Systems", channel: "MATLAB", channelUrl: "https://www.youtube.com/@MATLAB", seconds: 814 }
+Mbx5IMICS_Y: { title: "A real control system - how to start designing", channel: "Brian Douglas", channelUrl: "https://www.youtube.com/@BrianBDouglas", seconds: 1618 }
+KqokoYr_h1A: { title: "Intro to the Laplace Transform & Three Examples", channel: "Dr. Trefor Bazett", channelUrl: "https://www.youtube.com/@DrTrefor", seconds: 725 }
+c6YnYr8KsSo: { title: "Inverse Laplace Transform Example using Partial Fractions", channel: "Dr. Trefor Bazett", channelUrl: "https://www.youtube.com/@DrTrefor", seconds: 533 }
+"2Xl7--Df3g8": { title: "What are Transfer Functions? | Control Systems in Practice", channel: "MATLAB", channelUrl: "https://www.youtube.com/@MATLAB", seconds: 607 }
+j0wJBEZdwLs: { title: "But what is a Laplace Transform?", channel: "3Blue1Brown", channelUrl: "https://www.youtube.com/@3blue1brown", seconds: 2081 }
+FE-hM1kRK4Y: { title: "Why Laplace transforms are so useful", channel: "3Blue1Brown", channelUrl: "https://www.youtube.com/@3blue1brown", seconds: 1385 }
+USH75nuHV6w: { title: "The Step Response | Control Systems in Practice", channel: "MATLAB", channelUrl: "https://www.youtube.com/@MATLAB", seconds: 896 }
+ZqzLugaRiJs: { title: "Intro to Control - 9.2 Second-Order System Time Response", channel: "Engineering with Prof. Kim", channelUrl: "https://www.youtube.com/@engineeringprofkim", seconds: 418 }
+pzRTyxf31fw: { title: "Intro to Control - 9.3 Second Order System: Damping & Natural Frequency", channel: "Engineering with Prof. Kim", channelUrl: "https://www.youtube.com/@engineeringprofkim", seconds: 598 }
+J8MeWZ3WJao: { title: "Second Order Systems - Control Systems 2.3", channel: "CircuitBread", channelUrl: "https://www.youtube.com/@CircuitBread", seconds: 1265 }
+wkfEZmsQqiA: { title: "What Is PID Control? | Understanding PID Control, Part 1", channel: "MATLAB", channelUrl: "https://www.youtube.com/@MATLAB", seconds: 702 }
+NVLXCwc8HzM: { title: "Anti-windup for PID control | Understanding PID Control, Part 2", channel: "MATLAB", channelUrl: "https://www.youtube.com/@MATLAB", seconds: 644 }
+sFOEsA0Irjs: { title: "A PID Tuning Guide | Understanding PID Control, Part 4", channel: "MATLAB", channelUrl: "https://www.youtube.com/@MATLAB", seconds: 725 }
+"7dUVdrs1e18": { title: "Noise Filtering in PID Control | Understanding PID Control, Part 3", channel: "MATLAB", channelUrl: "https://www.youtube.com/@MATLAB", seconds: 713 }
+XfAt6hNV8XM: { title: "Simple Examples of PID Control", channel: "Brian Douglas", channelUrl: "https://www.youtube.com/@BrianBDouglas", seconds: 790 }
+yf09OrHa520: { title: "Stability of Closed Loop Control Systems", channel: "Brian Douglas", channelUrl: "https://www.youtube.com/@BrianBDouglas", seconds: 696 }
+ThoA4amCAX4: { title: "Gain and Phase Margins Explained!", channel: "Brian Douglas", channelUrl: "https://www.youtube.com/@BrianBDouglas", seconds: 834 }
+CRvVDoQJjYI: { title: "The Root Locus Method - Introduction", channel: "Brian Douglas", channelUrl: "https://www.youtube.com/@BrianBDouglas", seconds: 790 }
+pEH9mDOey7c: { title: "Understanding Root Locus: A visual guide to building intuition", channel: "MATLAB", channelUrl: "https://www.youtube.com/@MATLAB", seconds: 848 }
+sof3meN96MA: { title: "Nyquist Stability Criterion, Part 1", channel: "Brian Douglas", channelUrl: "https://www.youtube.com/@BrianBDouglas", seconds: 1000 }
+hpeKrMG-WP0: { title: "Introduction to State-Space Equations | State Space, Part 1", channel: "MATLAB", channelUrl: "https://www.youtube.com/@MATLAB", seconds: 852 }
+E_RDCFOlJx4: { title: "What Is Linear Quadratic Regulator (LQR) Optimal Control? | State Space, Part 4", channel: "MATLAB", channelUrl: "https://www.youtube.com/@MATLAB", seconds: 1044 }
+"4OerJmPpkRg": { title: "State Observers | Understanding Kalman Filters, Part 2", channel: "MATLAB", channelUrl: "https://www.youtube.com/@MATLAB", seconds: 466 }
+FXSpHy8LvmY: { title: "What is Pole Placement (Full State Feedback) | State Space, Part 2", channel: "MATLAB", channelUrl: "https://www.youtube.com/@MATLAB", seconds: 895 }
+"1_UobILf3cc": { title: "Linear Quadratic Regulator (LQR) Control for the Inverted Pendulum on a Cart [Control Bootcamp]", channel: "Steve Brunton", channelUrl: "https://www.youtube.com/@Eigensteve", seconds: 784 }
+"14cMhrp5wlk": { title: "Discrete control #1: Introduction and overview", channel: "Brian Douglas", channelUrl: "https://www.youtube.com/@BrianBDouglas", seconds: 1342 }
+zOByx3Izf5U: { title: "PID Controller Implementation in Software - Phil's Lab #6", channel: "Phil’s Lab", channelUrl: "https://www.youtube.com/@PhilsLab", seconds: 1206 }
+yetLPW9sQaI: { title: "Discrete control #3: Designing for the zero-order hold", channel: "Brian Douglas", channelUrl: "https://www.youtube.com/@BrianBDouglas", seconds: 787 }
+rL_1oWrOplk: { title: "Discrete control #2: Discretize! Going from continuous to discrete domain", channel: "Brian Douglas", channelUrl: "https://www.youtube.com/@BrianBDouglas", seconds: 1475 }
+RZW1PsfgVEI: { title: "Arduino PID Controller - From Scratch!", channel: "Ian Carey", channelUrl: "https://www.youtube.com/@careyian", seconds: 1791 }

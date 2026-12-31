@@ -1,0 +1,5 @@
+# course.html in pt-BR. Correct it by hand where it is not good: bun run translate keeps what stands here.
+- from: "Professional practice"
+  to: "Prática profissional"
+- from: "A circuit that works once on a desk is a hobby result. A profession begins where you can say what it must do, prove that it does, and answer for it when it fails."
+  to: "Fazer um circuito funcionar uma vez na bancada é coisa de amador. A prática profissional começa quando você sabe dizer o que o circuito deve fazer, provar que ele faz o que deve e assumir a responsabilidade quando ele falha."
