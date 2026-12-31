@@ -1,22 +1,22 @@
 # What YouTube says about the videos of these lessons. Written by `bun run check`, not by hand.
-bXkewQ7WEdI: { title: "Math Antics - Scientific Notation", channel: "mathantics", seconds: 868 }
-TY4Yoyur3X4: { title: "metric unit conversions shortcut: fast, easy how-to with examples", channel: "Crash Chemistry Academy", seconds: 346 }
-lv7Fcgtp69A: { title: "engineering notation & metric prefixes", channel: "Ron Call", seconds: 285 }
-l3XzepN03KQ: { title: "Algebra Basics: Solving Basic Equations Part 1 - Math Antics", channel: "mathantics", seconds: 668 }
-"_BYxuxEIZqw": { title: "GCSE Maths - How to Rearrange Formulas (2026/27 exams)", channel: "Cognito", seconds: 256 }
-ablcp1ulGwg: { title: "The Maths Prof: Changing Subject of Formula", channel: "The Maths Prof", seconds: 658 }
-oZ-k71dW6do: { title: "How To Change The Subject of a Formula - GCSE Maths", channel: "The Organic Chemistry Tutor", seconds: 1242 }
-"52tpYl2tTqk": { title: "Algebra Basics: What Are Functions? - Math Antics", channel: "mathantics", seconds: 694 }
-zVSq5b3PPfY: { title: "GCSE Maths - How to Find the Gradient of a Straight Line (2026/27 exams)", channel: "Cognito", seconds: 408 }
-IL3UCuXrUzE: { title: "Slope-intercept form | Algebra I | Khan Academy", channel: "Khan Academy", seconds: 539 }
-"9Uc62CuQjc4": { title: "Algebra Basics: Graphing On The Coordinate Plane - Math Antics", channel: "mathantics", seconds: 614 }
-WFH_7n7hpHo: { title: "Trigonometry | SOH CAH TOA | Sin, Cos, Tan", channel: "Cognito", seconds: 494 }
-"2zoiW4PdVKo": { title: "Graph of the sine function", channel: "Khan Academy", seconds: 464 }
-YbkE937rsbw: { title: "How to Identify the Different Parts of a Sine Wave, Calculate Frequency and Periodic Time", channel: "Joe Robinson Training", seconds: 684 }
-uu2nJEbap80: { title: "Redefining the Trig Functions on the Unit Circle (1 of 2: The Basic Concept)", channel: "Eddie Woo", seconds: 652 }
-opQhR1vX1U4: { title: "Why use Radians?", channel: "FoggyMaths", seconds: 121 }
-ntBWrcbAhaY: { title: "Introduction to Logarithms (1 of 2: Definition)", channel: "Eddie Woo", seconds: 472 }
-aiEI8KiuVT8: { title: "A Quick Look at Decibels", channel: "Vocademy - Electronics Technology", seconds: 487 }
-ta1sUTiJNkY: { title: "Decibel (dB): What is dB, dBm, dBW, and dBV in Electronics? Difference between dB and dBm", channel: "ALL ABOUT ELECTRONICS", seconds: 783 }
-VSi0Z04fWj0: { title: "Logs (logarithms), Clearly Explained!!!", channel: "StatQuest with Josh Starmer", seconds: 937 }
-mLMfUi2yVu8: { title: "EEVblog #49 - Decibels (dB's) for Engineers - A Tutorial", channel: "EEVblog", seconds: 1248 }
+bXkewQ7WEdI: { title: "Math Antics - Scientific Notation", channel: "mathantics", channelUrl: "https://www.youtube.com/@mathantics", seconds: 868 }
+TY4Yoyur3X4: { title: "metric unit conversions shortcut: fast, easy how-to with examples", channel: "Crash Chemistry Academy", channelUrl: "https://www.youtube.com/@CrashChemistryAcademy", seconds: 346 }
+lv7Fcgtp69A: { title: "engineering notation & metric prefixes", channel: "Ron Call", channelUrl: "https://www.youtube.com/@mrcallr", seconds: 285 }
+l3XzepN03KQ: { title: "Algebra Basics: Solving Basic Equations Part 1 - Math Antics", channel: "mathantics", channelUrl: "https://www.youtube.com/@mathantics", seconds: 668 }
+"_BYxuxEIZqw": { title: "GCSE Maths - How to Rearrange Formulas (2026/27 exams)", channel: "Cognito", channelUrl: "https://www.youtube.com/@Cognitoedu", seconds: 256 }
+ablcp1ulGwg: { title: "The Maths Prof: Changing Subject of Formula", channel: "The Maths Prof", channelUrl: "https://www.youtube.com/@TheMathsProf", seconds: 658 }
+oZ-k71dW6do: { title: "How To Change The Subject of a Formula - GCSE Maths", channel: "The Organic Chemistry Tutor", channelUrl: "https://www.youtube.com/@TheOrganicChemistryTutor", seconds: 1242 }
+"52tpYl2tTqk": { title: "Algebra Basics: What Are Functions? - Math Antics", channel: "mathantics", channelUrl: "https://www.youtube.com/@mathantics", seconds: 694 }
+zVSq5b3PPfY: { title: "GCSE Maths - How to Find the Gradient of a Straight Line (2026/27 exams)", channel: "Cognito", channelUrl: "https://www.youtube.com/@Cognitoedu", seconds: 408 }
+IL3UCuXrUzE: { title: "Slope-intercept form | Algebra I | Khan Academy", channel: "Khan Academy", channelUrl: "https://www.youtube.com/@khanacademy", seconds: 539 }
+"9Uc62CuQjc4": { title: "Algebra Basics: Graphing On The Coordinate Plane - Math Antics", channel: "mathantics", channelUrl: "https://www.youtube.com/@mathantics", seconds: 614 }
+WFH_7n7hpHo: { title: "Trigonometry | SOH CAH TOA | Sin, Cos, Tan", channel: "Cognito", channelUrl: "https://www.youtube.com/@Cognitoedu", seconds: 494 }
+"2zoiW4PdVKo": { title: "Graph of the sine function", channel: "Khan Academy", channelUrl: "https://www.youtube.com/@khanacademy", seconds: 464 }
+YbkE937rsbw: { title: "How to Identify the Different Parts of a Sine Wave, Calculate Frequency and Periodic Time", channel: "Joe Robinson Training", channelUrl: "https://www.youtube.com/@JoeRobinsonTraining", seconds: 684 }
+uu2nJEbap80: { title: "Redefining the Trig Functions on the Unit Circle (1 of 2: The Basic Concept)", channel: "Eddie Woo", channelUrl: "https://www.youtube.com/@misterwootube", seconds: 652 }
+opQhR1vX1U4: { title: "Why use Radians?", channel: "FoggyMaths", channelUrl: "https://www.youtube.com/@foggymaths", seconds: 121 }
+ntBWrcbAhaY: { title: "Introduction to Logarithms (1 of 2: Definition)", channel: "Eddie Woo", channelUrl: "https://www.youtube.com/@misterwootube", seconds: 472 }
+aiEI8KiuVT8: { title: "A Quick Look at Decibels", channel: "Vocademy - Electronics Technology", channelUrl: "https://www.youtube.com/@Vocademy-Electronics-Tech", seconds: 487 }
+ta1sUTiJNkY: { title: "Decibel (dB): What is dB, dBm, dBW, and dBV in Electronics? Difference between dB and dBm", channel: "ALL ABOUT ELECTRONICS", channelUrl: "https://www.youtube.com/@ALLABOUTELECTRONICS", seconds: 783 }
+VSi0Z04fWj0: { title: "Logs (logarithms), Clearly Explained!!!", channel: "StatQuest with Josh Starmer", channelUrl: "https://www.youtube.com/@statquest", seconds: 937 }
+mLMfUi2yVu8: { title: "EEVblog #49 - Decibels (dB's) for Engineers - A Tutorial", channel: "EEVblog", channelUrl: "https://www.youtube.com/@EEVblog", seconds: 1248 }

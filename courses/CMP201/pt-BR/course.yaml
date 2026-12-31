@@ -1,0 +1,5 @@
+# course.html in pt-BR. Correct it by hand where it is not good: bun run translate keeps what stands here.
+- from: "Digital logic"
+  to: "Lógica digital"
+- from: "Every microcontroller, motor drive and interface chip is built from this logic. You need it to read datasheets, to connect chips with different voltages, and to find faults that appear once a day."
+  to: "Essa lógica é a base de todo microcontrolador, acionamento de motor e chip de interface. Você precisa dela para ler datasheets, ligar chips que funcionam com tensões diferentes e encontrar defeitos que aparecem uma vez por dia."

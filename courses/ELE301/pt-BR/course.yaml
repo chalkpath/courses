@@ -1,0 +1,5 @@
+# course.html in pt-BR. Correct it by hand where it is not good: bun run translate keeps what stands here.
+- from: "Op-amps and analog design"
+  to: "Amplificadores operacionais e projeto de circuitos analógicos"
+- from: "Sensors speak in millivolts, and the real world is noisy. Analog design is what turns their signals into something a microcontroller can trust, and it is the skill that employers find hardest to hire."
+  to: "Os sensores falam em milivolts, e o mundo real é cheio de ruído. É o projeto de circuitos analógicos que transforma esses sinais em algo confiável para um microcontrolador. E é essa a habilidade que as empresas têm mais dificuldade de encontrar na hora de contratar."

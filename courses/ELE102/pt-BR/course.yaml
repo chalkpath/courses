@@ -1,0 +1,5 @@
+# course.html in pt-BR. Correct it by hand where it is not good: bun run translate keeps what stands here.
+- from: "Bench skills"
+  to: "Habilidades de bancada"
+- from: "A design is only an idea until you can build it, measure it and find out why it does not work. Employers notice within an hour whether you can use a bench, and safe habits keep you alive to do it."
+  to: "Um projeto é só uma ideia até você conseguir montá-lo, fazer medições e descobrir por que ele não funciona. Em menos de uma hora, quem contrata percebe se você sabe trabalhar na bancada. E os hábitos de segurança mantêm você vivo para fazer esse trabalho."

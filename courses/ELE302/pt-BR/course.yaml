@@ -1,0 +1,5 @@
+# course.html in pt-BR. Correct it by hand where it is not good: bun run translate keeps what stands here.
+- from: "Power electronics"
+  to: "Eletrônica de potência"
+- from: "Every board needs clean supply rails, and most field failures start in the power stage. A designer who can size a converter and its heat is useful from the first week."
+  to: "Toda placa precisa de tensões de alimentação estáveis e sem ruído, e a maioria dos defeitos em campo começa no estágio de potência. Quem sabe dimensionar um conversor e calcular quanto calor ele dissipa já contribui para o projeto desde a primeira semana."

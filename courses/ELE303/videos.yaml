@@ -1,31 +1,31 @@
 # What YouTube says about the videos of these lessons. Written by `bun run check`, not by hand.
-"3NSjzMN1xyc": { title: "Learn KiCAD10 in 7 steps", channel: "The Design Graveyard", seconds: 1908 }
-u2fQmnCFES0: { title: "KiCad Schematic Best Practices — Hierarchy, Labels, Net Names, Power Flags & Annotation", channel: "Tech Explorations", seconds: 795 }
-O-zNn5k5Bn4: { title: "KiCad 9 Hardware Design Tutorial (TI MSPM0) (1/2 Schematic) - Phil's Lab #165", channel: "Phil’s Lab", seconds: 6977 }
-"0Q6gU7-QqUg": { title: "KiCad 9.0 – Getting Started Part 2: Schematic Layout | DigiKey", channel: "DigiKey", seconds: 591 }
-"4YSZwcUSgJo": { title: "KiCad 9.0 - Getting Started Part 5 - Assigning & Creating Custom Footprints | DigiKey", channel: "DigiKey", seconds: 566 }
-muCWv5pqpcI: { title: "Understanding PCB Footprints - The Ideal PCB Land Pattern (QFN)", channel: "TechEdKirsch", seconds: 1128 }
-KtuYqAZXx-8: { title: "Component Selection Process Tips for PCB Design", channel: "Altium Academy", seconds: 1257 }
-zdieFtrvjew: { title: "KiCad 9.0 – Getting Started Part 6- Laying Out Your First PCB | DigiKey", channel: "DigiKey", seconds: 1071 }
-xEVntmYLARw: { title: "PCB Traces 101 - Phil's Lab #112", channel: "Phil’s Lab", seconds: 1819 }
-D0X76Kbf8fQ: { title: "Top 5 Beginner PCB Design Mistakes (and how to fix them)", channel: "Altium Academy", seconds: 772 }
-OeV7SZ6-QyQ: { title: "EEVblog 1559 - PCB Design: Trace Current Rating", channel: "EEVblog", seconds: 1782 }
-igQWdVGZGpI: { title: "KiCad 9 Hardware Design Tutorial (TI MSPM0) (2/2 PCB) - Phil's Lab #166", channel: "Phil’s Lab", seconds: 9105 }
-"8iz57vDKdh4": { title: "Return Paths | Mixed Signal PCB Design: Part One", channel: "Altium Academy", seconds: 606 }
-icRzEZF3eZo: { title: "What Every PCB Designer Should Know - Return Current Path (with Eric Bogatin)", channel: "Robert Feranec", seconds: 3080 }
-ySuUZEjARPY: { title: "[LIVE] How to Achieve Proper Grounding - Rick Hartley - Expert Live Training (US)", channel: "Altium", seconds: 8391 }
-vALt6Sd9vlY: { title: "Ground in PCB Layout - Separate or Not Separate? (with Rick Hartley)", channel: "Robert Feranec", seconds: 3800 }
-BcJ6UdDx1vg: { title: "EEVblog #859 - Bypass / Decoupling Capacitor Tutorial", channel: "EEVblog", seconds: 2008 }
-SSpyE9CP97g: { title: "Does Decoupling Capacitor Placement Actually Matter?", channel: "Altium Academy", seconds: 1133 }
-XumNc480qYo: { title: "What is The Best VIA Placement for Decoupling Capacitors?", channel: "Robert Feranec", seconds: 1831 }
-ARwBwHZESOY: { title: "What Decoupling Capacitor Value To Use And Where To Place Them | Eric Bogatin", channel: "Robert Feranec", seconds: 3986 }
-UhTxEaw-Mck: { title: "When Does a Trace Act Like a Transmission Line?", channel: "Altium Academy", seconds: 693 }
-QAOEtfvCaMw: { title: "PCB Stack-Up and Build-Up - Phil's Lab #56", channel: "Phil’s Lab", seconds: 1215 }
-xwrdvhm4vgw: { title: "(Sponsored) Differential Pairs - PCB Design Basics - Phil's Lab #83", channel: "Phil’s Lab", seconds: 1312 }
-aNYmOIMt7CY: { title: "PCB Controlled Impedance - Phil's Lab #171", channel: "Phil’s Lab", seconds: 3072 }
-"52fxuRGifLU": { title: "How to Decide on Your PCB Layer Ordering, Pouring and Stackup (with Rick Hartley)", channel: "Robert Feranec", seconds: 4598 }
-T922aFyN6bw: { title: "PCB Design for Manufacturing Tips (DFM) - Phil's Lab #40", channel: "Phil’s Lab", seconds: 922 }
-v9FglN80EMM: { title: "Tutorial: KiCAD export to JLCPCB PCB manufacturing and SMT assembly", channel: "Neumi", seconds: 948 }
-M1B4t4Ukrwk: { title: "Safe Circuit Board Power-Up: Troubleshoot like a Pro", channel: "Altium Academy", seconds: 578 }
-ljOoGyCso8s: { title: "Inside a Huge PCB Factory", channel: "Strange Parts", seconds: 1609 }
-dRKSs3wms4U: { title: "(Sponsored) STM32 Board Bring-Up (Firmware and Test) - Phil's Lab #54", channel: "Phil’s Lab", seconds: 1428 }
+"3NSjzMN1xyc": { title: "Learn KiCAD10 in 7 steps", channel: "The Design Graveyard", channelUrl: "https://www.youtube.com/@TheDesignGraveyard", seconds: 1908 }
+u2fQmnCFES0: { title: "KiCad Schematic Best Practices — Hierarchy, Labels, Net Names, Power Flags & Annotation", channel: "Tech Explorations", channelUrl: "https://www.youtube.com/@TechExplorations_", seconds: 795 }
+O-zNn5k5Bn4: { title: "KiCad 9 Hardware Design Tutorial (TI MSPM0) (1/2 Schematic) - Phil's Lab #165", channel: "Phil’s Lab", channelUrl: "https://www.youtube.com/@PhilsLab", seconds: 6977 }
+"0Q6gU7-QqUg": { title: "KiCad 9.0 – Getting Started Part 2: Schematic Layout | DigiKey", channel: "DigiKey", channelUrl: "https://www.youtube.com/@digikey", seconds: 591 }
+"4YSZwcUSgJo": { title: "KiCad 9.0 - Getting Started Part 5 - Assigning & Creating Custom Footprints | DigiKey", channel: "DigiKey", channelUrl: "https://www.youtube.com/@digikey", seconds: 566 }
+muCWv5pqpcI: { title: "Understanding PCB Footprints - The Ideal PCB Land Pattern (QFN)", channel: "TechEdKirsch", channelUrl: "https://www.youtube.com/@techedkirsch", seconds: 1128 }
+KtuYqAZXx-8: { title: "Component Selection Process Tips for PCB Design", channel: "Altium Academy", channelUrl: "https://www.youtube.com/@AltiumAcademy", seconds: 1257 }
+zdieFtrvjew: { title: "KiCad 9.0 – Getting Started Part 6- Laying Out Your First PCB | DigiKey", channel: "DigiKey", channelUrl: "https://www.youtube.com/@digikey", seconds: 1071 }
+xEVntmYLARw: { title: "PCB Traces 101 - Phil's Lab #112", channel: "Phil’s Lab", channelUrl: "https://www.youtube.com/@PhilsLab", seconds: 1819 }
+D0X76Kbf8fQ: { title: "Top 5 Beginner PCB Design Mistakes (and how to fix them)", channel: "Altium Academy", channelUrl: "https://www.youtube.com/@AltiumAcademy", seconds: 772 }
+OeV7SZ6-QyQ: { title: "EEVblog 1559 - PCB Design: Trace Current Rating", channel: "EEVblog", channelUrl: "https://www.youtube.com/@EEVblog", seconds: 1782 }
+igQWdVGZGpI: { title: "KiCad 9 Hardware Design Tutorial (TI MSPM0) (2/2 PCB) - Phil's Lab #166", channel: "Phil’s Lab", channelUrl: "https://www.youtube.com/@PhilsLab", seconds: 9105 }
+"8iz57vDKdh4": { title: "Return Paths | Mixed Signal PCB Design: Part One", channel: "Altium Academy", channelUrl: "https://www.youtube.com/@AltiumAcademy", seconds: 606 }
+icRzEZF3eZo: { title: "What Every PCB Designer Should Know - Return Current Path (with Eric Bogatin)", channel: "Robert Feranec", channelUrl: "https://www.youtube.com/@RobertFeranec", seconds: 3080 }
+ySuUZEjARPY: { title: "[LIVE] How to Achieve Proper Grounding - Rick Hartley - Expert Live Training (US)", channel: "Altium", channelUrl: "https://www.youtube.com/@AltiumOfficial", seconds: 8391 }
+vALt6Sd9vlY: { title: "Ground in PCB Layout - Separate or Not Separate? (with Rick Hartley)", channel: "Robert Feranec", channelUrl: "https://www.youtube.com/@RobertFeranec", seconds: 3800 }
+BcJ6UdDx1vg: { title: "EEVblog #859 - Bypass / Decoupling Capacitor Tutorial", channel: "EEVblog", channelUrl: "https://www.youtube.com/@EEVblog", seconds: 2008 }
+SSpyE9CP97g: { title: "Does Decoupling Capacitor Placement Actually Matter?", channel: "Altium Academy", channelUrl: "https://www.youtube.com/@AltiumAcademy", seconds: 1133 }
+XumNc480qYo: { title: "What is The Best VIA Placement for Decoupling Capacitors?", channel: "Robert Feranec", channelUrl: "https://www.youtube.com/@RobertFeranec", seconds: 1831 }
+ARwBwHZESOY: { title: "What Decoupling Capacitor Value To Use And Where To Place Them | Eric Bogatin", channel: "Robert Feranec", channelUrl: "https://www.youtube.com/@RobertFeranec", seconds: 3986 }
+UhTxEaw-Mck: { title: "When Does a Trace Act Like a Transmission Line?", channel: "Altium Academy", channelUrl: "https://www.youtube.com/@AltiumAcademy", seconds: 693 }
+QAOEtfvCaMw: { title: "PCB Stack-Up and Build-Up - Phil's Lab #56", channel: "Phil’s Lab", channelUrl: "https://www.youtube.com/@PhilsLab", seconds: 1215 }
+xwrdvhm4vgw: { title: "(Sponsored) Differential Pairs - PCB Design Basics - Phil's Lab #83", channel: "Phil’s Lab", channelUrl: "https://www.youtube.com/@PhilsLab", seconds: 1312 }
+aNYmOIMt7CY: { title: "PCB Controlled Impedance - Phil's Lab #171", channel: "Phil’s Lab", channelUrl: "https://www.youtube.com/@PhilsLab", seconds: 3072 }
+"52fxuRGifLU": { title: "How to Decide on Your PCB Layer Ordering, Pouring and Stackup (with Rick Hartley)", channel: "Robert Feranec", channelUrl: "https://www.youtube.com/@RobertFeranec", seconds: 4598 }
+T922aFyN6bw: { title: "PCB Design for Manufacturing Tips (DFM) - Phil's Lab #40", channel: "Phil’s Lab", channelUrl: "https://www.youtube.com/@PhilsLab", seconds: 922 }
+v9FglN80EMM: { title: "Tutorial: KiCAD export to JLCPCB PCB manufacturing and SMT assembly", channel: "Neumi", channelUrl: "https://www.youtube.com/@Neumi", seconds: 948 }
+M1B4t4Ukrwk: { title: "Safe Circuit Board Power-Up: Troubleshoot like a Pro", channel: "Altium Academy", channelUrl: "https://www.youtube.com/@AltiumAcademy", seconds: 578 }
+ljOoGyCso8s: { title: "Inside a Huge PCB Factory", channel: "Strange Parts", channelUrl: "https://www.youtube.com/@StrangeParts", seconds: 1609 }
+dRKSs3wms4U: { title: "(Sponsored) STM32 Board Bring-Up (Firmware and Test) - Phil's Lab #54", channel: "Phil’s Lab", channelUrl: "https://www.youtube.com/@PhilsLab", seconds: 1428 }

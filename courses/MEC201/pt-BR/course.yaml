@@ -1,0 +1,5 @@
+# course.html in pt-BR. Correct it by hand where it is not good: bun run translate keeps what stands here.
+- from: "Mechanics"
+  to: "Mecânica"
+- from: "Your circuits will sit in, move and measure mechanical things. This module gives you the mechanics to size them, draw them, have them made, and speak with mechanical engineers as an equal."
+  to: "Seus circuitos vão ficar dentro de sistemas mecânicos, movimentar peças e medir grandezas mecânicas. Neste módulo, você aprende a mecânica necessária para dimensionar as peças, desenhá-las, mandar fabricá-las e conversar de igual para igual com engenheiros mecânicos."

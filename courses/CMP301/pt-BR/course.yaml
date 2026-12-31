@@ -1,0 +1,5 @@
+# course.html in pt-BR. Correct it by hand where it is not good: bun run translate keeps what stands here.
+- from: "Microcontrollers and firmware"
+  to: "Microcontroladores e firmware"
+- from: "Almost every circuit you design will contain a microcontroller. If you can write and debug its firmware, you can test your own boards and choose the right split between hardware and software."
+  to: "Quase todo circuito que você projetar terá um microcontrolador. Se souber escrever e depurar o firmware dele, você conseguirá testar as próprias placas e decidir o que vale a pena implementar em hardware e o que é melhor fazer em software."

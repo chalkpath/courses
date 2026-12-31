@@ -1,0 +1,5 @@
+# course.html in pt-BR. Correct it by hand where it is not good: bun run translate keeps what stands here.
+- from: "Motors and actuators"
+  to: "Motores e atuadores"
+- from: "Machines move because someone chose the right motor, gearbox and driver. A mechatronics engineer must size them from numbers, and protect the electronics from what motors do to a supply."
+  to: "As máquinas se movem porque alguém escolheu o motor, o redutor e o driver certos. O engenheiro mecatrônico precisa dimensionar esses componentes com base em cálculos e proteger os circuitos eletrônicos das perturbações que os motores causam na alimentação."

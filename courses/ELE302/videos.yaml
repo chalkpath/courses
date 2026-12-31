@@ -1,26 +1,26 @@
 # What YouTube says about the videos of these lessons. Written by `bun run check`, not by hand.
-iw4z07oJGq0: { title: "LDO basics: Dropout voltage", channel: "Texas Instruments", seconds: 349 }
-IXFh29x597E: { title: "LDO basics: Thermals", channel: "Texas Instruments", seconds: 370 }
-G9RU4uHwROw: { title: "Basics of Thermal calculation, measurement and simulation", channel: "FesZ Electronics", seconds: 1456 }
-KkiySA1auvc: { title: "How to Read a Voltage Regulator Datasheet (LDO Tutorial)", channel: "Predictable Designs with John Teel", seconds: 778 }
-"-9mHFbweOb8": { title: "LDO basics: Power Supply Rejection Ratio (PSRR)", channel: "Texas Instruments", seconds: 347 }
-vQtKPedhi84: { title: "How Buck Converters Really Work (and Why Vout = D·Vin)", channel: "Prof MAD", seconds: 686 }
-IpoI6ERn5zM: { title: "Power Electronics - Buck Converter Design Example - Part 1", channel: "Power Electronics with Dr. K", seconds: 1317 }
-"5-YWAdxcHdk": { title: "Input Capacitor Selection for Power Supplies (Part 1)", channel: "Biricha", seconds: 644 }
-UzxCCL6y2Hg: { title: "Synchronous Buck Converter", channel: "University of Colorado Boulder", seconds: 454 }
-FqT_Ofd54fo: { title: "(Sponsored) Switching Regulator Component Selection & Sizing - Phil's Lab #71", channel: "Phil’s Lab", seconds: 1020 }
-rphQXP4zoM0: { title: "How a Boost Converter Really Works (The Explanation You Never Got)", channel: "Prof MAD", seconds: 1076 }
-lZ53RTAO9Y8: { title: "Buck-Boost Converter Operation and Voltage Equation", channel: "Engineering with Prof. Kim", seconds: 445 }
-"4HQli7sg9V4": { title: "Flyback Converter Basics (for Beginners)", channel: "RGB Engineering - Hardware", seconds: 1255 }
-"0B3fT_6SZWc": { title: "Designing a flyback DC/DC converter - Fundamentals of flyback converters", channel: "Texas Instruments", seconds: 551 }
-I2PD_f5a9fA: { title: "Lecture 13: Isolated DC/DC Converters, Part 1", channel: "MIT OpenCourseWare", seconds: 3119 }
-ZgBgqtdH3lQ: { title: "Miller Plateau effect within MOSFETs explained – a simple and intuitive approach", channel: "Biricha", seconds: 462 }
-RViwOc4g-gw: { title: "Power Electronics - Switching Losses in a MOSFET", channel: "Power Electronics with Dr. K", seconds: 823 }
-em5BuCFSuBw: { title: "How does a Bootstrap gate driving circuit work? Bootstrap MOSFET gate driver technique", channel: "Foolish Engineer", seconds: 433 }
-KSOHwVoxpzg: { title: "Power Electronics - MOSFET Power Losses", channel: "Power Electronics", seconds: 540 }
-fsgKpAq2gd0: { title: "MOSFET Gate Drive Resistor Selection - Part 1: Turn On", channel: "Biricha", seconds: 462 }
-Cq2P-Y39IXE: { title: "How does a Battery Charger work? CCCV Battery Charging | CCCV regulator | Li-ion cell charger", channel: "Foolish Engineer", seconds: 587 }
-vBIE0agqBW0: { title: "Li-Ion Battery Circuit Safety Design - Circuit Tips and Tricks", channel: "MicroType Engineering", seconds: 1597 }
-rT-1gvkFj60: { title: "BMS (Battery Management System) || DIY or Buy || Properly protecting Li-Ion/Li-Po Battery Packs", channel: "GreatScott!", seconds: 809 }
-A6mKd5_-abk: { title: "EEVblog #176 - Lithium Ion/Polymer Battery Charging Tutorial", channel: "EEVblog", seconds: 2358 }
-f2yMs-JAyQM: { title: "TP4056 myth busting", channel: "bigclivedotcom", seconds: 547 }
+iw4z07oJGq0: { title: "LDO basics: Dropout voltage", channel: "Texas Instruments", channelUrl: "https://www.youtube.com/@TexasInstruments", seconds: 349 }
+IXFh29x597E: { title: "LDO basics: Thermals", channel: "Texas Instruments", channelUrl: "https://www.youtube.com/@TexasInstruments", seconds: 370 }
+G9RU4uHwROw: { title: "Basics of Thermal calculation, measurement and simulation", channel: "FesZ Electronics", channelUrl: "https://www.youtube.com/@FesZElectronics", seconds: 1456 }
+KkiySA1auvc: { title: "How to Read a Voltage Regulator Datasheet (LDO Tutorial)", channel: "Predictable Designs with John Teel", channelUrl: "https://www.youtube.com/@PredictableDesigns", seconds: 778 }
+"-9mHFbweOb8": { title: "LDO basics: Power Supply Rejection Ratio (PSRR)", channel: "Texas Instruments", channelUrl: "https://www.youtube.com/@TexasInstruments", seconds: 347 }
+vQtKPedhi84: { title: "How Buck Converters Really Work (and Why Vout = D·Vin)", channel: "Prof MAD", channelUrl: "https://www.youtube.com/@Profmad", seconds: 686 }
+IpoI6ERn5zM: { title: "Power Electronics - Buck Converter Design Example - Part 1", channel: "Power Electronics with Dr. K", channelUrl: "https://www.youtube.com/@powerelectronicswithdr.k1017", seconds: 1317 }
+"5-YWAdxcHdk": { title: "Input Capacitor Selection for Power Supplies (Part 1)", channel: "Biricha", channelUrl: "https://www.youtube.com/@Biricha_Ali_Shirsavar", seconds: 644 }
+UzxCCL6y2Hg: { title: "Synchronous Buck Converter", channel: "University of Colorado Boulder", channelUrl: "https://www.youtube.com/@cuboulder", seconds: 454 }
+FqT_Ofd54fo: { title: "(Sponsored) Switching Regulator Component Selection & Sizing - Phil's Lab #71", channel: "Phil’s Lab", channelUrl: "https://www.youtube.com/@PhilsLab", seconds: 1020 }
+rphQXP4zoM0: { title: "How a Boost Converter Really Works (The Explanation You Never Got)", channel: "Prof MAD", channelUrl: "https://www.youtube.com/@Profmad", seconds: 1076 }
+lZ53RTAO9Y8: { title: "Buck-Boost Converter Operation and Voltage Equation", channel: "Engineering with Prof. Kim", channelUrl: "https://www.youtube.com/@engineeringprofkim", seconds: 445 }
+"4HQli7sg9V4": { title: "Flyback Converter Basics (for Beginners)", channel: "RGB Engineering - Hardware", channelUrl: "https://www.youtube.com/@RGBEngineering", seconds: 1255 }
+"0B3fT_6SZWc": { title: "Designing a flyback DC/DC converter - Fundamentals of flyback converters", channel: "Texas Instruments", channelUrl: "https://www.youtube.com/@TexasInstruments", seconds: 551 }
+I2PD_f5a9fA: { title: "Lecture 13: Isolated DC/DC Converters, Part 1", channel: "MIT OpenCourseWare", channelUrl: "https://www.youtube.com/@mitocw", seconds: 3119 }
+ZgBgqtdH3lQ: { title: "Miller Plateau effect within MOSFETs explained – a simple and intuitive approach", channel: "Biricha", channelUrl: "https://www.youtube.com/@Biricha_Ali_Shirsavar", seconds: 462 }
+RViwOc4g-gw: { title: "Power Electronics - Switching Losses in a MOSFET", channel: "Power Electronics with Dr. K", channelUrl: "https://www.youtube.com/@powerelectronicswithdr.k1017", seconds: 823 }
+em5BuCFSuBw: { title: "How does a Bootstrap gate driving circuit work? Bootstrap MOSFET gate driver technique", channel: "Foolish Engineer", channelUrl: "https://www.youtube.com/@FoolishEngineer", seconds: 433 }
+KSOHwVoxpzg: { title: "Power Electronics - MOSFET Power Losses", channel: "Power Electronics", channelUrl: "https://www.youtube.com/@PowerElectronicsUBC", seconds: 540 }
+fsgKpAq2gd0: { title: "MOSFET Gate Drive Resistor Selection - Part 1: Turn On", channel: "Biricha", channelUrl: "https://www.youtube.com/@Biricha_Ali_Shirsavar", seconds: 462 }
+Cq2P-Y39IXE: { title: "How does a Battery Charger work? CCCV Battery Charging | CCCV regulator | Li-ion cell charger", channel: "Foolish Engineer", channelUrl: "https://www.youtube.com/@FoolishEngineer", seconds: 587 }
+vBIE0agqBW0: { title: "Li-Ion Battery Circuit Safety Design - Circuit Tips and Tricks", channel: "MicroType Engineering", channelUrl: "https://www.youtube.com/@MicroTypeEngineering", seconds: 1597 }
+rT-1gvkFj60: { title: "BMS (Battery Management System) || DIY or Buy || Properly protecting Li-Ion/Li-Po Battery Packs", channel: "GreatScott!", channelUrl: "https://www.youtube.com/@greatscottlab", seconds: 809 }
+A6mKd5_-abk: { title: "EEVblog #176 - Lithium Ion/Polymer Battery Charging Tutorial", channel: "EEVblog", channelUrl: "https://www.youtube.com/@EEVblog", seconds: 2358 }
+f2yMs-JAyQM: { title: "TP4056 myth busting", channel: "bigclivedotcom", channelUrl: "https://www.youtube.com/@bigclivedotcom", seconds: 547 }

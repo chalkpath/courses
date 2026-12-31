@@ -1,0 +1,5 @@
+# course.html in pt-BR. Correct it by hand where it is not good: bun run translate keeps what stands here.
+- from: "Robotics and industrial automation"
+  to: "Robótica e automação industrial"
+- from: "Your circuits will live inside machines, next to PLCs, drives, cameras and people. This module shows how those parts talk to each other, how a robot finds its position, and how a machine is made safe."
+  to: "Seus circuitos vão ficar dentro de máquinas, ao lado de CLPs, acionamentos, câmeras e pessoas. Neste módulo, você vai ver como esses componentes se comunicam, como um robô determina sua posição e como tornar uma máquina segura."

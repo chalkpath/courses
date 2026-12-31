@@ -1,0 +1,5 @@
+# course.html in pt-BR. Correct it by hand where it is not good: bun run translate keeps what stands here.
+- from: "Control systems"
+  to: "Sistemas de controle"
+- from: "A motor, a heater or a power supply only does what you want when something measures it and corrects it. Control theory tells you how strongly to correct without making it oscillate."
+  to: "Um motor, um aquecedor ou uma fonte de alimentação só faz o que você quer quando algo mede o que acontece e corrige. A teoria de controle mostra com que intensidade corrigir sem provocar oscilações."
