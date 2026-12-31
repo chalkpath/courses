@@ -3,7 +3,7 @@
   name: The Engineering Mindset
   level: Start here
   use: >-
-    Animated explanations of voltage, current and single components; go there in the DC module when a part
+    Animated explanations of voltage, current and single components; go there in the DC course when a part
     still feels abstract.
 
 - channelId: UCosnWgi3eorc1klEQ8pIgJQ
@@ -16,7 +16,7 @@
 - channelId: UCYO_jab_esuFRV4b17AJtAw
   name: 3Blue1Brown
   level: Start here
-  use: Pictures behind calculus, linear algebra and Fourier; watch the matching series before each maths module.
+  use: Pictures behind calculus, linear algebra and Fourier; watch the matching series before each maths course.
 
 - channelId: UC6mIxFTvXkWQVEHPsEdflzQ
   name: GreatScott!
@@ -28,13 +28,13 @@
 - channelId: UCw4EJfQf0KJXCyQ5qiNlcUg
   name: Mr SolderFix
   level: Start here
-  use: Close-up soldering lessons for SMD parts and flux; practise along with them during the bench module.
+  use: Close-up soldering lessons for SMD parts and flux; practise along with them during the bench course.
 
 - channelId: UC2DjFE7Xf11URZqWBigcVOQ
   name: EEVblog
   level: Core
   use: >-
-    Teardowns, test equipment and practical design habits from a working engineer; start in the bench module
+    Teardowns, test equipment and practical design habits from a working engineer; start in the bench course
     and keep following it.
 
 - channelId: UCFX1Z9N6aPWuCN_KR8UZ2vg
@@ -56,7 +56,7 @@
   level: Core
   use: >-
     Analog and radio circuits explained on paper, then proven on the oscilloscope; best from the AC and analog
-    modules onwards.
+    courses onwards.
 
 - channelId: UCsWRAAMs_Cn78_kRLSpkb6w
   name: FesZ Electronics
@@ -70,20 +70,20 @@
   level: Core
   use: >-
     Builds computers from logic chips on breadboards; follow the 8-bit computer series alongside the digital
-    module.
+    course.
 
 - channelId: UCclJCqMDAkyVGsm5oFOTXIQ
   name: DigiKey
   level: Core
   use: >-
     Course-style series by Shawn Hymel on RTOS, FPGA and other embedded topics; use the RTOS one in the
-    embedded module.
+    embedded course.
 
 - channelId: UCVryWqJ4cSlbTSETBHpBUWw
   name: Phil’s Lab
   level: Core
   use: >-
-    Complete STM32 boards from schematic to firmware and filters; watch in the PCB module before you design
+    Complete STM32 boards from schematic to firmware and filters; watch in the PCB course before you design
     your first microcontroller board.
 
 - channelId: UCXAS_Ekkq0iFJ9dSUIkcAkw
@@ -91,7 +91,7 @@
   level: Core
   use: >-
     Clear animations of stress, beams, materials and fluids; use it as the main visual support for the
-    mechanics module.
+    mechanics course.
 
 - channelId: UCooViVfi0DaWk_eqxIXXiOQ
   name: Product Design Online
@@ -110,7 +110,7 @@
   level: Core
   use: >-
     Classical control explained with drawings: Laplace, root locus, Bode and Nyquist; watch lesson by lesson
-    with the control module.
+    with the control course.
 
 - channelId: UCx9vSJTSZGFrErfPtut5GNQ
   name: Articulated Robotics
@@ -129,7 +129,7 @@
   level: Advanced
   use: >-
     Full university lectures on circuits and transistor electronics by a textbook author; take them after the
-    semiconductor module for real depth.
+    semiconductor course for real depth.
 
 - channelId: UC-EXTfLnOmCKVRJrv8xoGrQ
   name: Texas Instruments
