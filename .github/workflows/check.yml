@@ -1,0 +1,75 @@
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: 1
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Can the app be read?
+        env:
+          KEY: ${{ secrets.APP_DEPLOY_KEY }}
+          GIT_TERMINAL_PROMPT: 0
+        run: |
+          [ -n "$KEY" ] || git ls-remote https://github.com/chalkpath/app.git HEAD > /dev/null 2>&1 || {
+            echo '::error title=The secret APP_DEPLOY_KEY is missing::The checker is in the private repository chalkpath/app. docs/releasing.md there says how to make the key. A pull request from a fork or from Dependabot never gets it.'
+            exit 1
+          }
+      # The checker is part of the app, which looks for the courses in src/content.
+      # Without a key this uses the token of the run, which can read the app once it is public.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: chalkpath/app
+          ssh-key: ${{ secrets.APP_DEPLOY_KEY }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: src/content
+          # A pull request is checked out merged into main, so HEAD^1 is main.
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+
+      - name: Which courses changed?
+        id: changed
+        env:
+          EVENT: ${{ github.event_name }}
+        working-directory: src/content
+        run: |
+          courses=
+          for course in */index.ts; do
+            course=${course%/index.ts}
+            if [ "$EVENT" != pull_request ] || ! git diff --quiet HEAD^1 HEAD -- "$course"; then courses+=" $course"; fi
+          done
+          echo "courses:${courses:- none}"
+          echo "courses=$courses" >> "$GITHUB_OUTPUT"
+
+      - name: Types
+        run: bunx tsc --pretty false 2>&1 | bun scripts/annotate.ts
+      - name: Formulas, circuits and code of the changed courses
+        if: ${{ !cancelled() && steps.changed.outputs.courses }}
+        env:
+          COURSES: ${{ steps.changed.outputs.courses }}
+        run: |
+          # shellcheck disable=SC2086
+          bun run check --offline $COURSES 2>&1 | bun scripts/annotate.ts
+      - name: The app accepts the whole graduation
+        if: ${{ !cancelled() && steps.changed.outcome == 'success' }}
+        run: bun run pack 2>&1 | bun scripts/annotate.ts
