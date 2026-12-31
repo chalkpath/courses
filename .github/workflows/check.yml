@@ -1,9 +1,8 @@
 name: Check
 
 on:
+  # Not after a merge: the pull request was checked, and a release checks again before it builds.
   pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
