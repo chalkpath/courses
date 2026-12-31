@@ -238,7 +238,7 @@
       </solution>
     </sketch>
 
-    <circuit-task id="cool-enough" skill="safe-rating">
+    <circuit-task id="cool-enough" skill="safe-rating, find-power">
       A machine input works on 24 V and must take <b>at least 4 mA</b> to ignore interference.
       The resistor R1 is a ¼ W type, so its heat must stay at <b>125 mW or less</b>.
       Find a standard value that satisfies both.
@@ -325,7 +325,7 @@
       </solution>
     </build>
 
-    <find-fault id="three-in-a-loop" skill="voltage-across">
+    <find-fault id="three-in-a-loop" skill="voltage-across, find-current">
       Three resistors in one loop, so the same current flows through all of them.
       One is bad: <b>open</b> (broken, no current), <b>shorted</b> (like a piece of wire) or of the <b>wrong value</b>.
       The battery is good. First calculate the voltage that each good resistor should have, then measure.
@@ -414,7 +414,7 @@
       <hint>Calculate the heat first.</hint>
     </choose>
 
-    <circuit-task id="heater-design" skill="choose-resistance">
+    <circuit-task id="heater-design" skill="choose-resistance, find-power">
       Design a small heater that keeps a camera housing dry: <b>5 W ± 10%</b>.
       The thin cable to it may carry at most <b>0.4 A</b>.
       You may choose the supply voltage (whole volts) and a standard resistor RH.
@@ -435,4 +435,638 @@
       </hint>
     </circuit-task>
   </practice>
+
+  <mission title="The night light" lab="electronics/night-light@1" battery="block" V="9" W="0.25">
+    <intro>Lia's night light has burned out twice. Find out why, repair it, build a better one.</intro>
+
+    <watch id="flash" title="It only needs a battery" button="Switch it on" R="39" slowMeter="on" printed="off">
+      <story>
+        Lia is five and does not sleep without her moon. It ran for years on three AA cells.
+        Then uncle Rui gave it a 9 V block. The LED died, he put in a new one, it died too. This is LED number three.
+      </story>
+      <ask>See for yourself.</ask>
+      <done>A flash, and it is dead. The meter was too slow to show a number. Rui says: "Bad LEDs."</done>
+    </watch>
+
+    <number id="why" title="What killed it?" skill="find-current" main label="Current in the loop" unit="mA" answer="6 / R" keep>
+      <case R="39" />
+      <case R="56" />
+      <case R="47" />
+      <case R="68" />
+      <case R="82" />
+      <story>
+        An LED is not a resistor: this one takes 3 V, whatever the current. It wants 40 mA and dies above 60 mA.
+      </story>
+      <ask>
+        Battery <b>9 V</b>, LED <b>3 V</b>, resistor <b>{R | Ω}</b>. How much current was that?
+        Then we burn one more LED, with a faster meter.
+      </ask>
+      <meter>The meter caught {I | A}.</meter>
+      <feedback if="near(typed, 9 / R, 0.27 / R)">
+        You let all 9 V push through the resistor. The LED keeps 3 V of them for itself.
+      </feedback>
+      <feedback if="near(typed, 3 / R, 0.09 / R)">
+        You took the 3 V of the LED. The resistor gets what is left of the 9 V.
+      </feedback>
+      <feedback if="near(typed * 1000, answer) or near(typed / 1000, answer) or near(typed * 1M, answer)">
+        Your digits are right, the zeros are not. Volts divided by ohms gives amperes; 1 A is 1000 mA.
+      </feedback>
+      <feedback if="near(typed, R / 6) or near(typed, R / 6000) or near(typed, R / 9000)">
+        That is upside down. More ohms must give less current, so the ohms go below the line.
+      </feedback>
+      <feedback>
+        The volts across the resistor, divided by its ohms, give the current. Which volts are across the resistor?
+      </feedback>
+      <hint>
+        First the volts: the battery gives 9 and the LED takes 3. Only what is left pushes current through the resistor.
+      </hint>
+      <solution>
+        Left for the resistor: 9 V − 3 V = 6 V. Current: 6 V ÷ {R} Ω = {6 / R | 3 digits} A = {6 / R | A}.
+        An LED that dies above 60 mA has no chance.
+      </solution>
+      <done>
+        That is {answer / 60m | 1} times what the LED survives.
+        It was not a bad LED: with three AA cells the resistor had 1.5 V, now it has 6 V.
+      </done>
+    </number>
+
+    <set
+      id="new-resistor" title="Give it the right resistor" skill="choose-resistance, colour-bands" main after="why" keep
+      controls="R" drawer="15, 39, 68, 120, 150, 220, 390, 560, 1500, 15000" rings W="0.125"
+      check="I >= 35m and I <= 45m" solution="R: 150"
+    >
+      <story>The LED wants 40 mA. The battery stays: Lia has already painted it.</story>
+      <ask>Work out the ohms, then find that part in Rui's drawer by its rings.</ask>
+      <feedback if="R == 39" blame="choose-resistance">That is the old one again. {I | A}, and one LED less.</feedback>
+      <feedback if="R == 15" blame="colour-bands">
+        Brown and green are the right digits, 1 and 5. Black means no zeros: only {R | Ω}. {I | A}, and one LED less.
+      </feedback>
+      <feedback if="R == 1500 or R == 15000" blame="colour-bands">
+        Brown and green are the right digits, 1 and 5.
+        But the third ring counts zeros: this is {R | Ω}. Only {I | A}, you can hardly see it.
+      </feedback>
+      <feedback if="R == 220" blame="choose-resistance">
+        A soft light: {I | A}. 220 Ω is right for all 9 V, but the resistor only gets 6 of them.
+      </feedback>
+      <feedback if="not ledAlive" blame="choose-resistance">
+        {R | Ω} lets {I | A} through. Too much: one LED less. It needs more ohms.
+      </feedback>
+      <feedback if="I > 45m" blame="choose-resistance">
+        {R | Ω} gives {I | A}. The LED lives, but not for years. It needs a few ohms more.
+      </feedback>
+      <feedback blame="choose-resistance">
+        {R | Ω} lets only {I | A} through. Too dark for Lia. It needs fewer ohms.
+      </feedback>
+      <hint>6 V are across the resistor and 40 mA is 0.04 A. How many volts does it need for each ampere?</hint>
+      <solution>6 V ÷ 0.04 A = 150 Ω. Digits 1 and 5, then one zero: brown, green, brown.</solution>
+      <done>{I | A}. The moon is back, and Lia claps.</done>
+    </set>
+
+    <watch
+      id="evening" title="Eight in the evening" after="new-resistor" button="Leave it on" R="150" W="0.125" run="night"
+    >
+      <story>
+        The lamp works and Lia is in bed. It stays on for ten hours.
+        The little ⅛ W resistor is now closed in plastic, with nobody looking.
+      </story>
+      <ask>How warm does it get? Move the mark to your guess, then watch the night.</ask>
+      <guess reading="temperature" label="Your guess" unit="°C" min="20" max="300" start="40" step="5" close="40">
+        <mark at="37">skin</mark>
+        <mark at="100">boiling water</mark>
+        <mark at="180">hot frying oil</mark>
+        <mark at="250">oven</mark>
+        <near>You said {typed} °C, and it became {round(temperature)} °C. Good feeling for it.</near>
+        <far>You said {typed} °C. It became {round(temperature)} °C.</far>
+      </guess>
+      <done>
+        The paint turned brown, and at {brokeAt} the resistor broke. The loop is open: no current, no light.
+        The right current is not enough.
+      </done>
+    </watch>
+
+    <number
+      id="heat" title="Where did the heat come from?" skill="find-power" main after="new-resistor" keep
+      label="Heat in the resistor" unit="W" answer="VR * I" V="{VR + 3}" R="{VR / I}" W="0.5"
+    >
+      <case VR="6" I="0.04" />
+      <case VR="6" I="0.05" />
+      <case VR="9" I="0.02" />
+      <case VR="6" I="0.03" />
+      <case VR="3" I="0.05" />
+      <story>
+        Everything a resistor takes from the battery becomes heat. Its size says how much it can get rid of: the broken
+        one was made for ⅛ W, that is 0.125 W.
+      </story>
+      <ask>
+        The resistor had <b>{VR | V}</b> across it and <b>{I | A}</b> through it. How much heat is that, in watts?
+      </ask>
+      <meter>The bench measures {P | W}.</meter>
+      <feedback if="near(typed, answer * 1000) or near(typed, answer / 1000)">
+        The digits are right. But {typed | W} would {typed > 1 ? 'heat a room' : 'not warm a fly'}.
+        1000 mA is 1 A: change the current to amperes first.
+      </feedback>
+      <feedback if="near(typed, VR / I) or near(typed, VR / I / 1000)">
+        Volts divided by amperes gives ohms.
+        For heat you need both together: more volts and more current both make more of it.
+      </feedback>
+      <feedback if="near(typed, (VR + 3) * I)">
+        That is what the battery gives. The LED takes its part of it; the resistor only has {VR | V}.
+      </feedback>
+      <feedback>More volts give more heat, more current gives more heat. So which sign stands between them?</feedback>
+      <hint>Watts are volts times amperes. The current is given in milliamperes.</hint>
+      <solution>{I | A} = {I} A. Heat: {VR} V × {I} A = {answer | W}.</solution>
+      <done>And the part was made for 0.125 W.{answer > 0.125 ? ' No wonder.' : ''}</done>
+    </number>
+
+    <set
+      id="part" title="A part that survives the night" skill="safe-rating, colour-bands" main after="heat"
+      controls="R, W" drawer="15, 39, 68, 120, 150, 220, 390, 560, 1500, 15000" rings run="night"
+      check="I >= 35m and I <= 45m and shareOfRating <= 50" solution="R: 150, W: 0.5"
+    >
+      <story>
+        Rui finds his good drawer: every value in four sizes. At its full rating a resistor gets about 110 °C, too hot
+        for a toy. So engineers use at most <b>half of the rating</b>.
+      </story>
+      <ask>
+        Same light as before, 40 mA from the 9 V block.
+        Choose the size and the value, and leave it on for the night.
+      </ask>
+      <feedback if="I < 35m or I > 45m" blame="colour-bands">
+        {R | Ω} gives {I | A}. The light was right with 40 mA, and the size changes nothing about that.
+        Same ohms as before, other size.
+      </feedback>
+      <feedback if="not resistorAlive" blame="safe-rating">
+        The light was right, until {brokeAt}. {P | W} in a {W} W part: {round(temperature)} °C, and it broke.
+      </feedback>
+      <feedback blame="safe-rating">
+        It is morning and it still works.
+        But {P | W} is {round(shareOfRating)} % of its rating: {round(temperature)} °C beside a child's bed.
+        You want at most 50 %.
+      </feedback>
+      <hint>You know the heat: 0.24 W. Which sizes have a half that is larger than that?</hint>
+      <solution>
+        0.24 W must be at most half of the rating, so the rating must be at least 0.48 W. Take 150 Ω in the ½ W size.
+      </solution>
+      <done>
+        Six in the morning, {round(temperature)} °C, and Lia slept. {P | W} is {round(shareOfRating)} % of the rating.
+        {W == 1 ? 'The ½ W size would have been enough, but bigger is never too hot.' : ''}
+      </done>
+    </set>
+
+    <what-if id="tired" title="The battery gets tired" skill="find-current, find-power" main after="part" R="150" W="0.5">
+      <story>A battery does not stop from one moment to the next. It gives less and less.</story>
+      <change from="V: 9" to="V: 6">
+        The battery falls from <b>9 V</b> to <b>6 V</b>. What happens to each of these?
+        <done>The battery lost a third, but the light lost half and the heat three quarters.</done>
+      </change>
+      <change from="V: 6" to="V: 9">
+        Now the other way: from <b>6 V</b> back to <b>9 V</b>. What happens to each of these?
+        <done>
+          Half as much battery again, but twice the current and four times the heat.
+          This is how small changes burn parts.
+        </done>
+      </change>
+      <arrow reading="VL">The LED keeps its 3 V.</arrow>
+      <arrow reading="VR">The battery minus 3 V: 6 V with a full battery, 3 V with a tired one.</arrow>
+      <arrow reading="I">Same ohms, so the current follows the volts across the resistor.</arrow>
+      <arrow reading="P">Volts and current both change by two, and heat is one times the other.</arrow>
+      <hint>
+        Start with the LED: it always takes about 3 V. What does that leave for the resistor, before and after?
+      </hint>
+      <solution>
+        LED: the same 3 V. The resistor gets 6 V or 3 V, a factor of two. The current follows it, a factor of two.
+        Heat is volts times current: two times two is four.
+      </solution>
+    </what-if>
+
+    <set
+      id="dark-again" title="Dark again" skill="voltage-across" main after="part" R="150" W="0.5"
+      controls="changed" free="red, black" check="I >= 35m" solution="changed: {fault}"
+    >
+      <case fault="led" />
+      <case fault="switch" />
+      <case fault="battery" />
+      <case fault="resistor" />
+      <story>
+        Two weeks later Lia stands in the door: the moon is dark. Rui already has a new LED in his hand.
+        "No," you say, "first we measure."
+      </story>
+      <ask>
+        Put the tips of the voltmeter on two points and find the part that is broken. Then put in a new one.
+        Every part costs a walk to the shop, so be sure before you choose.
+      </ask>
+      <feedback if="changed == 'battery'">
+        A new battery, and still dark. The old one was good: from A to D the meter shows 9 V.
+        Follow these volts from A to D: across which part do they disappear?
+      </feedback>
+      <feedback if="fault == 'battery'">
+        A new part, and still dark. Did you look at the battery itself? Measure from A to D: that should be 9 V.
+      </feedback>
+      <feedback>
+        A new part, and still dark. No current flows, so a good part has almost no volts across it.
+        Nearly all volts of the battery stand across the break. Where are they?
+      </feedback>
+      <hint>
+        Without current a good resistor has 0 V across it, and so has a closed switch. Volts across it: that is where the
+        loop is open. Go around: A to B, B to C, C to D.
+      </hint>
+      <solution>
+        First the battery, A to D: it should have 9 V. Then part by part. The one that is broken is
+        {fault == 'battery' ? 'the battery: it has only 3 V left' : fault == 'led' ? 'the LED: all 9 V are between C and D' : fault == 'switch' ? 'the switch: it is closed, and still the volts are between A and B' : 'the resistor: the volts are between B and C, and nothing flows'}.
+      </solution>
+      <done>
+        {I | A}, and the moon is back.
+        {fault == 'battery' ? 'It was only empty. That is the first thing to measure.' : 'A part that is open keeps the volts of the battery for itself. Good parts beside it show almost nothing.'}
+        Rui puts his LED back into the box.
+      </done>
+    </set>
+
+    <number
+      id="half-empty" title="How full is the battery?" skill="voltage-across" after="part"
+      label="Across the resistor" unit="V" answer="I * R" V="{I * R + 3}" hiddenVolts="off"
+    >
+      <case I="0.026" R="150" />
+      <case I="0.018" R="220" />
+      <case I="0.032" R="150" />
+      <case I="0.0085" R="390" />
+      <story>
+        After two evenings the moon is less bright. You do not want to open the lamp again.
+        But you know the resistor, and the meter shows the current.
+      </story>
+      <ask>
+        <b>{I | A}</b> flow through the <b>{R | Ω}</b> resistor. How many volts are across it?
+      </ask>
+      <meter>A voltmeter across it says {VR | V}.</meter>
+      <feedback if="near(typed, answer * 1000) or near(typed, answer / 1000)">
+        The digits are right. The current is in milliamperes, and ohms times amperes gives volts: move the point three
+        places.
+      </feedback>
+      <feedback if="near(typed, R / I) or near(typed, I / R) or near(typed, I / R * 1000) or near(typed, R / I / 1000)">
+        You divided. Each ampere needs {R} V, so for this current you multiply.
+      </feedback>
+      <feedback if="near(typed, answer + 3)">
+        That is the whole battery. Across the resistor alone there are 3 V less.
+      </feedback>
+      <feedback>Ohms say how many volts each ampere needs. {R | Ω}: {R} V for one ampere.</feedback>
+      <hint>Resistance is volts per ampere. How many volts for {I} ampere?</hint>
+      <solution>{I} A × {R} Ω = {answer | V}.</solution>
+      <done>
+        Plus 3 V for the LED: the battery is down to {answer + 3 | V}.
+        A resistor that you know is a current meter, and here even a battery tester.
+      </done>
+    </number>
+
+    <number
+      id="twenty-lamps" title="Twenty lamps for the school" skill="find-current" after="tired"
+      label="Current in the worst lamp" unit="mA" answer="(Vb - 3) / (R * (1 - tol / 100))" V="{Vb}" offBy="{-tol}" W="0.5"
+    >
+      <case R="150" tol="5" Vb="9.6" />
+      <case R="120" tol="10" Vb="9" />
+      <case R="180" tol="10" Vb="9.6" />
+      <case R="150" tol="10" Vb="9.5" />
+      <story>
+        The teacher has seen the moon and wants twenty. Rui buys a bag of resistors.
+        The last ring tells how far they may be off: up to {tol} % more or less. And a brand new battery gives {Vb} V.
+      </story>
+      <ask>
+        Marked <b>{R | Ω}</b>, up to <b>{tol} %</b> off, battery <b>{Vb} V</b>, LED 3 V.
+        How much current flows in the lamp with the worst luck?
+      </ask>
+      <meter>We put exactly this one on the bench: {I | A}.</meter>
+      <feedback if="near(typed, (Vb - 3) / R, 0.001 * (Vb - 3) / R)">
+        That is the lamp with the average resistor. In a bag of twenty some are off, and one of those is the worst.
+      </feedback>
+      <feedback if="near(typed, (Vb - 3) / (R * (1 + tol / 100)), 0.01 * (Vb - 3) / R)">
+        You took a resistor with too many ohms. Does that make the current larger or smaller? Which one is dangerous for
+        the LED?
+      </feedback>
+      <feedback if="near(typed, Vb / (R * (1 - tol / 100)))">
+        Right resistor. But the LED keeps 3 V of the battery for itself.
+      </feedback>
+      <feedback if="near(typed * 1000, answer) or near(typed / 1000, answer)">
+        Your digits are right, the zeros are not. The field counts in milliamperes.
+      </feedback>
+      <feedback>
+        The largest current flows with the fewest ohms. How few can a resistor of {R | Ω} have when it is {tol} % off?
+      </feedback>
+      <hint>{tol} % of {R} Ω is {R * tol / 100 | 3 digits} Ω. Do you add it or take it away?</hint>
+      <solution>
+        The fewest ohms: {R} − {R * tol / 100 | 3 digits} = {R * (1 - tol / 100) | 4 digits} Ω. For it {Vb - 3 | 2 digits} V are left:
+        {Vb - 3 | 2 digits} V ÷ {R * (1 - tol / 100) | 4 digits} Ω = {answer | A}.
+      </solution>
+      <done>
+        {answer <= 50m ? 'Still far enough below 60 mA: all twenty will live.' : answer < 60m ? 'Below 60 mA, but close. For twenty children I would take the next larger value.' : 'Over 60 mA: this LED dies. Take a larger value.'}
+        Engineers calculate the worst case first, not the average.
+      </done>
+    </number>
+
+    <spot
+      id="note" title="Rui does the numbers" skill="choose-resistance, find-power" after="new-resistor" by="Rui"
+      name="I" wrong="0.2" right="0.02" unit="A" repair="Yes. What should it say? 20 mA is" battery="plug" V="12" R="{9 / I}" W="1"
+    >
+      <story>
+        Rui is proud of you and now plans a lamp for his kitchen, on a 12 V plug.
+        It is a smaller LED: 3 V, 20 mA. He shows you his note.
+      </story>
+      <ask>One line is wrong, the lines below only follow from it. Tap it.</ask>
+      <line>
+        For the resistor: 12 V − 3 V = 9 V
+        <why>That one is fine. The LED keeps 3 V, and 9 V are left.</why>
+      </line>
+      <line>Current: 20 mA = {I} A</line>
+      <line>
+        Resistor: 9 V ÷ {I} A = {9 / I | Ω}
+        <why>He divided correctly. But look where his amperes come from.</why>
+      </line>
+      <line>
+        Heat: 9 V × {I} A = {9 * I | W}
+        <why>He multiplied correctly. But look where his amperes come from.</why>
+      </line>
+      <meter>With {typed} A the resistor becomes {9 / typed | Ω}. The LED gets {I | A}.</meter>
+      <feedback if="typed > 0.06">One LED less. It should be 20 mA.</feedback>
+      <feedback>It should be 20 mA.</feedback>
+      <hint>Check each line on its own: does it follow from the line above, and are the zeros right?</hint>
+      <solution>
+        Milli means a thousandth: 20 mA = 20 ÷ 1000 A = 0.02 A. Then 9 V ÷ 0.02 A = 450 Ω and 9 V × 0.02 A = 0.18 W.
+      </solution>
+      <done>One zero, and Rui would have bought a part for ten times the current.</done>
+    </spot>
+
+    <rule
+      id="rule" title="A rule for every battery" skill="choose-resistance" after="new-resistor"
+      result="R" unit="Ω" right="(VB - Vled) / Iled" V="{VB}" R="{max(0.001, typed)}" W="1"
+    >
+      <story>
+        Rui wants to build more of these, each with another battery, and he does not want to ask you every time.
+      </story>
+      <ask>
+        Build him a formula for the resistor. The bench then tries it with three batteries.
+        The LED should always get 40 mA.
+      </ask>
+      <tile name="VB">V battery</tile>
+      <tile name="Vled">V LED</tile>
+      <tile name="Iled">I</tile>
+      <trial battery="aa3" VB="4.5" Vled="3" Iled="0.04">4.5 V</trial>
+      <trial battery="aa4" VB="6" Vled="3" Iled="0.04">6 V</trial>
+      <trial battery="block" VB="9" Vled="3" Iled="0.04">9 V</trial>
+      <shows head="The LED gets" ok="I > 36m and I < 44m">{I | A}</shows>
+      <feedback if="near(typed, 4.5 / 0.04)">
+        Too dark every time, and worst with the small battery.
+        Your resistor thinks that it gets all the volts. The LED takes some first.
+      </feedback>
+      <feedback if="typed < 1">
+        Almost no ohms at all: flash, flash, flash.
+        Turn it over. More volts need more ohms, more current needs fewer.
+      </feedback>
+      <feedback>
+        Think of what you did for the 9 V block: first the volts that are left, then divided by the current.
+      </feedback>
+      <hint>You did it with numbers before: (9 − 3) ÷ 0.04. Now put the names in their places.</hint>
+      <solution>The volts that are left stand on top: V battery − V LED. The current stands below.</solution>
+      <done>One rule, three batteries, 40 mA every time. Rui writes it on the wall.</done>
+    </rule>
+
+    <number
+      id="softer" title="Too bright, says Lia" skill="find-current" after="new-resistor"
+      label="Current in the loop" unit="mA" answer="6 / R"
+    >
+      <case R="560" />
+      <case R="390" />
+      <case R="1500" />
+      <case R="270" />
+      <story>Lia wants a softer moon. Rui holds up another resistor.</story>
+      <ask>Still 9 V and the 3 V LED, but now <b>{R | Ω}</b>. How much current will flow?</ask>
+      <meter>The meter says {I | A}.</meter>
+      <feedback if="near(typed, 9 / R, 0.27 / R)">You used the whole battery. The LED keeps 3 V of it.</feedback>
+      <feedback if="near(typed * 1000, answer) or near(typed / 1000, answer) or near(typed * 1M, answer)">
+        The digits are right, the zeros are not. Volts divided by ohms gives amperes, and the field counts in mA.
+      </feedback>
+      <feedback>First the volts that are left for the resistor, then divide them by its ohms.</feedback>
+      <hint>A handy trick: volts divided by kiloohms gives milliamperes at once.</hint>
+      <solution>
+        6 V ÷ {R} Ω = {6 / R | A}. Or quicker: 6 ÷ {R / 1000} kΩ = {6000 / R | 1} mA.
+      </solution>
+      <done>{answer | A}: {round(answer / 40m * 100)} % of the current. Lia nods.</done>
+    </number>
+
+    <rule
+      id="heat-rule" title="Heat before you buy" skill="find-power" after="part"
+      result="P" unit="W" right="U * U / Rpart" V="{U + 3}" R="{Rpart}" W="1"
+    >
+      <story>
+        In the shop you know the volts across a resistor and its ohms, but nobody has measured the current yet.
+      </story>
+      <ask>
+        Build a formula for the heat that needs only V (across the resistor) and R. The bench checks it with three
+        resistors.
+      </ask>
+      <tile name="U">V</tile>
+      <tile name="U">V</tile>
+      <tile name="Rpart">R</tile>
+      <tile name="Rpart">R</tile>
+      <trial battery="block" U="6" Rpart="150">6 V, 150 Ω</trial>
+      <trial battery="aa4" U="3" Rpart="150">3 V, 150 Ω</trial>
+      <trial battery="plug" U="9" Rpart="220">9 V, 220 Ω</trial>
+      <shows head="Your watts, and those of the bench" ok="near(typed, P, 0.06 * P)">{typed | W}, {P | W}</shows>
+      <feedback if="near(typed, 6 / 150)">
+        V over R is the current. Heat is that current times the volts, once more.
+      </feedback>
+      <feedback if="near(typed, 6 * 150) or near(typed, 36 * 150)">
+        More ohms let less current through, so they make less heat here. R belongs below the line.
+      </feedback>
+      <feedback>Heat is volts times current. Now write the current with V and R.</feedback>
+      <hint>P is V × I. And what is I, when you know V and R?</hint>
+      <solution>P = V × I, and I = V ÷ R. Together: V × V above the line, R below it.</solution>
+      <done>V × V ÷ R. The V stands there twice: that is why twice the volts give four times the heat.</done>
+    </rule>
+
+    <set
+      id="plug" title="No more batteries" skill="safe-rating, colour-bands" after="part" battery="plug" V="12"
+      controls="R, W" drawer="15, 39, 68, 120, 150, 220, 390, 560, 1500, 15000" rings run="night"
+      check="I >= 35m and I <= 45m and shareOfRating <= 50" solution="R: 220, W: 1"
+    >
+      <story>
+        Batteries are expensive. Rui has an old 12 V plug from a router and the same kind of LED: 3 V, 40 mA.
+      </story>
+      <ask>Choose value and size for <b>12 V</b>: 35 to 45 mA all night, and at most half of the rating.</ask>
+      <feedback if="not ledAlive">{I | A} with {R | Ω}. Another LED gone: 3 V more push harder than before.</feedback>
+      <feedback if="R == 390">{I | A}, too dark. The resistor does not get all 12 V.</feedback>
+      <feedback if="I < 35m or I > 45m">
+        {R | Ω} gives {I | A}. How many volts are left for the resistor now?
+      </feedback>
+      <feedback if="not resistorAlive" blame="safe-rating">
+        Right current, until {brokeAt}. {P | W} in a {W} W part made {round(temperature)} °C.
+      </feedback>
+      <feedback blame="safe-rating">
+        It survived, at {round(temperature)} °C. {P | W} is {round(shareOfRating)} % of the rating, more than half.
+      </feedback>
+      <hint>12 V minus the LED. Then ohms, then heat, then twice the heat.</hint>
+      <solution>
+        12 V − 3 V = 9 V. 9 V ÷ 0.04 A = 225 Ω, so take 220 Ω. Heat: 9 V × 0.04 A = 0.36 W.
+        Twice that is 0.72 W, so take the 1 W size.
+      </solution>
+      <done>
+        {I | A} and {round(temperature)} °C after ten hours. 3 V more, and the resistor has to be twice the size.
+      </done>
+    </set>
+
+    <set
+      id="better" title="A better moon" skill="choose-resistance, safe-rating" main after="part"
+      controls="battery, R, W" drawer="15, 39, 68, 120, 150, 220, 390, 560, 1500, 15000" rings run="night"
+      V="{battery == 'aa3' ? 4.5 : battery == 'aa4' ? 6 : battery == 'block' ? 9 : 12}"
+      check="ledAlive and I >= 20m and nights >= 7 and shareOfRating <= 50" solution="battery: aa4, R: 150, W: 0.25"
+    >
+      <story>
+        The repaired lamp works, but it eats a 9 V block every night. Build Lia a better one.
+        AA cells hold five times as much. A plug is not allowed in this room.
+      </story>
+      <ask>
+        Choose the battery and the resistor. There is no perfect lamp here: decide what matters most.
+      </ask>
+      <must>At least 20 mA of light, seven nights on one set, resistor at most at half of its rating</must>
+      <wish id="rui" check="ledAlive and resistorAlive" battery="block" V="9">
+        Safe from Rui: when he puts in a 9 V block, nothing burns
+        <say>Next evening Rui puts in a 9 V block</say>
+        <bad>{ledAlive ? 'the resistor breaks' : 'flash: the LED is gone'}</bad>
+      </wish>
+      <wish id="ten" check="nights >= 10">Ten nights instead of seven <bad>{nights | 1} nights</bad></wish>
+      <wish id="small" check="V < 5 and W <= 0.25">Small: three cells, and a resistor of ¼ W or less</wish>
+      <feedback if="battery == 'plug'">
+        No plug beside the bed. Which battery holds enough for seven nights?
+      </feedback>
+      <feedback if="not ledAlive" blame="choose-resistance">
+        {I | A}. You know this flash. More ohms, or fewer volts.
+      </feedback>
+      <feedback if="I < 20m" blame="choose-resistance">
+        {I | A}: too dark to find the door. The resistor has {VR | V} across it: how many ohms give 20 mA?
+      </feedback>
+      <feedback if="nights < 7" blame="choose-resistance">
+        Bright, but empty after {nights | 1} nights. {I | A} is too much for this battery.
+      </feedback>
+      <feedback blame="safe-rating">{P | W} is {round(shareOfRating)} % of the rating. At most half.</feedback>
+      <price if="rui and ten">
+        Safe from Rui and ten nights.
+        The price: a fourth cell, and half of the energy only warms the resistor.
+        More volts for the resistor make the current steadier, and that is what saves the LED.
+      </price>
+      <price if="small and ten">
+        Small and lasting: only a third of the energy becomes heat.
+        The price: with so few ohms, a 9 V block kills it again. Write "3 × AA only" on the lid, in large letters.
+      </price>
+      <price if="rui">It survives Rui. The price: a fourth cell, and more current than ten nights allow.</price>
+      <price>It lasts. The price is the size, and Rui is still dangerous.</price>
+      <hint>
+        Volts left for the resistor: battery minus 3. Seven nights are 70 hours, and AA cells hold 2500 mAh: at most
+        35 mA. So aim between 20 and 35 mA.
+      </hint>
+      <solution>
+        With four AA cells 3 V are left. 3 V ÷ 0.02 A = 150 Ω.
+        The heat is only 0.06 W, but with a 9 V block it is 0.24 W: a ¼ W part survives that.
+      </solution>
+      <done>Lia has her moon.</done>
+    </set>
+
+    <number
+      id="small-share" small title="Share the volts" skill="find-current, voltage-across" label="Across the resistor" unit="V" answer="Vall - Vled"
+    >
+      <case Vall="9" Vled="3" />
+      <case Vall="12" Vled="3" />
+      <case Vall="5" Vled="2" />
+      <story>One loop, one battery. The LED and the resistor share its volts, and nothing is left over.</story>
+      <ask>
+        The battery gives <b>{Vall} V</b> and the LED takes <b>{Vled} V</b>. How many volts does the resistor get?
+      </ask>
+      <figure kind="share" whole="Vall" known="Vled" units="V" names="Battery, LED, Resistor" />
+      <feedback>Both parts together must fill the bar exactly.</feedback>
+      <solution>{Vall} − {Vled} = {answer} V.</solution>
+      <done>These volts, and only these, go into the calculation with the ohms.</done>
+    </number>
+    <number id="small-table" small title="Follow the pattern" skill="choose-resistance" label="Resistor" unit="Ω" answer="4 * S">
+      <case U="6" S="50" />
+      <case U="9" S="100" />
+      <case U="3" S="25" />
+      <story>The same {U} V across different resistors. Look at two lines at a time.</story>
+      <ask>Which resistor gives <b>{U / (4 * S) | A}</b>?</ask>
+      <figure kind="table" names="Resistor, Current" units="Ω">
+        <line>{S} Ω | {U / S | A}</line>
+        <line>{2 * S} Ω | {U / (2 * S) | A}</line>
+        <line>{3 * S} Ω | {U / (3 * S) | A}</line>
+        <line>? | {U / (4 * S) | A}</line>
+      </figure>
+      <feedback>Twice the ohms, half of the current. Compare your line with the second one.</feedback>
+      <solution>{U} V ÷ {U / (4 * S)} A = {answer} Ω. Volts divided by current gives the ohms.</solution>
+      <done>Volts ÷ current = ohms: {U} ÷ {U / (4 * S)} = {answer}. It works for every line.</done>
+    </number>
+    <number id="small-area" small title="Heat as an area" skill="find-power" label="Heat" unit="W" answer="U * J">
+      <case U="6" J="0.1" />
+      <case U="5" J="0.2" />
+      <case U="8" J="0.05" />
+      <story>Draw the volts to the right and the current upwards. The area is the heat.</story>
+      <ask>This one is <b>{U} V</b> wide and <b>{J} A</b> high. How large is it?</ask>
+      <figure kind="area" wide="U" high="J" units="V, A, W" />
+      <feedback>The area of a rectangle: one side times the other.</feedback>
+      <solution>{U} × {J} = {answer} W.</solution>
+      <done>Twice as wide or twice as high: twice the heat. Both: four times.</done>
+    </number>
+    <number id="small-zeros" small title="Count the zeros" skill="colour-bands" label="These rings" unit="Ω" answer="digits * 10^zeros">
+      <case digits="47" zeros="2" />
+      <case digits="33" zeros="1" />
+      <case digits="68" zeros="3" />
+      <story>The first two rings are digits. The third is no digit: it only says how many zeros come after them.</story>
+      <ask>The digits are <b>{digits}</b>, and the third ring says <b>{zeros}</b>. How many ohms?</ask>
+      <figure kind="table" names="Third ring, Ohms" units="Ω">
+        <line>0 (black) | {digits} Ω</line>
+        <line>{zeros == 1 ? '2 (red)' : '1 (brown)'} | {zeros == 1 ? digits * 100 : digits * 10} Ω</line>
+        <line>{zeros} | ?</line>
+      </figure>
+      <feedback>Write the two digits, then so many zeros as the third ring says.</feedback>
+      <solution>{digits}, then {zeros} {zeros > 1 ? 'zeros' : 'zero'}: {answer} Ω.</solution>
+      <done>{answer} Ω, that is {answer | Ω}.</done>
+    </number>
+    <number id="small-half" small title="Half of the rating" skill="safe-rating" label="At most" unit="W" answer="rated / 2">
+      <case rated="0.5" />
+      <case rated="1" />
+      <case rated="2" />
+      <story>The rating is where a resistor gets about 110 °C. At half of it: about 68 °C.</story>
+      <ask>How much heat may you give to a <b>{rated} W</b> resistor, when you use only half?</ask>
+      <figure kind="table" names="Rating, Use at most" units="W">
+        <line>0.125 W | 0.0625 W</line>
+        <line>0.25 W | 0.125 W</line>
+        <line>{rated} W | ?</line>
+      </figure>
+      <feedback>Half of {rated}.</feedback>
+      <solution>{rated} ÷ 2 = {answer} W.</solution>
+      <done>Now compare: is the heat in your resistor less than that?</done>
+    </number>
+
+    <drill>
+      <quick answer="U / K / 1000" unit="A">
+        <let name="U" values="6, 12, 24" /> <let name="K" values="1, 2, 3" />{U} V across {K} kΩ
+      </quick>
+      <quick answer="M / 1000 * H * 100" unit="V">
+        <let name="M" values="10, 20, 50" /> <let name="H" values="1, 2, 3" />{M} mA through {H * 100} Ω
+      </quick>
+      <quick answer="U * M / 1000" unit="W">
+        <let name="U" values="2, 5, 6" /> <let name="M" values="10, 20, 40, 100" />{U} V and {M} mA: heat
+      </quick>
+      <quick answer="U / M * 1000" unit="Ω">
+        <let name="U" values="2, 6, 9" /> <let name="M" values="10, 20, 30" />{U} V should push {M} mA
+      </quick>
+    </drill>
+
+    <teach name="Bia">
+      <opening>
+        I am Lia's sister, I am twelve. Rui says you fixed the moon! But why did it burn at all?
+        It is just a battery, and it was a bigger number, so it should be better, no?
+      </opening>
+      <idea id="share">The LED takes about 3 V, the resistor gets the rest</idea>
+      <idea id="ohm">Current is volts divided by ohms</idea>
+      <idea id="limit">Too much current kills the LED</idea>
+      <idea id="heat">Volts times current is heat, and the resistor must survive it</idea>
+      <problem answer="300" unit="Ω">
+        a 12 V plug, an LED that takes 3 V, and a current of 30 mA: how many ohms
+      </problem>
+    </teach>
+    <end>Lia sleeps. Rui is not allowed to touch it.</end>
+  </mission>
 </lesson>

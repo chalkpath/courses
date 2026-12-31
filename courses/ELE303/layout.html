@@ -75,6 +75,26 @@
       costs.
     </lab-task>
 
+    <lab-task id="supply-board" skill="route-nets" lab="pcb/board@1" task="regulator" lock="task">
+      Now a board that really works, or does not: the 3.3 V supply with 8 parts.
+      5 V come in at J1. The regulator U1 makes 3.3 V, and the device at J2 takes 1 A.
+      Place the parts, draw the copper, then switch it on and look at what gets warm.
+      What you made stays here when you close the app.
+      <goal
+        check="works and Vout >= 3.25"
+        solution="design: board 1; J1 4.5,14 90; C1 11.5,9 0; C3 15.5,8.5 90; U1 22,5 180; C2 24.5,12 90; R1 31,19 90; D1 31,24 0; J2 41.5,14 270; top 0.8 4.5,11.46 6.96,9 10.25,9; top 0.8 10.25,9 14.25,5 19.46,5; top 0.4 15.5,5 15.5,7.55; top 0.4 15.5,9.45 15.5,11; via 15.5,11; top 0.8 22,5 22,8.55 24.5,11.05; top 0.8 24.5,11.05 25.5,11.05 30.99,16.54 41.5,16.54; top 0.4 24.5,12.95 24.5,14.5; via 24.5,14.5; top 0.25 31,16.54 31,18.05; top 0.25 31,19.95 32.27,21.22 32.27,24; area bottom GND, switchedOn: on"
+      >
+        Switch it on. J2 gets at least 3.25 V at 1 A, nothing burns, and no rule is broken.
+      </goal>
+      <hint>Which traces carry the 1 A? Make those wide and short first. The others can be thin.</hint>
+      <hint>A ground area on the bottom takes the current back. A pad of the top reaches it through a via.</hint>
+      <solution>
+        The current goes from J1 through U1 to J2 and back through GND. These three ways get 0.8 mm or an area.
+        C1 and C3 stand before the input of U1, and C2 directly behind its output.
+        The LED takes only a few milliamperes, so its trace may be 0.25 mm wide and lie wherever there is room.
+      </solution>
+    </lab-task>
+
     <calculate id="squares" skill="trace-drop" answer="500u * L / W" unit="Ω" tolerance="5%" repeat="3">
       <let name="L" values="0.02, 0.03, 0.05, 0.08" />
       <let name="W" values="200u, 250u, 500u, 1m" />

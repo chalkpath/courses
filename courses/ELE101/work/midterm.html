@@ -1,0 +1,150 @@
+<exam>
+  <question id="dim-lights" title="The lights that get dim">
+    <task>
+      A car battery is a source of 12.6 V with a resistance of 25 mΩ inside it.
+      The headlights take 10 A. While the engine starts, the starter motor takes 190 A more. Take both currents as fixed.
+
+      <ol>
+        <li>Find the voltage at the poles of the battery with only the headlights on, and while the engine starts.</li>
+        <li>Explain with a law of Kirchhoff where the missing volts are.</li>
+        <li>
+          A friend wants to put thicker cables to the headlights, so that they stay bright while the engine starts.
+          Does that help? Why?
+        </li>
+      </ol>
+    </task>
+
+    <hand-in id="answer" type="text" words="40-200">Your answer to the three points, with your calculation.</hand-in>
+
+    <rubric>
+      <criterion id="volts" points="2">
+        Finds both voltages and shows how.
+        <level points="2">Both are right, with the calculation.</level>
+        <level points="1">One is right, or the way is right with a slip in the numbers.</level>
+        <level points="0">Neither is right, or there is no calculation.</level>
+      </criterion>
+      <criterion id="law" points="1">
+        Says where the missing volts are, and explains it with the law.
+        <level points="1">Names the place, and that the voltages around the loop add up to zero.</level>
+        <level points="0.5">Names the place without the law, or the law without the place.</level>
+        <level points="0">Neither, or the volts are "used up" by the current.</level>
+      </criterion>
+      <criterion id="cables" points="1">
+        Judges the idea of the friend with a reason.
+        <level points="1">
+          It hardly helps, because the volts are lost inside the battery, before the cables.
+        </level>
+        <level points="0.5">It hardly helps, with a reason that is only half right.</level>
+        <level points="0">It helps, or no reason.</level>
+      </criterion>
+    </rubric>
+
+    <teacher>
+      Headlights alone: 10 A × 25 mΩ = 0.25 V, so 12.35 V.
+      With the starter: 200 A × 25 mΩ = 5 V, so 7.6 V.
+      With 190 A instead of 200 A it is 7.85 V: the headlights were forgotten, that is a slip.
+
+      Kirchhoff's voltage law: 12.6 V = the volts inside + the volts at the poles.
+      Thicker cables lower only the loss in the cables, which is there with and without the starter.
+      The idea to use another battery with less resistance inside, or a second one for the lights, is right.
+    </teacher>
+  </question>
+
+  <question id="three-lamps" title="One of three lamps burns out">
+    <task>
+      Three equal lamps are connected to 12 V. Take each of them as a resistor of 120 Ω.
+      <circuit title="Lamp A in series with the lamps B and C, which are in parallel">
+        <part type="battery" label="12 V" from="0,0" to="0,6" />
+        <wire path="0,0 4,0" />
+        <part type="resistor" label="A 120 Ω" from="4,0" to="4,3" />
+        <part type="resistor" label="B 120 Ω" from="4,3" to="4,6" />
+        <wire path="4,3 8,3" />
+        <part type="resistor" label="C 120 Ω" from="8,3" to="8,6" />
+        <wire path="0,6 8,6" />
+        <part type="junction" at="4,3" />
+        <part type="junction" at="4,6" />
+      </circuit>
+
+      <ol>
+        <li>Find the voltage across A and across B.</li>
+        <li>Now C burns out: no current flows through it any more. Find both voltages again.</li>
+        <li>Which lamp is brighter now than before, and which is darker? Explain it without numbers.</li>
+      </ol>
+    </task>
+
+    <hand-in id="answer" type="text" words="40-200">Your answer to the three points, with your calculation.</hand-in>
+
+    <rubric>
+      <criterion id="before" points="1">
+        Finds both voltages with all lamps on.
+        <level points="1">Both are right, with the calculation.</level>
+        <level points="0.5">Only one is right, or the way is right with a slip.</level>
+        <level points="0">Neither, or no calculation.</level>
+      </criterion>
+      <criterion id="after" points="1.5">
+        Finds both voltages after C burned out.
+        <level points="1.5">Both are right, with the calculation.</level>
+        <level points="0.5">Only one is right, or the way is right with a slip.</level>
+        <level points="0">The voltages did not change, or no calculation.</level>
+      </criterion>
+      <criterion id="light" points="1.5">
+        Says what happens to the light of A and of B, and why.
+        <level points="1.5">Both lamps are right, with a reason from the resistance or the current.</level>
+        <level points="0.5">Only one lamp is right with a reason, or both without one.</level>
+        <level points="0">Neither.</level>
+      </criterion>
+    </rubric>
+
+    <teacher>
+      Before: B and C together are 60 Ω, 180 Ω in all, 66.7 mA. A has 8 V, B has 4 V.
+      After: 240 Ω in all, 50 mA. A and B have 6 V each.
+      A gets darker, because less current flows. B gets brighter: it has the whole current now, and more voltage.
+
+      Frequent mistakes: B keeps its voltage because "in parallel nothing changes"; all lamps get darker because the
+      current of the battery is smaller.
+    </teacher>
+  </question>
+
+  <question id="camp-light" title="A light for the night">
+    <task>
+      Four AA cells in series give 6 V for a lamp. Each cell has 1.5 V and 2.5 Ah. The lamp is like a resistor of 30 Ω.
+      Take the voltage as constant until the cells are empty.
+
+      <ol>
+        <li>How long does the lamp shine?</li>
+        <li>You add a second lamp of the same kind in parallel. How long do both shine?</li>
+        <li>You connect the two lamps in series instead. How long do they shine now, and what is the price for it?</li>
+      </ol>
+    </task>
+
+    <hand-in id="answer" type="text" words="40-200">Your answer to the three points, with your calculation.</hand-in>
+
+    <rubric>
+      <criterion id="one" points="1">
+        Finds the time with one lamp.
+        <level points="1">Right, with the calculation.</level>
+        <level points="0.5">The way is right, with a slip or with the capacity of all four cells added.</level>
+        <level points="0">Not right, or no calculation.</level>
+      </criterion>
+      <criterion id="parallel" points="1">
+        Finds the time with two lamps in parallel.
+        <level points="1">Right for the time that was found first, with a reason.</level>
+        <level points="0.5">Shorter, without a number or a reason.</level>
+        <level points="0">As long as before, or longer.</level>
+      </criterion>
+      <criterion id="series" points="2">
+        Finds the time with the lamps in series, and what it costs.
+        <level points="2">The time is right, and each lamp gives much less light, because it has half of the voltage.</level>
+        <level points="1">Only the time, or only the light with a reason.</level>
+        <level points="0">Neither.</level>
+      </criterion>
+    </rubric>
+
+    <teacher>
+      One lamp: 6 V / 30 Ω = 0.2 A, and 2.5 Ah / 0.2 A = 12.5 h. In series the cells add their voltages, not their
+      ampere-hours: with 10 Ah it would be 50 h, that is the frequent mistake.
+      Parallel: 0.4 A, 6.25 h. Series: 60 Ω, 0.1 A, 25 h. Each lamp has 3 V and a quarter of the power, 0.3 W instead of
+      1.2 W.
+    </teacher>
+  </question>
+</exam>

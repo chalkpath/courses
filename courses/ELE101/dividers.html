@@ -312,7 +312,7 @@
       </solution>
     </calculate>
 
-    <find-fault id="wrong-reading" skill="recognise-parts">
+    <find-fault id="wrong-reading" skill="recognise-parts, loaded-divider">
       This circuit measures a 12 V battery: a divider (R1, R2), then R3 and R4 in front of a chip input.
       The display shows nonsense. The battery is good, and R1 was measured outside the circuit: it is good too.
       Find the bad part.
@@ -467,7 +467,7 @@
       </hint>
     </circuit-task>
 
-    <circuit-task id="hold-the-output" skill="source-resistance">
+    <circuit-task id="hold-the-output" skill="source-resistance, choose-resistors">
       The load RL changes between <b>100 kΩ</b> and <b>2.2 kΩ</b>.
       The output must stay between <b>4.5 V and 5.4 V</b> all the time, and the supply may give at most <b>20 mA</b>.
       Find standard values for R1 and R2. When it works, compare the current you waste with the current the load gets.
@@ -567,4 +567,449 @@
       <hint>Check three things for each pair: the highest output, the source resistance and the current.</hint>
     </choose>
   </practice>
+
+  <mission title="The boat that stayed at home" lab="electronics/battery-gauge@1">
+    <intro>The display says the battery is empty, and the motor starts at once. Who is lying, and why?</intro>
+
+    <watch id="empty" title="Empty, says the display" button="Watch a day" board="cheap" R1="100k" R2="27k" run="day" closed="on">
+      <story>
+        Seu Nino has not been out fishing for three days. The display that his grandson Caio built for his boat says that the
+        battery is empty. Today he tried the motor anyway. It started at the first turn.
+      </story>
+      <ask>Watch one day. The dashed line is the battery, measured by hand. The green one is the display.</ask>
+      <done>
+        The display follows the battery, but always too low: {shown | 1} V when it really has {V} V.
+        Caio does not understand it. "On my uncle's boat the same two resistors are right!"
+      </done>
+    </watch>
+
+    <set
+      id="which-way" title="Build it again" skill="recognise-parts, find-output" main run="day"
+      controls="R1, R2" drawer="10k, 27k, 100k" check="Vnoon <= 3.3 and Vnoon >= 2.5" solution="R1: 100k, R2: 27k"
+    >
+      <story>
+        So you build the one of the uncle again, step by step. The chip measures from 0 to 3.3 V and dies above 3.6 V.
+        The battery has up to 14.4 V, at noon, when the sun charges it.
+      </story>
+      <ask>
+        Put two resistors in their places, so that the chip gets <b>2.5 to 3.3 V</b> at noon.
+        Then a whole day runs over it.
+      </ask>
+      <feedback if="R1 == 27k and R2 == 100k" blame="recognise-parts">
+        The right two, but upside down. The chip gets the volts across R2, and the larger one takes the larger part:
+        {Vout | V} already in the morning.
+      </feedback>
+      <feedback if="R1 == R2">
+        Two equal ones share the battery in halves. Half of 14.4 V is far too much for the chip.
+      </feedback>
+      <feedback if="not chipAlive and Vout <= 3.6">
+        It worked all morning. Then the sun came out: at noon the chip got {Vnoon | V}, and that was too much.
+        Always calculate with the highest voltage.
+      </feedback>
+      <feedback if="not chipAlive">
+        {Vout | V} at the chip: dead in the first minute. Most of the volts must stay across R1.
+      </feedback>
+      <feedback>
+        The chip lives, but it gets only {Vnoon | V} at noon. It measures up to 3.3 V, so most of its scale is wasted.
+      </feedback>
+      <hint>
+        The chip sits between R2 and minus, so it gets the share of R2. Which part of 14.4 V may that be: a half, a quarter,
+        a fifth?
+      </hint>
+      <solution>
+        3 V out of 14.4 V is about a fifth. With 100 kΩ and 27 kΩ, R2 is 27 of 127: 14.4 V × 27 ÷ 127 = {14.4 * 27 / 127 | V}.
+      </solution>
+      <done>
+        {Vnoon | V} at noon, and the chip lives. The large one takes the large part, and the small one at the bottom gives the
+        chip a taste of the battery.
+      </done>
+    </set>
+
+    <rule
+      id="factor" title="What the chip has to believe" skill="find-output, recognise-parts" main after="which-way"
+      result="factor" right="(Ra + Rb) / Rb" R1="{Ra}" R2="{Rb}" number="{max(0.001, min(999, typed))}"
+    >
+      <story>
+        The chip only sees its own small voltage. To show the volts of the battery, its program multiplies that by a number.
+        Caio has other resistors for every boat, and the number must fit to them.
+      </story>
+      <ask>
+        Build the formula for this number out of R1 and R2. The bench tries it on three boats. The battery has 12.6 V.
+      </ask>
+      <tile name="Ra">R1</tile>
+      <tile name="Rb">R2</tile>
+      <tile name="Rb">R2</tile>
+      <trial Ra="100k" Rb="27k">100 kΩ, 27 kΩ</trial>
+      <trial Ra="47k" Rb="12k">47 kΩ, 12 kΩ</trial>
+      <trial Ra="330k" Rb="82k">330 kΩ, 82 kΩ</trial>
+      <shows head="The display shows" ok="near(shown, 12.6, 0.2)">{shown | 1} V</shows>
+      <feedback if="near(typed, Ra / Rb)">
+        Close, but always a bit too low: this is how much larger R1 is. The battery is across both together.
+      </feedback>
+      <feedback if="typed < 1">
+        A number below 1 makes it even smaller. The battery has more volts than the chip, so it has to be larger than 1.
+      </feedback>
+      <feedback>
+        How many times does R2 fit into the whole chain? So many times are the volts of the battery larger than those of the chip.
+      </feedback>
+      <hint>All volts belong to R1 and R2 together, the volts of the chip to R2 alone. Which one stands above the line?</hint>
+      <solution>The whole chain above the line: R1 + R2. The part of the chip below it: R2. For 100 and 27 kΩ that is 4.7.</solution>
+      <done>12.6 V on every boat. It is the formula of the divider, read backwards.</done>
+    </rule>
+
+    <watch id="lie" title="The cheap board" button="Put it in" after="factor" board="cheap" R1="100k" R2="27k">
+      <story>
+        Everything is right so far. Only one thing is different on Nino's boat: a board for a third of the price.
+        Its input is not perfect. It lets a little current through, as if a resistor of 100 kΩ went from the chip to minus.
+      </story>
+      <ask>
+        Same resistors, same program, and the battery has 12.6 V. What will the display show with this board? Move the mark.
+      </ask>
+      <guess reading="shown" label="Your guess" unit="V" min="8" max="15" start="12.6" step="0.1" close="0.5">
+        <mark at="9">nothing works</mark>
+        <mark at="11.2">empty</mark>
+        <mark at="12.6">the battery</mark>
+        <mark at="14.4">noon</mark>
+        <near>You said {typed} V, and it is {shown | 1} V. You have a feeling for loads.</near>
+        <far>You said {typed} V. It is {shown | 1} V.</far>
+      </guess>
+      <done>And there it is again: EMPTY. Nobody measured wrong. The board itself pulls the voltage down, only by looking at it.</done>
+    </watch>
+
+    <number
+      id="loaded" title="How much does it pull down?" skill="loaded-divider" main after="factor" board="cheap" V="{U}" R1="{Ra}" R2="{Rb}"
+      label="Volts at the chip" unit="V" answer="U * (Rb * 100k / (Rb + 100k)) / (Ra + Rb * 100k / (Rb + 100k))"
+    >
+      <case Ra="100k" Rb="27k" U="12.6" />
+      <case Ra="82k" Rb="22k" U="12.6" />
+      <case Ra="100k" Rb="27k" U="14.4" />
+      <case Ra="47k" Rb="12k" U="12.6" />
+      <story>
+        Caio wants to see it in numbers. The input of the cheap board is like a resistor of <b>100 kΩ</b> from the chip to minus.
+      </story>
+      <ask>
+        Battery <b>{U} V</b>, R1 = <b>{Ra | Ω}</b>, R2 = <b>{Rb | Ω}</b>, and the board. How many volts does the chip get now?
+      </ask>
+      <meter>The bench measures {Vout | V}.</meter>
+      <feedback if="near(typed, U * Rb / (Ra + Rb), 0.012 * U * Rb / (Ra + Rb))">
+        That is without the board. Now a second way goes from the chip to minus, beside R2.
+      </feedback>
+      <feedback if="near(typed, U * (Rb + 100k) / (Ra + Rb + 100k))">
+        You put the 100 kΩ after R2, in the same row. But it stands beside R2: from the chip to minus, as R2 does.
+      </feedback>
+      <feedback if="near(typed, U * 100k / (Ra + 100k))">
+        You put the 100 kΩ in the place of R2. R2 is still there, and both stand side by side.
+      </feedback>
+      <feedback>
+        First make one resistor out of the two that go from the chip to minus. Then it is a divider as before.
+      </feedback>
+      <hint>R2 and the 100 kΩ stand side by side: {Rb | Ω} × 100 kΩ ÷ {Rb + 100k | Ω}. That is the new lower resistor.</hint>
+      <solution>
+        Side by side: {Rb * 100k / (Rb + 100k) | Ω, 3 digits}.
+        Then {U} V × {Rb * 100k / (Rb + 100k) | Ω, 3 digits} ÷ {Ra + Rb * 100k / (Rb + 100k) | Ω, 3 digits} = {answer | V}.
+      </solution>
+      <done>
+        Without the board it would be {Vopen | V}. The display shows {round(-error)} % too little, on every day.
+      </done>
+    </number>
+
+    <set
+      id="half" title="Look into a closed box" skill="source-resistance" main after="loaded" free="knobOn, knob" closed="on" board="good"
+      check="knobOn and near(Vout, Vopen / 2, 0.03 * Vopen)" solution="knobOn: on, knob: {R1 * R2 / (R1 + R2)}"
+    >
+      <case R1="100k" R2="27k" />
+      <case R1="47k" R2="12k" />
+      <case R1="330k" R2="82k" />
+      <story>
+        On the next boat the two resistors are cast in black glue. Nobody knows their values. But you can still find out how
+        easily this divider is pulled down.
+      </story>
+      <ask>
+        Read the volts at the chip. Then connect the test knob, and turn it until only <b>half</b> of them are left.
+      </ask>
+      <feedback if="not knobOn">
+        The knob is not connected: press the switch beside it. Before you do, remember the volts without it.
+      </feedback>
+      <feedback if="Vout > Vopen / 2">
+        {Vout | V} are left of {Vopen | V}, more than half. The knob has to pull harder: fewer ohms.
+      </feedback>
+      <feedback>{Vout | V} are left of {Vopen | V}, less than half. The knob pulls too hard: more ohms.</feedback>
+      <hint>Without the knob the chip has {Vopen | V}. You are looking for {Vopen / 2 | V}.</hint>
+      <solution>
+        Half of {Vopen | V} is {Vopen / 2 | V}. That happens when the knob stands at {R1 * R2 / (R1 + R2) | Ω, 3 digits}.
+      </solution>
+      <done>
+        The knob stands at {knob | Ω, 3 digits}. Now you may open the glue: {R1 | Ω} and {R2 | Ω}, and side by side these are
+        {Rsource | Ω, 3 digits}. This is the resistance <b>inside</b> of a divider. A load as large as that takes half away.
+      </done>
+    </set>
+
+    <what-if
+      id="ten-times" title="Everything ten times" skill="source-resistance, loaded-divider" main after="half" scale="arrows" board="cheap"
+    >
+      <story>
+        Caio has an idea: "The ratio is what counts. So I can take other resistors with the same ratio, no?" The cheap board
+        stays.
+      </story>
+      <change from="R1: 100k, R2: 27k" to="R1: 10k, R2: 2.7k">
+        Both resistors become <b>ten times smaller</b>: 10 kΩ and 2.7 kΩ. What happens to each of these?
+        <done>
+          Now the display says {shown | 1} V. The same ratio, but stiffer: the board can hardly pull it down any more.
+          The price is current: {I | A}, day and night.
+        </done>
+      </change>
+      <change from="R1: 100k, R2: 27k" to="R1: 1M, R2: 270k">
+        Both resistors become <b>ten times larger</b>: 1 MΩ and 270 kΩ. What happens to each of these?
+        <done>
+          It takes hardly any current. But now the display says {shown | 1} V, and Nino never goes out again.
+          The same ratio, but far too soft for this board.
+        </done>
+      </change>
+      <arrow reading="Vopen">Without a load only the ratio counts, and that is the same.</arrow>
+      <arrow reading="Rsource">Both have changed by ten, and so has what they are side by side.</arrow>
+      <arrow reading="Vout">The board is 100 kΩ. What counts is how that compares with the resistance inside of the divider.</arrow>
+      <arrow reading="I">The same volts across other ohms.</arrow>
+      <hint>Think of the closed box: a load pulls down more when the resistance inside is large.</hint>
+      <solution>
+        Without a load nothing changes: only the ratio counts. The resistance inside and the ohms of the chain go the same way,
+        the current goes the other way. A small resistance inside means that the board pulls down less.
+      </solution>
+    </what-if>
+
+    <set
+      id="honest" title="An honest display" skill="choose-resistors, source-resistance" main after="ten-times" board="cheap" run="day"
+      controls="R1, R2" drawer="1k, 2.7k, 4.7k, 10k, 18k, 27k, 47k, 100k, 330k"
+      check="Vnoon <= 3.3 and Vnoon >= 2.5 and error >= -3" solution="R1: 10k, R2: 2.7k"
+    >
+      <story>Nino wants to go fishing tomorrow. The cheap board has to stay: there is no other one in the village.</story>
+      <ask>
+        Choose R1 and R2 so that the display is at most <b>3 %</b> wrong with the cheap board, and the chip gets 2.5 to 3.3 V at noon.
+        The program gets the right number for your pair.
+      </ask>
+      <feedback if="not chipAlive">{Vnoon | V} at noon: another dead chip. R2 may only have about a fifth of the whole chain.</feedback>
+      <feedback if="Vnoon > 3.3">
+        {Vnoon | V} at noon: it lives, but above 3.3 V the chip cannot measure. R2 has to be a little smaller beside R1.
+      </feedback>
+      <feedback if="Vnoon < 2.5 and Vopen / V * 14.4 >= 2.5">
+        The ratio would be right, but the board pulls it down to {Vnoon | V}. Inside this divider has {Rsource | Ω}: far too much beside
+        100 kΩ.
+      </feedback>
+      <feedback if="Vnoon < 2.5">Only {Vnoon | V} at noon. R2 is too small beside R1.</feedback>
+      <feedback>
+        The ratio is right. But the board still pulls the display {round(-error)} % down, because this divider has {Rsource | Ω} inside.
+        The same ratio with smaller ones?
+      </feedback>
+      <hint>
+        Two conditions: R2 is about a quarter of R1, and side by side they have less than 3 kΩ, so that 100 kΩ hardly count.
+      </hint>
+      <solution>
+        10 kΩ and 2.7 kΩ: 14.4 V × 2.7 ÷ 12.7 = 3.06 V. Side by side 2.1 kΩ, and the board has nearly fifty times that: it takes only
+        2 % away.
+      </solution>
+      <done>
+        Off by {-error | 1} %, that is nothing on a boat. But the two take {I | A} all the time: alone they would empty the battery in
+        {round(days)} days.
+      </done>
+    </set>
+
+    <number
+      id="noon" title="What will the sun do?" skill="find-output, recognise-parts" after="which-way" V="14.4" R1="{Ra}" R2="{Rb}"
+      label="Volts at the chip at noon" unit="V" answer="14.4 * Rb / (Ra + Rb)"
+    >
+      <case Ra="82k" Rb="22k" />
+      <case Ra="47k" Rb="12k" />
+      <case Ra="330k" Rb="82k" />
+      <case Ra="56k" Rb="18k" />
+      <story>Another fisherman brings his own board. It is a good one, but he bought two resistors without asking.</story>
+      <ask>
+        R1 = <b>{Ra | Ω}</b> and R2 = <b>{Rb | Ω}</b>. How many volts does the chip get at noon, with <b>14.4 V</b>?
+      </ask>
+      <meter>The bench measures {Vout | V}.</meter>
+      <feedback if="near(typed, 14.4 * Ra / (Ra + Rb))">
+        That is what R1 takes. The chip sits across R2 and gets the rest.
+      </feedback>
+      <feedback if="near(typed, 14.4 * Rb / Ra)">
+        You compared R2 with R1. But the 14.4 V are across both together.
+      </feedback>
+      <feedback>The part of the volts that R2 gets is its part of all the ohms: R2 out of R1 + R2.</feedback>
+      <hint>Both together have {Ra + Rb | Ω}. Which part of that is R2?</hint>
+      <solution>14.4 V × {Rb | Ω} ÷ {Ra + Rb | Ω} = {answer | V}.</solution>
+      <done>
+        {answer <= 3.3 ? 'Below 3.3 V: he was lucky, and the chip can measure it.' : 'Above 3.3 V: the chip lives, but at noon it cannot measure any more. He needs another pair.'}
+      </done>
+    </number>
+
+    <number
+      id="inside" title="Without a knob" skill="source-resistance" after="half" R1="{Ra}" R2="{Rb}" knobOn="on" knob="{Ra * Rb / (Ra + Rb)}"
+      label="Resistance inside" unit="kΩ" answer="Ra * Rb / (Ra + Rb)"
+    >
+      <case Ra="18k" Rb="4.7k" />
+      <case Ra="47k" Rb="12k" />
+      <case Ra="10k" Rb="2.7k" />
+      <case Ra="82k" Rb="22k" />
+      <story>This time the two resistors are in plain sight, and the test knob lies at home.</story>
+      <ask>
+        R1 = <b>{Ra | Ω}</b>, R2 = <b>{Rb | Ω}</b>. How large is the resistance inside of this divider, as the chip sees it?
+      </ask>
+      <meter>We set a knob to exactly {knob | Ω, 3 digits}: of {Vopen | V} there are {Vout | V} left.</meter>
+      <feedback if="near(typed, Ra + Rb)">
+        That is the way from the battery to minus. From the chip there are two ways out: over R1 and over R2.
+      </feedback>
+      <feedback if="near(typed, Ra) or near(typed, Rb)">
+        That is only one of the two ways. Seen from the chip, R1 and R2 stand side by side.
+      </feedback>
+      <feedback if="near(typed * 1000, answer) or near(typed / 1000, answer)">The digits are right. The field counts in kΩ.</feedback>
+      <feedback>From the chip one way goes over R1 and one over R2. Two ways side by side: less than the smaller one.</feedback>
+      <hint>One times the other, divided by both together.</hint>
+      <solution>{Ra | Ω} × {Rb | Ω} ÷ {Ra + Rb | Ω} = {answer | Ω, 3 digits}.</solution>
+      <done>Half is left, so the number is right. A load should have at least ten times as much, better fifty.</done>
+    </number>
+
+    <spot
+      id="caio" title="Caio plans a bigger boat" skill="choose-resistors" after="which-way" by="Caio" name="J" wrong="3m" right="0.3m" unit="mA"
+      repair="Yes. What should stand there? 3 V ÷ 10 kΩ is" V="15" R1="{12 / J}" R2="10k"
+    >
+      <story>
+        A bigger boat charges with up to 15 V. Caio wants 3 V at the chip then, and has taken 10 kΩ for R2. He shows you how
+        he found R1.
+      </story>
+      <ask>One line is wrong, the lines below only follow from it. Tap it.</ask>
+      <line>The chip and R2 get 3 V, so R1 has to take 15 V − 3 V = 12 V <why>That one is fine. They share the 15 V, and nothing is left over.</why></line>
+      <line>Current in the chain: 3 V ÷ 10 kΩ = {J | A}</line>
+      <line>
+        The same current flows through R1: 12 V ÷ {J | A} = {12 / J | Ω}
+        <why>He divided correctly, and it is the same current. But look where it comes from.</why>
+      </line>
+      <line>
+        Buy: one resistor of {12 / J | Ω}
+        <why>He only copied the line above. The mistake is older.</why>
+      </line>
+      <meter>With {typed | A} R1 becomes {12 / typed | Ω}, and the chip gets {Vout | V} at 15 V.</meter>
+      <feedback if="typed > 0.3m">Far too much for the chip. Volts divided by kiloohms give milliamperes: 3 ÷ 10.</feedback>
+      <feedback>Volts divided by kiloohms give milliamperes: 3 ÷ 10.</feedback>
+      <hint>Check each line on its own. Volts ÷ kiloohms = milliamperes.</hint>
+      <solution>3 V ÷ 10 kΩ = 0.3 mA. Then R1 = 12 V ÷ 0.3 mA = 40 kΩ: four times R2, because it takes four times the volts.</solution>
+      <done>40 kΩ. You can see it without any current: R1 takes 12 V and R2 3 V, so R1 has four times the ohms.</done>
+    </spot>
+
+    <set
+      id="fleet" title="Displays for the whole harbour" skill="choose-resistors, loaded-divider" main after="honest" run="day"
+      controls="board, R1, R2" drawer="1k, 2.7k, 4.7k, 10k, 18k, 27k, 47k, 82k, 100k, 330k"
+      check="Vnoon <= 3.3 and Vnoon >= 2.5 and error >= -5" solution="board: cheap, R1: 18k, R2: 4.7k"
+    >
+      <story>
+        Nino is back with a boat full of fish, and now everybody in the harbour wants a display. Some use their boat every day,
+        some leave it for a year.
+      </story>
+      <ask>
+        Design the one that you would build for all of them: the board and both resistors. You cannot have everything, so decide
+        what matters.
+      </ask>
+      <must>2.5 to 3.3 V at the chip at noon, and the display at most 5 % wrong</must>
+      <wish id="exact" check="error >= -1">At most 1 % wrong <bad>{-error | 1} %</bad></wish>
+      <wish id="year" check="days >= 365">A boat can lie still for a year: the two alone do not empty the battery <bad>{round(days)} days</bad></wish>
+      <wish id="cheap" check="board == 'cheap'">With the cheap board: twenty boats, a third of the price</wish>
+      <feedback if="not chipAlive">{Vnoon | V} at noon. Twenty dead chips on the first sunny day.</feedback>
+      <feedback if="Vnoon > 3.3">{Vnoon | V} at noon: above 3.3 V the chip cannot measure.</feedback>
+      <feedback if="error < -5" blame="loaded-divider">
+        The board pulls the display {round(-error)} % down. Inside your divider has {Rsource | Ω}, and the cheap board is only 100 kΩ.
+      </feedback>
+      <feedback blame="choose-resistors">Only {Vnoon | V} at noon. R2 is too small beside R1.</feedback>
+      <price if="exact and year">
+        Exact, and a boat can wait for years. The price is money: only the good board, whose input takes nothing, allows such large
+        resistors.
+      </price>
+      <price if="exact and cheap">
+        Exact and cheap. The price: {I | A} without a pause. A boat that lies still for {round(days)} days has a dead battery.
+      </price>
+      <price if="year and cheap">
+        Cheap, and it can wait. The price: {-error | 1} % wrong. For "full" and "empty" that is good enough, and many real devices are
+        built like this.
+      </price>
+      <price if="exact">
+        Exact. The price: the good board is paid, and still the two take {I | A}. With this board they could be much larger.
+      </price>
+      <price>
+        It works, for little money. The price: it empties the battery in {round(days)} days, and it is not exact either.
+      </price>
+      <hint>
+        R2 is about a quarter of R1. For a year the two must have 16 kΩ or more together. For 1 % they must have less than a hundredth
+        of the board inside.
+      </hint>
+      <solution>
+        18 kΩ and 4.7 kΩ with the cheap board: 3.6 % wrong, and more than a year. Or 100 kΩ and 27 kΩ with the good one: exact and
+        long, but expensive.
+      </solution>
+      <done>Twenty boats, and every one of them knows how full it is.</done>
+    </set>
+
+    <number id="small-share" small title="Share the volts" skill="find-output, recognise-parts" label="For the chip" unit="V" answer="U - Part">
+      <case U="12" Part="9" />
+      <case U="14.4" Part="11.4" />
+      <case U="15" Part="12" />
+      <story>R1 and R2 share the volts of the battery. The chip gets what is across R2.</story>
+      <ask>The battery has <b>{U} V</b>, and R1 takes <b>{Part} V</b>. How many volts are left for R2 and the chip?</ask>
+      <figure kind="share" whole="U" known="Part" units="V" names="Battery, R1, R2" />
+      <feedback>Both parts together must fill the bar exactly.</feedback>
+      <solution>{U} − {Part} = {answer} V.</solution>
+      <done>The larger resistor takes the larger part.</done>
+    </number>
+    <number id="small-beside" small title="Two ways to minus" skill="loaded-divider, source-resistance" label="Together" unit="kΩ" answer="S / 2 * 1000">
+      <case S="100" />
+      <case S="20" />
+      <case S="47" />
+      <story>A load stands beside R2: two ways from the chip to minus. Together they have fewer ohms than R2 alone.</story>
+      <ask>R2 is {S} kΩ, and the load is {S} kΩ too. How many kΩ are they together?</ask>
+      <figure kind="table" names="Load beside R2, Together" units="Ω">
+        <line>none | {S} kΩ</line>
+        <line>{100 * S} kΩ | {S * 100 / 101 | 3 digits} kΩ</line>
+        <line>{4 * S} kΩ | {S * 0.8 | 3 digits} kΩ</line>
+        <line>{S} kΩ | ?</line>
+      </figure>
+      <feedback>Two equal ways: half of one.</feedback>
+      <solution>Half of {S} kΩ is {S / 2} kΩ.</solution>
+      <done>A load that is a hundred times larger changes almost nothing. An equal one takes half.</done>
+    </number>
+    <number id="small-ratio" small title="How many times larger?" skill="choose-resistors" label="R1" unit="kΩ" answer="S * N * 1000">
+      <case S="10" N="4" />
+      <case S="2" N="5" />
+      <case S="27" N="3" />
+      <story>The same current flows through both. So who takes twice the volts has twice the ohms.</story>
+      <ask>R2 is {S} kΩ and gets 3 V. R1 has to take <b>{3 * N} V</b>. How many kΩ does it need?</ask>
+      <figure kind="table" names="Volts across it, Its ohms" units="Ω">
+        <line>3 V | {S} kΩ</line>
+        <line>6 V | {2 * S} kΩ</line>
+        <line>{3 * N} V | ?</line>
+      </figure>
+      <feedback>{3 * N} V is {N} times 3 V.</feedback>
+      <solution>{N} × {S} kΩ = {N * S} kΩ.</solution>
+      <done>No current needed: the volts tell the ratio.</done>
+    </number>
+
+    <drill>
+      <quick answer="U / 2" unit="V"><let name="U" values="5, 9, 12, 24" />{U} V, two equal resistors: the middle</quick>
+      <quick answer="U / (N + 1)" unit="V">
+        <let name="U" values="12, 24, 36" /> <let name="N" values="2, 3, 5" />{U} V, R1 is {N} times R2: across R2
+      </quick>
+      <quick answer="S * 1000 / 2" unit="Ω"><let name="S" values="10, 47, 100" />Inside: R1 and R2 both {S} kΩ</quick>
+      <quick answer="U / S / 1000" unit="A">
+        <let name="U" values="5, 12" /> <let name="S" values="10, 50, 100" />{U} V on a chain of {S} kΩ: current
+      </quick>
+    </drill>
+
+    <teach name="Ana">
+      <opening>
+        I am Caio's sister. The resistors were right on uncle's boat and wrong on grandpa's. The same two resistors!
+        How can a board change the voltage when it only looks at it?
+      </opening>
+      <idea id="share">Two resistors in a row share the volts, and the chip gets the part of R2</idea>
+      <idea id="load">The input of the board is a resistor beside R2</idea>
+      <idea id="less">Beside each other they have fewer ohms, so the chip gets less</idea>
+      <idea id="stiff">Smaller resistors are pulled down less, but take more current</idea>
+      <problem answer="4" unit="V">
+        12 V on two equal resistors of 10 kΩ, and a load of 10 kΩ beside the lower one: how many volts are left in the middle
+      </problem>
+    </teach>
+    <end>Nino is out on the sea again. The display says: good. And it is true.</end>
+  </mission>
 </lesson>

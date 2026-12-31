@@ -1,0 +1,59 @@
+<assignment
+  title="Five volts for a logger"
+  goal="Design a voltage divider that still gives the right voltage when something is connected to it."
+>
+  <task>
+    A data logger watches a 12 V battery, but its input takes only about 5 V.
+    Between its input and ground the logger is like a resistor of 100 kΩ. In the drawing it is RL.
+
+    Design a voltage divider for it. With the logger connected, the output must be between 4.75 V and 5.25 V.
+    The battery may give at most 1 mA. Use values of the E12 series.
+
+    Draw the circuit. Then explain in your own words how you found R1 and R2, what the logger does to the output, and
+    why you did not take much larger resistors.
+  </task>
+
+  <hand-in id="circuit" type="circuit">
+    The divider with the logger.
+    <circuit>
+      <part type="battery" name="B1" value="12" label="12 V" from="0,0" to="0,6" />
+      <part type="ground" at="0,6" />
+      <part type="terminal" label="Out" at="8,3" />
+      <part type="resistor" name="RL" value="100k" label="RL 100 kΩ" from="8,3" to="8,6" />
+      <wire path="0,6 8,6" />
+    </circuit>
+    <box>
+      <part type="resistor" name="R1" />
+      <part type="resistor" name="R2" />
+    </box>
+  </hand-in>
+  <hand-in id="why" type="text" words="80-200">Your explanation.</hand-in>
+
+  <rubric>
+    <criterion id="output" points="3" check="voltage of Out in 4.75..5.25">
+      The output is between 4.75 V and 5.25 V with the logger connected.
+    </criterion>
+    <criterion id="supply" points="1" check="current of B1 in 1u..1m">The battery gives at most 1 mA.</criterion>
+    <criterion id="values" points="3">
+      Shows how R1 and R2 were found, with the logger in parallel with R2.
+      <level points="3">The calculation has the logger in it and gives the output.</level>
+      <level points="1.5">A calculation of the divider without the logger, or one that stops half way.</level>
+      <level points="0">The values without a way to them.</level>
+    </criterion>
+    <criterion id="load" points="3">
+      Explains what the logger does to the output, and why much larger resistors would be worse.
+      <level points="3">Both: it lowers the output, and it lowers it more when the resistors are large.</level>
+      <level points="1.5">Only one of the two.</level>
+      <level points="0">Neither, or the opposite.</level>
+    </criterion>
+  </rubric>
+
+  <teacher>
+    Several pairs work, for example 10 kΩ and 8.2 kΩ: R2 with the logger is 7.58 kΩ, so the output is
+    12 × 7.58 / 17.58 = 5.17 V, and 5.41 V without the logger. 12 kΩ and 10 kΩ, or 8.2 kΩ and 6.8 kΩ, are right too.
+    With ten times larger resistors, 100 kΩ and 82 kΩ, the same divider gives only 3.73 V.
+
+    Frequent mistakes: the logger is ignored because 100 kΩ "is large"; larger resistors are only praised for saving
+    the battery.
+  </teacher>
+</assignment>

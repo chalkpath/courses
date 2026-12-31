@@ -1,0 +1,61 @@
+<assignment title="A warm box" goal="Choose a resistor as a heater, and be sure that it survives.">
+  <task>
+    A camera hangs outside in a box. To keep it dry, one resistor warms the box.
+    The supply gives 12 V and at most 300 mA. The heat must be between 2.0 W and 2.5 W.
+
+    You can buy 47 Ω, 56 Ω, 68 Ω and 82 Ω, each of them rated ½ W, 1 W, 2 W, 3 W or 5 W.
+    Use at most half of the rating.
+
+    <ol>
+      <li>Choose the resistance and the rating. Show how you found them.</li>
+      <li>Check the current.</li>
+      <li>
+        By mistake somebody connects your box to 24 V. How much heat is it now, and what happens to the resistor?
+      </li>
+    </ol>
+  </task>
+
+  <hand-in id="answer" type="text" words="60-250">Your answer to the three points.</hand-in>
+
+  <rubric>
+    <criterion id="value" points="3">
+      Chooses the resistance with a calculation that shows that the heat is inside the limits.
+      <level points="3">Right choice, and the calculation supports it.</level>
+      <level points="1.5">
+        Right method, but a slip or a wrong reading of the limits leads to another choice; or the calculation is only
+        half there.
+      </level>
+      <level points="0">
+        No calculation, or one that has nothing to do with the heat, also when the choice is right.
+      </level>
+    </criterion>
+    <criterion id="rating" points="2">
+      Chooses the rating from the heat, with the rule of at most half of the rating.
+      <level points="2">At least twice the heat, and says so.</level>
+      <level points="1">Compares the rating with the heat, but without the factor of two.</level>
+      <level points="0">No reason that has to do with the heat.</level>
+    </criterion>
+    <criterion id="current" points="2">
+      Calculates the current and compares it with what the supply can give.
+      <level points="2">Both.</level>
+      <level points="1">Only one of the two.</level>
+      <level points="0">Neither.</level>
+    </criterion>
+    <criterion id="double" points="3">
+      Finds the heat at 24 V and says what it means for the resistor.
+      <level points="3">The right number, compared with the rating, and what happens.</level>
+      <level points="1.5">
+        Says that it gets too hot, with a wrong number or none; or the right number without what it means.
+      </level>
+      <level points="0">Neither.</level>
+    </criterion>
+  </rubric>
+
+  <teacher>
+    68 Ω: 144 / 68 = 2.12 W and 176 mA, so a rating of 5 W.
+    56 Ω gives 2.57 W, just too much; 82 Ω gives 1.76 W, too little.
+    At 24 V: 576 / 68 = 8.47 W, four times as much, far above 5 W: it overheats, changes its value and can burn.
+
+    Frequent mistakes: twice the voltage taken as twice the heat; 3 W chosen because it is more than 2.12 W.
+  </teacher>
+</assignment>

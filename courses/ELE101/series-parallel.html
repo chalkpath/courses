@@ -205,7 +205,7 @@
       </option>
     </choose>
 
-    <draw-circuit id="one-and-a-half" skill="combine-resistors">
+    <draw-circuit id="one-and-a-half" skill="combine-resistors, total-resistance">
       You need <b>1.5 kΩ</b>, but you only have three 1 kΩ resistors. Connect them so that the 12 V battery sees 1.5 kΩ.
       S1 is closed and shows the total current. Decide first which current it must show.
       <circuit>
@@ -333,7 +333,7 @@
       </solution>
     </calculate>
 
-    <point-at id="hottest-part" skill="voltage-and-current" answer="R1">
+    <point-at id="hottest-part" skill="voltage-and-current, see-connections" answer="R1">
       Which of these resistors makes the <b>most heat</b>? Work it out, then tap it.
       <circuit>
         <part type="battery" value="12" label="12 V" from="0,0" to="0,4" />
@@ -467,7 +467,7 @@
       </hint>
     </circuit-task>
 
-    <calculate id="ladder-total" skill="total-resistance" answer="R1 + R2345" unit="Ω">
+    <calculate id="ladder-total" skill="total-resistance, see-connections" answer="R1 + R2345" unit="Ω">
       <let name="R1" values="470, 1k" />
       <let name="R2" values="2.2k, 3.3k" />
       <let name="R3" values="680, 1.5k" />
@@ -585,4 +585,418 @@
       <hint>With S1 closed only one resistor matters. Choose that one first.</hint>
     </circuit-task>
   </practice>
+
+  <mission title="Warm eggs" lab="electronics/incubator@1">
+    <intro>Twelve eggs, four heating foils, and one half of the box is cold. Measure before you buy.</intro>
+
+    <watch id="cold-night" title="The cold corner" button="Switch it on" fault="A">
+      <story>
+        Dona Célia hatches chicks in a box that her son built: four heating foils on a safe 24 V supply.
+        The eggs need 37.5 °C, day and night. This morning the box was too cold.
+      </story>
+      <ask>Leave it on for a night, and look at the foils.</ask>
+      <done>
+        {round(temperature)} °C, and in the front both A and B stay cold. Célia has already counted her money for two new
+        foils. Does she need two?
+      </done>
+    </watch>
+
+    <set
+      id="find-it" title="Measure before you buy" skill="see-connections, predict-change" main
+      controls="changed" free="red, black" check="temperature >= 37" solution="changed: {fault}"
+    >
+      <case fault="A" />
+      <case fault="joint" />
+      <case fault="B" />
+      <case fault="clip" />
+      <story>
+        Two foils are cold, but only one thing is broken. It can be the clip at the left, a foil, or the joint in the
+        middle. A new one of each costs money and an hour on the bus.
+      </story>
+      <ask>
+        Put the two tips of the voltmeter on the points and find what is broken. Then change only that.
+      </ask>
+      <feedback if="changed == 'C' or changed == 'D'" blame="see-connections">
+        C and D were warm: their row works. A and B are in a row of their own. What stops the current there stops it in both.
+      </feedback>
+      <feedback>
+        Still cold: the part that you took out was good. In a row without current a good part has 0 V across it.
+        Move the tips along the row, 1 to 2, 2 to 3 and so on, until all 24 V stand between them.
+      </feedback>
+      <hint>
+        The supply has 24 V from 1 to 5. Somewhere on the way through the front row they all stand across one single thing.
+      </hint>
+      <solution>
+        Point by point: 0 V from tip to tip means nothing is wrong between them. All 24 V stand across the break:
+        {fault == 'clip' ? 'from 1 to 2, so it is the clip' : fault == 'A' ? 'from 2 to 3, so it is foil A' : fault == 'joint' ? 'from 3 to 4, so it is the joint' : 'from 4 to 5, so it is foil B'}.
+      </solution>
+      <done>
+        {round(10 * temperature) / 10} °C, and all four are warm. The good foil in that row was cold too,
+        because in a row there is only one current: when it stops, it stops for everyone.
+      </done>
+    </set>
+
+    <number
+      id="cousin" title="The box of the cousin" skill="total-resistance" main after="find-it" Rfront="{F}" Rback="{B}"
+      label="Ohms that the supply sees" unit="Ω" answer="2 * F * B / (F + B)"
+    >
+      <case F="24" B="48" />
+      <case F="12" B="24" />
+      <case F="48" B="24" />
+      <case F="24" B="96" />
+      <story>
+        News travels fast. Célia's cousin has the same kind of box, but with other foils, and his chicks never hatch.
+        Before you switch it on you want to know what the supply has to give.
+      </story>
+      <ask>
+        In front two foils of <b>{F} Ω</b> in a row, in the back two of <b>{B} Ω</b> in a row, both rows on 24 V.
+        Which single resistor would be the same for the supply?
+      </ask>
+      <meter>The supply gives {I | A} at 24 V: that is {Rtotal | Ω, 3 digits}.</meter>
+      <feedback if="near(typed, 2 * F + 2 * B)">
+        You put all four in one long row. But the two rows are side by side: two ways for the current, not one long way.
+      </feedback>
+      <feedback if="near(typed, F * B / (F + B))">
+        You took one foil of each row. In each row two of them stand one after the other: add them first.
+      </feedback>
+      <feedback if="near(typed, F + B)">
+        That is the average of the two rows. A second way makes it easier for the current: the total is less than the smaller row.
+      </feedback>
+      <feedback>
+        First each row by itself: two foils one after the other. Then the two rows side by side.
+        The result is less than the smaller row.
+      </feedback>
+      <hint>The front row is {F} Ω + {F} Ω. How much is the back row? Then put these two side by side.</hint>
+      <solution>
+        Front row: {2 * F} Ω. Back row: {2 * B} Ω.
+        Side by side: {2 * F} × {2 * B} ÷ ({2 * F} + {2 * B}) = {answer | Ω, 3 digits}.
+      </solution>
+      <done>
+        So it makes {P | W} of heat, and the eggs get {round(temperature)} °C.
+        {temperature > 38 ? 'Boiled, nearly.' : 'Much too cold.'} Now the cousin knows why.
+      </done>
+    </number>
+
+    <what-if id="wet" title="What can go wrong" skill="voltage-and-current, predict-change" main after="find-it">
+      <story>
+        It is wet in an incubator, and people turn knobs. Before you leave the box with Célia you think it through.
+      </story>
+      <change from="fault: none" to="fault: shortA">
+        Water drips on foil A. Now it is a <b>short</b>: almost no ohms, like a piece of wire.
+        What happens to its neighbour B in the same row, and to C in the other row?
+        <done>
+          B is made for 12 W and got 24 W. It burned, and then the whole row was dead. One wet foil killed the good one beside
+          it, and the other row never noticed.
+        </done>
+      </change>
+      <change from="V: 24" to="V: 12">
+        Somebody turns the supply from <b>24 V</b> down to <b>12 V</b>. What happens to B and to C?
+        <done>
+          Half of the volts, half of the current, a quarter of the heat, in every foil. The box gets only
+          {round(temperature)} °C.
+        </done>
+      </change>
+      <arrow reading="VB">A and B share the volts of their row. What A does not take, B gets.</arrow>
+      <arrow reading="IB">Same ohms in B, so its current follows its volts.</arrow>
+      <arrow reading="PB">Volts and current both change, and heat is one times the other.</arrow>
+      <arrow reading="PC">C hangs on the supply by its own row. Only the volts of the supply count for it.</arrow>
+      <hint>How many volts were across B before, and how many are left for it now?</hint>
+      <solution>
+        Before, A and B share 24 V: 12 V each. With a short in A all 24 V are across B: twice the volts, twice the current,
+        four times the heat. C has its own row with 24 V and stays the same. At 12 V everything has half of the volts.
+      </solution>
+    </what-if>
+
+    <set
+      id="stand-in" title="The shop is closed" skill="combine-resistors, total-resistance" main after="find-it"
+      controls="part1, joined, part2" drawer="10, 12, 15, 33, 47, 100"
+      check="RA >= 22.8 and RA <= 25.2" solution="part1: 12, joined: series, part2: 12"
+    >
+      <story>
+        Sunday evening. Foil A is gone for good, the eggs cannot wait, and the village shop is closed.
+        In the drawer you find power resistors that may stand in for it, but none with 24 Ω.
+      </story>
+      <ask>
+        Build a stand-in for foil A out of <b>two</b> of them, so that it has <b>24 Ω</b>, 5 % more or less.
+      </ask>
+      <feedback if="joined == 'series' and RA > 25.2">
+        {part1} Ω and {part2} Ω one after the other are {RA | Ω}. The current of the row becomes too small, and B gets only
+        {PB | W}. One after the other always adds up.
+      </feedback>
+      <feedback if="joined == 'series'">
+        One after the other they add up to only {RA | Ω}. The row gets too hot. More ohms.
+      </feedback>
+      <feedback if="RA < 22.8">
+        {part1} Ω and {part2} Ω side by side are only {RA | Ω}: less than the smaller one, because the current has two ways.
+        Which larger ones would do it?
+      </feedback>
+      <feedback>
+        Side by side you get {RA | Ω}. That is less than the smaller of the two, but still too much.
+      </feedback>
+      <hint>
+        There are two ways: two small ones whose ohms add up to 24, or two equal ones side by side, which give half of one.
+      </hint>
+      <solution>
+        12 Ω + 12 Ω one after the other = 24 Ω. Or 47 Ω beside 47 Ω: half of 47 is 23.5 Ω, that is close enough too.
+      </solution>
+      <done>
+        {RA | Ω}, and the eggs get {round(10 * temperature) / 10} °C.
+        {joined == 'series' ? 'You added them up. Two large ones side by side would have done it too.' : 'Two ways side by side. Two small ones one after the other would have done it too.'}
+        The two share the heat, so each of them stays cooler than one alone.
+      </done>
+    </set>
+
+    <what-if
+      id="bridge" title="The bridge" skill="see-connections, predict-change" main after="wet" scale="arrows" wiring="bridge"
+    >
+      <story>
+        Célia's son has an idea: a wire from the middle of the front row to the middle of the back row.
+        While all foils work it does nothing at all: both middles have 12 V. But then one foil breaks.
+      </story>
+      <change from="fault: none" to="fault: A">
+        Foil <b>A</b> breaks and lets nothing through. Follow the current with your finger. What does the heat do in each foil?
+        <done>
+          The current of B finds a new way, over the bridge. {round(temperature)} °C instead of 31: not good, but the eggs live.
+          The price: C has to carry it all, and makes {PC | W}.
+        </done>
+      </change>
+      <change from="fault: none" to="fault: D">
+        Foil <b>D</b> breaks and lets nothing through. Follow the current with your finger. What does the heat do in each foil?
+        <done>
+          The current of C crosses the bridge and leaves through B. {round(temperature)} °C instead of 31: the eggs live.
+          The price: B has to carry it all, and makes {PB | W}.
+        </done>
+      </change>
+      <arrow reading="PA">A stands beside C now: both begin at plus and end at the bridge.</arrow>
+      <arrow reading="PB">B stands beside D now: both begin at the bridge and end at minus.</arrow>
+      <arrow reading="PC">C stands beside A now: both begin at plus and end at the bridge.</arrow>
+      <arrow reading="PD">D stands beside B now: both begin at the bridge and end at minus.</arrow>
+      <hint>
+        With the bridge the box is two pairs: A beside C, and after them B beside D. When one of a pair is gone, the other
+        one takes the current of both.
+      </hint>
+      <solution>
+        The broken foil makes nothing. The one beside it takes the whole current and gets hotter.
+        All of it has fewer ways now, so the total current is smaller, and the other pair shares it: both get cooler.
+      </solution>
+    </what-if>
+
+    <number
+      id="uneven" title="A stand-in that does not fit" skill="voltage-and-current" after="stand-in" part1="{X}"
+      label="Volts across B" unit="V" answer="24 * 24 / (24 + X)"
+    >
+      <case X="47" />
+      <case X="12" />
+      <case X="100" />
+      <case X="33" />
+      <story>
+        A neighbour was faster than you and has put a single <b>{X} Ω</b> resistor in the place of A. B is a good foil of 24 Ω.
+      </story>
+      <ask>A ({X} Ω) and B (24 Ω) in a row on 24 V. How many volts does B get?</ask>
+      <meter>The voltmeter across B says {VB | V}.</meter>
+      <feedback if="near(typed, 12)">
+        Half each is only right when both have the same ohms. Here one has {X} Ω and the other 24 Ω.
+      </feedback>
+      <feedback if="near(typed, 24 * X / (24 + X))">
+        That is what the {X} Ω resistor takes. B gets the rest.
+      </feedback>
+      <feedback if="near(typed, 24)">All 24 V are there for both together. They share them.</feedback>
+      <feedback>
+        One row, one current. First all ohms of the row, then the current, then the volts across 24 Ω.
+      </feedback>
+      <hint>The row has {24 + X} Ω. How much current is that at 24 V?</hint>
+      <solution>
+        24 V ÷ {24 + X} Ω = {24 / (24 + X) | A}. Across B: {24 / (24 + X) | A} × 24 Ω = {answer | V}.
+      </solution>
+      <done>
+        B makes {PB | W} instead of 6 W. {X > 24 ? 'The larger one takes more of the volts, and B stays cool.' : 'The smaller one takes less, and B gets too hot.'}
+      </done>
+    </number>
+
+    <spot
+      id="son" title="The numbers of the son" skill="total-resistance" after="find-it" by="the son"
+      name="Rall" wrong="96" right="24" unit="Ω" repair="Yes. What should stand there? 48 Ω beside 48 Ω is"
+    >
+      <story>
+        The son wants to buy a supply for a second box and shows you his note. The box has four foils of 24 Ω, two in each
+        row, and 24 V.
+      </story>
+      <ask>One line is wrong, the lines below only follow from it. Tap it.</ask>
+      <line>Front row: 24 Ω + 24 Ω = 48 Ω <why>That one is fine. A and B stand one after the other, so they add up.</why></line>
+      <line>Back row: 24 Ω + 24 Ω = 48 Ω <why>That one is fine too. C and D stand one after the other.</why></line>
+      <line>Both rows together: {Rall} Ω</line>
+      <line>
+        Current: 24 V ÷ {Rall} Ω = {24 / Rall | A}
+        <why>He divided correctly. But look at the ohms that he divides by.</why>
+      </line>
+      <meter>The supply on the bench gives {I | A}, and with your {typed | Ω} it should be {24 / typed | A}.</meter>
+      <feedback if="typed > 48">
+        More than one row alone? A second way for the current makes it easier, not harder.
+      </feedback>
+      <feedback>Two equal rows side by side: twice as much current as one row. So how many ohms is that?</feedback>
+      <hint>Which of these stand one after the other, and which stand side by side?</hint>
+      <solution>
+        The rows stand side by side. Two equal ones give half of one: 48 Ω ÷ 2 = 24 Ω, and the current is 1 A.
+      </solution>
+      <done>
+        1 A, four times what he wrote. With his small supply the second box would never have become warm.
+      </done>
+    </spot>
+
+    <rule
+      id="side-rule" title="A rule for the drawer" skill="total-resistance, combine-resistors" after="stand-in"
+      result="Rboth" unit="Ω" right="Ra * Rb / (Ra + Rb)" part1="{Ra}" part2="{Rb}" joined="parallel"
+    >
+      <story>You do not want to try all pairs in the drawer again the next time a foil breaks.</story>
+      <ask>
+        Build a formula for two resistors side by side. The bench tries it with three pairs in the place of A.
+      </ask>
+      <tile name="Ra">Ra</tile>
+      <tile name="Ra">Ra</tile>
+      <tile name="Rb">Rb</tile>
+      <tile name="Rb">Rb</tile>
+      <trial Ra="47" Rb="47">47 Ω, 47 Ω</trial>
+      <trial Ra="33" Rb="100">33 Ω, 100 Ω</trial>
+      <trial Ra="15" Rb="47">15 Ω, 47 Ω</trial>
+      <shows head="Your ohms, and those of the bench" ok="near(typed, RA)">{typed | Ω, 3 digits}, {RA | Ω, 3 digits}</shows>
+      <feedback if="near(typed, 94)">That is one after the other. Side by side it has to be less than the smaller one.</feedback>
+      <feedback if="typed > 47">
+        More than each of them alone. Two ways are easier for the current than one, so it has to be less.
+      </feedback>
+      <feedback>
+        Try it with two equal ones in your head: the result has to be half of one. Does your formula do that?
+      </feedback>
+      <hint>One times the other stands on top. What stands below, so that two equal ones give half?</hint>
+      <solution>Ra × Rb above the line, Ra + Rb below it. With 47 and 47: 2209 ÷ 94 = 23.5 Ω.</solution>
+      <done>Product over sum. For two equal ones it gives half, and with a huge second one hardly anything changes.</done>
+    </rule>
+
+    <set
+      id="second-box" title="A box that forgives" skill="combine-resistors, see-connections" main after="bridge"
+      controls="wiring, Rfront, fuse" drawer="12, 24, 36, 48, 96, 150" Rback="{Rfront}"
+      check="temperature >= 37 and temperature <= 38" solution="wiring: bridge, Rfront: 24, fuse: 1.25"
+    >
+      <story>
+        The first chicks are out, and Célia wants a second box. This time you design it.
+        Something will break one day, and nobody will stand beside it at three in the morning.
+      </story>
+      <ask>
+        Choose the wiring, the foils (all four are the same) and the fuse. Then decide what the box shall forgive: it cannot
+        forgive everything.
+      </ask>
+      <must>37 to 38 °C with four good foils, each of them within its 12 W</must>
+      <wish id="open" check="Tone >= 34">
+        One foil breaks: the eggs still get 34 °C <bad>only {round(10 * Tone) / 10} °C</bad>
+      </wish>
+      <wish id="wetted" check="burnt == 0" fault="shortA">
+        One foil gets wet, a short: no other foil burns
+        <say>One night foil A gets wet</say>
+        <bad>{burnt == 1 ? 'one more foil burned' : 'more foils burned'}</bad>
+      </wish>
+      <wish id="shop" check="Rfront == 24">New foils from the village shop: it only has 24 Ω</wish>
+      <feedback if="not fuseHolds">
+        The fuse is gone at once: the box takes {I | A}, and it lets only {fuse | A} through.
+      </feedback>
+      <feedback if="burnt > 0">
+        {PA | W} in each foil, and they are made for 12 W. They burn. More ohms, or two in a row.
+      </feedback>
+      <feedback if="temperature > 38">
+        {P | W} make {round(temperature)} °C: too hot. The box needs 24 W in all, 6 W from each foil.
+      </feedback>
+      <feedback>
+        Only {P | W}, and {round(temperature)} °C. The box needs 24 W in all, 6 W from each foil. Fewer ohms, or more ways side by
+        side.
+      </feedback>
+      <price if="open">
+        Every foil has its own way, so one that breaks takes only itself away. The price: 96 Ω foils come by post, and a wet one
+        blows the fuse for the whole box.
+      </price>
+      <price if="wiring == 'bridge' and wetted">
+        One broken foil costs four degrees instead of six, and the fuse saves the rest from a short.
+        The price: after a short everything is cold until somebody comes.
+      </price>
+      <price if="wetted">
+        Simple, and nothing burns. The price: one broken foil makes a whole row cold.
+      </price>
+      <price>
+        Cheap foils from around the corner. The price: with this fuse a wet foil burns its neighbour before anything stops it.
+      </price>
+      <hint>
+        6 W from each foil. In a row of two a foil gets 12 V, side by side it gets 24 V. Which ohms make 6 W then?
+      </hint>
+      <solution>
+        In rows each foil has 12 V: 12 × 12 ÷ 6 = 24 Ω. Side by side each has 24 V: 24 × 24 ÷ 6 = 96 Ω.
+        The box takes 1 A in both, so a fuse of 1.25 A holds, and it stops a short early.
+      </solution>
+      <done>The second box is warm.</done>
+    </set>
+
+    <number id="small-lost" small title="What one way carries" skill="predict-change, see-connections" label="What is left" unit="W" answer="All - Lost">
+      <case All="24" Lost="12" />
+      <case All="30" Lost="10" />
+      <case All="36" Lost="12" />
+      <story>Every row hangs on the supply by itself. When one stops, the others do not notice.</story>
+      <ask>All rows together make <b>{All} W</b>. One row that makes <b>{Lost} W</b> stops. How much is left?</ask>
+      <figure kind="share" whole="All" known="Lost" units="W" names="All rows, stopped, still warm" />
+      <feedback>Take away what the row that stopped has made.</feedback>
+      <solution>{All} − {Lost} = {answer} W.</solution>
+      <done>And inside of a row it is the other way round: there one break stops everything.</done>
+    </number>
+    <number id="small-ways" small title="More ways, fewer ohms" skill="total-resistance, combine-resistors" label="All together" unit="Ω" answer="S / 4">
+      <case S="24" />
+      <case S="100" />
+      <case S="48" />
+      <story>Equal resistors side by side. Every one more is one more way for the current.</story>
+      <ask>How many ohms are <b>four</b> resistors of {S} Ω side by side?</ask>
+      <figure kind="table" names="Side by side, Together" units="Ω">
+        <line>1 | {S} Ω</line>
+        <line>2 | {S / 2} Ω</line>
+        <line>3 | {S / 3 | 3 digits} Ω</line>
+        <line>4 | ?</line>
+      </figure>
+      <feedback>Two ways: half. Three ways: a third. Four ways?</feedback>
+      <solution>{S} ÷ 4 = {answer} Ω.</solution>
+      <done>Always less than one alone. One after the other it would be {4 * S} Ω.</done>
+    </number>
+    <number id="small-row" small title="Share the volts" skill="voltage-and-current" label="Across B" unit="V" answer="U - Part">
+      <case U="24" Part="16" />
+      <case U="24" Part="8" />
+      <case U="12" Part="3" />
+      <story>Two foils in a row share the volts of the supply, and nothing is left over.</story>
+      <ask>The row has <b>{U} V</b>, and A takes <b>{Part} V</b> of it. How many volts does B get?</ask>
+      <figure kind="share" whole="U" known="Part" units="V" names="Supply, A, B" />
+      <feedback>Both parts together must fill the bar exactly.</feedback>
+      <solution>{U} − {Part} = {answer} V.</solution>
+      <done>And who has more ohms takes more of the volts.</done>
+    </number>
+
+    <drill>
+      <quick answer="S / 2" unit="Ω"><let name="S" values="10, 24, 48, 100, 220" />{S} Ω beside {S} Ω</quick>
+      <quick answer="A1 + A2" unit="Ω">
+        <let name="A1" values="12, 33, 47" /> <let name="A2" values="10, 15, 100" />{A1} Ω and {A2} Ω in a row
+      </quick>
+      <quick answer="S / N" unit="Ω">
+        <let name="S" values="60, 120, 240" /> <let name="N" values="3, 4" />{N} times {S} Ω side by side
+      </quick>
+      <quick answer="U / 2 / S" unit="A">
+        <let name="U" values="12, 24" /> <let name="S" values="10, 24, 100" />Two of {S} Ω in a row on {U} V: current
+      </quick>
+    </drill>
+
+    <teach name="Tina">
+      <opening>
+        I am Célia's granddaughter. I touched the foils: A was cold and B was cold too. So both were broken, no?
+        Why did you only change one?
+      </opening>
+      <idea id="row">In a row there is only one current, and a break stops it for everyone</idea>
+      <idea id="volts">All the volts stand across the break, a good part has 0 V</idea>
+      <idea id="beside">The other row is a way of its own and goes on</idea>
+      <idea id="less">Side by side gives fewer ohms, in a row they add up</idea>
+      <problem answer="0.5" unit="A">
+        two rows side by side on 24 V, in each row two foils of 24 Ω, and one foil is broken: how much current does the supply
+        give
+      </problem>
+    </teach>
+    <end>Eleven chicks from twelve eggs. Célia calls the loudest one Ampere.</end>
+  </mission>
 </lesson>

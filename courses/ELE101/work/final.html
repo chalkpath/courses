@@ -1,0 +1,193 @@
+<exam>
+  <question id="two-readings" title="A box with two wires">
+    <task>
+      A closed box has two wires and gives a voltage. You do not know what is inside.
+      Without anything connected you measure 5.0 V between the wires.
+      With a resistor of 1 kΩ between them you measure 4.0 V.
+
+      <ol>
+        <li>Find the Thévenin equivalent of the box.</li>
+        <li>Which voltage do you expect with 500 Ω between the wires?</li>
+        <li>
+          Your voltmeter is like a resistor of 10 MΩ. Did it change the first reading so much that it matters?
+          Explain.
+        </li>
+      </ol>
+    </task>
+
+    <hand-in id="answer" type="text" words="40-200">Your answer to the three points, with your calculation.</hand-in>
+
+    <rubric>
+      <criterion id="equivalent" points="2">
+        Finds the voltage and the resistance of the equivalent and shows how.
+        <level points="2">Both are right, with the calculation.</level>
+        <level points="1">Only one is right, or the way is right with a slip.</level>
+        <level points="0">Neither, or no way to them.</level>
+      </criterion>
+      <criterion id="predict" points="1.5">
+        Uses the equivalent to find the voltage with 500 Ω.
+        <level points="1.5">Right for the equivalent that was found, with the calculation.</level>
+        <level points="0.5">The right idea, but a mistake in the calculation.</level>
+        <level points="0">Not from the equivalent, or no calculation.</level>
+      </criterion>
+      <criterion id="meter" points="1.5">
+        Judges the voltmeter by comparing its resistance with the one of the box.
+        <level points="1.5">It does not matter, because 10 MΩ is far larger than the resistance of the box.</level>
+        <level points="0.5">It does not matter, without comparing the two resistances.</level>
+        <level points="0">It matters, or no reason.</level>
+      </criterion>
+    </rubric>
+
+    <teacher>
+      Vth = 5.0 V. The 1 kΩ takes 4 mA, and 1 V is lost inside, so Rth = 250 Ω.
+      With 500 Ω: 5 × 500 / 750 = 3.33 V.
+      The voltmeter takes 0.5 µA, which is 0.125 mV across 250 Ω. Nobody sees that on a meter that shows 5.0 V.
+
+      Frequent mistakes: half the resistance taken as half the voltage; the equivalent of the box with the 1 kΩ still in
+      it (4 V and 200 Ω).
+    </teacher>
+  </question>
+
+  <question id="twenty-milliamps" title="Twenty milliamperes for a sensor">
+    <task>
+      A sensor RS is like a resistor of 220 Ω and needs 20 mA, between 19 mA and 21 mA. You have a supply of 12 V.
+      In your box are only resistors of ¼ W, in all E12 values. None of them may turn more than half of its rating into
+      heat.
+
+      Complete the circuit. Then explain how you found the values, and why one resistor alone is not enough.
+    </task>
+
+    <hand-in id="circuit" type="circuit">
+      The supply, the sensor and your resistors.
+      <circuit>
+        <part type="battery" name="B1" value="12" label="12 V" from="0,0" to="0,8" />
+        <part type="ground" at="0,8" />
+        <part type="resistor" name="RS" value="220" label="RS 220 Ω" from="8,5" to="8,8" />
+        <wire path="0,8 8,8" />
+      </circuit>
+      <box>
+        <part type="resistor" name="R1" />
+        <part type="resistor" name="R2" />
+      </box>
+    </hand-in>
+    <hand-in id="why" type="text" words="30-150">Your explanation, with your calculation.</hand-in>
+
+    <rubric>
+      <criterion id="current" points="1.5" check="current of RS in 19m..21m">
+        The sensor gets between 19 mA and 21 mA.
+      </criterion>
+      <criterion id="heat" points="1" check="power of R1 <= 0.125 and power of R2 <= 0.125">
+        R1 and R2 turn at most 0.125 W into heat each.
+      </criterion>
+      <criterion id="why" points="2.5">
+        Shows how the values were found, and why one resistor alone is not enough.
+        <level points="2.5">Both, with numbers.</level>
+        <level points="1">Only one of the two, or both without numbers.</level>
+        <level points="0">Neither.</level>
+      </criterion>
+    </rubric>
+
+    <teacher>
+      12 V / 20 mA = 600 Ω in all, so about 380 Ω besides the sensor, for example 180 Ω + 220 Ω in series: 620 Ω in all,
+      19.4 mA, 0.067 W and 0.082 W. One resistor of 390 Ω would turn 0.0197² × 390 = 0.151 W into heat, more than half of
+      ¼ W. Two in parallel are right too, for example 680 Ω and 820 Ω: 372 Ω, 20.3 mA, 0.084 W and 0.069 W.
+    </teacher>
+  </question>
+
+  <question id="meter-in-the-way" title="The meter in the way">
+    <task>
+      Two resistors of 1 MΩ divide 9 V. You measure the voltage across the lower one with an old meter.
+      The meter is like a resistor of 1 MΩ.
+
+      <ol>
+        <li>Which voltage is there without the meter?</li>
+        <li>Which voltage does the meter show? Show how you found it.</li>
+        <li>How can you learn the true voltage all the same? Name two ways, each with a reason.</li>
+      </ol>
+    </task>
+
+    <hand-in id="answer" type="text" words="40-200">Your answer to the three points, with your calculation.</hand-in>
+
+    <rubric>
+      <criterion id="without" points="1">
+        Finds the voltage without the meter.
+        <level points="1">Right, with a reason or a calculation.</level>
+        <level points="0">Not right, or only a number.</level>
+      </criterion>
+      <criterion id="with" points="2">
+        Finds what the meter shows.
+        <level points="2">Right, with the meter in parallel with the lower resistor.</level>
+        <level points="1">The meter is in the calculation, but there is a slip.</level>
+        <level points="0">The meter changes nothing, or no calculation.</level>
+      </criterion>
+      <criterion id="ways" points="2">
+        Names two ways to the true voltage, each with a reason.
+        <level points="2">Two ways that work, both with a reason.</level>
+        <level points="1">One way with a reason, or two without.</level>
+        <level points="0">None that works.</level>
+      </criterion>
+    </rubric>
+
+    <teacher>
+      Without: 4.5 V. With the meter: 1 MΩ and 1 MΩ in parallel are 0.5 MΩ, so 9 × 0.5 / 1.5 = 3.0 V.
+      Ways: a meter with a much higher resistance (with 10 MΩ it shows 4.29 V); calculate back with the known
+      resistance of the meter or with the Thévenin equivalent (4.5 V and 500 kΩ); measure with two ranges or two meters
+      and calculate; measure the current of the divider or the supply and calculate; a buffer in front of the meter.
+
+      Not a way: measuring several times and taking the mean, because the error is the same every time.
+    </teacher>
+  </question>
+
+  <question id="two-supplies" title="Two supplies meet">
+    <task>
+      Two supplies feed the point A, and one resistor leads from A to ground.
+      <circuit title="12 V through R1 to A, 6 V through R2 to A, and R3 from A to ground">
+        <part type="battery" label="12 V" from="0,0" to="0,6" />
+        <part type="resistor" label="R1 1 kΩ" from="0,0" to="5,0" />
+        <part type="junction" at="5,0" />
+        <part type="terminal" label="A" at="5,0" />
+        <part type="resistor" label="R3 2 kΩ" from="5,0" to="5,6" />
+        <part type="resistor" label="R2 2 kΩ" from="5,0" to="10,0" />
+        <part type="battery" label="6 V" from="10,0" to="10,6" />
+        <wire path="0,6 10,6" />
+        <part type="ground" at="5,6" />
+      </circuit>
+
+      <ol>
+        <li>Find the voltage of A with the node method.</li>
+        <li>Find the current in each of the three resistors, and say in which direction it flows.</li>
+        <li>The 6 V are four AA cells that cannot be recharged. Is this circuit good for them? Why?</li>
+      </ol>
+    </task>
+
+    <hand-in id="answer" type="text" words="40-200">Your answer to the three points, with your calculation.</hand-in>
+
+    <rubric>
+      <criterion id="node" points="2">
+        Finds the voltage of A with an equation for the node.
+        <level points="2">The equation and the voltage are right.</level>
+        <level points="1">The equation is right with a slip after it, or the voltage is right by another way.</level>
+        <level points="0">Neither, or only a number.</level>
+      </criterion>
+      <criterion id="currents" points="2">
+        Finds the three currents with their directions.
+        <level points="2">All three are right for the voltage that was found, with their directions.</level>
+        <level points="1">The sizes are right, but a direction is wrong or missing.</level>
+        <level points="0">Less than that.</level>
+      </criterion>
+      <criterion id="cells" points="1">
+        Judges what happens to the cells.
+        <level points="1">Not good: a current flows into them, because A has more than 6 V.</level>
+        <level points="0">Good, or no reason from the circuit.</level>
+      </criterion>
+    </rubric>
+
+    <teacher>
+      (12 - A) / 1 kΩ + (6 - A) / 2 kΩ = A / 2 kΩ gives A = 7.5 V.
+      R1: 4.5 mA to A. R2: 0.75 mA from A into the 6 V. R3: 3.75 mA to ground. The sum fits: 4.5 = 0.75 + 3.75.
+      AA cells that are charged get warm and can leak.
+
+      Frequent mistake: the current of R2 is taken as flowing to A, because it comes "from a battery".
+    </teacher>
+  </question>
+</exam>
