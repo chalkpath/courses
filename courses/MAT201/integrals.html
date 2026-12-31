@@ -1,0 +1,386 @@
+<lesson
+  title="Integrals as accumulation"
+  goal="After this you can add up a changing current, speed or power over time, and size a capacitor that keeps a
+    circuit alive."
+>
+  <video
+    id="rfG8ce4nNh0"
+    focus="Why the area under a speed curve is the distance, and why this undoes the derivative."
+  />
+  <video id="zOxaUlRkFG0" focus="Practise the basic rules until powers of the variable feel easy." />
+  <video id="JxOMm24lSR4" focus="See a capacitor do the integral: current goes in, voltage builds up." />
+  <video id="FnJqaIESC2s" focus="How the area is linked to the average value of a function." optional />
+
+  <skill id="find-charge" can="add up a changing current" />
+  <skill id="capacitor-voltage" can="find capacitor voltage from its current" />
+  <skill id="size-capacitor" can="choose a capacitor for a given time" />
+  <skill id="angle-from-speed" can="find an angle from a speed" />
+  <skill id="current-energy-change" can="calculate a change in current or energy" />
+
+  <notes>
+    <b>An integral adds up many small pieces. On a graph it is the area under the curve.</b>
+
+    $$Q = \int_{t_1}^{t_2} i\,dt$$
+
+    $Q$ is the charge in coulombs (C), $i$ the current in amperes, $t$ the time in seconds.
+    Area below the zero line counts as negative.
+
+    <b>It undoes the derivative.</b>
+    To get the exact area, find a function $F$ whose derivative is the curve, then calculate $F(t_2) - F(t_1)$.
+
+    <table>
+      <tr><th>Function</th><th>Integral</th></tr>
+      <tr><td>constant $k$</td><td>$k\,t$</td></tr>
+      <tr><td>$t^n$ (not $n=-1$)</td><td>$\dfrac{t^{n+1}}{n+1}$</td></tr>
+      <tr><td>$e^{kt}$</td><td>$\dfrac{1}{k}\,e^{kt}$</td></tr>
+      <tr><td>$\cos(\omega t)$</td><td>$\dfrac{1}{\omega}\sin(\omega t)$</td></tr>
+    </table>
+
+    <b>Where you meet it</b>
+
+    <ul>
+      <li>
+        Capacitor voltage: $v(t_2) = v(t_1) + \dfrac{1}{C}\displaystyle\int_{t_1}^{t_2} i\,dt$.
+        With a constant current, $\Delta v = \dfrac{I\,\Delta t}{C}$.
+      </li>
+      <li>Energy in joules (J) is the integral of power. For a capacitor it gives $E = \tfrac12 C V^2$.</li>
+      <li>Shaft angle is the integral of speed.</li>
+      <li>Average value = integral ÷ length of time.</li>
+    </ul>
+
+    <b>Example.</b> 2 mA for 5 ms into 10 µF: $\Delta v$ = 0.002 × 0.005 ÷ 0.00001 = 1 V.
+
+    <b>Shape shortcut.</b> Rectangle: base × height. Triangle: half of that. Many circuit waveforms need nothing more.
+
+    <b>Common mistake:</b> forgetting the <b>starting value</b>. The integral gives the change.
+    A capacitor that began at 3 V ends at 3 V plus the change.
+  </notes>
+
+  <practice>
+    <calculate
+      id="charge-per-minute"
+      skill="find-charge"
+      answer="transmitCurrent * transmitTime + waitCharge"
+      unit="C"
+      repeat="3"
+    >
+      <let name="transmitCurrent" values="40m, 80m, 0.12" />
+      <let name="transmitTime" values="5, 10" />
+      <let name="waitCurrent" values="2m, 5m" />
+      <let name="waitCharge" value="waitCurrent * (60 - transmitTime)" />
+      A wireless sensor repeats the same cycle every minute: it transmits for {transmitTime} s and draws
+      {transmitCurrent | A}, then it waits for the other {60 - transmitTime} s and draws {waitCurrent | A}.
+      What <b>charge</b> does it take from the battery in one minute?
+      <hint>Draw current against time. You get two rectangles.</hint>
+      <solution>
+        Transmitting: {transmitCurrent | A} × {transmitTime} s = {transmitCurrent * transmitTime | C}.
+
+        Waiting: {waitCurrent | A} × {60 - transmitTime} s = {waitCharge | C}.
+
+        Total: <b>{answer | C}</b>. Divide by 60 s to get the average current, {answer / 60 | A}.
+        That number decides the battery life.
+      </solution>
+    </calculate>
+
+    <lab-task id="collect-current" skill="capacitor-voltage" lab="maths/integral@1">
+      Drag the bars of current and watch the voltage collect their areas.
+      Find out: does the order of the bars change the final voltage?
+      What must the areas above and below zero do so that the capacitor ends where it began?
+    </lab-task>
+
+    <sketch
+      id="voltage-from-current"
+      skill="capacitor-voltage"
+      answer="x < 2m ? 1 + 1000 * x : x < 4m ? 3 : 3 - 500 * (x - 4m)"
+      handles="0, 1m, 2m, 3m, 4m, 5m, 6m"
+      tolerance="0.25"
+    >
+      The dashed line is the current into a <b>10 µF</b> capacitor (read 1 V as 5 mA): +10 mA for 2 ms, then nothing for
+      2 ms, then −5 mA for 2 ms. The capacitor starts at <b>1 V</b>. Draw its voltage.
+      <x label="Time" min="0" max="6m" unit="s" />
+      <y label="Voltage" min="-2" max="5" unit="V" />
+      <curve label="Current, 1 V = 5 mA" y="x < 2m ? 2 : x < 4m ? 0 : -1" />
+      <hint>
+        10 mA for 1 ms is a charge of 10 µC. How many volts is that in 10 µF?
+        And what changes while the current is zero?
+      </hint>
+      <solution>
+        It rises 1 V per millisecond to 3 V, stays there, and falls 0.5 V per millisecond to 2 V.
+        With zero current the voltage does not drop to zero: a capacitor keeps what it has collected.
+        The start value of 1 V shifts the whole curve.
+      </solution>
+    </sketch>
+
+    <calculate id="average-of-pulses" skill="find-charge" answer="totalCharge / period" unit="A" repeat="3">
+      <let name="pulseCurrent" values="0.1, 0.5, 1" />
+      <let name="pulseTime" values="1m, 2m" />
+      <let name="period" values="10m, 20m" />
+      <let name="restCurrent" values="2m, 5m" />
+      <let name="totalCharge" value="pulseCurrent * pulseTime + restCurrent * (period - pulseTime)" />
+      A radio takes {pulseCurrent | A} for {pulseTime | s} and {restCurrent | A} for the rest of each {period | s}.
+      What <b>average current</b> must the supply give?
+      <hint>Average = area ÷ length of time. The area is two rectangles.</hint>
+      <solution>
+        Pulse: {pulseCurrent | A} × {pulseTime | s} = {pulseCurrent * pulseTime | C}.
+        Rest: {restCurrent | A} × {period - pulseTime | s} = {restCurrent * (period - pulseTime) | C}.
+
+        Average: {totalCharge | C} ÷ {period | s} = <b>{answer | A}</b>.
+        The battery life follows this number, but the wires and the regulator must survive the peak.
+      </solution>
+    </calculate>
+
+    <calculate id="ramp-current" skill="capacitor-voltage" answer="peakCurrent * riseTime / 2 / C" unit="V">
+      <let name="peakCurrent" values="10m, 20m, 50m" />
+      <let name="riseTime" values="2m, 5m" />
+      <let name="C" values="22u, 47u, 100u" />
+      The current into a {C | F} capacitor rises in a straight line from 0 to {peakCurrent | A} in {riseTime | s}.
+      The capacitor starts at 0 V. What is its <b>voltage</b> at the end?
+      <hint>What is the shape of the area under this current?</hint>
+      <solution>
+        The area is a triangle: $Q$ = ½ × {riseTime | s} × {peakCurrent | A} = {peakCurrent * riseTime / 2 | C}.
+
+        $v = Q/C$ = {peakCurrent * riseTime / 2 | C} ÷ {C | F} = <b>{answer | V}</b>.
+
+        With calculus: $i = kt$ gives $\int kt\,dt = kt^2/2$, the same area.
+      </solution>
+    </calculate>
+
+    <calculate
+      id="charge-formula"
+      skill="find-charge"
+      answer="slope * endTime^2 / 2 + startCurrent * endTime"
+      unit="C"
+      repeat="3"
+    >
+      <let name="slope" values="2, 4, 6" />
+      <let name="startCurrent" values="0.5, 1" />
+      <let name="endTime" values="1, 2, 3" />
+      Now without a drawing.
+      A charging current grows with time: $i(t) = {{slope}}t + {{startCurrent}}$ amperes, with $t$ in seconds.
+      How much <b>charge</b> flows from $t$ = 0 to $t$ = {endTime} s?
+      <hint>Integrate each term with the table. Then put in the upper limit; the lower limit gives zero here.</hint>
+      <solution>
+        $Q = \displaystyle\int_0^{{{endTime}}} ({{slope}}t + {{startCurrent}})\,dt = \left[{{slope / 2}}\,t^2 + {{startCurrent}}\,t\right]_0^{{{endTime}}}$
+        = {slope / 2} × {endTime^2} + {startCurrent} × {endTime} = <b>{answer} C</b>.
+
+        Check with the shape: a rectangle of {startCurrent * endTime} C and a triangle of {slope * endTime^2 / 2} C.
+      </solution>
+    </calculate>
+
+    <calculate id="coil-ramp" skill="current-energy-change" answer="V * dt / L" unit="A" repeat="3">
+      <let name="V" values="3.3, 5, 12" />
+      <let name="dt" values="2u, 5u" />
+      <let name="L" values="10u, 47u" />
+      A coil is the partner of the capacitor: its <b>current</b> collects voltage,
+      $\Delta i = \dfrac{1}{L}\displaystyle\int v\,dt$. A constant {V} V stands across {L | H} for {dt | s}.
+      By how much does the <b>current</b> rise?
+      <hint>A constant voltage gives a rectangle.</hint>
+      <solution>
+        $\Delta i = \dfrac{V\,\Delta t}{L}$ = {V} V × {dt | s} ÷ {L | H} = <b>{answer | A}</b>.
+        Every switching power supply is designed with this formula.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="coil-current"
+      skill="current-energy-change"
+      answer="x < 10u ? 1 + 70k * x : 1.7 - 50k * (x - 10u)"
+      handles="0, 5u, 10u, 17u, 24u"
+      tolerance="80m"
+    >
+      Inside a switching supply, a <b>100 µH</b> coil gets +7 V for 10 µs and then −5 V for 14 µs.
+      Its current starts at <b>1 A</b>. Draw the current.
+      <x label="Time" min="0" max="24u" unit="s" />
+      <y label="Current" min="0" max="2" unit="A" />
+      <hint>
+        Calculate the change for each part: volts × seconds ÷ henries. A constant voltage gives a straight line.
+      </hint>
+      <solution>
+        7 V × 10 µs ÷ 100 µH = 0.7 A up, to 1.7 A. Then 5 V × 14 µs ÷ 100 µH = 0.7 A down, back to 1 A.
+        Both areas are 70 V·µs, so the current repeats in every cycle and does not run away.
+      </solution>
+    </sketch>
+
+    <calculate id="move-distance" skill="angle-from-speed" answer="totalAngle / (2 * pi)">
+      <let name="speed" values="60, 90, 120" />
+      <let name="rampTime" values="0.2, 0.3" />
+      <let name="holdTime" values="0.5, 1" />
+      <let name="totalAngle" value="speed * (rampTime + holdTime)" />
+      A motor runs this speed profile: it accelerates evenly from 0 to {speed} rad/s in {rampTime} s, holds that speed
+      for {holdTime} s, then slows evenly to 0 in {rampTime} s. How many <b>turns</b> does the shaft make in total?
+      Type a plain number.
+      <hint>The area is a rectangle with a triangle at each end. One turn is 2π radians.</hint>
+      <solution>
+        Two triangles: 2 × ½ × {rampTime} s × {speed} rad/s = {speed * rampTime} rad.
+
+        Rectangle: {holdTime} s × {speed} rad/s = {speed * holdTime} rad.
+
+        Total angle: {totalAngle} rad. Divide by 2π: <b>{answer | 3 digits} turns</b>.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="angle-from-speed"
+      skill="angle-from-speed"
+      answer="x < 1 ? 5 * x * x : x < 3 ? 5 + 10 * (x - 1) : 30 - 5 * (4 - x)^2"
+      handles="0, 0.5, 1, 2, 3, 3.5, 4"
+      tolerance="1.2"
+    >
+      The dashed line is the speed of a motor shaft in rad/s: it rises to 10 rad/s in 1 s, holds until 3 s, and falls to
+      0 at 4 s. Draw the <b>angle</b> of the shaft in radians. It starts at 0.
+      <x label="Time" min="0" max="4" unit="s" />
+      <y label="Angle" min="0" max="35" unit="rad" />
+      <curve label="Speed in rad/s" y="x < 1 ? 10 * x : x < 3 ? 10 : 10 * (4 - x)" />
+      <hint>Add up the area from the left: a triangle, a rectangle, a triangle.</hint>
+      <solution>
+        After 1 s: 5 rad. Then 10 rad more each second: 15 and 25. The last triangle adds 5: 30 rad.
+        Rising speed bends the curve up, falling speed bends it flat.
+        The angle never goes down, because the speed is never negative.
+      </solution>
+    </sketch>
+
+    <circuit-task id="ramp-timer" skill="size-capacitor" time="0 to 10m">
+      A timer chip pushes a constant <b>100 µA</b> into C1, which starts empty.
+      The timer is finished when the voltage reaches 3 V.
+      Choose C1 so that this takes about <b>10 ms</b>: after 10 ms the voltage must be between 2.8 and 3.2 V.
+      <circuit>
+        <part type="current-source" name="I1" value="100u" from="0,4" to="0,0" />
+        <wire path="0,0 8,0" />
+        <part type="capacitor" name="C1" value="1u" from="5,0" to="5,4" />
+        <wire path="0,4 5,4" />
+        <part type="terminal" label="Vc" at="8,0" />
+        <part type="ground" at="0,4" />
+      </circuit>
+      <probe at="Vc" name="Vc" />
+      <adjust part="C1" min="10n" max="10u" series="E12" solution="330n" />
+      <goal voltage="Vc" take="end" min="2.8" max="3.2">Voltage after 10 ms, 2.8 to 3.2 V</goal>
+      <hint>How much charge flows in 10 ms? Which capacitor has 3 V with this charge?</hint>
+    </circuit-task>
+
+    <calculate id="energy-released" skill="current-energy-change" answer="0.5 * C * (Vstart^2 - Vend^2)" unit="J">
+      <let name="C" values="470u, 1m, 2.2m" />
+      <let name="Vstart" values="12, 24" />
+      <let name="Vend" values="6, 9" />
+      A {C | F} capacitor discharges from {Vstart} V to {Vend} V into a load.
+      How much <b>energy</b> does the capacitor give away?
+      <hint>Find the energy before and the energy after. Be careful with the order of squaring and subtracting.</hint>
+      <solution>
+        Before: ½ × {C | F} × {Vstart}² = {0.5 * C * Vstart^2 | J}.
+        After: ½ × {C | F} × {Vend}² = {0.5 * C * Vend^2 | J}.
+
+        Difference: <b>{answer | J}</b>.
+
+        Squaring the difference of the voltages gives {0.5 * C * (Vstart - Vend)^2 | J}, which is wrong.
+      </solution>
+    </calculate>
+
+    <build id="integrate-in-falstad" skill="capacitor-voltage" simulator="blank">
+      Let a capacitor calculate an integral.
+      A current source is the input and the capacitor voltage is the running total.
+      <step>
+        Place a <b>current source</b> of 1 mA (0.001 A). Drag upwards, so that its arrow points up.
+        Connect a 1 µF capacitor from its top to its bottom. Put a ground at the bottom.
+      </step>
+      <step>
+        Place a switch in parallel with the capacitor.
+        It is closed when you draw it, and this holds the capacitor at 0 V.
+        To open or close it, click its white bar in the middle, not the wire beside it.
+      </step>
+      <step>Right-click the capacitor and choose View in New Scope, so that you see voltage and current.</step>
+      <step>Predict the slope of the voltage in V/s. How long does it need to reach 5 V?</step>
+      <step>Open the switch and measure the slope on the scope. Pause the simulation to read the values.</step>
+      <step>
+        Change the current to 2 mA, close and open the switch, and measure again. Then do the same with 2 mA and 2 µF.
+      </step>
+      <result unit="V/s" min="900" max="1.1k">
+        Slope of the voltage with 1 mA and 1 µF
+        <low>
+          If the voltage falls, the arrow of the source points down. If it does not move, the switch is still closed.
+        </low>
+        <high>
+          Read a time difference and a voltage difference from the scope, for example 0 to 5 V in 5 ms.
+          Is the capacitor 1 µF?
+        </high>
+      </result>
+      <result unit="V/s" min="900" max="1.1k">
+        Slope with 2 mA and 2 µF
+        <low>About 500 means the current is still 1 mA.</low>
+        <high>About 2000 means the capacitor is still 1 µF.</high>
+      </result>
+      <result>
+        You leave the switch open for a long time. What does the simulated voltage do?
+        <option correct>
+          It rises for ever in a straight line
+          <why>
+            The area under a constant current never stops growing.
+            Only a real source has a limit, near its own supply voltage.
+          </why>
+        </option>
+        <option>
+          It rises and slows down near a final value
+          <why>
+            That happens when a resistor and a fixed voltage charge the capacitor.
+            A current source keeps the slope constant.
+          </why>
+        </option>
+        <option>It stops at 5 V <why>Nothing in this circuit knows about 5 V.</why></option>
+      </result>
+      <solution>
+        The slope is $i/C$ = 1 mA ÷ 1 µF = 1000 V/s, a straight line. It passes 5 V after 5 ms.
+
+        With 2 mA the line is twice as steep, 2000 V/s. With 2 mA and 2 µF it is 1000 V/s again.
+
+        If the voltage falls instead of rising, the arrow of the source points down: you are adding negative area.
+        If it does not move, the switch is still closed.
+        The voltage never stops rising because an ideal current source has no limit.
+        A real one stops near its supply voltage.
+      </solution>
+    </build>
+
+    <choose id="hidden-offset" skill="angle-from-speed">
+      A robot finds its angle by integrating the signal of a speed sensor.
+      The robot stands still, but after ten minutes the program says it has turned 60°. Which explanation fits?
+      <option correct>
+        The sensor shows a small constant speed of 0.1° per second
+        <why>
+          0.1°/s × 600 s = 60°. An integral collects every small constant error, for ever.
+          So integrators need a reset, or a second sensor that corrects them.
+        </why>
+      </option>
+      <option>
+        The sensor has random noise of the same size up and down
+        <why>
+          Areas above and below zero mostly cancel, so noise alone moves the result only slowly.
+          A steady 60° points to a constant error.
+        </why>
+      </option>
+      <option>
+        The sensor reads speeds that are 10% too high
+        <why>A scale error multiplies the speed. The speed is zero, and 10% more of zero is still zero.</why>
+      </option>
+      <option>
+        The start angle in the program was wrong by 60°
+        <why>Then the error would be there from the first second. Here it grew during ten minutes.</why>
+      </option>
+    </choose>
+
+    <calculate id="hold-up-capacitor" skill="size-capacitor" answer="I * saveTime / (5 - Vmin)" unit="F">
+      <let name="I" values="50m, 0.12, 0.2" />
+      <let name="saveTime" values="10m, 20m" />
+      <let name="Vmin" values="3.6, 4.2" />
+      Design decision. When power fails, a data logger needs {saveTime | s} to save its data.
+      It draws a constant {I | A} from a 5 V line and works until that line falls to {Vmin} V.
+      A capacitor on the 5 V line must supply this current alone.
+      What is the smallest <b>capacitance</b> that is enough?
+      <hint>How much charge is needed, and how many volts may the capacitor lose while it gives this charge?</hint>
+      <solution>
+        Charge needed: {I | A} × {saveTime | s} = {I * saveTime | C}. Allowed drop: 5 − {Vmin} = {5 - Vmin} V.
+
+        $C = \dfrac{I\,\Delta t}{\Delta v}$ = {I * saveTime | C} ÷ {5 - Vmin} V = <b>{answer | F}</b>.
+
+        Electrolytic capacitors are often −20% and lose capacitance with age, so buy at least 1.5 times this value,
+        rated 10 V or more.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

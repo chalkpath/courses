@@ -1,0 +1,328 @@
+<lesson
+  title="Solenoids, pneumatics and hydraulics"
+  goal="After this you can drive a solenoid or valve coil safely and size an air or oil cylinder for a given force."
+>
+  <video
+    id="ET4x6s9VBfI"
+    focus="Why a coil makes a voltage spike when you switch it off, and how the diode stops it."
+  />
+  <video id="v6DNr2EyU9A" focus="The parts of an industrial air system, and how to read its symbols." />
+  <video id="MZ6GCH2nLy0" focus="Pressure, area and force in worked problems: small force in, large force out." />
+  <video id="Uz9xXEXzkxQ" focus="What you need to buy to build a first pneumatic setup." optional />
+
+  <skill id="cylinder-force" can="work with cylinder force, pressure and bore" />
+  <skill id="coil-switch-off" can="switch off a coil safely" />
+  <skill id="valve-behaviour" can="predict what a valve does without power" />
+  <skill id="measure-coil-circuit" can="check a coil circuit by measuring" />
+
+  <notes>
+    <b>A solenoid turns current into a short, quick pull.
+    For more force, a small solenoid opens a valve, and compressed air or oil does the work.</b>
+
+    <b>Cylinder force</b> is pressure times area:
+
+    $$F_{out} = p\,\frac{\pi D^2}{4} \qquad F_{in} = p\,\frac{\pi (D^2-d^2)}{4}$$
+
+    $F$ in N, $p$ in Pa, $D$ the bore (piston diameter) and $d$ the rod diameter in m.
+    Pulling in is weaker, because the rod takes some area. 1 bar = 0.1 MPa = 100 kPa. Factory air is about 5 to 6 bar.
+    Handy: MPa × mm² = N.
+
+    <b>Load factor.</b> Use only about 50 % of the theoretical force for a moving pneumatic load.
+    Friction and pressure drop take the rest.
+
+    <b>Air or oil?</b> Air is clean, fast and cheap, but it compresses, so it is springy and hard to stop half way.
+    Oil hardly compresses: 10 to 25 MPa, very large forces, stiff, but heavy and it leaks.
+
+    <b>Valves.</b> "5/2" means 5 ports and 2 positions.
+    A <i>single</i> solenoid valve with a spring goes back when power fails.
+    A <i>double</i> solenoid valve stays where it was.
+
+    <b>Driving the coil.</b> A low-side MOSFET plus a clamp.
+    With a plain diode the current dies slowly, with time constant $L/R$, so release is slow.
+    A Zener in series with the diode clamps at a higher voltage and releases faster:
+
+    $$t_{off} = \frac{L}{R}\ln\left(1+\frac{V}{V_{clamp}}\right)$$
+
+    $V$ is the supply that drove the coil, $R$ the coil resistance in Ω, $L$ its inductance in H.
+
+    <circuit title="MOSFET switching a 12 V solenoid with diode and Zener clamp">
+      <part type="supply" label="12 V" at="4,0" />
+      <part type="inductor" label="solenoid" from="4,0" to="4,4" />
+      <wire path="4,0 8,0" />
+      <part type="zener" label="Zener 24 V" from="8,0" to="8,2" />
+      <part type="diode" label="diode" from="8,4" to="8,2" />
+      <wire path="4,4 8,4" />
+      <part type="nmos" label="IRLZ44N" at="3,5" />
+      <part type="ground" at="4,6" />
+      <part type="terminal" label="drive" at="-1,5" />
+      <part type="resistor" label="100 Ω" from="-1,5" to="3,5" />
+    </circuit>
+
+    <b>Common mistake:</b> working on a machine with air still in it. A cylinder can move with the electricity off.
+    Shut off <i>and vent</i> first.
+  </notes>
+
+  <practice>
+    <calculate id="cylinder-push" skill="cylinder-force" answer="p * 1e6 * area" unit="N">
+      <let name="D" values="16, 20, 25, 32" />
+      <let name="p" values="0.4, 0.5, 0.6" />
+      <let name="area" value="pi * (D / 1000)^2 / 4" />
+      An air cylinder has a bore of {D} mm and works at {p} MPa ({p * 10 | 0} bar).
+      What is its theoretical pushing force, in newtons?
+      <hint>Area in mm² times pressure in MPa gives newtons directly.</hint>
+      <solution>
+        Area: π × {D}² ÷ 4 = {area * 1e6 | 0} mm².
+
+        $F$ = {p} × {area * 1e6 | 0} = <b>{answer | 0} N</b>, about the weight of {answer / 9.81 | 0} kg.
+
+        For a moving load plan with half of it: {p * 500k * area | 0} N.
+        Note that doubling the bore gives four times the force.
+      </solution>
+    </calculate>
+
+    <calculate id="cylinder-pull" skill="cylinder-force" answer="p * 1e6 * pullArea" unit="N">
+      <let name="D" values="20, 25, 32" />
+      <let name="p" values="0.4, 0.5, 0.6" />
+      <let name="boreArea" value="pi * (D / 1000)^2 / 4" />
+      <let name="rod" value="D == 20 ? 8 : D == 25 ? 10 : 12" />
+      <let name="rodArea" value="pi * (rod / 1000)^2 / 4" />
+      <let name="pullArea" value="boreArea - rodArea" />
+      A cylinder has a {D} mm bore and a {rod} mm rod.
+      At {p} MPa, with what theoretical force does it <b>pull in</b>, in newtons?
+      <hint>On the rod side the air cannot push on the area that the rod occupies.</hint>
+      <solution>
+        Bore area {boreArea * 1e6 | 0} mm² minus rod area {rodArea * 1e6 | 0} mm² = {pullArea * 1e6 | 0} mm².
+
+        $F$ = {p} × {pullArea * 1e6 | 0} = <b>{answer | 0} N</b>.
+
+        That is {(1 - rodArea / boreArea) * 100 | 0} % of the pushing force.
+        If the hard work is in one direction, mount the cylinder so that it pushes.
+      </solution>
+    </calculate>
+
+    <draw-circuit id="draw-coil-driver" skill="coil-switch-off" time="0 to 80m">
+      Finish the driver for a 12 V valve coil. The coil (40 Ω and 80 mH) hangs on +12 V.
+      Place the MOSFET <code>Q1</code> and the clamp diode <code>D1</code>.
+      A test generator on the left switches the gate on and off 25 times per second.
+      <circuit>
+        <part type="supply" value="12" label="12 V" at="8,0" />
+        <part type="resistor" name="Y1" value="40" label="coil 40 Ω" from="8,0" to="8,3" />
+        <part type="inductor" value="80m" label="coil 80 mH" from="8,3" to="8,6" />
+        <part type="terminal" label="Drain" at="8,6" />
+        <part type="ac-source" name="G1" value="10" label="gate test" frequency="25" from="0,7" to="0,10" />
+        <part type="ground" at="0,10" />
+        <part type="ground" at="8,10" />
+      </circuit>
+      <box>
+        <part type="nmos" name="Q1" value="2" k="5" />
+        <part type="diode" name="D1" value="0.7" />
+      </box>
+      <probe at="Drain" name="Drain" />
+      <probe at="0,7" name="Gate test" />
+      <goal current="Y1" take="highest" min="0.28">The coil gets its full current, at least 280 mA</goal>
+      <goal current="Y1" take="lowest" max="5m">The coil also switches off: the lowest current is below 5 mA</goal>
+      <goal voltage="Drain" take="highest" max="14">The drain never goes above 14 V</goal>
+      <hint>
+        The diode must do nothing while the coil is on.
+        When the MOSFET opens, the coil current needs a way back to its own start.
+      </hint>
+      <solution>
+        <circuit>
+          <part type="nmos" name="Q1" value="2" k="5" at="7,7" />
+          <wire path="0,7 7,7" />
+          <wire path="8,8 8,10" />
+          <wire path="8,6 11,6" />
+          <part type="diode" name="D1" value="0.7" from="11,6" to="11,0" />
+          <wire path="8,0 11,0" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <calculate id="solenoid-release" skill="coil-switch-off" answer="L / 40 * ln(1 + 12 / Vclamp)" unit="s">
+      <let name="L" values="40m, 80m" />
+      <let name="Vclamp" values="12, 24, 36" />
+      <let name="diodeTime" value="L / 40 * ln(1 + 12 / 0.7)" />
+      A 12 V solenoid has 40 Ω and {L | H}.
+      When the MOSFET opens, a Zener and diode clamp the coil at {Vclamp | V} in total.
+      How long, in seconds, until the coil current is zero?
+      <hint>Use the release formula from the notes with a natural logarithm.</hint>
+      <solution>
+        $L/R$ = {L | H} ÷ 40 Ω = {L / 40 | s}.
+
+        $t$ = {L / 40 | s} × ln(1 + 12 ÷ {Vclamp}) = {L / 40 | s} × {ln(1 + 12 / Vclamp) | 3} = <b>{answer | s}</b>.
+
+        With only a diode (0.7 V) it takes {diodeTime | s}, about {diodeTime / answer | 0} times longer.
+        The price: the MOSFET now sees 12 + {Vclamp} = {12 + Vclamp} V, so a 55 V type
+        {12 + Vclamp <= 44 ? 'has enough margin' : 'is too close to its limit'}.
+      </solution>
+    </calculate>
+
+    <signals id="single-and-double-valve" skill="valve-behaviour" look="timing">
+      Two cylinders get the same signals.
+      Cylinder <b>D</b> has a double solenoid valve: a pulse on Y1 sends it out, a pulse on Y2 sends it back.
+      Cylinder <b>S</b> has a valve with one solenoid (Y1) and a spring. 1 means "out". Both start in.
+      Draw both, and ignore the travel time.
+      <row label="Y1" given="0110000000001000" />
+      <row label="Y2" given="0000011000000000" />
+      <row label="D out" answer="0111100000001111" />
+      <row label="S out" answer="0110000000001000" />
+      <solution>
+        The double solenoid valve remembers the last pulse, like a flip-flop with set and reset.
+        The spring valve only knows the present. When all signals disappear, D stays where it is and S goes home.
+        Which one is safe depends on the machine.
+      </solution>
+    </signals>
+
+    <find-fault id="valve-stays-dead" skill="measure-coil-circuit">
+      A 24 V valve does not click, although the PLC output contact <code>K1</code> should be closed.
+      <code>Y1</code> is the wire inside the coil, <code>X1</code> the plug in the return line. Find the break.
+      <circuit>
+        <part type="voltage-source" name="V1" value="24" from="0,0" to="0,9" />
+        <part type="fuse" name="F1" value="0.5" from="0,0" to="4,0" />
+        <part type="switch" name="K1" closed from="4,0" to="8,0" />
+        <part type="resistor" value="160" label="coil 160 Ω" from="8,0" to="8,3" />
+        <part type="inductor" name="Y1" value="0.2" from="8,3" to="8,6" />
+        <part type="switch" name="X1" closed from="8,6" to="8,9" />
+        <wire path="0,9 8,9" />
+        <part type="ground" at="0,9" />
+      </circuit>
+      <fault part="F1" is="open">
+        24 V before the fuse and nothing behind it.
+        Before you replace it, measure the coil: a shorted coil or cable may have blown it.
+      </fault>
+      <fault part="K1" is="open">
+        The voltage stops at the PLC contact. Either the program does not switch the output, or the contact is worn out.
+      </fault>
+      <fault part="Y1" is="open">
+        The full 24 V stand across the broken coil wire: 24 V on its upper end, 0 V on its lower end.
+        The electrical side is healthy, so replace the coil.
+      </fault>
+      <fault part="X1" is="open">
+        Both ends of the coil are at 24 V. The voltage arrives, but the return line is broken at the plug.
+        A meter from the coil to +24 V would show 0 V here, and that fools many people.
+      </fault>
+      <hint>Start at the supply. A point that should be near 24 V or near 0 V and is not shows you where to look.</hint>
+    </find-fault>
+
+    <choose id="power-loss-valve" skill="valve-behaviour">
+      A pneumatic gripper holds a heavy part above a work table.
+      If the electricity fails (the air stays on), it must keep holding. Which valve arrangement do you choose?
+      <option correct>
+        A 5/2 valve with two solenoids, which keeps its last position without power
+        <why>
+          With both coils off the spool stays where it was, so air keeps pressing the gripper closed.
+          For loss of air you also need a check valve or a spring-closed gripper.
+        </why>
+      </option>
+      <option>
+        A 5/2 valve with one solenoid and a spring, energised to close the gripper
+        <why>
+          Without power the spring returns the valve, the air is swapped to the other side, and the gripper opens.
+          The part falls.
+        </why>
+      </option>
+      <option>
+        A 3/2 valve that vents the cylinder whenever its coil has no power
+        <why>
+          Venting removes the gripping force.
+          This is right for a machine that must go limp, not for one that holds a load.
+        </why>
+      </option>
+      <option>
+        Any valve, with a large capacitor across the coil to bridge the power cut
+        <why>
+          It holds for a fraction of a second.
+          Power cuts last much longer, and safety must not depend on a charged capacitor.
+        </why>
+      </option>
+    </choose>
+
+    <calculate id="hydraulic-pressure" skill="cylinder-force" answer="F / area" unit="Pa">
+      <let name="F" values="10k, 15k, 25k" />
+      <let name="D" values="40, 50, 63" />
+      <let name="area" value="pi * (D / 1000)^2 / 4" />
+      A small hydraulic press must give {F | N} with a cylinder bore of {D} mm. Ignore friction.
+      What oil pressure is needed, in pascals? (You can type it in MPa, for example 7.5 MPa.)
+      <hint>Rearrange force = pressure × area. Newtons divided by mm² gives MPa.</hint>
+      <solution>
+        Area: {area * 1e6 | 0} mm².
+
+        $p$ = {F} ÷ {area * 1e6 | 0} = <b>{answer | Pa}</b>, or {answer / 1e5 | 0} bar.
+
+        At factory air pressure (0.6 MPa) the same force would need a bore of {sqrt(4 * F / (600k * pi)) * 1000 | 0} mm.
+        This is why presses and excavators use oil.
+      </solution>
+    </calculate>
+
+    <calculate id="choose-bore" skill="cylinder-force" answer="sqrt(4 * F / (0.5 * p * pi)) * 1000" unit="mm">
+      <let name="F" values="60, 100, 150, 250" />
+      <let name="p" values="400k, 500k" />
+      <let name="standardBore" value="nextUp(sqrt(4 * F / (0.5 * p * pi)) * 1000, 16, 20, 25, 32, 40, 50)" />
+      Design decision. An air cylinder must push a moving load that needs {F} N.
+      The lowest air pressure at the machine is {p | Pa}. Use a load factor of 50 %.
+      What is the smallest bore that works, in mm? Give the calculated value, before you round up to a standard size.
+      <hint>First find the theoretical force that the cylinder must have. Then the area, then the diameter.</hint>
+      <solution>
+        Theoretical force: {F} ÷ 0.5 = {F * 2} N. Area: {F * 2} N ÷ {p / 1e6} MPa = {F * 2 / (p / 1e6) | 0} mm².
+
+        $D = \sqrt{4A/\pi}$ = <b>{answer | 1} mm</b>.
+
+        Standard bores are 16, 20, 25, 32, 40 and 50 mm, so order <b>{standardBore} mm</b>.
+        It gives {p * (pi * (standardBore / 1000)^2 / 4) | 0} N theoretical.
+        Do not go much larger: air use grows with the area.
+      </solution>
+    </calculate>
+
+    <build id="solenoid-driver" skill="measure-coil-circuit">
+      Drive a small 12 V solenoid (about 0.3 A) from a microcontroller, and see the difference between a slow and a fast
+      release. Supply: 12 V bench supply, 1 A limit. No compressed air is needed.
+      <step>
+        Build the low-side switch from the notes: IRLZ44N, 100 Ω gate resistor, 100 kΩ from gate to ground.
+        For the first test use only a 1N4007 across the coil, cathode at +12 V.
+      </step>
+      <step>Measure the coil resistance and calculate the expected current before you connect it.</step>
+      <step>
+        Switch it on for 0.5 s and off for 1.5 s.
+        Limit the on time: many small solenoids are not made for continuous use.
+      </step>
+      <step>Scope the drain with a ×10 probe. Note the voltage just after switch-off and how long it stays there.</step>
+      <step>
+        Switch the supply off.
+        Add a 24 V, 1 W Zener in series with the diode: diode anode at the drain, both cathodes together, Zener anode at
+        +12 V.
+      </step>
+      <step>Measure again. Listen to the click of the return.</step>
+      <result unit="V" min="12.3" max="14.5">
+        Drain voltage just after switch-off, with the diode alone
+        <low>
+          If it stays at 12 V or less, the MOSFET did not carry any coil current before.
+          Check the gate voltage and the coil connection.
+        </low>
+        <high>
+          A higher spike means that the diode path is long, open or the wrong way round.
+          Switch off and check the cathode at +12 V.
+        </high>
+      </result>
+      <result unit="V" min="33" max="42">
+        Drain voltage just after switch-off, with the Zener
+        <low>About 12.7 V: the Zener is reversed and only works as a second diode. Turn it round.</low>
+        <high>
+          The clamp does not conduct. Check the solder joints or the breadboard contacts now: the MOSFET breaks at 55 V.
+        </high>
+      </result>
+      <result min="2" max="15">
+        Release time with the diode, divided by release time with the Zener
+        <low>Look at how long the drain stays at the clamp voltage, not at the ringing that follows.</low>
+        <high>The ratio cannot be this large with 24 V. Check the time scale of the two pictures.</high>
+      </result>
+      <solution>
+        With the diode alone the drain goes to about 12.7 V and stays there for several milliseconds.
+        With the Zener it goes to about 37 V and falls back in roughly a quarter of the time or less.
+        The current should match 12 V ÷ R within about 10 %, and it drops as the coil warms.
+        If the drain rises far above 40 V, the diode path is open or the Zener is not where you think: switch off,
+        because the MOSFET is rated for 55 V.
+        If the solenoid never pulls, check that the gate really gets the full voltage of the pin, at least 3 V.
+      </solution>
+    </build>
+  </practice>
+</lesson>

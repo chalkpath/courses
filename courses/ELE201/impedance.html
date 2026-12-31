@@ -1,0 +1,393 @@
+<lesson
+  title="Impedance and phasors"
+  goal="After this you can treat R, L and C in an AC circuit with one tool, and find the size and the phase of any
+    current."
+>
+  <video
+    id="W2VwAL7-8-o"
+    focus="Impedance measured on a bench: how coils and capacitors change the size and the phase of a current."
+  />
+  <video id="akVP_TF7jDI" focus="Why the current shifts, and how resistance and reactance form a right triangle." />
+  <video id="zlmwmvijn1Y" focus="What a phasor is, and the voltage-current picture for R, L and C." />
+  <video
+    id="3GdMaDzIUeQ"
+    focus="MIT lecture on the sinusoidal steady state: why complex exponentials remove the differential equations."
+    optional
+  />
+
+  <skill id="find-reactance" can="calculate with reactance and frequency" />
+  <skill id="right-triangle" can="combine resistance and reactance correctly" />
+  <skill id="find-phase" can="find and set the phase shift" />
+  <skill id="low-high-frequency" can="predict behaviour at low and high frequencies" />
+  <skill id="coupling-capacitor" can="choose a capacitor that blocks DC" />
+
+  <notes>
+    <b>Impedance</b> $Z$ (in ohms) is Ohm's law for sine waves: $V = IZ$.
+    It is a complex number, so it holds size <i>and</i> phase.
+
+    $$Z_R = R \qquad Z_L = j\omega L \qquad Z_C = \frac{1}{j\omega C} \qquad \omega = 2\pi f$$
+
+    $j$ is the imaginary unit, $\omega$ the angular frequency in rad/s, $f$ frequency in hertz.
+    The size of the imaginary part is the <i>reactance</i>: $X_L = \omega L$ rises with frequency, $X_C = 1/(\omega C)$
+    falls. At 60 Hz, $\omega$ = 377 rad/s.
+
+    For a series circuit:
+
+    $$|Z| = \sqrt{R^2 + (X_L - X_C)^2} \qquad \varphi = \arctan\frac{X_L - X_C}{R}$$
+
+    <circuit title="R, L and C in series on an AC source">
+      <part type="ac-source" label="V, f" from="0,0" to="0,5" />
+      <part type="resistor" label="R" from="0,0" to="4,0" />
+      <part type="inductor" label="L" from="4,0" to="8,0" />
+      <part type="capacitor" label="C" from="8,0" to="8,5" />
+      <wire path="8,5 0,5" />
+    </circuit>
+
+    A positive $\varphi$ means the current lags.
+    Memory aid: in a <b>C</b>apacitor <b>I</b> comes before <b>V</b> (C-I-V), in an inductor (<b>L</b>) <b>V</b> comes
+    before <b>I</b> (V-L-I): together <i>CIVIL</i>.
+
+    A <b>phasor</b> is an arrow for one sine wave: its length is the RMS (or peak) value, its angle the phase.
+    All series and parallel rules, dividers and Thévenin work with $Z$, if you calculate with complex numbers.
+
+    <b>Example.</b> 100 Ω in series with $X_C$ = 100 Ω: $|Z|$ = 141 Ω, and the current leads by 45°.
+
+    Common mistakes: adding 100 + 100 = 200 Ω; mixing RMS and peak values; using a phasor for signals with different
+    frequencies.
+  </notes>
+
+  <practice>
+    <calculate id="capacitor-reactance" skill="find-reactance" answer="1 / (2 * pi * f * C)" unit="Ω" repeat="3">
+      <let name="C" values="100p, 10n, 470n, 10u" />
+      <let name="f" values="60, 1k, 20k, 1M" />
+      What is the reactance of a {C | F} capacitor at {f | Hz}?
+      <hint>Large C or high f means a small reactance.</hint>
+      <solution>
+        $X_C = 1/(2\pi fC)$ = 1 / (6.283 × {f | Hz} × {C | F}) = <b>{answer | Ω}</b>.
+        Memory help: 1 µF at 1 kHz is 159 Ω.
+        Ten times the capacitance or ten times the frequency makes it ten times smaller.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="impedance-sketch"
+      skill="low-high-frequency"
+      answer="hypot(1000, 1 / (2 * pi * x * 100n))"
+      handles="100, 200, 500, 1k, 3k, 10k, 100k"
+      tolerance="900"
+    >
+      1 kΩ and 100 nF are in series. Draw the size of the total impedance from 100 Hz to 100 kHz.
+      <x label="Frequency" min="100" max="100k" unit="Hz" log />
+      <y label="|Z|" min="0" max="20k" unit="Ω" />
+      <hint>Calculate the reactance at 100 Hz and at 1 kHz. Which part decides at each end?</hint>
+      <solution>
+        At 100 Hz the capacitor has 15.9 kΩ and decides alone. Each doubling of the frequency halves it.
+        At 1.59 kHz both parts have 1 kΩ, so $|Z|$ is 1.41 kΩ.
+        Far above that only the 1 kΩ is left: $|Z|$ never falls below R.
+      </solution>
+    </sketch>
+
+    <calculate id="coil-current" skill="right-triangle" answer="12 / Z" unit="A">
+      <let name="R" values="47, 100" />
+      <let name="L" values="0.1, 0.22, 0.47" />
+      <let name="XL" value="2 * pi * 60 * L" />
+      <let name="Z" value="hypot(R, XL)" />
+      A coil has {R} Ω of wire resistance and {L | H} of inductance. It is connected to 12 V RMS at 60 Hz.
+      What RMS current flows?
+      <circuit>
+        <part type="ac-source" label="12 V, 60 Hz" from="0,0" to="0,5" />
+        <part type="resistor" label="{R} Ω" from="0,0" to="6,0" />
+        <part type="inductor" label="{L | H}" from="6,0" to="6,5" />
+        <wire path="6,5 0,5" />
+      </circuit>
+      <hint>The two parts of the impedance form a right triangle.</hint>
+      <solution>
+        $X_L = 2\pi f L$ = 377 × {L | H} = {XL | Ω}. $|Z| = \sqrt{R^2+X_L^2}$ = {Z | Ω}.
+        $I$ = 12 V / {Z | Ω} = <b>{answer | A}</b>.
+        On 12 V DC the same coil would take {12 / R | A} and get much hotter. AC coils burn on DC of the same voltage.
+      </solution>
+    </calculate>
+
+    <choose id="voltages-add" skill="right-triangle">
+      R and C are in series on a sine-wave generator. Your meter shows 8.0 V RMS across R and 6.0 V RMS across C.
+      What does it show across the generator?
+      <circuit>
+        <part type="ac-source" label="? V" from="0,0" to="0,5" />
+        <part type="resistor" label="R: 8.0 V" from="0,0" to="6,0" />
+        <part type="capacitor" label="C: 6.0 V" from="6,0" to="6,5" />
+        <wire path="6,5 0,5" />
+      </circuit>
+      <option correct>
+        10 V, because the two phasors are at a right angle
+        <why>
+          The current is common. V_R is in phase with it, V_C is 90° behind. √(8² + 6²) = 10 V.
+          Kirchhoff is still valid at every instant, but RMS values do not simply add.
+        </why>
+      </option>
+      <option>
+        14 V, because series voltages always add
+        <why>
+          Instant values add, and so do phasors.
+          RMS numbers add directly only when the voltages are in phase, for example across two resistors.
+        </why>
+      </option>
+      <option>
+        2 V, because the capacitor works against the resistor
+        <why>Direct subtraction applies to L against C, which are 180° apart. R and C are 90° apart.</why>
+      </option>
+      <option>
+        7 V, because the meter shows the average of both
+        <why>A meter shows the voltage between its probes. It does not average two parts.</why>
+      </option>
+      <hint>Are the two voltages at their peak at the same moment?</hint>
+    </choose>
+
+    <calculate id="coil-as-filter" skill="find-reactance" answer="XL / (2 * pi * L)" unit="Hz" repeat="3">
+      <let name="L" values="10u, 220u, 4.7m, 0.1" />
+      <let name="XL" values="50, 600, 1k, 10k" />
+      At which frequency has a {L | H} inductor a reactance of {XL | Ω}?
+      <hint>Reactance of an inductor rises with frequency. Solve its formula for f.</hint>
+      <solution>
+        $X_L = 2\pi fL$, so $f = X_L/(2\pi L)$ = {XL | Ω} / (6.283 × {L | H}) = <b>{answer | Hz}</b>.
+        Below this frequency the coil passes more current, above it less.
+      </solution>
+    </calculate>
+
+    <match id="both-ends" skill="low-high-frequency">
+      Check a circuit at the ends of the frequency range before you calculate.
+      Match each circuit to its total impedance.
+      <pair>R1 in series with C, at a very low frequency <with>almost an open circuit</with></pair>
+      <pair>R1 in parallel with L, at a very low frequency <with>almost 0 Ω</with></pair>
+      <pair>R1 in series with (R2 parallel to C), at a very low frequency <with>R1 + R2</with></pair>
+      <pair>R1 in series with (R2 parallel to C), at a very high frequency <with>R1</with></pair>
+      <hint>At very low frequency: C is a gap, L is a wire. At very high frequency it is the other way round.</hint>
+      <solution>
+        These checks take seconds and find most wrong formulas.
+        If your result for a very high frequency still contains R2, although C short-circuits it, the calculation is
+        wrong.
+      </solution>
+    </match>
+
+    <calculate id="phase-lead" skill="find-phase" answer="atan(1 / (2 * pi * f * C * R)) * 180 / pi" unit="°">
+      <let name="R" values="1k, 2.2k" />
+      <let name="C" values="1u, 2.2u" />
+      <let name="f" values="60, 100" />
+      <let name="XC" value="1 / (2 * pi * f * C)" />
+      {R | Ω} and {C | F} are in series on a {f} Hz source.
+      By how many degrees does the current lead the source voltage?
+      <hint>Draw the triangle: R to the right, the capacitor reactance down.</hint>
+      <solution>
+        $X_C = 1/(2\pi fC)$ = {XC | Ω}.
+        $\varphi = \arctan(X_C/R)$ = arctan({XC / R | 3}) = <b>{atan(XC / R) * 180 / pi | 1}°</b>.
+        At a higher frequency the capacitor matters less and the angle goes to 0°.
+      </solution>
+    </calculate>
+
+    <lab-task id="phasor-lab" skill="find-phase" lab="electronics/phasor@1">
+      A source of 10 V peak feeds R in series with C, or with L.
+      Turn the frequency up and down and watch the arrows and the waves together.
+      Discover how reactance and R compare when the angle is 45°, which part makes the voltage lag and which makes it
+      lead, and when the circuit behaves almost like R alone.
+    </lab-task>
+
+    <calculate id="parallel-rc" skill="right-triangle" answer="1 / hypot(1 / R, 2 * pi * f * C)" unit="Ω">
+      <let name="R" values="1k, 2.2k, 4.7k" />
+      <let name="C" values="10n, 47n" />
+      <let name="f" values="5k, 10k" />
+      <let name="XC" value="1 / (2 * pi * f * C)" />
+      A {R | Ω} resistor and a {C | F} capacitor are in <b>parallel</b>.
+      What is the size of their impedance at {f | Hz}?
+      <circuit>
+        <part type="terminal" label="1" at="0,0" />
+        <wire path="0,0 8,0" />
+        <part type="terminal" label="2" at="0,5" />
+        <wire path="0,5 8,5" />
+        <part type="resistor" label="{R | Ω}" from="4,0" to="4,5" />
+        <part type="capacitor" label="{C | F}" from="8,0" to="8,5" />
+        <part type="junction" at="4,0" />
+        <part type="junction" at="4,5" />
+      </circuit>
+      <hint>They have the same voltage. Their currents are at a right angle, so work with 1/R and 1/X.</hint>
+      <solution>
+        $X_C$ = {XC | Ω}.
+        $\dfrac{1}{|Z|} = \sqrt{\dfrac{1}{R^2} + \dfrac{1}{X_C^2}}$, so $|Z|$ = <b>{1 / hypot(1 / R, 1 / XC) | Ω}</b>.
+        It is smaller than each of the two, as in every parallel circuit, but larger than {R * XC / (R + XC) | Ω}, the
+        result for two resistors of these sizes.
+      </solution>
+    </calculate>
+
+    <point-at id="protect-the-tweeter" skill="low-high-frequency" answer="C1">
+      One amplifier feeds two loudspeakers: SP1 for low tones and SP2 for high tones.
+      Low tones have a lot of power and would destroy SP2. Tap the part that keeps the low tones away from SP2.
+      <circuit>
+        <part type="ac-source" label="amplifier" from="0,0" to="0,8" />
+        <wire path="0,0 10,0" />
+        <wire path="0,8 10,8" />
+        <part type="ground" at="0,8" />
+        <part type="inductor" name="L1" value="470u" from="5,0" to="5,4" />
+        <part type="resistor" name="SP1" value="8" from="5,4" to="5,8" />
+        <part type="capacitor" name="C1" value="6.8u" from="10,0" to="10,4" />
+        <part type="resistor" name="SP2" value="8" from="10,4" to="10,8" />
+        <part type="junction" at="5,0" />
+        <part type="junction" at="5,8" />
+      </circuit>
+      <hint>Which part has a large reactance at 100 Hz?</hint>
+      <feedback if="L1">L1 is in the other branch. It keeps the high tones away from SP1.</feedback>
+      <feedback if="SP1">SP1 is parallel to the branch of SP2. It does not lower the voltage there.</feedback>
+      <solution>
+        At 100 Hz C1 has 234 Ω, so SP2 with its 8 Ω gets about 3 % of the voltage.
+        At 10 kHz C1 has 2.3 Ω and lets the tone through. L1 does the opposite job for SP1.
+      </solution>
+    </point-at>
+
+    <build id="rc-45" skill="find-phase" simulator="blank">
+      Find the frequency where R and C share the voltage equally. Use 1 kΩ, 1 µF and an AC source with a peak of 5 V.
+      <step>Calculate the frequency where the reactance of 1 µF is 1000 Ω.</step>
+      <step>
+        Draw an A/C Voltage Source (2-terminal), 1 kΩ and 1 µF in one loop. Add a ground.
+        Set the max voltage of the source to 5 V (this is the peak) and set your frequency.
+      </step>
+      <step>Right-click the resistor and choose View in New Scope. Do the same for the capacitor.</step>
+      <step>Read both peak voltages. Do they add up to 5 V?</step>
+      <step>Measure the time between the two peaks and convert it into degrees.</step>
+      <step>Double the frequency. Predict both peaks first.</step>
+      <result unit="Hz" min="156" max="162">
+        At which frequency is the reactance of 1 µF equal to 1 kΩ?
+        <low>Check the prefix of 1 µF and the factor 2π.</low>
+        <high>About 1000 Hz means that the 2π is missing.</high>
+      </result>
+      <result unit="V" min="3.4" max="3.65">
+        Peak voltage across the capacitor at this frequency?
+        <low>
+          About 2.5 V is the RMS value of this wave. The scope shows the peak.
+          If it is lower still, check the frequency.
+        </low>
+        <high>Wait 5 ms for the start-up transient, then read again.</high>
+      </result>
+      <result unit="s" min="1.4m" max="1.75m">
+        Time between the peak of the resistor voltage and the peak of the capacitor voltage?
+        <low>Zoom in on the time axis and measure from peak to peak. Both traces must have the same time scale.</low>
+        <high>Take the capacitor peak that comes next after the resistor peak, not the one after that.</high>
+      </result>
+      <result unit="V" min="2.15" max="2.35">
+        Peak voltage across the capacitor at twice the frequency?
+        <low>You may have more than doubled the frequency: it should be about 318 Hz.</low>
+        <high>About 4.5 V is the voltage across the resistor.</high>
+      </result>
+      <solution>
+        f = 159 Hz. Both peaks are 3.54 V, not 2.5 V, because the waves are 90° apart: a quarter of 6.28 ms, or 1.57 ms.
+        At 318 Hz: 4.47 V on R and 2.24 V on C.
+        If the values keep changing, wait: the start-up transient lasts about 5 ms.
+      </solution>
+    </build>
+
+    <calculate id="unknown-coil" skill="right-triangle" answer="sqrt((12 / I)^2 - R * R) / (2 * pi * 60)" unit="H">
+      <let name="I" values="50m, 80m" />
+      <let name="R" values="68, 100, 120" />
+      <let name="XL" value="sqrt(12 / I * (12 / I) - R * R)" />
+      You find a relay coil without a label. Your ohmmeter shows {R} Ω.
+      On a safe 12 V RMS, 60 Hz source it takes {I | A} RMS. What is its inductance?
+      <hint>
+        You can get the total impedance from the AC test. Then remove the resistance, but not by simple subtraction.
+      </hint>
+      <solution>
+        $|Z|$ = 12 V / {I | A} = {12 / I | Ω}. $X_L = \sqrt{|Z|^2 - R^2}$ = √({12 / I | 0}² − {R}²) = {XL | Ω}.
+        $L = X_L/(2\pi f)$ = {XL | Ω} / 377 = <b>{XL / (2 * pi * 60) | H}</b>.
+        Iron cores change their inductance with current, so take this as a value at this current only.
+      </solution>
+    </calculate>
+
+    <calculate id="rlc-current" skill="right-triangle" answer="V / Z" unit="A">
+      <let name="f" values="1k, 1.5k, 2.2k, 3.3k" />
+      <let name="R" values="47, 100" />
+      <let name="V" values="1, 5" />
+      <let name="XL" value="2 * pi * f * 0.01" />
+      <let name="XC" value="1 / (2 * pi * f * 1u)" />
+      <let name="X" value="XL - XC" />
+      <let name="Z" value="hypot(R, X)" />
+      {R} Ω, 10 mH and 1 µF are in series on a {V} V RMS source of {f | Hz}. What RMS current flows?
+      <hint>L and C pull in opposite directions. Subtract their reactances before you build the triangle.</hint>
+      <solution>
+        $X_L$ = {XL | Ω}, $X_C$ = {XC | Ω}. Difference: {X | Ω}. $|Z| = \sqrt{{{R}}^2 + ({{X | 1}})^2}$ = {Z | Ω}.
+        $I$ = {V} V / {Z | Ω} = <b>{answer | A}</b>.
+        <if check="XL > XC">The inductor wins, so the current lags.</if>
+        <if check="XL <= XC">The capacitor wins, so the current leads.</if>
+      </solution>
+    </calculate>
+
+    <circuit-task id="lag-by-60" skill="find-phase" frequencies="10 to 100k">
+      A sensor circuit needs a second copy of its signal that comes later. Make Vout lag the 1 kHz source by <b>60°</b>.
+      RL is the input of the next stage. The source is weak and may give only 0.4 mA.
+      <circuit>
+        <part type="ac-source" name="V1" value="1" frequency="1k" from="0,0" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="resistor" name="R1" value="1k" from="0,0" to="5,0" />
+        <part type="capacitor" name="C1" value="10n" from="5,0" to="5,6" />
+        <wire path="5,0 10,0" />
+        <part type="resistor" name="RL" value="100k" from="10,0" to="10,6" />
+        <wire path="0,6 10,6" />
+        <part type="junction" at="5,0" />
+        <part type="junction" at="5,6" />
+      </circuit>
+      <probe at="10,0" name="Vout" />
+      <adjust part="R1" min="100" max="1M" series="E12" solution="2.7k" />
+      <adjust part="C1" min="100p" max="10u" series="E12" solution="100n" />
+      <goal voltage="10,0" take="phase" frequency="1k" min="-63" max="-57">Phase at 1 kHz, −63° to −57°</goal>
+      <goal current="R1" take="amplitude" frequency="1k" max="400u">
+        Peak current from the source at 1 kHz, at most 0.4 mA
+      </goal>
+      <hint>
+        Draw the triangle of $R$ and $X_C$ for a lag of 60° at the capacitor. Which ratio does it need?
+        RL must be large against $R$.
+      </hint>
+    </circuit-task>
+
+    <draw-circuit id="draw-the-coupling" skill="coupling-capacitor" time="0.1 to 0.2">
+      The signal is a 100 Hz wave of 1 V peak that sits on 2.5 V DC.
+      The input RIN (10 kΩ) must get the whole wave but <b>no</b> DC.
+      One part is enough: choose it, place it and give it a value.
+      The plot shows the time from 100 to 200 ms after switch-on.
+      <circuit>
+        <part type="ac-source" name="V1" value="1" frequency="100" from="0,0" to="0,3" />
+        <part type="voltage-source" name="V2" value="2.5" from="0,3" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="terminal" label="In" at="7,0" />
+        <wire path="7,0 10,0" />
+        <part type="resistor" name="RIN" value="10k" from="10,0" to="10,6" />
+        <part type="ground" at="10,6" />
+      </circuit>
+      <box>
+        <part type="capacitor" name="C1" />
+        <part type="inductor" name="L1" />
+        <part type="resistor" name="R1" />
+      </box>
+      <probe at="0,0" name="Source" />
+      <probe at="In" name="In" />
+      <goal voltage="In" take="peak-to-peak" min="1.9">Signal at the input, at least 1.9 V peak to peak</goal>
+      <goal voltage="In" take="average" min="-20m" max="20m">Average at the input, between −20 and +20 mV</goal>
+      <hint>Too small a value loses signal. Too large a value needs a long time until the DC is gone.</hint>
+      <solution>
+        <circuit>
+          <part type="capacitor" name="C1" value="1u" from="2,0" to="5,0" />
+          <wire path="0,0 2,0" />
+          <wire path="5,0 7,0" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <calculate id="coupling-capacitor" skill="coupling-capacitor" answer="10 / (2 * pi * f * Rin)" unit="F">
+      <let name="f" values="20, 100, 300" />
+      <let name="Rin" values="10k, 47k" />
+      <let name="e6" list="100n, 150n, 220n, 330n, 470n, 680n, 1u, 1.5u, 2.2u, 3.3u, 4.7u, 6.8u, 10u" />
+      Design decision: a capacitor passes an audio signal into an amplifier with {Rin | Ω} input resistance and blocks
+      the DC. At the lowest frequency, {f} Hz, its reactance must be at most one tenth of the input resistance.
+      What is the minimum capacitance?
+      <hint>Which frequency is the worst case for a capacitor?</hint>
+      <solution>
+        $X_C \le$ {Rin / 10 | Ω} at {f} Hz. $C = 1/(2\pi f X_C)$ = <b>{answer | F}</b>.
+        Next E6 value: {nextUp(answer * 0.999, e6) | F}.
+        Because of the right triangle, a reactance of one tenth of R makes the signal only 0.5 % smaller, not 10 %.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

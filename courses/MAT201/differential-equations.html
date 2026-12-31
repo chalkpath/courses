@@ -1,0 +1,412 @@
+<lesson
+  title="First and second order differential equations"
+  goal="After this you can write the equation of an RC circuit or a moving mass, predict its response over time, and
+    let a computer solve it step by step."
+>
+  <video id="DL-ozRGDlkY" focus="What a differential equation is, and how to solve one by separating the variables." />
+  <video id="HAlO-yKj0V0" focus="The same method on a real RC circuit. Stop the video and do each step on paper." />
+  <video
+    id="r1eWerqrcqo"
+    focus="Try an exponential as the solution, get a quadratic equation, and see how damping changes the motion."
+  />
+  <video id="p_di4Zn4wz4" focus="A picture of what these equations mean, with a pendulum as the example." optional />
+  <video
+    id="ITFolyl_66U"
+    focus="Solving equations in small steps in Python, and why a large step can become unstable."
+    optional
+  />
+
+  <skill id="solve-equation" can="write and solve a circuit equation" />
+  <skill id="predict-voltage" can="predict a capacitor voltage over time" />
+  <skill id="time-constant" can="use the time constant for delays" />
+  <skill id="euler-steps" can="solve an equation in small steps" />
+  <skill id="predict-ringing" can="predict how a system rings" />
+  <skill id="choose-damping" can="choose a resistor that stops ringing" />
+
+  <notes>
+    <b>A differential equation gives the slope of a quantity, not its value.
+    Solving it means finding the curve that has this slope everywhere.</b>
+
+    <h3>First order: one place to store energy</h3>
+    $$\tau\frac{dv}{dt} + v = V_s \quad\Rightarrow\quad v(t) = V_s + (V_0 - V_s)\,e^{-t/\tau}$$
+
+    $V_0$ is the starting value, $V_s$ the final value and $\tau$ (tau) the <b>time constant</b> in seconds.
+    For an RC circuit $\tau = RC$. The speed of a motor and the temperature of a heater follow the same curve.
+
+    <circuit title="Battery charging a capacitor through a switch and resistor">
+      <part type="battery" label="Vs" from="0,0" to="0,4" />
+      <part type="switch" label="closes at t = 0" from="0,0" to="3,0" />
+      <part type="resistor" label="R" from="3,0" to="7,0" />
+      <part type="capacitor" label="C, v(t)" from="7,0" to="7,4" />
+      <wire path="7,4 0,4" />
+      <part type="ground" at="0,4" />
+    </circuit>
+
+    After $1\tau$: 63% of the way. After $3\tau$: 95%. After $5\tau$: 99.3%.
+
+    <h3>Second order: two places to store energy</h3>
+    $$\frac{d^2x}{dt^2} + 2\zeta\omega_0\frac{dx}{dt} + \omega_0^2\,x = \omega_0^2\,x_{final}$$
+
+    In a circuit the two places are a capacitor and an inductor. $\omega_0$ is the natural frequency in rad/s.
+    $\zeta$ (zeta) is the <b>damping ratio</b>, a plain number.
+
+    <table>
+      <tr><th>$\zeta$</th><th>Response</th></tr>
+      <tr><td>less than 1</td><td>goes past the target and <b>rings</b>: swings around it, less each time</td></tr>
+      <tr><td>exactly 1</td><td>fastest without overshoot</td></tr>
+      <tr><td>more than 1</td><td>slow, no overshoot</td></tr>
+    </table>
+
+    <ul>
+      <li>Mass $m$ on a spring $k$ with friction $c$: $\omega_0 = \sqrt{k/m}$, $\zeta = \dfrac{c}{2\sqrt{km}}$.</li>
+      <li>$R$, $L$ and $C$ in series: $\omega_0 = \dfrac{1}{\sqrt{LC}}$, $\zeta = \dfrac{R}{2}\sqrt{\dfrac{C}{L}}$.</li>
+    </ul>
+
+    <b>Computer method (Euler):</b> new value = old value + slope × time step.
+
+    <b>Common mistake:</b> starting from the wrong $V_0$.
+    A capacitor voltage cannot jump, so its value just <b>before</b> the switch moves is also its value just after.
+  </notes>
+
+  <practice>
+    <choose id="write-the-equation" skill="solve-equation">
+      The switch is closed. The capacitor voltage is $v$ and the capacitor current is $i = C\,dv/dt$.
+      In a closed loop, the voltages of the parts add up to the voltage of the supply (Kirchhoff's voltage law).
+      Which equation says this?
+      <circuit>
+        <part type="battery" label="Vs" from="0,0" to="0,4" />
+        <part type="switch" label="closed" from="0,0" to="3,0" />
+        <part type="resistor" label="R" from="3,0" to="7,0" />
+        <part type="capacitor" label="C, v(t)" from="7,0" to="7,4" />
+        <wire path="7,4 0,4" />
+      </circuit>
+      <option correct>
+        $V_s = RC\,\dfrac{dv}{dt} + v$
+        <why>
+          Supply = resistor voltage + capacitor voltage.
+          The resistor has $iR = RC\,dv/dt$ because the same current flows in both parts.
+        </why>
+      </option>
+      <option>
+        $V_s = \dfrac{R}{C}\,\dfrac{dv}{dt} + v$
+        <why>
+          The capacitance multiplies the slope, it does not divide it.
+          Check the units: $R/C$ is not a time, but $RC$ is.
+        </why>
+      </option>
+      <option>
+        $V_s = RC\,\dfrac{dv}{dt} - v$
+        <why>
+          The minus sign says the capacitor helps the battery.
+          While it charges, its voltage works against the current, so it is a drop like the resistor.
+        </why>
+      </option>
+      <option>
+        $V_s = R\,v + C\,\dfrac{dv}{dt}$
+        <why>
+          This adds volt-ohms to amperes.
+          The resistor voltage is $R$ times the <b>current</b>, not $R$ times the capacitor voltage.
+        </why>
+      </option>
+    </choose>
+
+    <sketch
+      id="fall-to-a-level"
+      skill="predict-voltage"
+      answer="2 + 6 * exp(-x / 0.01)"
+      handles="0, 10m, 20m, 30m, 50m"
+      tolerance="0.4"
+    >
+      A capacitor has <b>8 V</b>. At $t$ = 0 a switch connects it through a resistor to <b>2 V</b>, with $\tau$ = 10 ms.
+      Draw its voltage. After each $\tau$, about 37% of the distance to the final value is left.
+      <x label="Time" min="0" max="50m" unit="s" />
+      <y label="Voltage" min="0" max="10" unit="V" />
+      <hint>The distance starts at 6 V, not at 8 V.</hint>
+      <solution>
+        8, 4.2, 2.8, 2.3 and 2.0 V. The distance shrinks from 6 V to 2.2, 0.8 and 0.3 V.
+        The curve goes to the final value of 2 V, not to zero, and it starts steeply because the distance is largest
+        there.
+      </solution>
+    </sketch>
+
+    <calculate
+      id="voltage-after-time"
+      skill="predict-voltage"
+      answer="Vs + (V0 - Vs) * exp(-timeConstants)"
+      unit="V"
+      repeat="3"
+    >
+      <let name="V0" values="0, 1, 2" />
+      <let name="Vs" values="5, 12" />
+      <let name="R" values="10k, 47k" />
+      <let name="C" values="1u, 10u" />
+      <let name="timeConstants" values="0.5, 1.5" />
+      <let name="distanceLeft" value="(Vs - V0) * exp(-timeConstants)" />
+      A {C | F} capacitor starts at {V0} V. At $t = 0$ it is connected through {R | Ω} to {Vs} V.
+      What is its <b>voltage</b> at $t$ = {timeConstants * R * C | s}?
+      <hint>Find the time constant. How many time constants have passed?</hint>
+      <solution>
+        $\tau = RC$ = {R | Ω} × {C | F} = {R * C | s}, so $t/\tau$ = {timeConstants}.
+
+        The distance to the final value starts at {Vs - V0} V and shrinks by $e^{-{{timeConstants}}}$ =
+        {exp(-timeConstants) | 3 digits}, to {distanceLeft | 3 digits} V.
+
+        $v$ = {Vs} − {distanceLeft | 3 digits} = <b>{answer | V}</b>.
+      </solution>
+    </calculate>
+
+    <order id="solve-in-order" skill="solve-equation">
+      Solve $\tau\,\dfrac{dv}{dt} + v = V_s$ by separating the variables. The start value is $V_0$.
+      Put the lines in order.
+      <item>$\tau\,\dfrac{dv}{dt} = V_s - v$</item>
+      <item>$\dfrac{dv}{V_s - v} = \dfrac{dt}{\tau}$</item>
+      <item>$-\ln(V_s - v) = \dfrac{t}{\tau} + K$</item>
+      <item>$V_s - v = A\,e^{-t/\tau}$</item>
+      <item>$A = V_s - V_0$, from $v = V_0$ at $t = 0$</item>
+      <item>$v = V_s - (V_s - V_0)\,e^{-t/\tau}$</item>
+      <solution>
+        First bring everything with $v$ to one side and everything with $t$ to the other.
+        Then integrate both sides and undo the logarithm.
+        The start value gives $A$: it chooses one curve out of all possible ones.
+        With $A$ known, put it in and get $v$ alone.
+      </solution>
+    </order>
+
+    <calculate id="time-to-threshold" skill="time-constant" answer="-R * C * ln(fractionLeft)" unit="s" repeat="3">
+      <let name="R" values="10k, 22k, 100k" />
+      <let name="C" values="100n, 1u, 10u" />
+      <let name="Vth" values="1.65, 2.3, 2.64" />
+      <let name="fractionLeft" value="1 - Vth / 3.3" />
+      A reset circuit charges a {C | F} capacitor from 0 V through {R | Ω} from a 3.3 V supply.
+      The chip starts when the capacitor reaches {Vth} V. How <b>long</b> after power-on does it start?
+      <hint>Get the exponential alone on one side, then take the natural logarithm ($\ln$).</hint>
+      <solution>
+        {Vth} = 3.3 $(1 - e^{-t/\tau})$, so $e^{-t/\tau}$ = 1 − {Vth}/3.3 = {fractionLeft | 3 digits}.
+
+        $t = -\tau\,\ln({{fractionLeft | 3 digits}})$ = {-ln(fractionLeft) | 3 digits} τ, and τ = {R * C | s}.
+
+        $t$ = <b>{answer | s}</b>.
+      </solution>
+    </calculate>
+
+    <circuit-task id="power-on-delay" skill="time-constant" time="0 to 0.1">
+      A chip must stay in reset for about 100 ms after power-on. It starts when Vc passes 2.3 V.
+      The supply is 3.3 V, R1 is 100 kΩ and C1 starts empty.
+      Choose C1 so that Vc is <b>between 2.2 and 2.4 V after 100 ms</b>.
+      <circuit>
+        <part type="battery" name="V1" value="3.3" from="0,0" to="0,4" />
+        <part type="resistor" name="R1" value="100k" from="0,0" to="4,0" />
+        <part type="capacitor" name="C1" value="100n" from="4,0" to="4,4" />
+        <wire path="0,4 4,4" />
+        <part type="ground" at="0,4" />
+        <wire path="4,0 7,0" />
+        <part type="terminal" label="Vc" at="7,0" />
+      </circuit>
+      <probe at="Vc" name="Vc" />
+      <adjust part="C1" min="10n" max="10u" series="E12" solution="820n" />
+      <goal voltage="Vc" take="end" min="2.2" max="2.4">Vc after 100 ms, 2.2 to 2.4 V</goal>
+      <hint>Find how many $\tau$ the capacitor needs to reach 2.3 V. This gives $\tau$, and $\tau$ gives C1.</hint>
+    </circuit-task>
+
+    <calculate id="find-the-capacitor" skill="time-constant" answer="t / (timeConstants * 100k)" unit="F">
+      <let name="V" values="2, 3.1, 4" />
+      <let name="t" values="5, 10, 20" />
+      <let name="timeConstants" value="-ln(1 - V / 5)" />
+      The print on an old capacitor is gone.
+      You charge it from 0 V through 100 kΩ from 5 V, and after {t} s you read {V} V. What is its <b>capacitance</b>?
+      <hint>Find $t/\tau$ from the voltage first. Then $\tau$, then $C$.</hint>
+      <solution>
+        $e^{-t/\tau}$ = 1 − {V}/5 = {1 - V / 5}, so $t/\tau$ = −ln({1 - V / 5}) = {timeConstants | 3 digits}.
+
+        $\tau$ = {t} s ÷ {timeConstants | 3 digits} = {t / timeConstants | s}.
+
+        $C = \tau/R$ = <b>{answer | F}</b>.
+        A meter with 10 MΩ changes this by about 1%, because it takes a little of the current.
+      </solution>
+    </calculate>
+
+    <calculate id="euler-by-hand" skill="euler-steps" answer="Vs * (1 - (1 - stepRatio)^2)" unit="V" tolerance="1%">
+      <let name="Vs" values="5, 10, 12" />
+      <let name="stepRatio" values="0.1, 0.2, 0.25" />
+      <let name="tau" values="1m, 20m" />
+      Be the computer.
+      A capacitor charges from 0 V towards {Vs} V with $\tau$ = {tau | s}, so its slope is $({{Vs}} - v)/\tau$.
+      Use the Euler method with a time step of {stepRatio * tau | s}.
+      What <b>voltage</b> do you get after <b>two</b> steps?
+      <hint>In the second step, the slope is smaller. Calculate it again from the new voltage.</hint>
+      <solution>
+        Time step ÷ τ = {stepRatio}, so each step adds {stepRatio} × (distance to {Vs} V).
+
+        Step 1: 0 + {stepRatio} × {Vs} = {stepRatio * Vs} V.
+
+        Step 2: {stepRatio * Vs} + {stepRatio} × ({Vs} − {stepRatio * Vs}) = <b>{answer | 3 digits} V</b>.
+
+        The exact curve gives {Vs * (1 - exp(-2 * stepRatio)) | 3 digits} V.
+        Euler is a little too high because it uses the old slope for the whole step.
+      </solution>
+    </calculate>
+
+    <calculate id="damping-of-a-table" skill="predict-ringing" answer="c / (2 * sqrt(k * m))">
+      <let name="m" values="0.5, 2, 4" />
+      <let name="k" values="800, 3.2k" />
+      <let name="c" values="8, 16, 40" />
+      A sensor of {m} kg stands on rubber feet.
+      Together the feet act as a spring of {k} N/m with a friction of {c} N·s/m. What is the <b>damping ratio</b> ζ?
+      Type a plain number, then decide: will it ring after a push?
+      <hint>Use the mass and spring formula from the notes.</hint>
+      <solution>
+        $\sqrt{km} = \sqrt{{{k}} \times {{m}}}$ = {sqrt(k * m) | 3 digits} N·s/m.
+
+        $\zeta$ = {c} ÷ (2 × {sqrt(k * m) | 3 digits}) = <b>{answer | 3 digits}</b>.
+
+        <if check="answer < 1">This is below 1, so it rings.</if>
+        <if check="answer >= 1">This is not below 1, so it does not ring.</if>
+        Its natural frequency is $\sqrt{k/m}/2\pi$ = {sqrt(k / m) / 2 / pi | 3 digits} Hz.
+      </solution>
+    </calculate>
+
+    <build id="euler-in-python" skill="euler-steps">
+      Write your own circuit simulator in four lines. In a Colab notebook:
+
+      <pre>
+        import math
+
+        R, C, Vs = 10e3, 100e-6, 5.0
+        tau = R * C
+
+        def simulate(dt, t_end):
+            v = 0.0
+            for k in range(round(t_end / dt)):
+                v += dt * (Vs - v) / tau      # new = old + slope * step
+                print(f'{(k + 1) * dt:6.2f} s  {v:8.3f} V')
+
+        simulate(0.1, 1.0)
+        print('exact at 1 s:', Vs * (1 - math.exp(-1.0 / tau)))
+      </pre>
+      <step>Calculate the time constant by hand. What should the voltage be after one time constant?</step>
+      <step>Run it with a step of 0.1 s. Write down the error at 1 s.</step>
+      <step>Use a step of 0.01 s. How much smaller is the error?</step>
+      <step>Now break it: run simulate(2.5, 15). Describe what you see. Could a real RC circuit do this?</step>
+      <result unit="V" min="3.25" max="3.265">
+        Simulated voltage at 1 s with a step of 0.1 s
+        <low>
+          3.161 is the exact value and 3.170 comes from the 0.01 s step. Read the last line of simulate(0.1, 1.0).
+        </low>
+        <high>Check R = 10e3 and C = 100e-6. A smaller time constant charges faster.</high>
+      </result>
+      <result unit="V" min="3.167" max="3.173">
+        Simulated voltage at 1 s with a step of 0.01 s
+        <low>3.161 is the exact value, from the last print.</low>
+        <high>3.257 belongs to the step of 0.1 s.</high>
+      </result>
+      <result>
+        What does simulate(2.5, 15) show?
+        <option correct>
+          Values that jump above and below, further each time
+          <why>
+            Each step goes 2.5 times the distance to 5 V, so it lands on the other side, 1.5 times further away.
+            The method is unstable above $2\tau$.
+          </why>
+        </option>
+        <option>
+          Values that come close to 5 V, but less exactly
+          <why>That happens with steps clearly below $\tau$. Here the first value is already 12.5 V.</why>
+        </option>
+        <option>
+          Values that swing around 5 V and calm down
+          <why>That happens with a step between $1\tau$ and $2\tau$. Is dt really 2.5?</why>
+        </option>
+      </result>
+      <solution>
+        τ = 1 s, and the exact voltage at 1 s is 3.161 V.
+
+        With a step of 0.1 s you get 3.257 V, which is 0.096 V too high.
+        With 0.01 s you get 3.170 V, only 0.009 V too high: a ten times smaller step gives about a ten times smaller
+        error.
+
+        With a step of 2.5 s the result is 12.5, −6.25, 21.9, −20.3, 43.0, −52.0 V. It explodes.
+        A real RC circuit cannot pass its supply, so this is an error of the method: for this equation Euler is unstable
+        when the step is longer than $2\tau$. The same thing can happen in a digital controller that runs too slowly.
+      </solution>
+    </build>
+
+    <sketch
+      id="draw-the-ringing"
+      skill="predict-ringing"
+      answer="5 - 5 * exp(-decay * x) * (cos(omega * x) + decay / omega * sin(omega * x))"
+      handles="0, 500u, 1m, 1.5m, 2m, 3m"
+      tolerance="0.35"
+    >
+      <let name="omega" value="2k * pi" />
+      <let name="decay" value="0.2 * omega / sqrt(1 - 0.2^2)" />
+      A coil and a capacitor get a sudden step to <b>5 V</b>, with $\zeta$ = 0.2.
+      The voltage swings around 5 V with a period of <b>1 ms</b>.
+      Each half swing is <b>53%</b> as large as the one before, and the first distance is 5 V (from 0 V to 5 V).
+      Draw the peaks and the valleys.
+      <x label="Time" min="0" max="3m" unit="s" />
+      <y label="Voltage" min="0" max="9" unit="V" />
+      <hint>The first peak comes after half a period. Its distance above 5 V is 53% of 5 V.</hint>
+      <solution>
+        Distances from 5 V: 5, 2.6, 1.4, 0.7, 0.4 V, one side after the other.
+        So the voltage is 0, 7.6, 3.6, 5.7, 4.6 V at each half period and almost 5 V at 3 ms.
+        A chip for 5.5 V is destroyed by the first peak.
+      </solution>
+    </sketch>
+
+    <calculate id="ringing-frequency" skill="predict-ringing" answer="1 / (2 * pi * sqrt(L * C))" unit="Hz" repeat="3">
+      <let name="L" values="10n, 100n, 1u" />
+      <let name="C" values="100p, 1n, 100n, 10u" />
+      On the oscilloscope an edge rings. The wire has {L | H} and the capacitance is {C | F}.
+      At which <b>frequency</b> in Hz does it ring, with almost no damping?
+      <hint>The formula for $\omega_0$ gives rad/s. One turn is $2\pi$ rad.</hint>
+      <solution>
+        $\omega_0 = \dfrac{1}{\sqrt{LC}}$ = 1 ÷ √({L | H} × {C | F}) = {1 / sqrt(L * C) / 1M | 3 digits} Mrad/s.
+
+        $f = \omega_0/2\pi$ = <b>{answer | Hz}</b>.
+        It also works backwards: measure the frequency, and you know the inductance of your wire.
+      </solution>
+    </calculate>
+
+    <circuit-task id="calm-the-cable" skill="choose-damping" time="0 to 20u">
+      You plug in a board: 5 V reach the empty input capacitor C1 through a cable with the inductance L1.
+      With only 0.1 Ω it rings far above 5 V.
+      Set R1 so that Vin <b>never passes 5.3 V</b> but has at least <b>4.75 V after 20 µs</b>.
+      Use $\zeta = \dfrac{R}{2}\sqrt{\dfrac{C}{L}}$ for a first value.
+      <circuit>
+        <part type="battery" name="V1" value="5" from="0,0" to="0,4" />
+        <part type="resistor" name="R1" value="0.1" from="0,0" to="4,0" />
+        <part type="inductor" name="L1" value="1u" from="4,0" to="8,0" />
+        <part type="capacitor" name="C1" value="10u" from="8,0" to="8,4" />
+        <wire path="0,4 8,4" />
+        <part type="ground" at="0,4" />
+        <wire path="8,0 11,0" />
+        <part type="terminal" label="Vin" at="11,0" />
+      </circuit>
+      <probe at="Vin" name="Vin" />
+      <adjust part="R1" min="0.1" max="5" step="20m" solution="0.56" />
+      <goal voltage="Vin" take="highest" max="5.3">Highest voltage, at most 5.3 V</goal>
+      <goal voltage="Vin" take="end" min="4.75">Voltage after 20 µs, at least 4.75 V</goal>
+      <hint>
+        Too little resistance rings, too much is slow. Start near the damping ratio that is fastest without overshoot.
+      </hint>
+    </circuit-task>
+
+    <calculate id="stop-the-ringing" skill="choose-damping" answer="2 * sqrt(L / C)" unit="Ω">
+      <let name="L" values="500n, 1u, 2u" />
+      <let name="C" values="4.7u, 10u, 22u" />
+      Design decision.
+      When you plug in a board, the supply cable (inductance {L | H}) and the input capacitor ({C | F}) ring, and the
+      voltage peak can destroy the chip. You put a resistor in series to stop it.
+      What <b>resistance</b> gives $\zeta = 1$, counting only this resistor?
+      <hint>Start with the formula for ζ of a series R, L and C. Set it to 1 and get $R$ alone.</hint>
+      <solution>
+        $1 = \dfrac{R}{2}\sqrt{\dfrac{C}{L}}$, so $R = 2\sqrt{\dfrac{L}{C}}$.
+
+        $R$ = 2 × √({L | H} ÷ {C | F}) = <b>{answer | Ω}</b>.
+
+        Then check the cost: at a load current of 1 A this resistor loses {answer | V} and heats up with {answer | W}.
+        For larger currents designers use other methods, such as a capacitor that has its own internal resistance.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

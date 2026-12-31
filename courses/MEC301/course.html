@@ -1,0 +1,87 @@
+<course
+  title="Motors and actuators"
+  why="Machines move because someone chose the right motor, gearbox and driver. A mechatronics engineer must size them
+    from numbers, and protect the electronics from what motors do to a supply."
+  lessons="dc-motors, h-bridges, steppers-servos, bldc-foc, sizing, fluid-power"
+>
+  <project title="A test bench that measures a gearmotor">
+    Build a small dynamometer: a gearmotor winds up a string and lifts known weights while a microcontroller logs
+    voltage, current and speed.
+    From the data you draw the torque-speed line, find the motor constants, and check them against the datasheet.
+
+    <needs>
+      12 V brushed gearmotor with quadrature encoder, about 100 to 200 rpm no load (for example Pololu 37D 50:1)
+    </needs>
+    <needs>DRV8871 breakout board, with a 33 kΩ current-limit resistor (about 1.9 A)</needs>
+    <needs>INA219 current and voltage sensor board</needs>
+    <needs>Arduino, ESP32 or STM32 board</needs>
+    <needs>470 µF 35 V capacitor for the motor supply</needs>
+    <needs>Spool of 20 mm radius (printed or turned), strong string, a pulley at the table edge</needs>
+    <needs>Weights of 0.25, 0.5, 1, 1.5 and 2 kg (water bottles on a kitchen scale are fine)</needs>
+    <needs>Bench supply: 12 V, 2.5 A current limit. An emergency switch in the motor supply line</needs>
+
+    <step>
+      Predict first: from the datasheet, calculate speed and current for each weight.
+      Torque = mass × 9.81 × spool radius.
+    </step>
+    <step>
+      Screw the motor to a board and clamp the board to the table.
+      Keep the space under the weight clear, and wear closed shoes.
+    </step>
+    <step>
+      Wire supply, switch, INA219, DRV8871 and motor. Add the capacitor at the driver.
+      Test the switch before the first lift.
+    </step>
+    <step>
+      Write firmware: PWM out, encoder counting by interrupt or timer, INA219 readings, one CSV line every 50 ms.
+    </step>
+    <step>
+      Stop automatically at a set height, and also when the PWM is on but the encoder shows less than 10 rpm for 0.3 s.
+      Do not detect a jam by current: when the DRV8871 limits the motor current, the supply current that the INA219 sees
+      falls to about 1 A.
+    </step>
+    <step>
+      Stop with brake (both inputs high), not coast.
+      In coast the weight falls freely, and even in brake it sinks slowly.
+      The emergency switch also lets it fall, so nobody puts a hand or foot below it.
+    </step>
+    <step>Lift each weight three times at 100 % duty. Use only the part with constant speed.</step>
+    <step>Measure the winding resistance at low voltage with the shaft held for less than 3 s.</step>
+    <step>
+      Plot speed and current against torque. Fit straight lines.
+      Find Kt at the gearbox output, no-load speed and predicted stall torque.
+    </step>
+    <step>Lift a weight that you did not use for the fit, and compare it with the prediction.</step>
+
+    <done>At least five torque points with three repeats each, and repeats within 5 % of each other</done>
+    <done>Speed for the unused weight is within 10 % of the value your line predicts</done>
+    <done>Extrapolated no-load speed is within 20 % of the datasheet value</done>
+    <done>A blocked spool switches the motor off in less than 0.5 s, ten times out of ten</done>
+    <done>The motor supply never goes above 14 V when the motor brakes with the largest weight</done>
+    <done>A one-page report with the plot, the constants and one explained difference from the datasheet</done>
+  </project>
+
+  <resource
+    title="Adafruit Motor Selection Guide"
+    by="Adafruit"
+    href="https://learn.adafruit.com/adafruit-motor-selection-guide"
+  >
+    A short overview of motor types and what each is good for.
+  </resource>
+  <resource title="All About Stepper Motors" by="Adafruit" href="https://learn.adafruit.com/all-about-stepper-motors">
+    Wiring, coil types and driving, for the stepper lesson.
+  </resource>
+  <resource title="SimpleFOC documentation" by="SimpleFOC community" href="https://docs.simplefoc.com/">
+    Open-source FOC library with clear theory pages. Start here when you want to run a real brushless motor.
+  </resource>
+  <resource
+    title="37D Metal Gearmotors datasheet"
+    by="Pololu"
+    href="https://www.pololu.com/file/0J1736/pololu-37d-metal-gearmotors-rev-1-2.pdf"
+  >
+    Measured torque, speed, current and efficiency curves. Good practice for reading motor data.
+  </resource>
+  <resource title="DRV8871 datasheet" by="Texas Instruments" href="https://www.ti.com/lit/ds/symlink/drv8871.pdf">
+    Read the sections on current regulation, decay modes and thermal design.
+  </resource>
+</course>

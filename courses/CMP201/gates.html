@@ -1,0 +1,438 @@
+<lesson
+  title="Logic gates and Boolean algebra"
+  goal="After this you can turn a rule in words into gates, simplify it with Boolean algebra, and explain how CMOS
+    transistors make a gate."
+>
+  <video id="INEtYZqtjTo" focus="What each gate does, and how switches made of transistors build it." />
+  <video
+    id="RMe69AdlFdI"
+    focus="The laws you use to simplify expressions. Pause and prove two of them with a truth table."
+  />
+  <video id="W7YTfLaPWRY" focus="De Morgan's law: how to move an inversion through AND and OR." />
+  <video id="1rZyGL1K5QI" focus="How MOSFETs are arranged to build real gates." optional />
+
+  <skill id="gate-outputs" can="predict the output of a gate" />
+  <skill id="rule-to-logic" can="turn a rule into logic" />
+  <skill id="simplify-logic" can="simplify a logic expression" />
+  <skill id="build-from-nand" can="build any gate from NAND gates" />
+  <skill id="cmos-gates" can="explain how transistors make a gate" />
+
+  <notes>
+    A <b>gate</b> is a circuit whose output is a fixed logic function of its inputs.
+    1 means "true" (usually a high voltage), 0 means "false".
+
+    <table>
+      <tr>
+        <th>A</th>
+        <th>B</th>
+        <th>AND $AB$</th>
+        <th>OR $A+B$</th>
+        <th>NAND $\overline{AB}$</th>
+        <th>NOR $\overline{A+B}$</th>
+        <th>XOR $A \oplus B$</th>
+      </tr>
+      <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+      <tr><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+      <tr><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+      <tr><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+    </table>
+
+    A table like this is a <b>truth table</b>. The bar means NOT.
+    In Boolean algebra $+$ is OR, and writing letters together is AND.
+
+    <h3>Laws worth knowing</h3>
+    <ul>
+      <li>$A + AB = A$ and $A + \overline{A}B = A + B$</li>
+      <li>$AB + A\overline{B} = A$</li>
+      <li>
+        De Morgan: $\overline{AB} = \overline{A} + \overline{B}$ and $\overline{A+B} = \overline{A}\,\overline{B}$
+      </li>
+    </ul>
+
+    Rule for De Morgan: break the bar, change the operator. Any circuit can be built from NAND alone.
+
+    <h3>CMOS</h3>
+    CMOS gates use PMOS transistors to pull the output up and NMOS transistors to pull it down.
+    In the inverter below, a high input turns the NMOS on and the PMOS off, so the output is low.
+    In a steady state only one side conducts, so almost no supply current flows.
+
+    <circuit title="CMOS inverter with one PMOS and one NMOS transistor">
+      <part type="supply" label="3.3 V" at="3,1" />
+      <part type="pmos" label="PMOS" at="2,2" />
+      <wire path="3,3 3,5" />
+      <part type="nmos" label="NMOS" at="2,6" />
+      <part type="ground" at="3,7" />
+      <wire path="2,2 2,6" />
+      <wire path="0,4 2,4" />
+      <part type="terminal" label="A" at="0,4" />
+      <part type="junction" at="2,4" />
+      <wire path="3,4 6,4" />
+      <part type="junction" at="3,4" />
+      <part type="terminal" label="NOT A" at="6,4" />
+    </circuit>
+
+    <h3>Active-low signals</h3>
+    A signal that is "true" when it is 0 is <b>active-low</b>, written $\overline{EN}$ or <code>nEN</code>.
+    Reset pins are often active-low.
+
+    <h3>Common mistake</h3>
+    $\overline{AB}$ is not $\overline{A}\,\overline{B}$. Test A = 1, B = 0: the first gives 1, the second gives 0.
+  </notes>
+
+  <practice>
+    <signals id="gate-waves" skill="gate-outputs" look="timing">
+      Signals A and B enter a NAND gate and an XOR gate. Draw both outputs. Gate delay is too short to see here.
+      <row label="A" given="001110011100" />
+      <row label="B" given="000111001011" />
+      <row label="NAND" answer="111001110111" />
+      <row label="XOR" answer="001001010111" />
+      <hint>Go through the columns one by one. For NAND, look for the columns where both inputs are 1.</hint>
+      <solution>
+        NAND is 0 only where A and B are both 1. XOR is 1 where they differ.
+        An oscilloscope with two channels shows you exactly this picture, so you can test a gate without a truth table.
+      </solution>
+    </signals>
+
+    <logic id="run-permit" skill="rule-to-logic" inputs="S, G, F" answer="S & G & !F" max-letters="3">
+      A machine may run only while the start signal <code>S</code> is 1, the guard-closed signal <code>G</code> is 1,
+      and the fault signal <code>F</code> is 0. Write the run signal.
+      <hint>"Only while all of these" is one kind of gate. Which of the three signals has to be 0?</hint>
+      <solution>
+        $S\,G\,\overline{F}$. All conditions must hold at once, so they are joined with AND.
+        The fault must be absent, so it enters inverted.
+        With an OR in the wrong place the machine would run with the guard open.
+      </solution>
+    </logic>
+
+    <lab-task id="lab" skill="gate-outputs" lab="digital/logic-gates@1">
+      Choose the type of each of the four gates and compare the truth table with the target.
+      Predict the output before you change an input.
+      Discover how changing one gate turns "all three" into "at least two of three".
+    </lab-task>
+
+    <signals id="expression-table" skill="gate-outputs" look="table">
+      Fill in the truth table of $Y = AB + \overline{C}$ and of $Z = \overline{A + BC}$.
+      <row label="A" given="00001111" />
+      <row label="B" given="00110011" />
+      <row label="C" given="01010101" />
+      <row label="Y" answer="10101011" />
+      <row label="Z" answer="11100000" />
+      <hint>
+        AND goes before OR, as multiplication goes before addition. The long bar over Z inverts the finished result.
+      </hint>
+      <solution>
+        $Y$ is 1 in every row with $C = 0$, and also where $A$ and $B$ are both 1.
+        For $Z$, first find where $A + BC$ is 1: all four rows with $A = 1$, and the row 011. $Z$ is the opposite.
+        By De Morgan, $Z = \overline{A}\,(\overline{B} + \overline{C})$.
+      </solution>
+    </signals>
+
+    <calculate id="or-rows" skill="gate-outputs" answer="2^inputs - 1" tolerance="0">
+      <let name="inputs" values="3, 4, 5, 6" />
+      A cabinet has {inputs} door switches. Each gives 1 when its door is open.
+      An OR gate with {inputs} inputs lights a lamp when any door is open.
+      How many of the possible input combinations light the lamp?
+      <hint>It is easier to count the combinations that keep it dark.</hint>
+      <solution>
+        {inputs} inputs give $2^{{{inputs}}}$ = {2^inputs} combinations.
+        The lamp is dark only when every input is 0, which is one combination.
+        So {2^inputs} − 1 = <b>{answer}</b> light it.
+      </solution>
+    </calculate>
+
+    <match id="algebra-match" skill="simplify-logic">
+      Match each expression with an equal, simpler or De Morgan form.
+      <pair>$\overline{A + B}$ <with>$\overline{A}\,\overline{B}$</with></pair>
+      <pair>$\overline{A\,B}$ <with>$\overline{A} + \overline{B}$</with></pair>
+      <pair>$A + A\,B$ <with>$A$</with></pair>
+      <pair>$A + \overline{A}\,B$ <with>$A + B$</with></pair>
+      <pair>$A \oplus 1$ <with>$\overline{A}$</with></pair>
+      <hint>When you are not sure, write the four rows of the truth table.</hint>
+      <solution>
+        Break the bar and swap the operator for the first two.
+        In $A + AB$ the second term adds nothing: it is 1 only when $A$ already is.
+        In $A + \overline{A}B$, the case $A = 1$ is already covered, so $\overline{A}$ is not needed.
+        XOR with 1 always flips the bit.
+      </solution>
+    </match>
+
+    <signals id="controlled-inverter" skill="gate-outputs" look="timing">
+      A data signal D and a control signal C enter an XOR gate and an AND gate. Draw both outputs.
+      Then say in your own words what C does in each case.
+      <row label="D" given="010110010110" />
+      <row label="C" given="000000111111" />
+      <row label="XOR" answer="010110101001" />
+      <row label="AND" answer="000000010110" />
+      <hint>Do the half with C = 0 first, then the half with C = 1.</hint>
+      <solution>
+        With C = 0 the XOR gate passes D, with C = 1 it inverts D: it is an inverter that you can switch on and off.
+        The AND gate is a door: closed (always 0) with C = 0, open with C = 1.
+        You will meet both tricks again in adders and in clock enables.
+      </solution>
+    </signals>
+
+    <logic id="shorter-lamp" skill="simplify-logic" inputs="A, B" answer="A | B" max-letters="2">
+      A colleague drives a lamp with $Y = AB + \overline{A}B + A\overline{B}$ and needs three AND gates, two inverters
+      and an OR gate. Write the same function with only <b>2 letters</b>.
+      <hint>Use a term twice: $AB$ may be combined with each of the other two.</hint>
+      <solution>
+        $AB + A\overline{B} = A$ and $AB + \overline{A}B = B$, so $Y = A + B$. One OR gate does the work of six.
+        A term may be used more than once because $X + X = X$.
+      </solution>
+    </logic>
+
+    <point-at id="cmos-nand-tap" skill="cmos-gates" answer="P2, N1">
+      This is a CMOS NAND gate. P1 and N1 share input A. P2 and N2 share input B. Now A = 1 and B = 0.
+      Click <b>all</b> the transistors that are switched on.
+      <circuit>
+        <part type="supply" label="3.3 V" at="3,1" />
+        <wire path="3,1 10,1" />
+        <part type="pmos" name="P1" label="P1" at="2,2" />
+        <part type="pmos" name="P2" label="P2" at="9,2" />
+        <wire path="3,3 12,3" />
+        <part type="terminal" label="Y" at="12,3" />
+        <part type="junction" at="3,3" />
+        <part type="junction" at="10,3" />
+        <wire path="3,3 3,4" />
+        <part type="nmos" name="N1" label="N1" at="2,5" />
+        <part type="nmos" name="N2" label="N2" at="2,7" />
+        <part type="ground" at="3,8" />
+        <wire path="2,2 2,5" />
+        <wire path="0,5 2,5" />
+        <part type="junction" at="2,5" />
+        <part type="terminal" label="A" at="0,5" />
+        <wire path="0,7 2,7" />
+        <part type="terminal" label="B" at="0,7" />
+        <wire path="7,2 9,2" />
+        <part type="terminal" label="B" at="7,2" />
+      </circuit>
+      <hint>An NMOS conducts with a high gate, a PMOS with a low gate.</hint>
+      <feedback if="P1">The gate of P1 is A, which is high. A PMOS is off with a high gate.</feedback>
+      <feedback if="N2">The gate of N2 is B, which is low. An NMOS is off with a low gate.</feedback>
+      <solution>
+        P2 has a low gate, so it connects Y to 3.3 V.
+        N1 has a high gate, so it is on too, but it is in series with N2, which is off.
+        There is no path from Y to ground, and nothing fights P2: Y is a clean 1.
+      </solution>
+    </point-at>
+
+    <draw-circuit id="draw-inverter" skill="cmos-gates">
+      Draw a CMOS inverter from memory. The input A comes from a source of 0 V or 3.3 V.
+      The output Y must be the opposite level, and in both states <b>no current</b> may flow from the supply.
+      There is one resistor in the box. Decide if you need it.
+      <circuit>
+        <part type="voltage-source" name="VA" value="3.3" from="0,4" to="0,8" />
+        <part type="ground" at="0,8" />
+        <part type="terminal" label="A" at="2,4" />
+        <wire path="0,4 2,4" />
+        <part type="supply" name="VDD" value="3.3" label="3.3 V" at="7,0" />
+        <part type="ground" at="7,8" />
+        <part type="terminal" label="Y" at="11,4" />
+      </circuit>
+      <box>
+        <part type="pmos" name="P1" value="1" k="0.02" />
+        <part type="nmos" name="N1" value="1" k="0.02" />
+        <part type="resistor" name="R1" value="10k" />
+      </box>
+      <probe at="Y" name="Y" />
+      <goal voltage="Y" max="0.1">Y with A = 3.3 V, at most 0.1 V</goal>
+      <goal voltage="Y" when="VA: 0" min="3.2">Y with A = 0 V, at least 3.2 V</goal>
+      <goal current="VDD" min="-1u" max="1u">Supply current with A = 3.3 V, below 1 µA</goal>
+      <goal current="VDD" when="VA: 0" min="-1u" max="1u">Supply current with A = 0 V, below 1 µA</goal>
+      <hint>Which transistor must connect Y to 3.3 V when A is low? Both gates get the same signal.</hint>
+      <solution>
+        <circuit>
+          <part type="pmos" name="P1" value="1" k="0.02" at="6,1" />
+          <part type="nmos" name="N1" value="1" k="0.02" at="6,7" />
+          <wire path="7,2 7,6" />
+          <wire path="6,1 6,7" />
+          <wire path="2,4 6,4" />
+          <wire path="7,4 11,4" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <logic
+      id="active-low-write"
+      skill="rule-to-logic"
+      inputs="nCS, nWR, LOCK"
+      answer="nCS | nWR | LOCK"
+      max-letters="3"
+    >
+      A memory chip is written when its input <code>nWE</code> is <b>0</b>. (The n says active-low.)
+      A write may happen only when the chip is selected (<code>nCS</code> = 0), the processor asks for a write
+      (<code>nWR</code> = 0), and the write lock is off (<code>LOCK</code> = 0).
+      In every other case <code>nWE</code> must stay 1. Write <code>nWE</code> with 3 letters.
+      <hint>Ask the opposite question: which conditions keep the output at 1?</hint>
+      <solution>
+        "All three must be 0 to give a 0" is the same as "any 1 gives a 1", which is an OR gate.
+        This is De Morgan at work: $\overline{\overline{A}\,\overline{B}\,\overline{C}} = A + B + C$.
+        With active-low signals, an OR gate does the job of "and".
+      </solution>
+    </logic>
+
+    <choose id="or-from-nand" skill="build-from-nand">
+      The only chip left in your box is a 74HC00 with four 2-input NAND gates. You need $Y = A + B$. What do you build?
+      <option correct>
+        Invert A, invert B, then NAND the two results
+        <why>$\overline{\overline{A}\,\overline{B}} = A + B$. It uses three of the four gates.</why>
+      </option>
+      <option>
+        NAND A with B, then invert the result once
+        <why>This gives $AB$, an AND gate. The bar is removed, but the operator stays AND.</why>
+      </option>
+      <option>
+        NAND A with B, then NAND that result with A
+        <why>
+          This gives $\overline{\overline{AB}\,A} = AB + \overline{A} = \overline{A} + B$.
+          It is 0 for A = 1, B = 0, where OR gives 1.
+        </why>
+      </option>
+      <option>
+        Nothing: OR needs a real OR gate or a NOR gate
+        <why>
+          NAND is universal: any logic function can be built from it. That is one reason why the 74HC00 is so common.
+        </why>
+      </option>
+      <hint>A NAND with both inputs joined is an inverter. Then use De Morgan.</hint>
+    </choose>
+
+    <build id="xor-from-nands" skill="build-from-nand" simulator="xor.txt">
+      Investigate an XOR made only from four 2-input NAND gates.
+      If you have a 74HC00 and a breadboard, build the same circuit there afterwards.
+      <step>
+        Label the four gates 1 to 4 from left to right on paper: gate 1 receives both inputs, gates 2 and 3 receive one
+        input each plus the output of gate 1, gate 4 makes the final output.
+      </step>
+      <step>For the inputs 0 0, 0 1, 1 0 and 1 1, write down on paper what each of the four gates should output.</step>
+      <step>Click the inputs in the simulator to set each case, and compare every gate with your table.</step>
+      <step>
+        Write the expression for the output of each gate, and use De Morgan to show that the last one is
+        $A\overline{B} + \overline{A}B$.
+      </step>
+      <step>
+        On a breadboard: 74HC00, 5 V on pin 14, ground on pin 7, a 100 nF capacitor between them, and an LED with 1 kΩ
+        at the output. Connect each of the two inputs with a wire to 5 V or to ground, and never leave one open.
+      </step>
+      <result min="1.9" max="2.1">
+        For how many of the four input combinations is the final output 1?
+        <low>
+          One of the inputs probably does not reach both of its gates.
+          Each input goes to gate 1 and to one of the gates 2 and 3.
+        </low>
+        <high>With three ones you may be looking at the output of gate 1, not at gate 4.</high>
+      </result>
+      <result>
+        The upper input is 1 and the lower input is 0. Which gate has output 0?
+        <option correct>
+          Only gate 2, which gets the upper input
+          <why>Gate 1 gives 1, so gate 2 sees 1 and 1 and gives 0. That forces gate 4 to 1.</why>
+        </option>
+        <option>
+          Only gate 3, which gets the lower input
+          <why>Gate 3 has a 0 at its input, so a NAND gives 1.</why>
+        </option>
+        <option>
+          Only gate 1, which gets both of the inputs
+          <why>Gate 1 gives 0 only when both inputs are 1.</why>
+        </option>
+      </result>
+      <solution>
+        The final output is 0, 1, 1, 0 for inputs 00, 01, 10, 11. Gate 1 is low only for 11.
+        If the breadboard output is unstable or changes when your hand is near, an input is floating.
+        If it is always high, check that both inputs reach gate 1.
+      </solution>
+    </build>
+
+    <find-fault id="nand-lamp-fault" skill="cmos-gates">
+      A NAND gate made of four MOSFETs drives an LED that lights when the output Y is low.
+      (An LED conducts from the supply towards Y and drops about 2 V.)
+      Both switches are closed, so A and B should be high, Y should be 0 V and the LED should be on. It is dark.
+      Measure, then name the broken part.
+      <circuit>
+        <part type="supply" value="5" label="5 V" at="0,-1" />
+        <part type="switch" name="SA" label="SA" closed from="0,-1" to="0,2" />
+        <part type="resistor" value="10k" label="10 kΩ" from="0,2" to="0,5" />
+        <part type="ground" at="0,5" />
+        <part type="junction" at="0,2" />
+        <wire path="0,2 8,2 8,6" />
+        <part type="supply" value="5" label="5 V" at="4,5" />
+        <part type="switch" name="SB" label="SB" closed from="4,5" to="4,8" />
+        <part type="resistor" value="10k" label="10 kΩ" from="4,8" to="4,11" />
+        <part type="ground" at="4,11" />
+        <part type="junction" at="4,8" />
+        <wire path="4,8 8,8" />
+        <part type="junction" at="7,8" />
+        <wire path="7,8 7,12 12,12 12,2 13,2" />
+        <part type="supply" value="5" label="5 V" at="9,1" />
+        <wire path="9,1 14,1" />
+        <part type="pmos" name="P1" value="1" label="P1" k="0.05" at="8,2" />
+        <part type="pmos" name="P2" value="1" label="P2" k="0.05" at="13,2" />
+        <wire path="9,3 18,3" />
+        <part type="junction" at="9,3" />
+        <part type="junction" at="14,3" />
+        <wire path="9,3 9,5" />
+        <part type="nmos" name="N1" value="1" label="N1" k="0.05" at="8,6" />
+        <part type="nmos" name="N2" value="1" label="N2" k="0.05" at="8,8" />
+        <part type="ground" at="9,9" />
+        <part type="supply" value="5" label="5 V" at="18,-3" />
+        <part type="resistor" name="R1" value="330" from="18,-3" to="18,0" />
+        <part type="led" name="D1" value="2" label="D1" from="18,0" to="18,3" />
+      </circuit>
+      <fault part="SA" is="open">
+        A reads 0 V although its switch is closed.
+        With A = 0 the NAND must give 1: P1 is on, N1 is off, and the gate itself is healthy.
+      </fault>
+      <fault part="SB" is="open">
+        B reads 0 V although its switch is closed.
+        A NAND with one low input gives a high output, so do not blame the transistors.
+      </fault>
+      <fault part="N1" is="open">
+        A and B are both high, but Y is not pulled down.
+        The point between N1 and N2 reads 0 V, so N2 conducts and the break is above it.
+      </fault>
+      <fault part="N2" is="open">
+        A and B are both high, and the point between N1 and N2 is high as well, at about 4 V.
+        N1 conducts, so the break is below that point.
+      </fault>
+      <fault part="D1" is="open">
+        Y is 0 V, so the gate works. The full 5 V stands at the top of the LED: no current flows through R1.
+      </fault>
+      <hint>Measure Y first. Is it the level the lamp needs? Then check whether the gate received two ones.</hint>
+    </find-fault>
+
+    <logic id="press-interlock" skill="rule-to-logic" inputs="L, R, G, M" answer="L & R & (G | M)" max-letters="4">
+      Rule for a small press.
+      It closes only when <b>both</b> hand buttons <code>L</code> and <code>R</code> are pressed, and the guard is
+      closed (<code>G</code> = 1).
+      In setup mode (<code>M</code> = 1) the guard may be open, but both hands are still needed.
+      Write the signal that closes the press. At most 4 letters.
+      <hint>Which part of the rule is always needed? Write that first, then put the choice in brackets.</hint>
+      <solution>
+        $L\,R\,(G + M)$. Written without brackets, $LRG + LRM$ is also correct but uses 6 letters.
+        Forgetting the brackets, $LRG + M$, is dangerous: in setup mode the press would close with no hands on the
+        buttons. A real press does this with a certified safety relay, not with ordinary gates.
+      </solution>
+    </logic>
+
+    <calculate id="nand-chip-count" skill="build-from-nand" answer="ceil(nands / 4)" tolerance="0">
+      <let name="ands" values="2, 3, 4" />
+      <let name="ors" values="1, 2, 3" />
+      <let name="inverters" values="1, 3" />
+      <let name="nands" value="2 * ands + 3 * ors + inverters" />
+      Design decision.
+      Your circuit needs {ands} AND gates, {ors} OR gate{ors > 1 ? 's' : ''} and {inverters}
+      inverter{inverters > 1 ? 's' : ''}, all with 2 inputs or fewer.
+      To keep one part on the shopping list, you build everything from 74HC00 chips (four 2-input NAND gates each), gate
+      by gate and without simplifying. How many chips do you need?
+      <hint>First find how many NAND gates replace one AND, one OR and one inverter.</hint>
+      <solution>
+        An inverter is 1 NAND, an AND is 2 (NAND, then invert), an OR is 3 (invert both inputs, then NAND).
+        Total: {ands} × 2 + {ors} × 3 + {inverters} × 1 = {nands} gates.
+        {nands} / 4 = {nands / 4}, so <b>{answer} chips</b>.
+        In practice, two inversions in a row cancel, so an AND-OR circuit usually needs far fewer.
+        Tie the inputs of the gates you do not use to ground.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

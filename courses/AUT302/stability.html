@@ -1,0 +1,335 @@
+<lesson
+  title="Stability, root locus and margins"
+  goal="After this you can tell how far a loop is from oscillation, and choose a gain that keeps a safe distance."
+>
+  <video id="yf09OrHa520" focus="Why a loop made of stable parts can still become unstable." />
+  <video id="ThoA4amCAX4" focus="What the gain margin and the phase margin measure, and how to read them." />
+  <video id="CRvVDoQJjYI" focus="What a root locus shows: the path of the poles when the gain changes." />
+  <video id="pEH9mDOey7c" focus="A visual way to understand root locus plots." optional />
+  <video id="sof3meN96MA" focus="The Nyquist criterion, the full theory behind the margins." optional />
+
+  <skill id="phase-margin" can="find the phase margin" />
+  <skill id="lag-effect" can="see how added lag harms a loop" />
+  <skill id="stability-limit" can="find the gain where oscillation starts" />
+  <skill id="safe-design" can="design for a safe phase margin" />
+
+  <notes>
+    <b>A loop becomes unstable when a signal goes around it, comes back upside down, and is not smaller than before.</b>
+
+    Everything here uses the <b>loop transfer function</b> $L(s)$: controller × plant × sensor.
+    Put in $s = j\omega$ to get its gain and phase at each frequency.
+
+    <ul>
+      <li><b>Crossover</b> $\omega_c$: the frequency where $|L| = 1$ (0 dB).</li>
+      <li><b>Phase margin</b> $PM = 180° + \angle L(j\omega_c)$: how much more phase lag the loop can take.</li>
+      <li>
+        <b>Gain margin</b> $GM = 1/|L|$ at the frequency where the phase is −180°: how many times you can raise the
+        gain. In dB: $20\log_{10} GM$.
+      </li>
+    </ul>
+
+    Good targets: $PM$ of 45° to 60°, and $GM$ of at least 2 (6 dB).
+    For a loop that behaves like a second-order system, $\zeta \approx PM/100$ (with $PM$ in degrees, below about 60°).
+
+    <b>Delay is dangerous.</b> A delay of $T$ seconds does not change the gain, but it takes away phase:
+
+    $$\text{phase lag in degrees} = \omega\,T \times \frac{180}{\pi}$$
+
+    <b>Root locus:</b> the paths of the closed-loop poles while the gain rises.
+    The loop is unstable where a path enters the right half plane.
+
+    <b>Routh test, third order:</b> $s^3 + a_2 s^2 + a_1 s + a_0$ is stable if all coefficients are positive and
+    $a_2 a_1 > a_0$.
+
+    <b>Example.</b> Crossover at 100 rad/s and a delay of 2 ms: 0.2 rad = 11.5° less phase margin.
+
+    <b>Common mistake:</b> testing only at one gain and one load.
+    The margin must survive a colder motor, a heavier load and a fuller battery.
+  </notes>
+
+  <practice>
+    <choose id="read-a-locus" skill="stability-limit">
+      You raise the gain of a position loop slowly.
+      On the root locus two poles move towards each other on the negative real axis, meet, and then leave it straight up
+      and down. What do you see on the machine at the moment they leave the axis?
+      <option correct>
+        The step response starts to overshoot, but it is still stable
+        <why>
+          Poles away from the real axis are a complex pair, and that means ringing.
+          The real part is still negative, so the ringing dies out.
+        </why>
+      </option>
+      <option>
+        The axis becomes unstable and starts to swing without end
+        <why>
+          That happens only when the poles cross into the right half plane.
+          Here they leave the real axis on the left side.
+        </why>
+      </option>
+      <option>
+        The response becomes slower, but still without overshoot
+        <why>
+          Before they met, the slow pole was moving left, so the response became faster.
+          After they leave the axis, it overshoots.
+        </why>
+      </option>
+      <option>
+        The steady error jumps to zero, because the poles met
+        <why>
+          The meeting of two poles changes the shape of the response, not its final value.
+          Steady error depends on the loop gain at zero frequency.
+        </why>
+      </option>
+    </choose>
+
+    <sketch
+      id="loop-gain-sketch"
+      skill="phase-margin"
+      answer="20 * log10(50 / (x * hypot(1, 0.05 * x)))"
+      handles="1, 4, 20, 100, 1k"
+      tolerance="5"
+    >
+      A position loop has $L(s) = \dfrac{50}{s\,(0.05s + 1)}$. Draw its gain in dB from 1 to 1000 rad/s.
+      <x label="Frequency" min="1" max="1k" unit="rad/s" log />
+      <y label="Loop gain" min="-80" max="60" unit="dB" />
+      <curve label="0 dB" y="0" />
+      <hint>
+        Below the corner of the pole only the integrator counts. How steep is it, and how steep is it above the corner?
+      </hint>
+      <solution>
+        At 1 rad/s the gain is 50, or 34 dB. The integrator takes 20 dB per decade.
+        Above the corner at 20 rad/s the pole adds another 20 dB per decade, so the last decade falls by 40 dB.
+        The line crosses 0 dB near 28 rad/s: this is the crossover.
+      </solution>
+    </sketch>
+
+    <calculate id="phase-margin-by-hand" skill="phase-margin" answer="90 - poleLag" unit="°" repeat="3">
+      <let name="wc" values="10, 20, 50, 100" />
+      <let name="tau" values="5m, 0.01, 0.02" />
+      <let name="poleLag" value="atan(wc * tau) * 180 / pi" />
+      A loop $L(s) = \dfrac{N}{s\,({{tau}}s + 1)}$ has its crossover at {wc} rad/s.
+      What is its <b>phase margin</b>, in degrees?
+      <hint>Add the phase of the integrator and of the pole at this frequency. How far is the sum from −180°?</hint>
+      <solution>
+        Integrator: −90°. Pole: −arctan({wc} × {tau}) = −arctan({wc * tau}) = −{poleLag | 3 digits}°.
+
+        $PM$ = 180° − 90° − {poleLag | 3 digits}° = <b>{answer | 3 digits}°</b>.
+
+        The value of $N$ is not needed: it decides where the crossover is, and that was given.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="phase-with-delay"
+      skill="lag-effect"
+      answer="-90 - atan(0.05 * x) * 180 / pi - x * 5m * 180 / pi"
+      handles="1, 10, 28, 60, 100, 200"
+      tolerance="9"
+    >
+      The dashed curve is the phase of $\dfrac{50}{s\,(0.05s + 1)}$. The controller now adds a <b>delay of 5 ms</b>.
+      Draw the new phase.
+      <x label="Frequency" min="1" max="200" unit="rad/s" log />
+      <y label="Phase" min="-270" max="-60" unit="°" />
+      <curve label="without delay" y="-90 - atan(0.05 * x) * 180 / pi" />
+      <curve label="−180°" y="-180" />
+      <hint>Calculate the lag of the delay at 100 rad/s and at 200 rad/s. What is left of it at 1 rad/s?</hint>
+      <solution>
+        The delay costs 0.3° at 1 rad/s, 8° at the crossover of 28 rad/s, 29° at 100 rad/s and 57° at 200 rad/s.
+        Without delay this loop never reaches −180°, so it could take any gain.
+        With delay it crosses −180° near 60 rad/s, and from there on it has a limit.
+      </solution>
+    </sketch>
+
+    <lab-task id="margins-lab" skill="phase-margin" lab="control/margins@1">
+      Change the gain, a lead and a delay, and compare the Bode plot with the step response.
+      Find out how much phase margin a calm response needs, and what a lead gives back that a delay took away.
+    </lab-task>
+
+    <calculate id="delay-eats-phase" skill="lag-effect" answer="PM - delayLag" unit="°">
+      <let name="wc" values="50, 100, 150" />
+      <let name="delay" values="1m, 2m, 4m" />
+      <let name="PM" values="50, 60" />
+      <let name="delayLag" value="wc * delay * 180 / pi" />
+      A motor loop has its crossover at {wc} rad/s and a phase margin of {PM}°.
+      A colleague moves the control code to another processor, and communication adds a delay of {delay | s}.
+      What is the <b>phase margin</b> now, in degrees?
+      <hint>The delay does not move the crossover. Find the lag it adds there, and convert radians to degrees.</hint>
+      <solution>
+        Extra lag: {wc} rad/s × {delay | s} = {wc * delay} rad = {delayLag | 3 digits}°.
+
+        $PM$ = {PM}° − {delayLag | 3 digits}° = <b>{answer | 3 digits}°</b>.
+
+        <if check="answer >= 45">This is still a comfortable margin.</if>
+        <if check="answer < 45">This is below 45°, so expect more overshoot. Lower the gain or remove the delay.</if>
+      </solution>
+    </calculate>
+
+    <calculate id="gain-margin-to-gain" skill="stability-limit" answer="Kp * GM">
+      <let name="Kp" values="0.5, 1.2, 2.5" />
+      <let name="GMdB" values="6, 10, 14" />
+      <let name="GM" value="10^(GMdB / 20)" />
+      A loop runs with $K_p$ = {Kp}. On its Bode plot, the gain is −{GMdB} dB at the frequency where the phase is −180°.
+      At which <b>$K_p$</b> does it start to oscillate without end? Type a plain number.
+      <hint>How many times larger must the gain become to reach 0 dB at that frequency?</hint>
+      <solution>
+        $GM$ = {GMdB} dB = $10^{{{GMdB}}/20}$ = {GM | 3} times.
+
+        Limit: {Kp} × {GM | 3} = <b>{answer | 3 digits}</b>.
+
+        Raising $K_p$ moves the whole gain curve up and leaves the phase as it is.
+      </solution>
+    </calculate>
+
+    <calculate id="routh-limit" skill="stability-limit" answer="pole1 * pole2 * (pole1 + pole2)">
+      <let name="pole1" values="5, 10, 20" />
+      <let name="pole2" values="50, 100, 200" />
+      A servo with P control has the loop transfer function
+
+      $$L(s) = \frac{N}{s\,(s + {{pole1}})(s + {{pole2}})}$$
+
+      $N$ contains the controller gain. What is the <b>largest $N$</b> before the closed loop becomes unstable?
+      Type a plain number.
+      <hint>The closed-loop poles are the solutions of $1 + L(s) = 0$. Multiply it out and use the Routh test.</hint>
+      <solution>
+        $1 + L = 0$ gives $s(s + {{pole1}})(s + {{pole2}}) + N = s^3 + {{pole1 + pole2}}s^2 + {{pole1 * pole2}}s + N$.
+
+        Stable if {pole1 + pole2} × {pole1 * pole2} > $N$, so the limit is $N$ = <b>{answer}</b>.
+
+        There the loop oscillates at $\sqrt{{{pole1 * pole2}}}$ = {sqrt(pole1 * pole2) | 3 digits} rad/s.
+        For a gain margin of 2, use at most half of this $N$.
+      </solution>
+    </calculate>
+
+    <choose id="filter-made-it-oscillate" skill="lag-effect">
+      A pressure loop works well, but its display is noisy.
+      Someone adds a filter with a time constant of 0.2 s to the sensor signal that the controller uses.
+      Now the pressure swings slowly up and down. The controller gains were not changed. Why?
+      <option correct>
+        The filter adds phase lag at the crossover, so the phase margin is gone
+        <why>
+          The controller now reacts to old information. A filter lags by $\arctan(\omega_c\tau_f)$.
+          Filter only the display, use a much shorter time constant, or lower the gain.
+        </why>
+      </option>
+      <option>
+        The filter makes the loop gain larger, so the gain margin is gone
+        <why>
+          A low-pass filter never makes a signal larger. Its gain is 1 at low frequency and falls above.
+          The problem is the phase, not the gain.
+        </why>
+      </option>
+      <option>
+        The filter removes the noise that was keeping the loop stable
+        <why>
+          Noise does not stabilise a normal linear loop. It is an unwanted input.
+          Without it, only the lag of the filter remains as a cause.
+        </why>
+      </option>
+      <option>
+        The filter changes the final value, so the controller never arrives
+        <why>
+          A low-pass filter passes a constant signal unchanged, so the steady reading is correct.
+          A wrong final value would give an offset, not a swing.
+        </why>
+      </option>
+    </choose>
+
+    <circuit-task id="filter-in-the-loop" skill="safe-design" frequencies="1 to 1k">
+      A pressure sensor picks up noise at 500 Hz. The loop has its crossover at <b>10 Hz</b>.
+      Design the RC filter between sensor and controller: the noise must become at least 10 times smaller, but the
+      filter may cost at most 13° of phase at the crossover.
+      <circuit>
+        <part type="ac-source" name="V1" value="1" frequency="10" from="0,0" to="0,5" />
+        <part type="resistor" name="R1" value="10k" from="0,0" to="5,0" />
+        <part type="capacitor" name="C1" value="1u" from="5,0" to="5,5" />
+        <wire path="5,0 9,0" />
+        <part type="terminal" label="to controller" at="9,0" />
+        <wire path="0,5 5,5" />
+        <part type="ground" at="0,5" />
+      </circuit>
+      <probe at="to controller" name="Filtered" />
+      <adjust part="R1" min="100" max="100k" series="E12" solution="33k" />
+      <adjust part="C1" min="10n" max="10u" series="E12" solution="100n" />
+      <goal voltage="to controller" take="gain" frequency="500" max="-20">Noise at 500 Hz: −20 dB or less</goal>
+      <goal voltage="to controller" take="phase" frequency="10" min="-13">
+        Phase at the crossover of 10 Hz: not below −13°
+      </goal>
+      <hint>Each goal gives a limit for the corner frequency, one from below and one from above.</hint>
+    </circuit-task>
+
+    <build id="margins-in-python" skill="stability-limit">
+      Find the margins of a real servo loop: motor with $K$ = 25 (rad/s)/V and τ = 50 ms, position control with gain
+      $K_p$, and a total delay of 5 ms. In a Colab notebook:
+
+      <pre>
+        import numpy as np
+
+        K, tau, delay = 25, 0.05, 0.005
+        w = np.logspace(0, 3, 200001)              # 1 to 1000 rad/s
+
+        def margins(Kp):
+            L = Kp * K / (1j * w * (1j * w * tau + 1)) * np.exp(-1j * w * delay)
+            mag = np.abs(L)
+            phase = np.degrees(np.unwrap(np.angle(L)))
+            wc = np.argmax(mag < 1)                # first index below gain 1
+            w180 = np.argmax(phase < -180)
+            print(f'Kp {Kp}: crossover {w[wc]:.1f} rad/s, PM {180 + phase[wc]:.1f} deg, GM {1 / mag[w180]:.2f}')
+
+        for Kp in (0.4, 1.6, 9):
+            margins(Kp)
+      </pre>
+      <step>Run it. Write down crossover, phase margin and gain margin for each gain.</step>
+      <step>From the gain margin at 0.4, predict the gain at which the loop starts to oscillate without end.</step>
+      <step>Predict what a negative phase margin means for the third case.</step>
+      <step>Change the delay to 20 ms and run again. What happens to the case Kp = 1.6?</step>
+      <result min="19.5" max="21">
+        Gain margin for Kp = 0.4 with 5 ms of delay
+        <low>A value near 0.1 means that the phase jumps from −180° to +180°. The unwrap function is missing.</low>
+        <high>Check the delay: 0.005 s, with the minus sign in the exponent.</high>
+      </result>
+      <result min="7.7" max="8.5">
+        Kp at which the loop starts to swing without end
+        <low>Multiply the gain by its own gain margin, 0.4 × GM.</low>
+        <high>With Kp = 9 the margin is already negative, so the limit must be below 9.</high>
+      </result>
+      <result unit="°" min="9" max="12">
+        Phase margin for Kp = 1.6 with 20 ms of delay, in degrees
+        <low>The delay is 0.020, not 0.050. The crossover stays at 25 rad/s, so the lag is 28.6°.</low>
+        <high>31.5° is the value with 5 ms. Change the delay and run the whole cell.</high>
+      </result>
+      <solution>
+        Kp 0.4: crossover 9.1 rad/s, PM 62.9°, GM 20.3. Kp 1.6: 25.0 rad/s, 31.5°, 5.08. Kp 9: 65.6 rad/s, −1.8°, 0.90.
+
+        The limit is 0.4 × 20.3 = 8.1 V/rad. With 9 the margins are negative, so the loop is unstable.
+        A simulated step gives 6% overshoot for 0.4 and 40% for 1.6.
+
+        With 20 ms of delay, Kp = 1.6 has only 10° of phase margin and a gain margin of 1.33: it still settles, but it
+        rings for a long time. If GM comes out as 0.10 for Kp = 0.4 with the 5 ms delay, the unwrap function is missing.
+      </solution>
+    </build>
+
+    <calculate id="gain-with-delay" skill="safe-design" answer="delayLag / delay" tolerance="3%">
+      <let name="delay" values="5m, 10m, 20m" />
+      <let name="PM" values="45, 60" />
+      <let name="delayLag" value="(90 - PM) * pi / 180" />
+      Design decision.
+      An axis has a fast inner speed loop, so your position controller sends a <b>speed</b> command and the plant is
+      just $1/s$ (speed in, angle out). The total delay in the loop is {delay | s}. You want a phase margin of {PM}°.
+      What is the largest <b>$K_p$</b>, in 1/s? Type a plain number.
+      <hint>
+        What phase does $1/s$ have at every frequency? How many degrees are left for the delay?
+        Then, where does $|K_p/(j\omega)|$ become 1?
+      </hint>
+      <solution>
+        The integrator takes 90°, so the delay may take 180° − 90° − {PM}° = {90 - PM}° = {delayLag | 3 digits} rad.
+
+        $\omega_c$ = {delayLag | 3 digits} ÷ {delay | s} = {answer | 3 digits} rad/s.
+
+        For $L = K_p/s$ the crossover is at $\omega_c = K_p$, so $K_p$ = <b>{answer | 3 digits}</b>.
+
+        The gain is limited by the delay alone. To make this axis faster, shorten the delay.
+        A stronger motor does not help.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

@@ -1,0 +1,445 @@
+<lesson
+  title="Logic levels, timing and pull-ups"
+  goal="After this you can check that two chips understand each other, find the maximum clock, and choose a pull-up
+    resistor."
+>
+  <video id="0vzEeHG3v_M" focus="What VOH, VOL, VIH and VIL mean, and how to compare a driver with a receiver." />
+  <video id="2V41i4xVTZ8" focus="Setup time, hold time, propagation delay and what metastability is." />
+  <video
+    id="4bitY6zHLP0"
+    focus="The practical ways to connect 5 V and 3.3 V parts, and when each one is the right choice."
+  />
+  <video id="n00XBZ5fpEU" focus="Noise margin and fan-out calculated from datasheet values." optional />
+  <video id="wxjerCHCEMg" focus="A short refresher on why an input needs a pull-up." optional />
+
+  <skill id="match-levels" can="check that logic levels match" />
+  <skill id="shift-levels" can="connect 5 V and 3.3 V parts" />
+  <skill id="pull-up" can="choose and use a pull-up resistor" />
+  <skill id="setup-hold" can="check setup and hold timing" />
+  <skill id="synchronise" can="bring outside signals safely to a clock" />
+
+  <notes>
+    <h3>Levels</h3>
+    The driver promises $V_{OH}$ (lowest high output) and $V_{OL}$ (highest low output).
+    The receiver needs at least $V_{IH}$ for a 1 and at most $V_{IL}$ for a 0.
+    The spare voltage is the <b>noise margin</b>:
+
+    $$NM_H = V_{OH} - V_{IH} \qquad NM_L = V_{IL} - V_{OL}$$
+
+    <table>
+      <tr><th>Receiver</th><th>$V_{IH}$ min</th><th>$V_{IL}$ max</th></tr>
+      <tr><td>74HC at 5 V</td><td>3.5 V</td><td>1.5 V</td></tr>
+      <tr><td>74HCT at 5 V</td><td>2.0 V</td><td>0.8 V</td></tr>
+      <tr><td>74LVC at 3.3 V</td><td>2.0 V</td><td>0.8 V</td></tr>
+    </table>
+
+    <b>5 V into 3.3 V</b> can destroy the input unless the datasheet says "5 V tolerant".
+    Use a divider for slow signals, an LVC buffer, or the MOSFET shifter below, which works in both directions.
+    <b>3.3 V into 5 V</b> works with HCT, not reliably with HC.
+
+    <circuit title="MOSFET level shifter between 3.3 V and 5 V">
+      <part type="supply" label="3.3 V" at="2,4" />
+      <wire path="2,4 4,4" />
+      <part type="junction" at="2,4" />
+      <part type="nmos" label="BSS138" at="4,4" />
+      <part type="resistor" label="10 kΩ" from="2,4" to="2,7" />
+      <wire path="2,7 9,7" />
+      <wire path="5,5 5,7" />
+      <part type="junction" at="5,7" />
+      <part type="terminal" label="3.3 V side" at="9,7" />
+      <part type="supply" label="5 V" at="5,-1" />
+      <part type="resistor" label="10 kΩ" from="5,-1" to="5,2" />
+      <wire path="5,2 5,3" />
+      <part type="junction" at="5,2" />
+      <wire path="5,2 9,2" />
+      <part type="terminal" label="5 V side" at="9,2" />
+    </circuit>
+
+    <h3>Timing</h3>
+    D must be stable for the <b>setup</b> time $t_{su}$ before the clock edge and the <b>hold</b> time $t_h$ after it.
+
+    $$T_{min} = t_{cq} + t_{logic} + t_{su} \qquad t_{cq} + t_{logic} \ge t_h$$
+
+    $t_{cq}$ is the clock-to-output delay. Use maximum delays for the first rule, minimum delays for the second.
+    If a signal can change at any time, pass it through two flip-flops: the first may become <b>metastable</b>
+    (undecided for a while), the second gets a clean level.
+
+    <h3>Pull-ups</h3>
+    An <b>open-drain</b> output can only pull low; a resistor makes the high level.
+    With line capacitance $C$, the 10 % to 90 % rise time is about $2.2RC$. Too large: slow edges.
+    Too small: the output cannot pull low enough.
+
+    <b>Never leave a CMOS input floating.</b>
+  </notes>
+
+  <practice>
+    <calculate id="noise-margin" skill="match-levels" answer="min(VOH - VIH, VIL - VOL)" unit="V" repeat="3">
+      <let name="VOH" values="2.4, 2.9" />
+      <let name="VOL" values="0.1, 0.4" />
+      <let name="VIH" values="2, 2.31" />
+      <let name="VIL" values="0.8, 0.99" />
+      A driver guarantees $V_{OH}$ = {VOH} V and $V_{OL}$ = {VOL} V.
+      The receiver needs $V_{IH}$ = {VIH} V and $V_{IL}$ = {VIL} V.
+      What is the noise margin of this connection, taking the <b>worse</b> of the two levels?
+      <hint>Calculate the high margin and the low margin separately. A chain is as strong as its weakest link.</hint>
+      <solution>
+        High: {VOH} − {VIH} = {VOH - VIH | V}. Low: {VIL} − {VOL} = {VIL - VOL | V}.
+        The worse one is <b>{answer | V}</b>. Noise larger than this on the wire or in the ground can cause a wrong bit.
+      </solution>
+    </calculate>
+
+    <draw-circuit id="draw-button" skill="pull-up">
+      Connect a push button (the switch) to the input pin of a 3.3 V chip so that the pin reads <b>high when nobody
+      presses</b> and <b>low when the button is pressed</b>. The pin itself takes up to 1 µA.
+      While the button is pressed, at most 1 mA may be wasted. Choose the resistor value too.
+      <circuit>
+        <part type="supply" value="3.3" label="3.3 V" at="5,0" />
+        <part type="ground" at="5,9" />
+        <part type="terminal" label="pin" at="10,4" />
+        <part type="current-source" value="1u" label="1 µA" from="10,4" to="10,8" />
+        <part type="ground" at="10,8" />
+      </circuit>
+      <box>
+        <part type="resistor" name="R1" />
+        <part type="switch" name="S1" />
+      </box>
+      <probe at="pin" name="pin" />
+      <goal voltage="pin" when="S1: off" min="3.1">Pin with the button open, at least 3.1 V</goal>
+      <goal voltage="pin" when="S1: on" max="0.1">Pin with the button pressed, at most 0.1 V</goal>
+      <goal power="R1" when="S1: on" max="3.31m">
+        Heat in R1 with the button pressed, at most 3.3 mW (this is 1 mA)
+      </goal>
+      <hint>The button can only connect the pin to one of the two rails. What must make the other level?</hint>
+      <solution>
+        <circuit>
+          <part type="resistor" name="R1" value="10k" from="5,0" to="5,3" />
+          <wire path="5,3 5,4 10,4" />
+          <part type="switch" name="S1" from="5,4" to="5,8" />
+          <wire path="5,8 5,9" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <choose id="led-strip-flicker" skill="match-levels">
+      A 3.3 V microcontroller drives the input of a 74HC244 buffer that runs from 5 V.
+      It works on your desk but fails on some boards when they are warm. The microcontroller output is 3.2 V.
+      What is the correct repair?
+      <option correct>
+        Replace the 74HC244 with a 74HCT244
+        <why>
+          At 5 V the HC part guarantees a high only from 3.5 V, so 3.2 V works by luck.
+          The HCT part guarantees a high from 2.0 V: 1.2 V of margin.
+        </why>
+      </option>
+      <option>
+        Add a 10 kΩ pull-up from the signal to 5 V
+        <why>
+          A normal push-pull output holds its pin at 3.3 V, so the resistor changes almost nothing.
+          It also pushes current into the 3.3 V pin.
+        </why>
+      </option>
+      <option>
+        Add a 10 kΩ pull-down to the buffer input
+        <why>The problem is a high level that is too low. A pull-down makes the high level a little lower still.</why>
+      </option>
+      <option>
+        Add a voltage divider in front of the buffer
+        <why>A divider lowers the voltage. It is for the other direction, from 5 V down to 3.3 V.</why>
+      </option>
+      <hint>Compare 3.2 V with the input level the buffer guarantees to accept.</hint>
+    </choose>
+
+    <circuit-task id="five-to-three-divider" skill="shift-levels">
+      A slow 5 V output must drive a 3.3 V input.
+      The input can be destroyed above 3.3 V + 0.3 V, and it needs at least 2.0 V for a high.
+      The 5 V supply can be 5 % too high or too low.
+      Choose R1 and R2 so that the input never sees more than <b>3.3 V</b> and always gets at least <b>2.6 V</b>, with
+      0.2 to 1 mA through the divider.
+      <circuit>
+        <part type="voltage-source" name="V1" value="5" label="5 V output" from="0,0" to="0,6" />
+        <wire path="0,0 5,0" />
+        <part type="resistor" name="R1" value="1k" from="5,0" to="5,3" />
+        <part type="resistor" name="R2" value="1k" from="5,3" to="5,6" />
+        <wire path="0,6 5,6" />
+        <part type="ground" at="5,6" />
+        <part type="junction" at="5,3" />
+        <wire path="5,3 9,3" />
+        <part type="terminal" label="3.3 V input" at="9,3" />
+      </circuit>
+      <probe at="9,3" name="input" />
+      <adjust part="R1" min="470" max="22k" series="E12" solution="2.2k" />
+      <adjust part="R2" min="470" max="22k" series="E12" solution="3.3k" />
+      <goal voltage="9,3" when="V1: 5.25" max="3.3">Input at 5.25 V supply, at most 3.3 V</goal>
+      <goal voltage="9,3" when="V1: 4.75" min="2.6">Input at 4.75 V supply, at least 2.6 V</goal>
+      <goal current="R1" when="V1: 5.25" max="1m">Divider current at 5.25 V, at most 1 mA</goal>
+      <goal current="R1" when="V1: 4.75" min="200u">Divider current at 4.75 V, at least 0.2 mA</goal>
+      <hint>
+        First choose the ratio: which part of 5.25 V may arrive?
+        Then choose the size of both resistors from the current.
+      </hint>
+    </circuit-task>
+
+    <signals id="shared-line" skill="pull-up" look="timing">
+      Three chips share one line with a single pull-up resistor. Their outputs are <b>open-drain</b>.
+      PA, PB and PC show when the output transistor of each chip is on (1 = on). Draw the level of the line.
+      <row label="PA" given="001100000110" />
+      <row label="PB" given="000110000011" />
+      <row label="PC" given="000000010000" />
+      <row label="LINE" answer="110001101000" />
+      <hint>What does a transistor that is on do to the line? Who makes the high level?</hint>
+      <solution>
+        One transistor is enough to pull the line low, and the resistor makes it high only when all are off.
+        Two chips that pull at the same time do no harm.
+        With normal push-pull outputs, one chip could drive high against another that drives low, and a large current
+        would flow. Interrupt lines and the I²C bus use this.
+      </solution>
+    </signals>
+
+    <calculate id="max-clock" skill="setup-hold" answer="1 / Tmin" unit="Hz" repeat="3">
+      <let name="tcq" values="15n, 22n" />
+      <let name="tlogic" values="18n, 36n, 54n" />
+      <let name="tsu" values="12n, 5n" />
+      <let name="Tmin" value="tcq + tlogic + tsu" />
+      In a 74HC circuit, a flip-flop feeds some gates that feed a second flip-flop on the same clock.
+      Maximum delays from the datasheets: clock to output {tcq | s}, all gates together {tlogic | s}, setup time
+      {tsu | s}. What is the highest safe clock frequency?
+      <hint>Everything must happen within one clock period.</hint>
+      <solution>
+        $T_{min}$ = {tcq | s} + {tlogic | s} + {tsu | s} = {Tmin | s}. $f_{max} = 1/T_{min}$ = <b>{answer | Hz}</b>.
+        Leave some margin for clock jitter and for the clock arriving at the two chips at slightly different times.
+      </solution>
+    </calculate>
+
+    <signals
+      id="keep-still"
+      skill="setup-hold"
+      look="timing"
+      columns="0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75"
+    >
+      Each column is 5 ns wide, and its label is the time in ns at its <b>start</b>.
+      A rising-edge flip-flop has a setup time of 10 ns and a hold time of 5 ns.
+      Mark with 1 every column in which D must <b>not</b> change.
+      <row label="CLK" given="0000111100001111" />
+      <row label="keep D" answer="0011100000111000" />
+      <hint>Find the times of the two rising edges. The falling edges do not matter here.</hint>
+      <solution>
+        The edges are at 20 ns and 60 ns.
+        D must be stable from 10 to 25 ns and from 50 to 65 ns: two columns before each edge and one after.
+        In between, D may change as often as it likes.
+        This is why data usually changes just after a clock edge plus the clock-to-output delay.
+      </solution>
+    </signals>
+
+    <choose id="hold-violation" skill="setup-hold">
+      Two flip-flops are connected directly, output to input.
+      The clock reaches the second one 4 ns late because of a long wire.
+      The first has a minimum clock-to-output delay of 2 ns, and the second needs a hold time of 1 ns.
+      The data is sometimes wrong. What helps?
+      <option correct>
+        Add delay in the data path or remove the clock delay
+        <why>
+          New data arrives 2 ns after the first edge, but the old data must stay until 4 + 1 = 5 ns.
+          At least 3 ns more delay is needed, or a clock that arrives at the same time.
+        </why>
+      </option>
+      <option>
+        Lower the clock frequency until the errors stop
+        <why>
+          The hold rule compares events at the same clock edge.
+          The period is not in the formula, so a slower clock changes nothing.
+        </why>
+      </option>
+      <option>
+        Raise the supply voltage so that the gates get faster
+        <why>Faster data arrives even earlier, and that makes a hold problem worse.</why>
+      </option>
+      <option>
+        Use a second flip-flop with a shorter setup time
+        <why>Setup time is about data arriving too late. Here the data arrives too early.</why>
+      </option>
+      <hint>When does the new data arrive at the second flip-flop, and when may it arrive?</hint>
+    </choose>
+
+    <signals id="synchroniser-waves" skill="synchronise" look="timing">
+      A signal IN from another board goes through two flip-flops in series, both on CLK: IN to F1, F1 to F2.
+      Both start at 0. IN changes at any time. Draw F1 and F2.
+      <row label="CLK" given="00110011001100110011" />
+      <row label="IN" given="00001111000100001111" />
+      <row label="F1" answer="00000011110000000011" />
+      <row label="F2" answer="00000000001111000000" />
+      <hint>
+        The rising edges are at the start of columns 3, 7, 11, 15 and 19. At each edge F2 takes the old value of F1.
+      </hint>
+      <solution>
+        F2 is a copy of IN that is one to two clock periods late, but it changes only at clock edges.
+        The short pulse in column 12 falls between two edges and is lost: a synchroniser only passes signals that last
+        longer than one clock period. If F1 becomes metastable, it has a whole period to settle before F2 reads it.
+      </solution>
+    </signals>
+
+    <choose id="async-button" skill="synchronise">
+      A clean, debounced signal from another board, with its own clock, goes straight to three flip-flops of a state
+      machine. Once a day the machine lands in an impossible state. What is the best explanation and repair?
+      <option correct>
+        The flip-flops disagree near an edge: use one two-stage synchroniser
+        <why>
+          If the input changes near the clock edge, some flip-flops take the old value and some the new one.
+          Two flip-flops in series at one point give all the logic the same clean signal.
+        </why>
+      </option>
+      <option>
+        The flip-flops disagree near an edge: give each its own synchroniser
+        <why>
+          Each synchroniser can settle one clock earlier or later than the others, so the three copies can still
+          disagree. Synchronise once, then share.
+        </why>
+      </option>
+      <option>
+        The clock is too fast for the logic: halve the clock frequency
+        <why>
+          Too much logic delay would fail often and in a repeatable way.
+          Halving the clock only makes this rare event rarer.
+        </why>
+      </option>
+      <option>
+        The input has slow edges: add a Schmitt-trigger buffer to it
+        <why>
+          A Schmitt trigger cleans slow or noisy edges.
+          The signal is already clean, but it still changes at a random moment.
+        </why>
+      </option>
+    </choose>
+
+    <circuit-task id="fast-open-drain" skill="pull-up" time="0 to 300n">
+      An open-drain output (the switch with its 100 Ω on-resistance) drives a line with 100 pF of capacitance.
+      At time 0 the switch has just opened and the line starts to rise from 0 V.
+      A capacitor charges through the pull-up, quickly at first and then more slowly.
+      Choose R1 so that the line reaches <b>2.31 V</b> (70 % of 3.3 V) within <b>300 ns</b>, and so that the output is
+      not overloaded when it pulls low.
+      <circuit>
+        <part type="supply" value="3.3" label="3.3 V" at="2,0" />
+        <part type="resistor" name="R1" value="10k" from="2,0" to="2,3" />
+        <wire path="2,3 12,3" />
+        <part type="junction" at="6,3" />
+        <part type="resistor" value="100" label="100 Ω" from="6,3" to="6,6" />
+        <part type="switch" name="S1" from="6,6" to="6,9" />
+        <part type="ground" at="6,9" />
+        <part type="junction" at="10,3" />
+        <part type="capacitor" name="C1" value="100p" from="10,3" to="10,6" />
+        <part type="ground" at="10,6" />
+        <part type="terminal" label="line" at="12,3" />
+      </circuit>
+      <probe at="line" name="line" />
+      <adjust part="R1" min="220" max="47k" series="E12" solution="1.8k" />
+      <goal voltage="line" take="end" when="S1: off" min="2.31">Line after 300 ns, at least 2.31 V</goal>
+      <goal voltage="line" take="end" when="S1: on" max="0.4">Low level with the switch closed, at most 0.4 V</goal>
+      <goal current="S1" take="end" when="S1: on" max="3m">Current into the output when it is low, at most 3 mA</goal>
+      <hint>
+        The current limit gives you the smallest value. The rise time gives you the largest.
+        Is there an E12 value between them?
+      </hint>
+    </circuit-task>
+
+    <find-fault id="shifter-fault" skill="shift-levels">
+      This is the MOSFET level shifter from the notes.
+      The switch <code>S1</code> is closed, so the 3.3 V side is pulled low, and the 5 V side should follow to about 0
+      V. It stays at 5 V. Measure and find the broken part.
+      A healthy MOSFET here conducts when its gate is well above its source.
+      <circuit>
+        <part type="supply" value="3.3" label="3.3 V" at="1,4" />
+        <part type="resistor" name="RG" value="100" from="1,4" to="6,4" />
+        <part type="nmos" name="Q1" value="1.5" label="Q1" k="0.2" at="6,4" />
+        <part type="supply" value="3.3" label="3.3 V" at="3,6" />
+        <part type="resistor" value="10k" label="10 kΩ" from="3,6" to="3,9" />
+        <wire path="3,9 11,9" />
+        <wire path="7,5 7,9" />
+        <part type="junction" at="7,9" />
+        <part type="switch" name="S1" closed from="11,9" to="11,12" />
+        <part type="ground" at="11,12" />
+        <part type="supply" value="5" label="5 V" at="7,-1" />
+        <part type="resistor" value="10k" label="10 kΩ" from="7,-1" to="7,2" />
+        <wire path="7,2 7,3" />
+        <part type="junction" at="7,2" />
+        <wire path="7,2 11,2" />
+        <part type="terminal" label="5 V side" at="11,2" />
+      </circuit>
+      <fault part="Q1" is="open">
+        The gate is at 3.3 V and the source at 0 V, so the MOSFET should conduct.
+        The drain is still at 5 V: Q1 itself is broken.
+      </fault>
+      <fault part="S1" is="open">
+        The 3.3 V side is not low at all, so nobody asks the 5 V side to go low.
+        With gate and source both at 3.3 V, the MOSFET is off, as it should be.
+      </fault>
+      <fault part="RG" is="open">
+        The gate reads 0 V instead of 3.3 V, because nothing drives it any more.
+        Gate and source are at the same level, so a healthy MOSFET stays off.
+      </fault>
+      <hint>
+        Three voltages decide everything: gate, source and drain. Start with the source: did the low level arrive?
+      </hint>
+    </find-fault>
+
+    <build id="level-shifter" skill="shift-levels" simulator="blank">
+      Build the MOSFET level shifter from the notes in the simulator and check that it works in both directions.
+      <step>
+        Draw an n-channel MOSFET with its gate at 3.3 V (use a DC voltage source or rail set to 3.3 V).
+        Point at it and read its threshold Vt in the corner: 1.5 V is low enough for a 3.3 V gate, so keep the default
+        model.
+      </step>
+      <step>Connect 10 kΩ from the source to 3.3 V, and 10 kΩ from the drain to 5 V.</step>
+      <step>Measure both sides with nothing pulling low.</step>
+      <step>Add a switch from the 3.3 V side to ground. Close it and measure both sides. Open it again.</step>
+      <step>Add a switch from the 5 V side to ground. Close it and measure both sides.</step>
+      <step>
+        Add 100 pF from the 5 V side to ground and view it in a scope.
+        In Options > Other Options set the time step to 10 ns, because the default of 5 µs is too coarse here.
+        Open the switch and measure the 10 % to 90 % rise time.
+      </step>
+      <result unit="V" min="3.2" max="3.4">
+        Voltage of the 3.3 V side with both switches open
+        <low>Something pulls this side down. Check that both switches are open and that the 10 kΩ goes to 3.3 V.</low>
+        <high>Current comes in from the 5 V side. Source and drain are swapped, or the gate is connected to 5 V.</high>
+      </result>
+      <result unit="V" min="0" max="0.2">
+        Voltage of the 5 V side while only the switch on the 3.3 V side is closed
+        <low>A negative voltage means that the probe or a source is the wrong way round.</low>
+        <high>The MOSFET does not conduct. Check the gate voltage (3.3 V) and that the threshold is about 1.5 V.</high>
+      </result>
+      <result unit="s" min="1.5u" max="2.4u">
+        10 % to 90 % rise time of the 5 V side with 100 pF
+        <low>Did you measure from 0.5 V to 4.5 V? Check also that the pull-up is 10 kΩ and the capacitor 100 pF.</low>
+        <high>
+          The time step may still be too coarse, or you measured from 0 V to the end of the curve. Use 0.5 V and 4.5 V.
+        </high>
+      </result>
+      <solution>
+        With both switches open you read 3.3 V and 5 V: each side has its own high level.
+        Closing either switch makes both sides go close to 0 V. The 3.3 V side never rises above 3.3 V.
+        With 10 kΩ and 100 pF the rise time is about 2 µs.
+        That is a little less than 2.2RC = 2.2 µs, because the 3.3 V resistor helps while the MOSFET is still on.
+        I²C at 100 kHz, a common bus of this kind, allows 1 µs, so it would need a smaller resistor.
+        If the 3.3 V side rises clearly above 3.3 V (about 3.5 to 4 V), you swapped source and drain, or the gate is
+        connected to 5 V.
+      </solution>
+    </build>
+
+    <calculate id="choose-pull-up" skill="pull-up" answer="tr / (ln(9) * C)" unit="Ω" tolerance="3%">
+      <let name="C" values="50p, 75p, 100p" />
+      <let name="tr" values="300n, 1u" />
+      <let name="e12" list="1k, 1.2k, 1.5k, 1.8k, 2.2k, 2.7k, 3.3k, 3.9k, 4.7k, 5.6k, 6.8k, 8.2k" />
+      <let name="Rstandard" value="nextDown(0.9 * (tr / (ln(9) * C)), e12)" />
+      Design decision. An open-drain bus at 3.3 V has a total capacitance of {C | F}.
+      The signal must rise from 10 % to 90 % in at most {tr | s}.
+      The outputs can sink 3 mA while they keep the low level at 0.4 V.
+      What is the <b>largest</b> pull-up resistor allowed?
+      <hint>The largest value comes from the rise time, the smallest from the sink current.</hint>
+      <solution>
+        $t_r = 2.2RC$, so $R_{max}$ = {tr | s} / (2.2 × {C | F}) = <b>{answer | Ω}</b>.
+        The smallest value is (3.3 − 0.4) V / 3 mA = 967 Ω.
+        The standard value {Rstandard | Ω} is between the two limits.
+        It also leaves at least 10 % of margin for extra wiring.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

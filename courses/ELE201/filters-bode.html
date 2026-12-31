@@ -1,0 +1,436 @@
+<lesson
+  title="Filters and Bode plots"
+  goal="After this you can read a Bode plot, choose the right kind of filter, and calculate an RC filter that does the
+    job."
+>
+  <video
+    id="OBM5T5_kgdI"
+    focus="The low-pass filter in action: an audio example, a Bode plot, and turning pulses into a DC level."
+  />
+  <video
+    id="_2L0l-E1Wx0"
+    focus="Where the cut-off frequency comes from, a worked example, and what happens when you connect stages one
+      after another."
+  />
+  <video id="PF4fSRwPk5I" focus="How to read gain and phase, and how to build the plot for an RC circuit." />
+  <video
+    id="T5SenHvT-yA"
+    focus="How to measure a Bode plot with a generator and a scope, by hand and automatically."
+    optional
+  />
+
+  <skill id="corner-frequency" can="find the corner frequency" />
+  <skill id="gain-in-db" can="work with gain in dB" />
+  <skill id="choose-filter" can="choose the right kind of filter" />
+  <skill id="loading-stages" can="predict what loads and extra stages do" />
+  <skill id="design-filter" can="calculate filter parts for a job" />
+
+  <notes>
+    A filter is a voltage divider whose ratio depends on frequency.
+    In an RC <b>low-pass</b> you take the output across C; in a <b>high-pass</b>, across R.
+    Both have the corner (cut-off) frequency
+
+    <circuit title="RC low-pass filter with the output across C">
+      <part type="ac-source" label="Vin" from="0,0" to="0,5" />
+      <part type="resistor" label="R" from="0,0" to="6,0" />
+      <part type="capacitor" label="C" from="6,0" to="6,5" />
+      <wire path="6,5 0,5" />
+      <part type="ground" at="0,5" />
+      <part type="junction" at="6,0" />
+      <wire path="6,0 9,0" />
+      <part type="terminal" label="Vout" at="9,0" />
+    </circuit>
+
+    $$f_c = \frac{1}{2\pi RC}$$
+
+    with $f_c$ in hertz, $R$ in ohms, $C$ in farads. For an RL filter: $f_c = R/(2\pi L)$.
+
+    A <b>Bode plot</b> shows gain in dB and phase in degrees against frequency on a log scale.
+    Gain in dB = $20\log_{10}(V_{out}/V_{in})$.
+
+    <table>
+      <tr><th>Low-pass at</th><th>Gain</th><th>Phase</th></tr>
+      <tr><td>$0.1 f_c$</td><td>0 dB</td><td>−6°</td></tr>
+      <tr><td>$f_c$</td><td>−3 dB (0.707)</td><td>−45°</td></tr>
+      <tr><td>$10 f_c$</td><td>−20 dB (0.1)</td><td>−84°</td></tr>
+      <tr><td>$100 f_c$</td><td>−40 dB (0.01)</td><td>−89°</td></tr>
+    </table>
+
+    Beyond the corner the line falls by 20 dB for each factor of 10 in frequency (one <i>decade</i>).
+    Exact: $|H| = 1/\sqrt{1+(f/f_c)^2}$.
+
+    <b>Choosing.</b> Keep slow, remove fast: low-pass. Remove DC and drift: high-pass. Keep one band: band-pass.
+    Remove one frequency: notch.
+
+    <b>Loading.</b>
+    The formula assumes a source much smaller than $R$ and a load much larger than $R$: aim for 10 times each.
+
+    Common mistakes: thinking a filter cuts everything above $f_c$ (at $2f_c$ still 45 % passes); connecting two RC
+    stages and expecting −3 dB at the same corner.
+  </notes>
+
+  <practice>
+    <calculate id="corner" skill="corner-frequency" answer="1 / (2 * pi * R * C)" unit="Hz" repeat="3">
+      <let name="R" values="1k, 2.2k, 4.7k, 10k" />
+      <let name="C" values="10n, 47n, 100n" />
+      An RC low-pass has R = {R | Ω} and C = {C | F}. What is its corner frequency?
+      <hint>At the corner, the reactance of C is equal to R.</hint>
+      <solution>
+        $RC$ = {R * C | s}. $f_c = 1/(2\pi RC)$ = <b>{answer | Hz}</b>. The output there is 70.7 % of the input.
+        If you swap R and C you get a high-pass with the same corner.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="high-pass-sketch"
+      skill="gain-in-db"
+      answer="-10 * log10(1 + (500 / x)^2)"
+      handles="5, 50, 200, 500, 1.5k, 5k, 50k"
+      tolerance="2"
+    >
+      An RC <b>high-pass</b> has its corner at 500 Hz. Draw its gain from 5 Hz to 50 kHz.
+      <x label="Frequency" min="5" max="50k" unit="Hz" log />
+      <y label="Gain" min="-45" max="5" unit="dB" />
+      <hint>A high-pass is the mirror image of a low-pass. Start at the corner and go one decade to each side.</hint>
+      <solution>
+        Above the corner the capacitor is almost a wire: 0 dB. At 500 Hz it is −3 dB.
+        Below, the gain falls by 20 dB for each decade: −20 dB at 50 Hz and −40 dB at 5 Hz.
+      </solution>
+    </sketch>
+
+    <calculate id="read-the-plot" skill="gain-in-db" answer="Vin * 10^(G / 20)" unit="V">
+      <let name="G" values="-20, -34, -46" />
+      <let name="Vin" values="0.5, 2" />
+      The Bode plot of a filter shows −{-G} dB at 60 Hz. A hum of {Vin | V} at 60 Hz enters the filter.
+      What hum voltage comes out?
+      <hint>Convert dB back to a ratio. For voltage the factor is 20, not 10.</hint>
+      <solution>
+        Ratio = $10^{G/20}$ = 10^(−{-G}/20) = {10^(G / 20) | 3 digits}.
+        Output = {Vin | V} × {10^(G / 20) | 3 digits} = <b>{answer | V}</b>.
+        Quick check: −20 dB is one tenth, and each −6 dB is about one half.
+      </solution>
+    </calculate>
+
+    <calculate id="gain-at-frequency" skill="gain-in-db" answer="-10 * log10(1 + (f / fc)^2)" unit="dB" repeat="3">
+      <let name="fc" values="500, 1k, 2.2k" />
+      <let name="f" values="2k, 5k, 12k, 30k" />
+      A first-order low-pass has its corner at {fc | Hz}. What is its gain in dB at {f | Hz}? (The answer is negative.)
+      <hint>
+        How many times the corner is this frequency?
+        Use the exact formula: near the corner the straight line is not good enough.
+      </hint>
+      <solution>
+        $f/f_c$ = {f / fc | 4 digits}. $|H| = 1/\sqrt{1+(f/f_c)^2}$ = {1 / hypot(1, f / fc) | 3 digits}.
+        In dB: <b>−{-answer | 1} dB</b>.
+        The straight line of the Bode plot gives {f > fc ? '−' : ''}{20 * log10(max(1, f / fc)) | 1} dB:
+        <if check="f / fc >= 4">close enough for a first design.</if>
+        <if check="f / fc < 4">clearly wrong this near to the corner.</if>
+      </solution>
+    </calculate>
+
+    <choose id="pick-filter" skill="choose-filter">
+      A temperature sensor changes slower than 1 Hz. Its long cable picks up 60 Hz hum.
+      Which first-order filter do you put before the converter?
+      <option correct>
+        Low-pass with a corner at 3 Hz
+        <why>At 1 Hz only 5 % is lost, and slow DC values pass fully. At 60 Hz the gain is about 1/20 (−26 dB).</why>
+      </option>
+      <option>
+        Low-pass with a corner at 200 Hz
+        <why>The hum at 60 Hz is below this corner, so it passes almost unchanged (−0.4 dB).</why>
+      </option>
+      <option>
+        High-pass with a corner at 3 Hz
+        <why>This removes the slow temperature signal and keeps the hum: exactly the wrong way round.</why>
+      </option>
+      <option>
+        Band-pass centred at 60 Hz
+        <why>
+          It selects the hum and rejects the temperature.
+          A notch at 60 Hz would be possible, but a band-pass is its opposite.
+        </why>
+      </option>
+      <hint>Mark 1 Hz and 60 Hz on a log axis. Where should the corner be?</hint>
+    </choose>
+
+    <draw-circuit id="draw-the-high-pass" skill="choose-filter" frequencies="5 to 50k">
+      A microphone picks up the rumble of wind at 20 Hz.
+      Draw a filter from R1 and C1 between In and Out that weakens it strongly and keeps speech around 1 kHz.
+      Choose the values. The 100 kΩ on the right is the amplifier.
+      <circuit>
+        <part type="ac-source" name="V1" value="1" frequency="1k" from="0,0" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="terminal" label="Out" at="8,0" />
+        <wire path="8,0 11,0" />
+        <part type="resistor" name="RL" value="100k" from="11,0" to="11,6" />
+        <part type="ground" at="11,6" />
+      </circuit>
+      <box>
+        <part type="resistor" name="R1" />
+        <part type="capacitor" name="C1" />
+      </box>
+      <probe at="Out" name="Out" />
+      <goal voltage="Out" take="gain" frequency="20" max="-25">Gain at 20 Hz, −25 dB or lower</goal>
+      <goal voltage="Out" take="gain" frequency="1k" min="-1">Gain at 1 kHz, −1 dB or higher</goal>
+      <goal current="V1" take="amplitude" frequency="1k" max="1m">
+        Peak current from the source at 1 kHz, at most 1 mA
+      </goal>
+      <hint>
+        At which part must you take the output so that low frequencies stay out?
+        Then find the range where the corner may lie.
+      </hint>
+      <solution>
+        <circuit>
+          <part type="capacitor" name="C1" value="100n" from="0,0" to="5,0" />
+          <wire path="5,0 8,0" />
+          <part type="resistor" name="R1" value="3.9k" from="5,0" to="5,6" />
+          <part type="ground" at="5,6" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <sketch
+      id="phase-sketch"
+      skill="corner-frequency"
+      answer="-atan(x / 1000) * 180 / pi"
+      handles="10, 100, 400, 1k, 2.5k, 10k, 100k"
+      tolerance="7"
+    >
+      Now the other half of the Bode plot. A low-pass has its corner at 1 kHz.
+      Draw the <b>phase</b> of its output against the input.
+      <x label="Frequency" min="10" max="100k" unit="Hz" log />
+      <y label="Phase" min="-110" max="20" unit="°" />
+      <hint>Which angle belongs to the corner? Which value can one RC stage never pass?</hint>
+      <solution>
+        The phase is −45° exactly at the corner.
+        It starts to turn one decade before (−6°) and is almost finished one decade after (−84°). It never passes −90°.
+        So a filter already delays signals that it does not weaken yet, which matters in control loops.
+      </solution>
+    </sketch>
+
+    <choose id="two-stages" skill="loading-stages">
+      One RC low-pass (1 kΩ, 100 nF) has −3 dB at 1.59 kHz.
+      You connect a second identical stage directly behind it to get a steeper slope.
+      At 1.59 kHz you now measure −9.5 dB. Why not −3 dB?
+      <option correct>
+        Each stage gives −3 dB, and the second one also loads the first
+        <why>
+          With a buffer you would get −6 dB.
+          Without it the second stage draws current from the first, and the exact result is 1/3, or −9.5 dB.
+          Use a second R ten times larger with a C ten times smaller, or a buffer.
+        </why>
+      </option>
+      <option>
+        The capacitor values add, so the corner falls to half
+        <why>
+          The capacitors are not in parallel, since 1 kΩ is between them.
+          Half the corner would give about −7 dB with a slope of only 20 dB per decade.
+        </why>
+      </option>
+      <option>
+        The capacitors saturate when there is more than one
+        <why>Saturation is a property of magnetic cores. These capacitors are linear.</why>
+      </option>
+      <option>
+        The parts must be faulty, since filters in series keep their corner
+        <why>Gains multiply, so dB values add. Any two filters in series give more loss at each frequency.</why>
+      </option>
+      <hint>There are two separate effects. One of them would stay even with a perfect buffer between the stages.</hint>
+    </choose>
+
+    <lab-task id="bode-lab" skill="corner-frequency" lab="electronics/filter-bode@1">
+      Move R and C and watch both plots.
+      Discover what the gain and phase are exactly at the corner, how R and C move it, and that the slope of an RC
+      filter never changes. The last two tasks look ahead to the next lesson.
+      A series RLC circuit with the output across C has a resonance at $f_0 = 1/(2\pi\sqrt{LC})$, and $Q = \sqrt{L/C}/R$
+      tells how high the gain peaks there: less R, higher peak.
+    </lab-task>
+
+    <calculate id="loaded-filter" skill="loading-stages" answer="1 / (2 * pi * Rparallel * C)" unit="Hz">
+      <let name="R" values="4.7k, 10k" />
+      <let name="RL" values="10k, 22k, 47k" />
+      <let name="C" values="10n, 47n" />
+      <let name="Rparallel" value="R * RL / (R + RL)" />
+      A low-pass has R = {R | Ω} and C = {C | F}. The next stage loads its output with {RL | Ω}.
+      Where is the corner frequency now?
+      <circuit>
+        <part type="ac-source" label="Vin" from="0,0" to="0,6" />
+        <part type="resistor" label="R {R | Ω}" from="0,0" to="5,0" />
+        <part type="capacitor" label="C {C | F}" from="5,0" to="5,6" />
+        <wire path="5,0 10,0" />
+        <part type="resistor" label="load {RL | Ω}" from="10,0" to="10,6" />
+        <wire path="10,6 0,6" />
+        <part type="junction" at="5,0" />
+        <part type="junction" at="5,6" />
+      </circuit>
+      <hint>What resistance does the capacitor see when the source is set to zero?</hint>
+      <solution>
+        From the capacitor, R and the load are in parallel: {Rparallel | Ω}.
+        $f_c = 1/(2\pi (R \parallel R_L) C)$ = <b>{answer | Hz}</b>, not {1 / (2 * pi * R * C) | Hz}.
+        The load also makes a divider: even at DC only {100 * RL / (R + RL) | 0} % of the input arrives
+        (−{-(20 * log10(RL / (R + RL))) | 1} dB).
+      </solution>
+    </calculate>
+
+    <circuit-task id="sensor-filter" skill="design-filter" frequencies="1 to 10k">
+      Design the input filter of a pressure sensor.
+      RS is the source resistance of the sensor, RIN the input of the converter.
+      Changes up to 10 Hz must pass, noise of a motor drive at 1 kHz must go.
+      <circuit>
+        <part type="ac-source" name="V1" value="1" frequency="10" from="0,0" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="resistor" name="RS" value="1k" from="0,0" to="4,0" />
+        <part type="resistor" name="R1" value="1k" from="4,0" to="8,0" />
+        <part type="capacitor" name="C1" value="100n" from="8,0" to="8,6" />
+        <wire path="8,0 12,0" />
+        <part type="resistor" name="RIN" value="1M" from="12,0" to="12,6" />
+        <wire path="0,6 12,6" />
+        <part type="junction" at="8,0" />
+        <part type="junction" at="8,6" />
+      </circuit>
+      <probe at="12,0" name="To converter" />
+      <adjust part="R1" min="100" max="1M" series="E12" solution="3.9k" />
+      <adjust part="C1" min="1n" max="10u" series="E12" solution="1u" />
+      <goal voltage="12,0" take="gain" frequency="10" min="-0.5">Gain at 10 Hz, −0.5 dB or higher</goal>
+      <goal voltage="12,0" take="gain" frequency="1k" max="-28">Gain at 1 kHz, −28 dB or lower</goal>
+      <hint>
+        Each limit gives you one end of the range for the corner.
+        RS is in series with R1, and RIN makes a divider with both.
+      </hint>
+    </circuit-task>
+
+    <build id="sweep-sim" skill="gain-in-db" simulator="filt-lopass.txt">
+      Measure a Bode plot point by point. The circuit is a low-pass with R = 187 Ω and C = 10 µF.
+      It starts with a source that sweeps its frequency.
+      <step>Calculate the corner frequency.</step>
+      <step>Watch the sweep once: when does the output become small?</step>
+      <step>
+        Delete the sweep source and draw an A/C Voltage Source (1-terminal) at the same point.
+        Set its max voltage to 5 V (this is the peak) and its frequency to the corner.
+      </step>
+      <step>Read the output peak. Repeat at one tenth of the corner, at 2 times, and at 10 times the corner.</step>
+      <step>Convert each reading to dB and draw the points on paper with a log frequency axis.</step>
+      <step>Draw two straight lines through the ends. Where do they cross?</step>
+      <result unit="Hz" min="84" max="86.5">
+        Calculated corner frequency?
+        <low>Check the prefix of 10 µF and the factor 2π.</low>
+        <high>About 535 is the angular frequency in rad/s. Divide by 2π.</high>
+      </result>
+      <result unit="V" min="3.4" max="3.65">
+        Output peak at the corner, with 5 V peak in?
+        <low>If it is 2.5 V you may have read an RMS value or set the source to 3.5 V.</low>
+        <high>Check that you measure across the capacitor and that the source has the corner frequency.</high>
+      </result>
+      <result unit="dB" min="-21" max="-19">
+        Gain at 10 times the corner, in dB?
+        <low>About −40 dB means that the frequency is 100 times the corner.</low>
+        <high>
+          Did you use 10 log instead of 20 log? For voltages it is 20. Also wait until the start-up transient is over.
+        </high>
+      </result>
+      <solution>
+        Corner: 85.1 Hz.
+        Output peaks: 4.98 V at 8.5 Hz (0 dB), 3.54 V at 85 Hz (−3 dB), 2.24 V at 170 Hz (−7 dB), 0.50 V at 851 Hz (−20
+        dB). The lines cross at the corner. Wait about 10 ms after each change before you read.
+        If the output is too large at 851 Hz, check that you measure across the capacitor.
+      </solution>
+    </build>
+
+    <point-at id="too-much-treble" skill="corner-frequency" answer="R2, C2">
+      This circuit passes speech: it cuts below about 480 Hz and above about 1.9 kHz.
+      The customer wants more high tones, so the <b>upper</b> corner must move up. Tap the two parts that set it.
+      <circuit>
+        <part type="ac-source" label="Vin" from="0,0" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="capacitor" name="C1" value="330n" from="0,0" to="5,0" />
+        <part type="resistor" name="R1" value="1k" from="5,0" to="5,6" />
+        <part type="resistor" name="R2" value="10k" from="5,0" to="10,0" />
+        <part type="capacitor" name="C2" value="8.2n" from="10,0" to="10,6" />
+        <wire path="0,6 10,6" />
+        <wire path="10,0 13,0" />
+        <part type="terminal" label="Vout" at="13,0" />
+        <part type="junction" at="5,0" />
+        <part type="junction" at="10,0" />
+        <part type="junction" at="5,6" />
+      </circuit>
+      <hint>
+        Imagine a very high frequency.
+        Which capacitor then sends the signal to ground, and through which resistor does the signal reach it?
+      </hint>
+      <feedback if="C1">
+        C1 is in series with the signal, so it blocks low frequencies. At high frequencies it is almost a wire.
+      </feedback>
+      <feedback if="R1">R1 belongs to C1: together they set the lower corner.</feedback>
+      <solution>
+        R2 and C2 are the low-pass: 1 / (2π × 10 kΩ × 8.2 nF) = 1.94 kHz. Make C2 smaller to move this corner up.
+        C1 and R1 are the high-pass at 482 Hz.
+      </solution>
+    </point-at>
+
+    <circuit-task id="speech-band" skill="design-filter" frequencies="10 to 100k">
+      Design the band-pass of an intercom from E12 values. Speech around 1 kHz must pass.
+      Mains hum at 60 Hz and the noise of a power supply at 20 kHz must be at least 17.5 dB down.
+      <circuit>
+        <part type="ac-source" name="V1" value="1" frequency="1k" from="0,0" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="capacitor" name="C1" value="1u" from="0,0" to="5,0" />
+        <part type="resistor" name="R1" value="1k" from="5,0" to="5,6" />
+        <part type="resistor" name="R2" value="1k" from="5,0" to="10,0" />
+        <part type="capacitor" name="C2" value="1n" from="10,0" to="10,6" />
+        <wire path="0,6 10,6" />
+        <wire path="10,0 13,0" />
+        <part type="terminal" label="Vout" at="13,0" />
+        <part type="junction" at="5,0" />
+        <part type="junction" at="10,0" />
+        <part type="junction" at="5,6" />
+      </circuit>
+      <probe at="Vout" name="Vout" />
+      <adjust part="C1" min="1n" max="10u" series="E12" solution="330n" />
+      <adjust part="R1" min="100" max="100k" series="E12" solution="1k" />
+      <adjust part="R2" min="100" max="1M" series="E12" solution="10k" />
+      <adjust part="C2" min="100p" max="1u" series="E12" solution="8.2n" />
+      <goal voltage="Vout" take="gain" frequency="1k" min="-3">Gain at 1 kHz, −3 dB or higher</goal>
+      <goal voltage="Vout" take="gain" frequency="60" max="-17.5">Gain at 60 Hz, −17.5 dB or lower</goal>
+      <goal voltage="Vout" take="gain" frequency="20k" max="-17.5">Gain at 20 kHz, −17.5 dB or lower</goal>
+      <hint>
+        Place one corner below 1 kHz and one above.
+        Let the second stage have about ten times the resistance of the first, so that it hardly loads it.
+      </hint>
+    </circuit-task>
+
+    <calculate id="how-many-stages" skill="loading-stages" answer="ceil(exactStages)" tolerance="0">
+      <let name="freqRatio" values="5, 10, 20" />
+      <let name="totalLoss" values="35, 50, 70" />
+      <let name="stageLoss" value="10 * log10(1 + freqRatio * freqRatio)" />
+      <let name="exactStages" value="totalLoss / stageLoss" />
+      Noise lies at {freqRatio} times the corner frequency of your low-pass and must be at least {totalLoss} dB down.
+      You connect equal RC stages one after another, with a buffer between them so that they do not load each other.
+      How many <b>stages</b> do you need?
+      <hint>Find the loss of one stage at this frequency. In a chain, dB values add.</hint>
+      <solution>
+        One stage loses $10\log_{10}(1 + {{freqRatio}}^2)$ = {stageLoss | 1} dB.
+        {totalLoss} / {stageLoss | 1} = {exactStages | 2}, so you need <b>{answer}</b> stages, which give
+        {answer * stageLoss | 0} dB.
+        The price: at the corner itself you now lose {3.01 * answer | 0} dB instead of 3 dB.
+        Active filters, in a later course, avoid this.
+      </solution>
+    </calculate>
+
+    <calculate id="pwm-filter" skill="design-filter" answer="lossFactor / (2 * pi * fpwm * R)" unit="F">
+      <let name="fpwm" values="10k, 25k" />
+      <let name="R" values="4.7k, 10k" />
+      <let name="lossDB" values="40, 46" />
+      <let name="lossFactor" value="10^(lossDB / 20)" />
+      Design decision: a {fpwm | Hz} PWM signal (pulses of variable width) must become a smooth DC voltage.
+      You use one RC low-pass with R = {R | Ω}. The gain at {fpwm | Hz} must be −{lossDB} dB or lower.
+      What is the minimum capacitance?
+      <hint>How far below the PWM frequency must the corner be? Use the straight line of the Bode plot.</hint>
+      <solution>
+        −{lossDB} dB is a factor of {lossFactor | 0}, so $f_c$ = {fpwm | Hz} / {lossFactor | 0} =
+        {fpwm / lossFactor | Hz}. $C = 1/(2\pi R f_c)$ = <b>{answer | F}</b>. Take the next larger standard value.
+        The price: the output needs about five time constants, {5 * R * answer | s}, to settle after a change.
+        Less ripple always means a slower answer.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

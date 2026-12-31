@@ -1,0 +1,438 @@
+<lesson
+  title="Gate drive and switching losses"
+  goal="After this you can calculate how fast a gate driver switches a MOSFET, what the edges cost in heat, and which
+    driver you need."
+>
+  <video
+    id="ZgBgqtdH3lQ"
+    focus="Why the gate voltage stops rising for a moment (the Miller plateau) while the drain voltage moves."
+  />
+  <video
+    id="RViwOc4g-gw"
+    focus="Voltage and current overlap during each edge, and that overlap is the switching loss."
+  />
+  <video
+    id="em5BuCFSuBw"
+    focus="How a small capacitor lifts the gate of a high-side N-channel MOSFET above the supply."
+  />
+  <video id="KSOHwVoxpzg" focus="Conduction and switching losses together in one simple MOSFET model." optional />
+  <video id="fsgKpAq2gd0" focus="A practical way to choose the gate resistor." optional />
+
+  <skill id="turn-on" can="explain how a MOSFET turns on" />
+  <skill id="gate-current" can="match gate current to switching speed" />
+  <skill id="calculate-losses" can="calculate switching losses and heat" />
+  <skill id="compare-losses" can="compare switching and conduction losses" />
+  <skill id="half-bridge" can="explain how a half bridge is driven" />
+  <skill id="gate-faults" can="find out why a gate drive fails" />
+
+  <notes>
+    <b>A MOSFET gate is a capacitor.
+    Until it is charged, the MOSFET is half on: high voltage and high current at the same time, so heat.</b>
+
+    <b>Gate charge.</b> $Q_g$ is the total charge for one turn-on.
+    $Q_{gd}$ (Miller charge) is the part needed while the drain voltage swings.
+
+    $$t \approx \frac{Q_{gd}}{I_g} \qquad I_g = \frac{V_{drive}-V_{plateau}}{R_g}$$
+
+    $I_g$ is the gate current in A, $V_{plateau}$ the gate voltage during the swing, $R_g$ the total gate resistance in
+    Ω.
+
+    <circuit title="MOSFET with gate resistor switching a 12 V load">
+      <part type="supply" label="12 V" at="6,0" />
+      <part type="resistor" label="load 47 Ω" from="6,0" to="6,3" />
+      <part type="nmos" label="IRLZ44N" at="5,4" />
+      <part type="ground" at="6,5" />
+      <part type="terminal" label="drive" at="0,4" />
+      <part type="resistor" label="Rg" from="0,4" to="3,4" />
+      <wire path="3,4 5,4" />
+      <part type="resistor" label="100 kΩ" from="3,4" to="3,7" />
+      <part type="ground" at="3,7" />
+    </circuit>
+
+    <b>Losses in the MOSFET</b>
+
+    $$P_{cond} = I^2 R_{DS(on)} D \qquad P_{sw} = \tfrac{1}{2} V I (t_{r}+t_{f}) f$$
+
+    $V$ is the voltage it blocks, $I$ the current it switches, $t_r$ and $t_f$ the edge times, $f$ the frequency.
+    The driver also spends $P_g = Q_g V_{drive} f$.
+
+    <b>Example.</b> IRLZ44N at 5 V drive: $Q_{gd}$ = 25 nC max. A 20 mA microcontroller pin needs 1.25 µs per edge.
+    A 1.5 A driver needs about 17 ns.
+
+    <b>High side.</b> An N-channel MOSFET at the top needs its gate <i>above</i> the supply.
+    A bootstrap capacitor charges while the low side is on, then floats up with the source.
+    It needs the low side to turn on regularly.
+
+    <b>Half bridge.</b> Never let both MOSFETs be on together (shoot-through).
+    Drivers insert dead time, about 520 ns in the IR2104.
+
+    <b>Common mistake:</b> choosing only the lowest $R_{DS(on)}$. That is a bigger chip with more gate charge.
+    At high frequency it can run hotter.
+
+    Very fast edges also radiate and ring. Tune $R_g$ for "fast enough", not for the fastest.
+  </notes>
+
+  <practice>
+    <order id="turn-on-order" skill="turn-on">
+      An N-channel MOSFET switches an inductive load that has a freewheel diode. Put the turn-on events in order.
+      <item>The driver charges the gate, but the MOSFET is still off</item>
+      <item>The gate passes the threshold voltage and drain current starts to rise</item>
+      <item>The MOSFET carries the full load current and the diode stops conducting</item>
+      <item>The drain voltage falls while the gate voltage stays flat on the plateau</item>
+      <item>The gate rises to the full drive voltage and the on-resistance reaches its low value</item>
+      <solution>
+        The drain voltage cannot fall while the diode still conducts, because the diode holds the drain at the supply.
+        So current rises first at full voltage, then voltage falls at full current. That overlap is the switching loss.
+      </solution>
+    </order>
+
+    <sketch
+      id="sketch-gate-voltage"
+      skill="turn-on"
+      answer="x <= 100n ? x * 30M : x <= 300n ? 3 : 3 + (x - 300n) * 35M"
+      handles="0, 50n, 100n, 200n, 300n, 400n, 500n"
+      tolerance="0.7"
+    >
+      A driver pushes a <b>constant 50 mA</b> into the gate of a MOSFET.
+      The first 5 nC bring the gate from 0 V to the plateau at 3 V. The Miller charge is 10 nC.
+      Another 10 nC bring the gate to 10 V. Draw the <b>gate voltage</b>.
+      <x label="Time" min="0" max="500n" unit="s" />
+      <y label="Gate voltage" min="0" max="12" unit="V" />
+      <curve label="plateau" y="3" />
+      <hint>Turn each charge into a time first: time = charge / current.</hint>
+      <solution>
+        5 nC take 100 ns, the Miller charge 200 ns and the rest 200 ns.
+        On the plateau all the gate current goes into the gate-drain capacitance, because the drain voltage is moving.
+        That flat part is where the MOSFET gets hot.
+      </solution>
+    </sketch>
+
+    <calculate id="miller-time" skill="gate-current" answer="25n * Rg / 2" unit="s">
+      <let name="Rg" values="10, 22, 47, 100, 220" />
+      An IRLZ44N has $Q_{gd}$ = 25 nC. The driver gives 5 V through a total of {Rg | Ω} and the plateau is at 3 V.
+      How long, in seconds, does the drain voltage take to fall?
+      <hint>
+        On the plateau the gate voltage is constant, so the gate current is constant too. Use charge = current × time.
+      </hint>
+      <solution>
+        Gate current on the plateau: (5 − 3) V ÷ {Rg} Ω = {2 / Rg | A}.
+
+        $t = Q_{gd}/I_g$ = 25 nC ÷ {2 / Rg | A} = <b>{answer | s}</b>.
+
+        <if check="Rg < 100">A microcontroller pin cannot supply {2 / Rg | A}. This needs a gate driver.</if>
+        <if check="Rg >= 100">
+          A strong microcontroller pin can just supply {2 / Rg | A}.
+          It is acceptable at a few kilohertz, too slow at 100 kHz.
+        </if>
+      </solution>
+    </calculate>
+
+    <lab-task id="gate-charge-lab" skill="compare-losses" lab="power/gate-charge@1">
+      Find out when switching costs more than conducting.
+      Is the MOSFET with the lowest on-resistance always the coolest one?
+    </lab-task>
+
+    <circuit-task id="tune-gate-resistor" skill="gate-current" time="0 to 100n">
+      Seen from the driver, the gate of this MOSFET is like a capacitor of 10 nF. The driver steps to 5 V at 0 s.
+      Choose Rg: the gate must reach 4 V <b>within 100 ns</b>, but the driver can deliver only 1.5 A.
+      <circuit>
+        <part type="voltage-source" name="V1" value="5" label="driver 5 V" from="0,0" to="0,4" />
+        <part type="resistor" name="Rg" value="22" from="0,0" to="5,0" />
+        <part type="capacitor" name="Cg" value="10n" from="5,0" to="5,4" />
+        <wire path="0,4 5,4" />
+        <part type="ground" at="0,4" />
+        <part type="junction" at="5,0" />
+        <wire path="5,0 8,0" />
+        <part type="terminal" label="gate" at="8,0" />
+      </circuit>
+      <probe at="gate" name="gate" />
+      <adjust part="Rg" min="1" max="1k" series="E12" solution="4.7" />
+      <goal voltage="gate" take="end" min="4">Gate at 4 V or more after 100 ns</goal>
+      <goal current="Rg" take="highest" max="1.5">Driver current never above 1.5 A</goal>
+      <hint>
+        The current is highest in the first moment, with an empty gate. That gives the smallest resistor.
+        4 V of 5 V takes 1.6 time constants.
+      </hint>
+    </circuit-task>
+
+    <calculate id="switching-loss" skill="calculate-losses" answer="0.5 * Vin * I * 2 * tEdge * f" unit="W">
+      <let name="Vin" values="12, 24" />
+      <let name="I" values="5, 10" />
+      <let name="tEdge" values="50n, 100n, 250n" />
+      <let name="f" values="20k, 100k" />
+      <let name="edgeEnergy" value="0.5 * Vin * I * tEdge" />
+      A MOSFET switches {I | A} from {Vin | V} at {f | Hz} with an inductive load.
+      The rise time and the fall time are each {tEdge | s}. How many watts is the switching loss?
+      <hint>
+        The energy of one edge is the area of a triangle: half × voltage × current × time.
+        There are two edges per cycle.
+      </hint>
+      <solution>
+        Energy per edge: ½ × {Vin} V × {I} A × {tEdge | s} = {edgeEnergy | J}.
+
+        Two edges, {f | Hz}: 2 × {edgeEnergy | J} × {f | Hz} = <b>{Vin * I * tEdge * f | W}</b>.
+
+        A TO-220 without a heatsink handles about 1 W comfortably.
+        <if check="Vin * I * tEdge * f > 1">This is above that before you even add conduction loss.</if>
+        <if check="Vin * I * tEdge * f <= 1">This is within that, but add the conduction loss before you decide.</if>
+      </solution>
+    </calculate>
+
+    <calculate id="gate-drive-power" skill="calculate-losses" answer="Qg * Vdrive * f" unit="W" repeat="3">
+      <let name="Qg" values="15n, 48n, 110n" />
+      <let name="Vdrive" values="5, 10" />
+      <let name="f" values="50k, 100k, 300k" />
+      A MOSFET has a total gate charge of {Qg | C}. The driver works with {Vdrive | V} at {f | Hz}.
+      How much <b>power</b> does the driver take only to charge and discharge the gate?
+      <hint>Energy is charge times voltage. How often per second is it spent?</hint>
+      <solution>
+        Energy per cycle: {Qg | C} × {Vdrive} V = {Qg * Vdrive | J}.
+
+        Power: {Qg * Vdrive | J} × {f | Hz} = <b>{answer | W}</b>.
+
+        This heat arises in the driver and the gate resistor, not in the channel of the MOSFET.
+        The driver supply must deliver an average of {Qg * f | A}.
+      </solution>
+    </calculate>
+
+    <signals id="timing-dead-time" skill="half-bridge" look="timing">
+      A half-bridge driver turns one PWM signal into two gate signals. High side: on while PWM is 1.
+      Low side: on while PWM is 0. But each one switches <b>on one column late</b> and off at once.
+      The PWM was 0 for a long time before the first column. Draw both gates.
+      <row label="PWM" given="0011111000011110" />
+      <row label="high-side gate" answer="0001111000001110" />
+      <row label="low-side gate" answer="1100000011100000" />
+      <hint>Turning off is never late. After each change of the PWM there is one column with both gates off.</hint>
+      <solution>
+        The delay makes the dead time: after each edge both MOSFETs are off for one column.
+        It costs a little of each pulse, but without it both would conduct for a moment and short the supply.
+      </solution>
+    </signals>
+
+    <point-at id="tap-bootstrap" skill="half-bridge" answer="C1">
+      This half bridge has two N-channel MOSFETs.
+      To turn on the upper one, its gate must be about 10 V <b>above</b> its source, so above the 24 V supply.
+      Click the part that stores the energy for this.
+      <circuit>
+        <part type="supply" label="24 V" at="8,0" />
+        <wire path="8,0 8,1" />
+        <part type="nmos" name="Q1" label="Q1" at="7,2" />
+        <wire path="8,3 8,5" />
+        <part type="nmos" name="Q2" label="Q2" at="7,6" />
+        <part type="ground" at="8,7" />
+        <part type="junction" at="8,4" />
+        <wire path="8,4 11,4" />
+        <part type="terminal" label="motor" at="11,4" />
+        <part type="terminal" label="HO" at="6,2" />
+        <wire path="6,2 7,2" />
+        <part type="terminal" label="LO" at="6,6" />
+        <wire path="6,6 7,6" />
+        <part type="supply" label="12 V" at="-1,1" />
+        <part type="diode" name="D1" label="D1" from="-1,1" to="3,1" />
+        <part type="junction" at="3,1" />
+        <wire path="3,0 3,1" />
+        <part type="terminal" label="VB" at="3,0" />
+        <part type="capacitor" name="C1" label="C1" from="3,1" to="3,4" />
+        <wire path="3,4 8,4" />
+        <part type="junction" at="-1,1" />
+        <part type="capacitor" name="C2" label="C2" from="-1,1" to="-1,5" />
+        <part type="ground" at="-1,5" />
+      </circuit>
+      <feedback if="C2">C2 is fixed to ground. It never gets above 12 V.</feedback>
+      <feedback if="D1">D1 only lets the current through and blocks when C1 rises. It stores nothing.</feedback>
+      <feedback if="Q2">Q2 helps: while it is on, the storage part is charged. But it stores nothing itself.</feedback>
+      <feedback if="Q1">Q1 is the MOSFET that needs this energy.</feedback>
+      <solution>
+        While Q2 is on, the lower end of C1 is at 0 V and D1 charges it to about 12 V.
+        When the output rises to 24 V, C1 rises with it: its upper end is at about 36 V.
+        The driver uses this to feed the gate of Q1.
+      </solution>
+    </point-at>
+
+    <calculate id="loss-crossover" skill="compare-losses" answer="2 * I * 0.025 * 0.5 / (Vin * 200n)" unit="Hz">
+      <let name="Vin" values="12, 24" />
+      <let name="I" values="5, 8, 10" />
+      <let name="Pcond" value="I^2 * 0.0125" />
+      <let name="cycleEnergy" value="0.5 * Vin * I * 200n" />
+      An IRLZ44N ($R_{DS(on)}$ = 25 mΩ at 5 V drive) carries {I | A} at a duty cycle of 0.5 and blocks {Vin | V} when
+      off. $t_r + t_f$ = 200 ns. At which switching frequency, in hertz, are switching loss and conduction loss equal?
+      <hint>Write both loss formulas, set them equal and solve for f. One current cancels.</hint>
+      <solution>
+        Conduction: {I}² × 0.025 × 0.5 = {Pcond | W}.
+
+        Switching energy per cycle: ½ × {Vin} × {I} × 200 ns = {cycleEnergy | J}.
+
+        $f$ = {Pcond | W} ÷ {cycleEnergy | J} = <b>{answer | Hz}</b>.
+
+        Below this frequency, buy a MOSFET with lower resistance.
+        Above it, buy one with lower gate charge or use a stronger driver.
+      </solution>
+    </calculate>
+
+    <find-fault id="fault-gate" skill="gate-faults">
+      The driver output should be high (5 V), the MOSFET on and its drain near 0 V.
+      But the load gets no power, or too little. Find the fault. Parts without a number are good.
+      <circuit>
+        <part type="supply" value="12" label="12 V" at="8,0" />
+        <part type="resistor" value="47" label="load 47 Ω" from="8,0" to="8,3" />
+        <part type="nmos" name="Q1" value="2" label="Q1" k="20" at="7,4" />
+        <part type="ground" at="8,5" />
+        <part type="voltage-source" name="V1" value="5" label="V1 driver" from="0,4" to="0,7" />
+        <part type="ground" at="0,7" />
+        <part type="resistor" name="Rg" value="100" from="0,4" to="4,4" />
+        <part type="junction" at="4,4" />
+        <wire path="4,4 7,4" />
+        <part type="resistor" value="100k" label="100 kΩ" from="4,4" to="4,7" />
+        <part type="ground" at="4,7" />
+      </circuit>
+      <fault part="Rg" is="open">
+        The driver gives 5 V, but the gate is at 0 V. The 100 kΩ resistor keeps the MOSFET safely off.
+      </fault>
+      <fault part="V1" is="wrong" value="2.1">
+        The gate gets only 2.1 V, just above the threshold.
+        The MOSFET is half on: voltage and current at the same time, so it gets hot.
+      </fault>
+      <fault part="V1" is="open">There is no voltage at the driver output at all.</fault>
+      <fault part="Q1" is="open">
+        The gate has its full 5 V, but the drain stays at 12 V. The MOSFET no longer conducts.
+      </fault>
+      <hint>Start at the driver. Then compare the gate with the driver, and the drain with 12 V.</hint>
+    </find-fault>
+
+    <choose id="bootstrap-fault" skill="gate-faults">
+      A motor half bridge uses an IR2104 with a bootstrap capacitor and two N-channel MOSFETs.
+      At 95 % duty cycle all is well. At a constant 100 % the high-side MOSFET gets very hot after a short time. Why?
+      <option correct>
+        The bootstrap capacitor is never recharged, its voltage leaks away and the MOSFET is only half on
+        <why>
+          It recharges only while the low side pulls the switch node to ground.
+          Limit the duty cycle to about 95 to 98 %, or use a charge pump or a P-channel high side.
+        </why>
+      </option>
+      <option>
+        At 100 % duty cycle there is no switching loss left, so conduction loss doubles
+        <why>
+          Conduction loss goes from 95 % to 100 % of its maximum.
+          That is a 5 % change and cannot cause sudden overheating.
+        </why>
+      </option>
+      <option>
+        The dead time of 520 ns disappears, so both MOSFETs conduct at the same time
+        <why>
+          At constant 100 % the low side is simply off. There are no edges, so there is no moment for shoot-through.
+        </why>
+      </option>
+      <option>
+        The motor back EMF rises above the supply and pushes current back through the MOSFET
+        <why>
+          Back EMF stays below the supply when the supply drives the motor. It also lowers the current at full speed.
+        </why>
+      </option>
+    </choose>
+
+    <calculate id="hot-or-not" skill="calculate-losses" answer="40 + tempRise" unit="°C">
+      <let name="I" values="4, 6, 8" />
+      <let name="f" values="20k, 100k" />
+      <let name="tEdge" values="40n, 150n" />
+      <let name="Pcond" value="I^2 * 0.0125" />
+      <let name="Psw" value="12 * I * tEdge * f" />
+      <let name="tempRise" value="62 * (Pcond + Psw)" />
+      Check a design before you build it.
+      A MOSFET with 25 mΩ switches {I | A} from 12 V at {f | Hz}, with a duty cycle of 0.5. Each edge takes {tEdge | s}.
+      It has no heatsink: $\theta_{JA}$ = 62 °C/W, and the air is at 40 °C.
+      Which <b>junction temperature</b> do you expect, in °C?
+      <hint>Add the two losses first. Heat times thermal resistance gives the rise.</hint>
+      <solution>
+        Conduction: {I}² × 0.025 × 0.5 = {Pcond | W}.
+
+        Switching: ½ × 12 V × {I} A × 2 × {tEdge | s} × {f | Hz} = {Psw | W}.
+
+        Rise: {Pcond + Psw | W} × 62 °C/W = {tempRise | 1} °C. Junction: 40 + {tempRise | 1} = <b>{answer | 0} °C</b>.
+
+        <if check="answer > 125">Too hot.</if>
+        <if check="answer <= 125">
+          This is acceptable, but remember that the on-resistance rises when the chip gets hot.
+        </if>
+        <if check="Psw > Pcond">Switching is the larger loss: faster edges or a lower frequency help most.</if>
+        <if check="Psw <= Pcond">Conduction is the larger loss: a lower on-resistance helps most.</if>
+      </solution>
+    </calculate>
+
+    <calculate id="choose-driver" skill="gate-current" answer="Qgd / tSwing" unit="A">
+      <let name="Qgd" values="6.7n, 25n" />
+      <let name="tSwing" values="30n, 50n, 100n" />
+      Design decision. Your MOSFET has $Q_{gd}$ = {Qgd | C} and you want the drain to swing in {tSwing | s}.
+      What gate current, in amperes, must the driver give during the plateau?
+      <hint>Current is charge per second.</hint>
+      <solution>
+        $I_g$ = {Qgd | C} ÷ {tSwing | s} = <b>{answer | A}</b>.
+
+        Compare the choices: a microcontroller pin (about 20 mA), an IR2104 (at least 130 mA out, 270 mA in), a TC4427
+        (1.5 A peak).
+
+        <if check="answer <= 0.13">The IR2104 is enough.</if>
+        <if check="answer > 0.13">
+          The IR2104 is too weak for this edge. Take the TC4427 (low side) or a half-bridge driver in the ampere class.
+        </if>
+        The peak rating of a driver is given at its full supply voltage.
+        On the plateau you get less, so leave a factor of two if you can.
+      </solution>
+    </calculate>
+
+    <build id="see-the-plateau" skill="turn-on">
+      Make the Miller plateau visible.
+      A very large gate resistor slows everything down so that any oscilloscope can show it.
+      Use a 12 V bench supply limited to 500 mA.
+      <step>
+        Build the circuit from the notes: IRLZ44N, 47 Ω 5 W load to 12 V, 100 kΩ from the gate to ground.
+        Start with Rg = 10 kΩ.
+      </step>
+      <step>
+        Drive it with a 1 kHz, 50 % square wave of 0 to 5 V from a microcontroller or function generator.
+        Join the grounds.
+      </step>
+      <step>
+        Channel 1 on the gate pin itself, channel 2 on the drain. Trigger on channel 1, rising edge, 20 µs per division.
+      </step>
+      <step>Measure how long the drain takes to fall from 90 % to 10 %, and the gate voltage during that time.</step>
+      <step>Change Rg to 100 Ω and zoom in to 200 ns per division. Measure again.</step>
+      <result unit="V" min="1.3" max="3.2">
+        With 10 kΩ: at which gate voltage is the flat step?
+        <low>
+          If the gate never rises, check the drive signal and the common ground.
+          If the drain is always near 0.7 V, drain and source are swapped.
+        </low>
+        <high>If you see no step but only a fast edge to 5 V, the probe is on the driver side of Rg.</high>
+      </result>
+      <result unit="s" min="8u" max="120u">
+        With 10 kΩ: how long does the drain need to fall from 90 % to 10 %?
+        <low>Rg is probably still 100 Ω, or the probe is not on the drain.</low>
+        <high>Check that the drive really gives 5 V. With 3.3 V very little current is left on the plateau.</high>
+      </result>
+      <result>
+        What does 100 Ω change?
+        <option correct>
+          The drain falls about 100 times faster
+          <why>The gate current is about 100 times larger, and the Miller charge is the same.</why>
+        </option>
+        <option>
+          The step moves to a much higher voltage
+          <why>The voltage of the step depends on the load current and the MOSFET, not on Rg.</why>
+        </option>
+        <option>
+          Nothing, because the load is the same
+          <why>The load current is the same, but the edges are not. Zoom in to 200 ns per division.</why>
+        </option>
+      </result>
+      <solution>
+        With 10 kΩ the gate curve has a flat step near 2 to 2.5 V, and the drain falls during that step, in some tens of
+        microseconds. The plateau is lower than in the exercises because the load is only about 0.25 A.
+        With 100 Ω the fall takes well below 1 µs, roughly 100 times faster.
+        If the drain never reaches almost 0 V, check that the gate pin ends above 4.4 V (the 100 kΩ takes a little of
+        the 5 V).
+        If the drain stays at about 0.7 V or less all the time, drain and source are swapped and the body diode
+        conducts. If you see no step, the probe is on the driver side of Rg instead of on the gate.
+      </solution>
+    </build>
+  </practice>
+</lesson>

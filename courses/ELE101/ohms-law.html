@@ -1,0 +1,421 @@
+<lesson
+  title="Resistance, Ohm's law and power"
+  goal="After this you can find voltage, current, resistance and power for one resistor, and choose a resistor that
+    will not overheat."
+>
+  <video id="HsLLq6Rm5tU" focus="Use Ohm's law in all three forms: for voltage, for current and for resistance." />
+  <video
+    id="DYcLFHgVCn0"
+    focus="What a resistor is made of and which types exist. Two on-screen results near 15:00 are swapped, see the
+      correction in the video description."
+  />
+  <video
+    id="zB-rB2yuLvY"
+    focus="Voltage and current decide how much heat a resistor makes; its size decides how much heat it can survive."
+  />
+  <video id="G1mZutobxDU" focus="Read resistor values from the colour bands." optional />
+  <video
+    id="YdbhnmA4M9g"
+    focus="Voltage, power and energy are three different things. Engineers must not mix them up."
+    optional
+  />
+
+  <skill id="find-current" can="find the current through a resistor" />
+  <skill id="voltage-across" can="find the voltage across one part" />
+  <skill id="choose-resistance" can="calculate the resistance you need" />
+  <skill id="colour-bands" can="read resistor colour bands" />
+  <skill id="find-power" can="find the heat in a resistor" />
+  <skill id="safe-rating" can="keep a resistor within its rating" />
+
+  <notes>
+    <b>Resistance says how many volts you need for each ampere.</b>
+
+    $$V = I R \qquad I = \frac{V}{R} \qquad R = \frac{V}{I}$$
+
+    $V$ is the voltage <b>across</b> the resistor in volts, $I$ the current <b>through</b> it in amperes, $R$ its
+    resistance in ohms (Ω).
+
+    <formula
+      title="Ohm's law"
+      tex="V = I R"
+      notice="Twice the voltage gives twice the current. Twice the resistance gives half of it."
+    >
+      <quantity tex="V" min="0.5" max="24" value="9" is="I * R" />
+      <quantity tex="I" min="10u" max="1" log is="V / R" />
+      <quantity tex="R" min="10" max="100k" value="470" log is="V / I" />
+    </formula>
+
+    <b>Power</b> $P$, in watts (W), is energy per second. A resistor turns all of it into heat:
+
+    $$P = V I = I^2 R = \frac{V^2}{R}$$
+
+    <formula
+      title="Heat in a resistor"
+      tex="P = \frac{V^2}{R}"
+      notice="Double the voltage and watch the power: it becomes four times as large."
+    >
+      <quantity tex="P" min="100u" max="10" log is="V^2 / R" />
+      <quantity tex="V" min="0.5" max="24" value="9" is="sqrt(P * R)" />
+      <quantity tex="R" min="10" max="100k" value="470" log is="V^2 / P" />
+    </formula>
+
+    <b>Example.</b> 9 V across 470 Ω: $I$ = 9 ÷ 470 = 19.1 mA and $P$ = 9 × 0.0191 = 0.172 W.
+
+    <circuit title="One 470 Ω resistor across a 9 V battery">
+      <part type="battery" label="9 V" from="0,0" to="0,4" />
+      <wire path="0,0 5,0" />
+      <part type="resistor" label="R 470 Ω" from="5,0" to="5,4" />
+      <wire path="5,4 0,4" />
+    </circuit>
+
+    <b>Shortcut:</b> V ÷ kΩ = mA. So 12 V ÷ 4.7 kΩ = 2.55 mA.
+
+    <b>One loop, one current.</b>
+    Parts that follow each other in a single loop all carry the same current, and their voltages add up to the supply
+    voltage.
+
+    <b>Power rating.</b> Small resistors are sold as ¼ W, ½ W, 1 W and so on. At the full rating they get very hot.
+    Rule of thumb: use at most half of the rating.
+
+    <b>Standard values.</b> Resistors are made in fixed steps.
+    The E12 series is 10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82, then the same digits ×10, ×100 and so on.
+    <b>Tolerance</b> (for example 5%) says how far the real part may be from its marked value.
+
+    <b>Common mistake:</b> using the supply voltage in $V = IR$ when only part of it is across the resistor.
+  </notes>
+
+  <practice>
+    <calculate id="find-current" skill="find-current" answer="V / R" unit="A" repeat="3">
+      <let name="V" values="5, 9, 12" />
+      <let name="R" values="220, 470, 1k, 4.7k" />
+      A {V} V battery is connected across a {R | Ω} resistor. What <b>current</b> flows?
+      <circuit>
+        <part type="battery" label="{V} V" from="0,0" to="0,4" />
+        <wire path="0,0 5,0" />
+        <part type="resistor" label="R {R | Ω}" from="5,0" to="5,4" />
+        <wire path="5,4 0,4" />
+      </circuit>
+      <hint>You know V and R. Which form has the current alone on one side?</hint>
+      <solution>$I = V/R$ = {V} V ÷ {R} Ω = <b>{answer | A}</b>.</solution>
+    </calculate>
+
+    <lab-task id="explore-ohm" skill="find-current" lab="electronics/ohms-law@1">
+      Change the voltage and the resistance and watch the current and the power.
+      Find out: what happens to the current when you double the voltage? What happens to the <b>power</b>?
+      Are the two answers the same?
+    </lab-task>
+
+    <draw-circuit id="choose-and-draw" skill="choose-resistance">
+      Finish the circuit: one resistor R1 that lets about <b>10 mA</b> flow from the 5 V battery.
+      Draw it, then choose a standard value for it. S1 is closed and shows you the current.
+      <circuit>
+        <part type="battery" value="5" label="5 V" from="0,0" to="0,6" />
+        <wire path="0,0 2,0" />
+        <part type="switch" name="S1" closed from="2,0" to="5,0" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <box>
+        <part type="resistor" name="R1" />
+      </box>
+      <goal current="S1" min="9.5m" max="11.5m">Current through S1: 9.5 mA to 11.5 mA</goal>
+      <hint>Calculate the exact resistance for 10 mA. The slider only has standard values: take the nearest one.</hint>
+      <solution>
+        <circuit>
+          <wire path="5,0 8,0" />
+          <part type="resistor" name="R1" value="470" from="8,0" to="8,6" />
+          <wire path="8,6 0,6" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <calculate id="voltage-drop" skill="voltage-across" answer="I * R" unit="V" repeat="3">
+      <let name="I" values="1.2m, 2.5m, 4m" />
+      <let name="R" values="470, 1k, 2.2k, 4.7k" />
+      {I | A} flows through a {R | Ω} resistor. What <b>voltage</b> do you measure across it?
+      <hint>mA times kΩ gives volts directly.</hint>
+      <solution>
+        $V = IR$ = {I * 1000} mA × {R / 1000} kΩ = <b>{answer | V}</b>.
+        Engineers use this backwards every day: measure the voltage across a known resistor and you know the current.
+      </solution>
+    </calculate>
+
+    <sketch id="ohm-line" skill="find-current" answer="x / 470" handles="0, 2, 4, 6, 8, 10" tolerance="1.2m">
+      The dashed line shows the current through a 1 kΩ resistor for 0 V to 10 V.
+      Draw the current through a <b>470 Ω</b> resistor.
+      <x label="Voltage" min="0" max="10" unit="V" />
+      <y label="Current" min="0" max="30m" unit="A" />
+      <curve label="1 kΩ" y="x / 1000" />
+      <hint>Calculate one point, for example at 10 V. Which other point do you know without calculating?</hint>
+      <solution>
+        A resistor gives a straight line through zero with slope $1/R$. At 10 V: 10 ÷ 470 = 21.3 mA.
+        Half of the resistance is about twice the slope.
+      </solution>
+    </sketch>
+
+    <calculate id="find-resistance" skill="choose-resistance" answer="(Vsupply - Vlight) / I" unit="Ω">
+      <let name="Vsupply" values="5, 12" />
+      <let name="Vlight" values="2, 3" />
+      <let name="I" values="10m, 15m, 20m" />
+      An indicator light needs {I | A} and takes exactly {Vlight} V of the {Vsupply} V supply.
+      A resistor in the same loop takes the rest of the voltage and carries the same current.
+      What <b>resistance</b> is needed?
+      <hint>How many volts are left for the resistor? Only those belong in Ohm's law.</hint>
+      <solution>
+        Voltage across the resistor: {Vsupply} V − {Vlight} V = {Vsupply - Vlight} V.
+
+        $R = V/I$ = {Vsupply - Vlight} V ÷ {I | A} = <b>{answer | Ω}</b>.
+        In a real design you take the nearest standard value.
+      </solution>
+    </calculate>
+
+    <match id="colour-bands" skill="colour-bands">
+      Each band colour is a digit: black 0, brown 1, red 2, orange 3, yellow 4, green 5, blue 6, violet 7, grey 8, white
+      9. The first two bands are digits and the third is the number of zeros. Match each resistor with its value.
+      <pair>yellow, violet, brown <with>470 Ω</with></pair>
+      <pair>brown, black, red <with>1 kΩ</with></pair>
+      <pair>orange, orange, orange <with>33 kΩ</with></pair>
+      <pair>green, blue, yellow <with>560 kΩ</with></pair>
+      <solution>
+        Yellow 4, violet 7, one zero: 470 Ω. Brown 1, black 0, two zeros: 1000 Ω. Orange 3, 3, three zeros: 33 000 Ω.
+        Green 5, blue 6, four zeros: 560 000 Ω. A fourth band gives the tolerance: gold is 5%.
+        Resistors of 1% usually have five bands: three digits, the number of zeros, then the tolerance (brown is 1%).
+      </solution>
+    </match>
+
+    <calculate id="bands-by-heart" skill="colour-bands" answer="digits * 10^zeros" unit="Ω" tolerance="0.1%" repeat="3">
+      <let name="digits" values="10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82" />
+      <let name="zeros" values="1, 2, 3, 4" />
+      <let name="colours" list="black, brown, red, orange, yellow, green, blue, violet, grey, white" />
+      <let name="firstDigit" value="floor(digits / 10)" />
+      You pick up a resistor with the bands <b>{item(colours, firstDigit + 1)}, {item(colours, mod(digits, 10) + 1)},
+      {item(colours, zeros + 1)}</b>, gold. What is its <b>resistance</b>?
+      <hint>Two digits, then the number of zeros. Gold is only the tolerance.</hint>
+      <solution>
+        Digits {firstDigit} and {mod(digits, 10)}, then {zeros} {zeros > 1 ? 'zeros' : 'zero'}: {answer} Ω =
+        <b>{answer | Ω}</b>, ±5%.
+      </solution>
+    </calculate>
+
+    <calculate id="find-power" skill="find-power" answer="V^2 / R" unit="W" repeat="3">
+      <let name="V" values="5, 9, 12, 24" />
+      <let name="R" values="330, 680, 1k" />
+      {V} V is across a {R | Ω} resistor. How much <b>power</b> does it turn into heat?
+      <hint>You can find the current first, or use the form of the power formula that needs only V and R.</hint>
+      <solution>
+        $P = V^2/R$ = ({V} V)² ÷ {R} Ω = <b>{answer | W}</b>.
+
+        Check through the current: {V / R | A} × {V} V gives the same result.
+      </solution>
+    </calculate>
+
+    <sketch id="power-curve" skill="find-power" answer="x * x / 100" handles="0, 2, 4, 5, 6, 8, 10" tolerance="40m">
+      The voltage across a <b>100 Ω</b> resistor rises from 0 V to 10 V. Draw the heat it makes.
+      The dashed line is the rating of a ¼ W part: where do you cross it?
+      <x label="Voltage" min="0" max="10" unit="V" />
+      <y label="Heat" min="0" max="1.1" unit="W" />
+      <curve label="¼ W rating" y="0.25" />
+      <hint>Calculate 5 V and 10 V. Is the second value twice the first?</hint>
+      <solution>
+        Double voltage also doubles the current, so the heat is four times as large: 0.25 W at 5 V, but 1 W at 10 V.
+        A small rise of the supply near the limit is dangerous for this reason.
+      </solution>
+    </sketch>
+
+    <circuit-task id="cool-enough" skill="safe-rating">
+      A machine input works on 24 V and must take <b>at least 4 mA</b> to ignore interference.
+      The resistor R1 is a ¼ W type, so its heat must stay at <b>125 mW or less</b>.
+      Find a standard value that satisfies both.
+      <circuit>
+        <part type="voltage-source" value="24" label="24 V" from="0,0" to="0,4" />
+        <wire path="0,0 5,0" />
+        <part type="resistor" name="R1" value="1k" from="5,0" to="5,4" />
+        <wire path="5,4 0,4" />
+        <part type="ground" at="0,4" />
+      </circuit>
+      <adjust part="R1" min="100" max="100k" series="E12" solution="4.7k" />
+      <goal current="R1" min="4m">Current at least 4 mA</goal>
+      <goal power="R1" max="0.125">Heat in R1 at most 125 mW</goal>
+      <hint>
+        One condition gives the largest allowed resistance, the other gives the smallest.
+        Calculate both limits, then look for E12 values between them.
+      </hint>
+    </circuit-task>
+
+    <calculate id="sense-resistor-heat" skill="find-power" answer="I^2 * R" unit="W">
+      <let name="I" values="2, 5, 10" />
+      <let name="R" values="10m, 20m, 50m" />
+      To measure a motor current, a very small resistor of {R | Ω} is put in the supply line. The motor takes {I} A.
+      How much <b>heat</b> does the resistor make?
+      <hint>You know the current and the resistance, not the voltage. Do not use the voltage of the motor supply.</hint>
+      <solution>
+        $P = I^2 R$ = ({I} A)² × {R} Ω = <b>{answer | W}</b>.
+
+        The voltage across it is only {I * R | V}, and that is the signal you measure.
+      </solution>
+    </calculate>
+
+    <build id="first-circuit" skill="find-power" simulator="blank">
+      Draw your first circuit and test your own calculation: 9 V across 470 Ω.
+      Calculate the current and the power on paper <b>before</b> you build.
+      <step>
+        In the Draw menu, under Inputs and Sources, choose the 2-terminal voltage source.
+        Drag upwards on the canvas so that plus is on top.
+      </step>
+      <step>Double-click the source and set the voltage to 9.</step>
+      <step>Choose Add Resistor in the Draw menu, draw it beside the source, double-click it and set 470.</step>
+      <step>
+        Join top to top and bottom to bottom with Add Wire.
+        Each wire must start and end exactly on the end point of a part.
+      </step>
+      <step>Point at the resistor and read I and P.</step>
+      <step>Change the voltage to 18 V. Predict the new current and power before you look.</step>
+      <result unit="A" min="19m" max="19.3m">
+        Current in the resistor at 9 V (without a minus sign)
+        <low>
+          If it is 0, a wire does not touch an end point: draw it again.
+          If it is about 9 mA, the resistor still has its first value of 1 kΩ.
+        </low>
+        <high>Check that the source is 9 V and the resistor 470 Ω, not 47 Ω.</high>
+      </result>
+      <result unit="W" min="0.68" max="0.7">
+        Power in the resistor at 18 V
+        <low>About 0.17 W is the value for 9 V. Change the source to 18 V and read again.</low>
+        <high>Check the resistor value: 470 Ω. Power reads higher when the resistance is too small.</high>
+      </result>
+      <result>
+        From 9 V to 18 V, how did current and power change?
+        <option correct>
+          Current doubled, power became four times as large
+          <why>Power is voltage times current, and both doubled: 2 × 2 = 4.</why>
+        </option>
+        <option>
+          Current and power both doubled
+          <why>
+            Compare 172 mW with your second reading.
+            The voltage doubled <i>and</i> the current doubled, and power multiplies them.
+          </why>
+        </option>
+        <option>
+          Current stayed the same, power doubled
+          <why>
+            The resistor did not change, so twice the voltage pushes twice the current. Read the current again at 18 V.
+          </why>
+        </option>
+      </result>
+      <solution>
+        At 9 V: 19.1 mA and 172 mW. At 18 V: 38.3 mA (double) and 689 mW (four times).
+        A negative current only means that the part was drawn in the other direction.
+      </solution>
+    </build>
+
+    <find-fault id="three-in-a-loop" skill="voltage-across">
+      Three resistors in one loop, so the same current flows through all of them.
+      One is bad: <b>open</b> (broken, no current), <b>shorted</b> (like a piece of wire) or of the <b>wrong value</b>.
+      The battery is good. First calculate the voltage that each good resistor should have, then measure.
+      <circuit>
+        <part type="battery" value="12" label="12 V" from="0,0" to="0,9" />
+        <wire path="0,0 5,0" />
+        <part type="resistor" name="R1" value="100" from="5,0" to="5,3" />
+        <part type="resistor" name="R2" value="220" from="5,3" to="5,6" />
+        <part type="resistor" name="R3" value="330" from="5,6" to="5,9" />
+        <wire path="5,9 0,9" />
+        <part type="ground" at="0,9" />
+      </circuit>
+      <fault part="R1" is="wrong" value="1k">
+        R2 and R3 still share their voltage as 220 to 330, so they are good and carry about 7.7 mA.
+        R1 has 7.7 V at the same current: that is 1 kΩ.
+        Brown, black, red instead of brown, black, brown: somebody misread one band.
+      </fault>
+      <fault part="R2" is="open">
+        R1 and R3 have 0 V across them, so no current flows. The full 12 V stand across the break, and the break is R2.
+      </fault>
+      <fault part="R3" is="short">
+        R3 has 0 V across it although current flows: R1 and R2 have more voltage than they should.
+        0 V with current means 0 Ω, for example a bridge of solder.
+      </fault>
+      <hint>
+        Put the leads on both sides of each resistor.
+        A good resistor obeys Ohm's law with the same current as its neighbours. Which one does not fit?
+      </hint>
+    </find-fault>
+
+    <calculate id="worst-case-current" skill="find-current" answer="V / Rmin" unit="A">
+      <let name="V" values="5, 12, 24" />
+      <let name="R" values="220, 1k, 4.7k" />
+      <let name="tolerance" values="5, 10" />
+      <let name="Rmin" value="R * (1 - tolerance / 100)" />
+      A {R | Ω} resistor with a tolerance of ±{tolerance}% is across exactly {V} V.
+      What is the <b>largest current</b> that you must expect?
+      <hint>Does the current become largest when the resistance is high or low?</hint>
+      <solution>
+        The lowest possible resistance gives the largest current: {R} Ω × {1 - tolerance / 100 | 2} =
+        {Rmin | Ω, 4 digits}.
+
+        $I$ = {V} V ÷ {Rmin | Ω, 4 digits} = <b>{answer | A}</b>. With the marked value you would expect {V / R | A}.
+        Designers check the worst case, not the average part.
+      </solution>
+    </calculate>
+
+    <calculate id="highest-safe-voltage" skill="safe-rating" answer="sqrt(rating / 2 * R)" unit="V">
+      <let name="R" values="100, 470, 1k, 2.2k" />
+      <let name="rating" values="0.25, 0.5" />
+      A {R | Ω} resistor is rated {rating} W. You use at most <b>half of the rating</b>.
+      What is the highest <b>voltage</b> you may put across it?
+      <hint>Halve the rating first. Then take the power formula with V and R, and make V the subject.</hint>
+      <solution>
+        Allowed heat: {rating} W ÷ 2 = {rating / 2 | W}.
+
+        $P = V^2/R$, so $V = \sqrt{P R}$ = √({rating / 2} × {R}) = <b>{answer | V}</b>.
+      </solution>
+    </calculate>
+
+    <choose id="choose-the-rating" skill="safe-rating">
+      You need a 330 Ω resistor directly across a 12 V supply as a permanent small load. Which part do you order?
+      Use the rule of at most half of the rating.
+      <option correct>
+        330 Ω, rated 1 W
+        <why>P = 12² ÷ 330 = 0.436 W. That is 44% of 1 W, inside the half-rating rule.</why>
+      </option>
+      <option>
+        330 Ω, rated ½ W
+        <why>
+          0.436 W is 87% of ½ W.
+          It is below the limit, but the part runs very hot all the time and damages the board under it.
+        </why>
+      </option>
+      <option>
+        330 Ω, rated ¼ W
+        <why>0.436 W is almost twice the rating. The usual ¼ W resistor will overheat, change value and may burn.</why>
+      </option>
+      <option>
+        3.3 kΩ, rated ¼ W
+        <why>
+          It would stay cool (44 mW), but the load current drops from 36 mA to 3.6 mA.
+          You changed the circuit to save the part.
+        </why>
+      </option>
+      <hint>Calculate the heat first.</hint>
+    </choose>
+
+    <circuit-task id="heater-design" skill="choose-resistance">
+      Design a small heater that keeps a camera housing dry: <b>5 W ± 10%</b>.
+      The thin cable to it may carry at most <b>0.4 A</b>.
+      You may choose the supply voltage (whole volts) and a standard resistor RH.
+      <circuit>
+        <part type="voltage-source" name="V1" value="12" from="0,0" to="0,4" />
+        <wire path="0,0 5,0" />
+        <part type="resistor" name="RH" value="100" from="5,0" to="5,4" />
+        <wire path="5,4 0,4" />
+        <part type="ground" at="0,4" />
+      </circuit>
+      <adjust part="V1" min="5" max="24" step="1" solution="15" />
+      <adjust part="RH" min="1" max="1k" series="E12" solution="47" />
+      <goal power="RH" min="4.5" max="5.5">Heat: 4.5 W to 5.5 W</goal>
+      <goal current="RH" max="0.4">Cable current at most 0.4 A</goal>
+      <hint>
+        For a fixed power, more voltage means less current. Which voltage do you need at least?
+        Then find R from the power and that voltage.
+      </hint>
+    </circuit-task>
+  </practice>
+</lesson>

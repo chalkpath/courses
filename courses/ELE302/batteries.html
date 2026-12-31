@@ -1,0 +1,513 @@
+<lesson
+  title="Batteries, charging and protection"
+  goal="After this you can charge a lithium cell correctly, check its protection, and size a pack for a given run time."
+>
+  <video
+    id="Cq2P-Y39IXE"
+    focus="Constant current first, then constant voltage: what happens to the cell in each phase."
+  />
+  <video id="vBIE0agqBW0" focus="Which protections a lithium product needs, and why one layer is not enough." />
+  <video id="rT-1gvkFj60" focus="What a battery management board does in a pack with several cells in series." />
+  <video id="A6mKd5_-abk" focus="A longer tutorial on lithium charging and how to select a charger chip." optional />
+  <video
+    id="f2yMs-JAyQM"
+    focus="How a TP4056 decides that charging has finished, and how a connected load confuses it."
+    optional
+  />
+
+  <skill id="charge-current" can="choose a safe charge current" />
+  <skill id="charge-phases" can="follow the phases of a charge" />
+  <skill id="cell-protection" can="protect a cell from danger" />
+  <skill id="cell-voltage" can="check the voltage of each cell" />
+  <skill id="power-energy" can="calculate power and energy" />
+
+  <notes>
+    <b>A lithium-ion cell stores a lot of energy and has narrow limits.
+    The charger controls current and voltage, and a separate protection circuit disconnects the cell if anything
+    fails.</b>
+
+    <table>
+      <tr><th>Limit for a standard cell</th><th>Value</th></tr>
+      <tr><td>Full charge</td><td>4.20 V ± 0.05 V, never more</td></tr>
+      <tr><td>Nominal</td><td>3.6 to 3.7 V</td></tr>
+      <tr><td>Stop discharge</td><td>about 3.0 V (absolute limit 2.5 V for many)</td></tr>
+      <tr><td>Charging temperature</td><td>0 to 45 °C, never below 0 °C</td></tr>
+    </table>
+
+    <b>C-rate</b> is current relative to capacity: 0.5C on a 2000 mAh cell is 1 A, a normal charge.
+    Follow the cell's datasheet.
+
+    <b>CC/CV charging.</b> <i>Constant current</i> until 4.2 V, then <i>constant voltage</i> while the current falls.
+    Stop at 5 to 10 % of the set current. For the MCP73831: $I_{charge}$ = 1000 V ÷ $R_{PROG}$.
+
+    <b>Protection</b> (DW01A chip plus two MOSFETs) opens at about 4.3 V, 2.4 V or overcurrent.
+    It is the last safety net, not a charger.
+
+    <b>Energy</b> in Wh = Ah × nominal V. Usable time in h = Wh × efficiency ÷ load in W.
+
+    <h3>Safety rules, no exceptions</h3>
+    <ul>
+      <li>Buy protected cells from known makers. Never use swollen, dented or salvaged cells.</li>
+      <li>Never short, pierce, crush, heat or <b>solder to a bare cell</b>. Use holders or factory-welded tabs.</li>
+      <li>Charge only with a lithium charger, on a non-flammable surface. Stay with it.</li>
+      <li>Read the cell label. LiFePO₄ cells are full at 3.65 V: a 4.2 V charger overcharges them.</li>
+      <li>
+        Hot, swelling, hissing or smelling: do not touch it.
+        Cut the charger's power if that is safe, leave, and call the fire service (193 in Brazil).
+      </li>
+      <li>Tape the terminals of old cells and take them to a collection point.</li>
+    </ul>
+
+    <b>Common mistake:</b> watching only the total voltage of a series pack.
+    Cells drift apart, so each one must be monitored.
+  </notes>
+
+  <practice>
+    <calculate id="set-charge-current" skill="charge-current" answer="1000 / Icharge" unit="Ω">
+      <let name="capacity" values="200, 400, 500, 800, 1k" />
+      <let name="Icharge" value="0.5 * capacity * 1m" />
+      An MCP73831 charges a {capacity} mAh cell. The cell datasheet asks for a standard charge at 0.5C.
+      $I_{charge}$ = 1000 V ÷ $R_{PROG}$.
+      What resistor value do you calculate, in ohms, before you choose a standard part?
+      <hint>First turn 0.5C into amperes.</hint>
+      <solution>
+        0.5C = 0.5 × {capacity} mAh per hour = {Icharge | A}.
+
+        $R_{PROG}$ = 1000 ÷ {Icharge} = <b>{answer | Ω}</b>.
+
+        Choose the nearest standard value at or <i>above</i> this. A higher resistor charges more gently.
+        The chip allows 2 kΩ (about 500 mA) to 67 kΩ (15 mA).
+      </solution>
+    </calculate>
+
+    <lab-task id="charge-lab" skill="charge-phases" lab="power/cc-cv@1">
+      Charge an empty 2.5 Ah cell without entering a danger zone.
+      Discover which part of the charge fills most of the cell, which part takes most of the time, and what the voltage
+      limit does to the final charge.
+    </lab-task>
+
+    <calculate id="c-rate" skill="charge-current" answer="capacity * cRate" unit="A" repeat="3">
+      <let name="capacity" values="0.4, 1.5, 2.6, 3.5" />
+      <let name="cRate" values="0.2, 0.5, 1, 2" />
+      A cell holds {capacity * 1000} mAh. Which <b>current</b> is {cRate}C?
+      <hint>1C is the current that would empty the cell in one hour.</hint>
+      <solution>
+        1C is {capacity | A}. {cRate}C = {cRate} × {capacity | A} = <b>{answer | A}</b>.
+        <if check="cRate > 1">Most cells accept this only for discharging. For charging it is too much.</if>
+        <if check="cRate <= 1 and cRate < 1">This is a gentle current for most cells.</if>
+        <if check="cRate <= 1 and cRate >= 1">
+          Check the datasheet before you charge with 1C: many cells allow it, but they age faster.
+        </if>
+      </solution>
+    </calculate>
+
+    <sketch
+      id="sketch-charge-current"
+      skill="charge-phases"
+      answer="x <= 90 ? 1 : 2^(-(x - 90) / 18)"
+      handles="0, 45, 90, 108, 126, 144, 180"
+      tolerance="80m"
+    >
+      A 2 Ah cell is charged with 1 A. After 90 minutes it reaches 4.2 V.
+      From then on the current halves every 18 minutes. Draw the <b>charge current</b>.
+      <x label="Time (min)" min="0" max="180" />
+      <y label="Charge current" min="0" max="1.4" unit="A" />
+      <hint>In the first phase the charger holds the current. In the second phase it holds the voltage.</hint>
+      <solution>
+        Constant current first: a flat line at 1 A.
+        At 4.2 V the charger holds the voltage and the cell takes less and less: 0.5 A, 0.25 A, 0.125 A.
+        The first phase brings 1.5 Ah in 90 minutes. The second one brings only about 0.4 Ah and takes just as long.
+      </solution>
+    </sketch>
+
+    <choose id="wrong-module" skill="charge-current">
+      You buy a TP4056 module. Its programming resistor is 1.2 kΩ, which sets 1 A. Your cell is a 150 mAh pouch cell.
+      What must you do?
+      <option correct>
+        Replace the resistor to get about 75 mA, or use a charger made for small cells
+        <why>
+          1 A into 150 mAh is 6.7C, more than ten times a standard charge. The cell would overheat.
+          At 0.5C it needs 75 mA.
+        </why>
+      </option>
+      <option>
+        Nothing, because the cell only takes the current that it needs from the charger
+        <why>
+          That is true for a load on a voltage source.
+          In the constant-current phase the charger decides the current and pushes the full 1 A.
+        </why>
+      </option>
+      <option>
+        Nothing, because the protection chip on the module limits the charge current
+        <why>The protection acts at about 3 A or about 4.3 V. A 1 A charge looks perfectly normal to it.</why>
+      </option>
+      <option>
+        Power the module from a USB port that can only deliver 500 mA
+        <why>
+          That is still 3.3C, and you depend on a weak supply as a safety device. The limit must be set in the charger.
+        </why>
+      </option>
+    </choose>
+
+    <calculate id="charger-heat" skill="power-energy" answer="(5 - Vcell) * I" unit="W">
+      <let name="Vcell" values="3, 3.3, 3.7" />
+      <let name="I" values="0.25, 0.4, 0.5" />
+      A linear charger runs from 5 V USB and pushes {I | A} into a cell that is at {Vcell | V}.
+      How many watts of heat are made inside the charger chip?
+      <hint>A linear charger is a linear regulator with a different control loop.</hint>
+      <solution>
+        $P = (V_{USB} - V_{cell})I$ = (5 − {Vcell}) × {I} = <b>{answer | W}</b>.
+
+        The heat is greatest at the start of the constant-current phase, when the cell is lowest.
+        Many chargers lower the current by themselves when they get hot, so a charge can take longer than you
+        calculated. Keep the hot chip away from the cell.
+      </solution>
+    </calculate>
+
+    <signals id="table-protection" skill="cell-protection" look="table">
+      A protection board has two MOSFETs: one can block <b>charging</b>, the other can block <b>discharging</b>.
+      The four columns are: normal, overcharged, empty, and a short circuit at the output.
+      Which current is still allowed? 1 means allowed.
+      <row label="cell above 4.3 V" given="0100" />
+      <row label="cell below 2.4 V" given="0010" />
+      <row label="output current too high" given="0001" />
+      <row label="charging allowed" answer="1011" />
+      <row label="discharging allowed" answer="1100" />
+      <hint>An overcharged cell should lose energy. An empty cell should get some.</hint>
+      <solution>
+        The board blocks only the direction that does harm.
+        An overcharged cell may still be discharged, and an empty cell may still be charged.
+        This is why there are two MOSFETs and not one.
+        But the board does not know the history of the cell: one that stayed below 2.5 V for a long time goes to
+        recycling, even if the board would let you charge it.
+      </solution>
+    </signals>
+
+    <circuit-task id="monitor-divider" skill="cell-voltage">
+      A controller measures the cell voltage. Its pin accepts at most 3.3 V and has an input resistance of 10 MΩ.
+      The divider is always connected to the cell, so it must take almost nothing.
+      A 100 nF capacitor from the pin to ground (not drawn) keeps the voltage steady while the controller measures.
+      Choose R1 and R2.
+      <circuit>
+        <part type="battery" name="B1" value="4.2" from="0,0" to="0,8" />
+        <wire path="0,0 4,0" />
+        <part type="resistor" name="R1" value="10k" from="4,0" to="4,4" />
+        <part type="junction" at="4,4" />
+        <part type="resistor" name="R2" value="10k" from="4,4" to="4,8" />
+        <wire path="4,4 9,4" />
+        <part type="terminal" label="pin" at="9,4" />
+        <part type="junction" at="8,4" />
+        <part type="resistor" value="10M" label="pin 10 MΩ" from="8,4" to="8,8" />
+        <wire path="0,8 8,8" />
+        <part type="ground" at="4,8" />
+      </circuit>
+      <probe at="pin" name="pin" />
+      <adjust part="R1" min="1k" max="10M" series="E12" solution="390k" />
+      <adjust part="R2" min="1k" max="10M" series="E12" solution="1.2M" />
+      <goal voltage="pin" when="B1: 4.2" min="2.9" max="3.2">Full cell (4.2 V): 2.9 V to 3.2 V at the pin</goal>
+      <goal current="R1" when="B1: 4.2" max="3u">At most 3 µA from the full cell</goal>
+      <goal voltage="pin" when="B1: 3" min="2.05">Empty cell (3.0 V): still at least 2.05 V at the pin</goal>
+      <hint>
+        The current limit gives the smallest total resistance.
+        With values this large, count the pin in parallel with R2.
+      </hint>
+    </circuit-task>
+
+    <calculate id="protection-trip" skill="cell-protection" answer="Vtrip / (2 * Rds)" unit="A">
+      <let name="Vtrip" values="0.12, 0.15, 0.18" />
+      <let name="Rds" values="21m, 25m, 30m" />
+      A DW01A measures the voltage across two protection MOSFETs in series to detect overcurrent.
+      Your chip trips at {Vtrip | V} (datasheet range 120 to 180 mV). Each MOSFET has {Rds | Ω}.
+      At what current, in amperes, does it disconnect?
+      <circuit>
+        <part type="battery" label="cell" from="0,0" to="0,6" />
+        <wire path="0,0 9,0" />
+        <part type="resistor" label="Q1 {Rds | Ω}" from="0,6" to="4,6" />
+        <part type="resistor" label="Q2 {Rds | Ω}" from="4,6" to="8,6" />
+        <wire path="8,6 9,6" />
+        <part type="terminal" label="P+" at="9,0" />
+        <part type="terminal" label="P-" at="9,6" />
+      </circuit>
+      <hint>Both MOSFETs carry the same current, so their resistances add.</hint>
+      <solution>
+        Total resistance: 2 × {Rds | Ω} = {2 * Rds | Ω}.
+
+        $I$ = {Vtrip | V} ÷ {2 * Rds | Ω} = <b>{answer | A}</b>.
+
+        The limit depends on chip tolerance, MOSFET resistance and temperature, so it is a coarse emergency trip.
+        If your motor starts with more current than this, the pack switches off at every start.
+      </solution>
+    </calculate>
+
+    <find-fault id="fault-pack" skill="cell-voltage">
+      This ready-made pack has three cells in series, 3.7 V each.
+      The device needs 11 V, but it switches off or does not start.
+      Measure at the balance connector (the two middle points) and at both ends of the fuse, with the load connected.
+      (On a real pack, use insulated clips: a probe that slips between two pins shorts a cell.)
+      <circuit>
+        <part type="battery" name="B3" value="3.7" from="0,0" to="0,3" />
+        <part type="battery" name="B2" value="3.7" from="0,3" to="0,6" />
+        <part type="battery" name="B1" value="3.7" from="0,6" to="0,9" />
+        <part type="junction" at="0,3" />
+        <wire path="0,3 3,3" />
+        <part type="terminal" label="balance 2" at="3,3" />
+        <part type="junction" at="0,6" />
+        <wire path="0,6 3,6" />
+        <part type="terminal" label="balance 1" at="3,6" />
+        <part type="fuse" name="F1" value="50m" label="F1" from="0,0" to="4,0" />
+        <wire path="4,0 8,0" />
+        <part type="resistor" value="22" label="load 22 Ω" from="8,0" to="8,9" />
+        <wire path="0,9 8,9" />
+        <part type="ground" at="0,9" />
+      </circuit>
+      <fault part="B2" is="wrong" value="2.1">
+        The middle cell has only 2.1 V, the others are fine. The total of 9.5 V hides this.
+        The cell is deeply discharged: the pack must go to recycling, not back to the charger.
+      </fault>
+      <fault part="B3" is="open">
+        The two lower cells are right, but nothing arrives at the fuse. The connection of the top cell is broken.
+      </fault>
+      <fault part="B1" is="open">
+        The connection of the bottom cell is broken.
+        No current flows, so the load pulls the top of the pack to 0 V, and the middle points are below ground.
+      </fault>
+      <fault part="F1" is="open">
+        All three cells are right and the full 11.1 V is before the fuse. After it there is nothing.
+      </fault>
+      <hint>Subtract neighbouring readings. Each cell should give 3.7 V.</hint>
+    </find-fault>
+
+    <choose id="safe-or-not" skill="cell-protection">
+      Select every practice that is acceptable for a home project.
+      <option correct>
+        A protected cell in a holder, charged at 0.5C on a ceramic tile while you are in the room
+        <why>Protected cell, correct current, non-flammable surface, supervised. That is the standard to keep.</why>
+      </option>
+      <option correct>
+        A fuse close to the positive terminal, in addition to the protection board
+        <why>The protection board can fail or be bypassed by a wiring fault. A fuse is a cheap independent layer.</why>
+      </option>
+      <option>
+        Slowly charging a cell that was found at 1.2 V after months in a drawer
+        <why>
+          Deep discharge can dissolve copper inside the cell. It may short internally during a later charge. Recycle it.
+        </why>
+      </option>
+      <option>
+        Soldering wires quickly to a bare 18650 with a powerful iron
+        <why>
+          Heat damages the separator and the safety parts under the cap.
+          Use a holder, or cells with factory spot-welded tabs.
+        </why>
+      </option>
+      <option>
+        Charging two cells in series to 8.4 V without watching each cell
+        <why>
+          If one cell is ahead it goes above 4.2 V while the total still looks right.
+          Series packs need per-cell monitoring and balancing.
+        </why>
+      </option>
+    </choose>
+
+    <calculate id="size-the-pack" skill="power-energy" answer="ceil(exactCells)" tolerance="0">
+      <let name="loadPower" values="2, 5, 8" />
+      <let name="runTime" values="5, 8, 12" />
+      <let name="exactCells" value="loadPower * runTime / (3 * 3.6 * 0.8 * 0.9)" />
+      Design decision. A data logger uses {loadPower | W} on average and must run {runTime} hours.
+      Each cell is 3000 mAh at 3.6 V nominal.
+      You plan to use only 80 % of the capacity, for long life, and the converter is 90 % efficient.
+      How many cells in parallel do you need? (A whole number.)
+      <hint>Work in watt-hours. Find the energy that one cell can really deliver to the load.</hint>
+      <solution>
+        Energy needed: {loadPower} W × {runTime} h = {loadPower * runTime} Wh.
+
+        One cell gives: 3 Ah × 3.6 V × 0.8 × 0.9 = 7.78 Wh.
+
+        {loadPower * runTime} ÷ 7.78 = {exactCells | 2}, so you need <b>{answer} cells</b>.
+
+        Parallel cells must be the same model and age, and at the same voltage before they are joined.
+        Otherwise the fuller one charges the emptier one with a very large current. Buy such a pack ready-made.
+      </solution>
+    </calculate>
+
+    <code-task id="code-charger-states" skill="charge-phases">
+      Write the brain of a lithium charger in C.
+      <code>next</code> is called once per second with the present state, the cell voltage in <b>mV</b>, the charge
+      current in <b>mA</b> and the temperature in <b>°C</b>. It returns the next state:
+
+      <ul>
+        <li>
+          In any state: a temperature below 0 or above 45 gives <code>FAULT</code>.
+          So does a voltage below 2500 mV (the cell may be damaged) or above 4250 mV (the charger does not hold its
+          limit). <code>FAULT</code> is never left.
+        </li>
+        <li><code>PRECHARGE</code> (a small current for an empty cell) goes to <code>CC</code> at 3000 mV or more.</li>
+        <li><code>CC</code> goes to <code>CV</code> at 4200 mV or more.</li>
+        <li><code>CV</code> goes to <code>DONE</code> when the current is 100 mA or less.</li>
+        <li><code>DONE</code> goes back to <code>CC</code> below 4050 mV.</li>
+      </ul>
+
+      The names of the states already exist.
+      <hidden>
+        enum { PRECHARGE, CC, CV, DONE, FAULT };
+      </hidden>
+      <start>
+        int next(int state, int mV, int mA, int temp) {
+          switch (state) {
+            case PRECHARGE:
+              if (mV >= 3000) return CC;
+              break;
+            // the other states
+          }
+          return state;
+        }
+      </start>
+      <test call="next(PRECHARGE, 2800, 100, 25)" expect="0">An empty cell stays in PRECHARGE.</test>
+      <test call="next(PRECHARGE, 3000, 100, 25)" expect="1">At 3000 mV the full current starts.</test>
+      <test call="next(CC, 4200, 1000, 25)" expect="2">At 4200 mV the voltage is held.</test>
+      <test call="next(CV, 4200, 101, 25)" expect="2">CV goes on while the current is high.</test>
+      <test call="next(CV, 4200, 100, 25)" expect="3">At 100 mA the cell is full.</test>
+      <test call="next(CC, 3900, 50, 25)" expect="1">A small current in CC does not mean full.</test>
+      <test call="next(DONE, 4049, 0, 25)" expect="1">A cell that lost charge is filled again.</test>
+      <test call="next(CC, 3700, 1000, -1)" expect="4">Too cold: stop.</test>
+      <test call="next(DONE, 4100, 0, 46)" expect="4">Too hot: stop, even when full.</test>
+      <test call="next(CC, 3700, 1000, 0) + next(CC, 3700, 1000, 45)" expect="2">
+        The temperature limits themselves are allowed.
+      </test>
+      <test call="next(CV, 4251, 500, 25)" expect="4">Too much voltage: stop.</test>
+      <test call="next(PRECHARGE, 2499, 0, 25)" expect="4">A cell that is far too empty is not charged.</test>
+      <test call="next(CV, 4250, 500, 25) * 10 + next(PRECHARGE, 2500, 100, 25)" expect="20">
+        The voltage limits themselves are allowed.
+      </test>
+      <test call="next(FAULT, 3700, 0, 25)" expect="4">A fault stays, even when the cell is cool again.</test>
+      <hint>
+        The temperature and the two voltage limits count in every state, so check them once, before the
+        <code>switch</code>.
+      </hint>
+      <solution>
+        <pre>
+          int next(int state, int mV, int mA, int temp) {
+            if (temp < 0 || temp > 45 || mV < 2500 || mV > 4250) return FAULT;
+            switch (state) {
+              case PRECHARGE:
+                if (mV >= 3000) return CC;
+                break;
+              case CC:
+                if (mV >= 4200) return CV;
+                break;
+              case CV:
+                if (mA <= 100) return DONE;
+                break;
+              case DONE:
+                if (mV < 4050) return CC;
+                break;
+            }
+            return state;
+          }
+        </pre>
+        Each state looks only at the condition that ends it.
+        The current may be small in CC because the supply is weak, so only CV may decide that the cell is full.
+        The gap between 4200 mV and 4050 mV is hysteresis: without it the charger would start again all the time.
+        A real charger also needs a timer, and the protection board stays in place: software alone is never the only
+        safety.
+      </solution>
+    </code-task>
+
+    <build id="log-a-charge" skill="charge-phases">
+      Record a real CC/CV curve.
+      Do this only with a new, protected, branded cell of 1000 mAh or more in a holder, and a ready-made TP4056 module
+      with protection (six pads: IN+, IN−, B+, B−, OUT+, OUT−).
+      If you do not have these, plot the curve from a cell datasheet instead.
+      <step>
+        Check that the resistor on the module gives 0.5C or less for your cell.
+        Current = 1200 V ÷ resistor (newer datasheets say 1100 V, which gives a little less).
+        With 1.2 kΩ (1 A) you need a cell of at least 2000 mAh.
+      </step>
+      <step>
+        Work on a ceramic tile, with nothing flammable near it.
+        Keep the module a few centimetres away from the cell, because its chip gets hot. Stay in the room until the end.
+      </step>
+      <step>
+        Measure the cell before connecting it. If it is below 2.5 V, looks damaged or is swollen, stop and recycle it.
+      </step>
+      <step>
+        With the USB unplugged, check the polarity of the holder with the multimeter, then connect it to B+ and B−.
+        Connect nothing to OUT.
+        Set the meter to DC volts, never amperes (that shorts the cell), and clip its leads on now so that no probe can
+        slip.
+      </step>
+      <step>
+        Tape a thermometer probe to the cell. Put a USB power meter between a certified USB charger and the module.
+        Start the charge. If the current is higher than you calculated in step 1, unplug.
+      </step>
+      <step>
+        Every 5 minutes write down the cell voltage at B+ and B−, the current from the USB meter, and the cell
+        temperature.
+      </step>
+      <step>
+        Stop at once if the cell goes above 45 °C, swells, hisses or smells: cut the power at the USB charger if that is
+        safe, do not touch the cell, and follow the safety rules in the notes.
+      </step>
+      <step>
+        When the charge LED changes, unplug the USB.
+        The TP4056 has no safety timer, so also unplug if it has not finished after twice the time capacity ÷ current
+        (2000 mAh at 1 A: 4 hours). Then take the cell out of the holder. Plot voltage and current against time.
+      </step>
+      <result unit="V" min="4.12" max="4.25">
+        What was the highest cell voltage (measured, or read from the datasheet curve)?
+        <low>The charge was not finished yet, or you measured at the wrong pads. Measure at B+ and B−.</low>
+        <high>Above 4.25 V is over the limit of the cell. Unplug the module and do not use it again.</high>
+      </result>
+      <result>
+        What did the current do after the voltage had reached its limit?
+        <option correct>
+          It fell slowly, first quickly and then more and more slowly
+          <why>
+            This is the constant-voltage phase.
+            The difference between charger and cell becomes smaller, so less current flows.
+          </why>
+        </option>
+        <option>
+          It stayed the same until the LED changed
+          <why>
+            Then the charge was still in the constant-current phase. Compare the time at which 4.2 V was reached.
+          </why>
+        </option>
+        <option>
+          It dropped to zero in one step
+          <why>
+            A charger that stops at 4.2 V at once leaves the cell only partly full.
+            Look at the readings between 4.2 V and the end.
+          </why>
+        </option>
+      </result>
+      <result>
+        Which part became the hottest?
+        <option correct>
+          The charger chip
+          <why>It is a linear regulator: the difference between 5 V and the cell voltage becomes heat in it.</why>
+        </option>
+        <option>
+          The cell
+          <why>
+            A healthy cell stays within about 10 °C of the room.
+            If yours was hotter than the chip, stop using it and recycle it.
+          </why>
+        </option>
+        <option>
+          The USB cable
+          <why>A cable that gets hot is damaged or much too thin. Replace it before you go on.</why>
+        </option>
+      </result>
+      <solution>
+        The current is flat while the voltage climbs, then the voltage stays at 4.2 V ± 0.05 V while the current falls.
+        The module stops at about one tenth of the set current.
+        The input current of a linear charger is almost the same as the charge current.
+        The cell should stay within about 10 °C of room temperature, while the chip gets much hotter.
+        If the voltage ever passes 4.25 V, the limit of the cell, unplug and do not use that module again.
+        If the charge had to be stopped by time or temperature, do not charge that cell again: recycle it.
+        If the current is low from the start, the chip is limiting its own temperature or the USB supply is weak.
+      </solution>
+    </build>
+  </practice>
+</lesson>

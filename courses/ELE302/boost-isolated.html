@@ -1,0 +1,415 @@
+<lesson
+  title="Boost, buck-boost and flyback"
+  goal="After this you can pick the right switching topology, and size the switch and inductor of a boost and a
+    flyback."
+>
+  <video id="rphQXP4zoM0" focus="How an inductor stores energy from a low voltage and releases it at a higher one." />
+  <video id="lZ53RTAO9Y8" focus="The buck-boost: its two states and where its output voltage equation comes from." />
+  <video
+    id="4HQli7sg9V4"
+    focus="The parts of a flyback converter and what each one does in the two halves of the cycle."
+  />
+  <video
+    id="0B3fT_6SZWc"
+    focus="The flyback as a buck-boost with a transformer, with the formulas for the power stage."
+    optional
+  />
+  <video
+    id="I2PD_f5a9fA"
+    focus="A university lecture on isolated converters, for when you want the full derivation."
+    optional
+  />
+
+  <skill id="choose-converter" can="choose the right converter and switch" />
+  <skill id="duty-cycle" can="connect duty cycle and output voltage" />
+  <skill id="boost-currents" can="calculate the currents in a boost" />
+  <skill id="current-path" can="follow the current through a converter" />
+
+  <notes>
+    <b>All these converters do the same thing: load energy into a magnetic part while the switch is on, and release it
+    to the output while the switch is off.</b>
+
+    <table>
+      <tr><th>Topology</th><th>Ideal output</th><th>Use</th></tr>
+      <tr><td>Buck</td><td>$V_{in} D$</td><td>step down</td></tr>
+      <tr><td>Boost</td><td>$V_{in}/(1-D)$</td><td>step up</td></tr>
+      <tr><td>Buck-boost (inverting)</td><td>$-V_{in} D/(1-D)$</td><td>negative rail</td></tr>
+      <tr><td>Flyback</td><td>$V_{in}\frac{N_s}{N_p}\frac{D}{1-D}$</td><td>isolated output</td></tr>
+    </table>
+
+    $D$ is the duty cycle. $N_p$ and $N_s$ are primary and secondary turns.
+    A four-switch buck-boost keeps the output positive for inputs above and below it.
+
+    <b>Boost current.</b> The inductor sits at the <i>input</i>, so its average current is the input current:
+
+    $$I_L = \frac{V_{out} I_{out}}{\eta V_{in}}$$
+
+    $\eta$ is efficiency (0.85 to 0.95). A "4 A" boost chip limits this switch current, not the output current.
+
+    <b>Boost warning.</b> Even with the switch off, current flows through inductor and diode.
+    The output sits near $V_{in}$ and a short circuit is not limited.
+
+    <circuit title="Boost converter from 5 V to a 12 V load">
+      <part type="voltage-source" label="Vin 5 V" from="0,0" to="0,4" />
+      <part type="inductor" label="L 10 µH" from="0,0" to="5,0" />
+      <part type="junction" at="5,0" />
+      <part type="switch" label="switch" from="5,0" to="5,4" />
+      <part type="diode" label="Schottky" from="5,0" to="9,0" />
+      <part type="capacitor" label="Cout" from="9,0" to="9,4" />
+      <wire path="9,0 13,0" />
+      <part type="resistor" label="load 12 V" from="13,0" to="13,4" />
+      <wire path="0,4 13,4" />
+      <part type="ground" at="0,4" />
+    </circuit>
+
+    <b>Flyback.</b> Its "transformer" is really two coupled inductors with an air gap to store energy.
+    The primary and secondary never conduct together. When the switch opens it sees
+
+    $$V_{DS} = V_{in} + \frac{N_p}{N_s}(V_{out}+V_F) + V_{spike}$$
+
+    $V_F$ is the diode drop. The spike comes from leakage inductance, the flux that does not couple.
+    A snubber or clamp limits it.
+
+    <b>Common mistake:</b> a boost that is open loop with no load.
+    Every cycle adds energy and nothing takes it away, so the output rises until something breaks.
+    Always keep the feedback connected.
+
+    Mains flyback supplies hold a few hundred volts even after unplugging.
+    In this course, buy them certified and never open them.
+  </notes>
+
+  <practice>
+    <match id="topology-match" skill="choose-converter">
+      Match each job with the simplest topology that does it well.
+      <pair>12 V down to 3.3 V at 3 A <with>Synchronous buck</with></pair>
+      <pair>A lithium cell (3.0 to 4.2 V) up to 5 V <with>Boost</with></pair>
+      <pair>
+        A lithium cell (3.0 to 4.2 V) to a steady 3.3 V, using the whole cell
+        <with>Four-switch buck-boost</with>
+      </pair>
+      <pair>24 V factory supply to an isolated 5 V for a sensor input <with>Flyback</with></pair>
+      <pair>5 V to −12 V at 50 mA for an op-amp <with>Inverting buck-boost</with></pair>
+      <solution>
+        Look at the input range first. Always higher than the output: buck. Always lower: boost.
+        It crosses the output: four-switch buck-boost.
+        A need for isolation means a transformer, and below about 100 W the flyback has the fewest parts.
+      </solution>
+    </match>
+
+    <calculate id="boost-duty" skill="duty-cycle" answer="1 - Vin / Vout" repeat="3">
+      <let name="Vin" values="3, 3.3, 3.7, 5" />
+      <let name="Vout" values="9, 12, 24" />
+      An ideal boost converter makes {Vout | V} from {Vin | V}.
+      Which <b>duty cycle</b> does its switch need, as a number between 0 and 1?
+      <hint>Solve the boost equation for 1 − D first.</hint>
+      <solution>
+        $1 - D = V_{in}/V_{out}$ = {Vin} ÷ {Vout} = {Vin / Vout | 3}, so $D$ = <b>{answer | 3}</b>.
+
+        A real converter needs a little more, because diode, switch and inductor take their part.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="sketch-boost-output"
+      skill="duty-cycle"
+      answer="5 / (1 - x)"
+      handles="0, 0.2, 0.4, 0.5, 0.6, 0.75, 0.8"
+      tolerance="1.8"
+    >
+      Draw the output voltage of an <b>ideal</b> boost converter with 5 V at its input, against the duty cycle.
+      <x label="Duty cycle" min="0" max="0.85" />
+      <y label="Output voltage" min="0" max="36" unit="V" />
+      <curve label="input" y="5" />
+      <hint>Start with the two easy points: D = 0 and D = 0.5.</hint>
+      <solution>
+        The output is never below the input.
+        At D = 0.5 it is only doubled, at 0.8 it is five times the input, and then it rises more and more steeply.
+        There a small error of the duty cycle changes the output a lot.
+        The lab shows what losses do to the end of this curve.
+      </solution>
+    </sketch>
+
+    <lab-task id="boost-lab" skill="duty-cycle" lab="power/boost@1">
+      The formula says that more duty always gives more voltage.
+      Find out where a real boost converter stops following it, and which part is guilty.
+    </lab-task>
+
+    <calculate id="boost-input-current" skill="boost-currents" answer="5 * Iout / (0.9 * Vin)" unit="A">
+      <let name="Vin" values="3, 3.3, 3.6, 4.2" />
+      <let name="Iout" values="0.5, 1, 1.5" />
+      A TPS61023 boosts a lithium cell at {Vin | V} to 5 V. The load takes {Iout | A} and the efficiency is 90 %.
+      What is the average inductor current, in amperes?
+      <hint>Power in equals power out divided by efficiency. The inductor is in series with the input.</hint>
+      <solution>
+        Output power: 5 V × {Iout} A = {5 * Iout | W}. Input power: {5 * Iout | W} ÷ 0.9 = {5 * Iout / 0.9 | W}.
+
+        Average inductor current: {5 * Iout / 0.9 | W} ÷ {Vin} V = <b>{answer | A}</b>.
+
+        The guaranteed valley current limit is 2.7 A. The average must stay below that plus half the ripple.
+        <if check="answer > 2.4">
+          Here you are close to it or past it, so expect the output to fall with an empty cell.
+        </if>
+        <if check="answer <= 2.4">Here there is room.</if>
+        Note how the current rises as the cell empties.
+      </solution>
+    </calculate>
+
+    <point-at id="tap-idle-path" skill="current-path" answer="L1, D1">
+      The switch of this boost converter stays open for good. The load still gets current from the input.
+      Click the <b>two</b> parts that this current flows through on its way.
+      <circuit>
+        <part type="voltage-source" name="V1" label="Vin 5 V" from="0,0" to="0,4" />
+        <part type="inductor" name="L1" label="L1" from="0,0" to="5,0" />
+        <part type="junction" at="5,0" />
+        <part type="switch" name="S1" label="S1" from="5,0" to="5,4" />
+        <part type="diode" name="D1" label="D1" from="5,0" to="9,0" />
+        <part type="junction" at="9,0" />
+        <part type="capacitor" name="C1" label="Cout" from="9,0" to="9,4" />
+        <wire path="9,0 13,0" />
+        <part type="resistor" name="RL" label="load" from="13,0" to="13,4" />
+        <wire path="0,4 13,4" />
+        <part type="ground" at="0,4" />
+      </circuit>
+      <feedback if="S1">S1 is open. No current flows there.</feedback>
+      <feedback if="C1">A capacitor blocks dc once it is charged.</feedback>
+      <feedback if="RL">This is the load itself. The question asks for the path to it.</feedback>
+      <feedback if="V1">This is the source. The question asks for the parts after it.</feedback>
+      <solution>
+        For dc the inductor is only a wire, and the diode points towards the output.
+        So a boost cannot switch its load off. Nothing limits a short circuit at the output either.
+      </solution>
+    </point-at>
+
+    <choose id="boost-off-voltage" skill="current-path">
+      An MT3608 boost module (external Schottky diode) turns 3.7 V into 12 V.
+      The firmware pulls its enable pin low to save power, but the load still gets about 3.4 V and drains the battery.
+      Why?
+      <option correct>
+        With the switch off there is still a DC path from input to output through the inductor and the diode
+        <why>
+          3.7 V minus a Schottky drop of about 0.3 V is 3.4 V.
+          You need a load switch, or a boost chip with true output disconnect.
+        </why>
+      </option>
+      <option>
+        The enable pin needs a full 12 V swing, so the converter is still switching slowly
+        <why>If it were switching with feedback, the output would be 12 V. The enable pin works from logic levels.</why>
+      </option>
+      <option>
+        The output capacitor stays charged and holds the voltage up for many hours
+        <why>
+          A few tens of microfarads discharge in milliseconds with a load connected. It cannot drain the battery either.
+        </why>
+      </option>
+      <option>
+        The internal MOSFET failed as a short circuit, so the input is tied to the output
+        <why>
+          That MOSFET goes from the switch node to ground.
+          If it shorted, the battery would be shorted through the inductor and the output would be 0 V.
+        </why>
+      </option>
+    </choose>
+
+    <find-fault id="fault-dead-boost" skill="current-path">
+      A 5 V to 12 V boost board is dead. The controller chip is removed and S1 stands for its switch, which is open.
+      Without switching, the inductor (0.5 Ω of wire) and the Schottky diode should let about 4.6 V through.
+      Find the bad part. Parts without a number are good.
+      <circuit>
+        <part type="voltage-source" value="5" label="5 V" from="0,0" to="0,6" />
+        <part type="resistor" value="0.5" label="wire 0.5 Ω" from="0,0" to="3,0" />
+        <part type="inductor" name="L1" value="10u" from="3,0" to="6,0" />
+        <part type="junction" at="6,0" />
+        <part type="switch" name="S1" label="S1" from="6,0" to="6,6" />
+        <part type="diode" name="D1" value="0.4" label="D1" from="6,0" to="10,0" />
+        <part type="junction" at="10,0" />
+        <part type="capacitor" name="C1" value="22u" from="10,0" to="10,6" />
+        <wire path="10,0 13,0" />
+        <part type="resistor" value="220" label="load 220 Ω" from="13,0" to="13,6" />
+        <wire path="0,6 13,6" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <fault part="L1" is="open">There is 5 V before the inductor and nothing after it.</fault>
+      <fault part="S1" is="short">
+        The switch point is at 0 V, and the full 5 V is across the 0.5 Ω of the inductor wire: 10 A.
+        The switch has failed as a short circuit.
+        On a real bench, set a low current limit first: then the supply voltage collapses and nothing burns.
+      </fault>
+      <fault part="D1" is="open">The switch point is at 5 V, but nothing reaches the output.</fault>
+      <fault part="D1" is="short">
+        There is no voltage drop across the diode.
+        In operation the switch would short the output capacitor in every cycle and burn.
+      </fault>
+      <fault part="C1" is="short">
+        The output is at 0 V, but the switch point is not: the diode still has its forward voltage.
+        So the short circuit is after the diode.
+      </fault>
+      <hint>Measure in the direction of the current: before the inductor, after it, after the diode.</hint>
+    </find-fault>
+
+    <calculate id="boost-peak-current" skill="boost-currents" answer="averageCurrent + ripple / 2" unit="A">
+      <let name="L" values="4.7u, 10u, 22u" />
+      <let name="Iout" values="0.2, 0.3, 0.5" />
+      <let name="averageCurrent" value="12 * Iout / (0.9 * 5)" />
+      <let name="ripple" value="5 * (1 - 5 / 12) / (1.2M * L)" />
+      An MT3608 (1.2 MHz) makes 12 V at {Iout | A} from 5 V with a {L | H} inductor. Efficiency is 90 %.
+      Use the ideal duty cycle. What is the peak inductor current, in amperes?
+      <hint>
+        Average current from power, plus half the ripple.
+        While the switch is on, the inductor has the input voltage across it.
+      </hint>
+      <solution>
+        $D$ = 1 − 5/12 = 0.583.
+
+        Average: 12 × {Iout} ÷ (0.9 × 5) = {averageCurrent | A}.
+
+        Ripple: $V_{in} D/(fL)$ = 5 × 0.583 ÷ (1.2 MHz × {L | H}) = {ripple | A}.
+
+        Peak: {averageCurrent | A} + {ripple / 2 | A} = <b>{answer | A}</b>.
+
+        The chip's switch limit is 4 A typical, so it copes.
+        Choose an inductor with $I_{sat}$ of at least {answer * 1.3 | 1} A (30 % margin).
+      </solution>
+    </calculate>
+
+    <calculate id="boost-output-limit" skill="boost-currents" answer="0.88 * Vin * 1.7 / Vout" unit="A">
+      <let name="Vin" values="3, 3.7, 4.2" />
+      <let name="Vout" values="5, 9, 12" />
+      <let name="outputPower" value="Vin * 1.7 * 0.88" />
+      A boost chip limits its <b>switch current</b> to a peak of 2 A.
+      The ripple in the inductor is 0.6 A peak to peak and the efficiency is 88 %. It makes {Vout | V} from {Vin | V}.
+      What is the largest <b>output current</b>?
+      <hint>Find the largest average inductor current first. It is the input current.</hint>
+      <solution>
+        Average inductor current: 2 A − 0.6 A / 2 = 1.7 A.
+
+        Input power: {Vin} V × 1.7 A = {Vin * 1.7 | W}. Output power: 88 % of it = {outputPower | W}.
+
+        Output current: {outputPower | W} ÷ {Vout} V = <b>{answer | A}</b>.
+
+        The "2 A" of the front page is never the output current of a boost.
+      </solution>
+    </calculate>
+
+    <signals id="timing-flyback" skill="current-path" look="timing">
+      A flyback runs in discontinuous mode: after the switch opens, its core needs <b>3 columns</b> to give all its
+      energy to the output, and then it rests.
+      Draw when current flows in the primary winding, when it flows in the secondary winding, and when the output
+      capacitor must feed the load <b>alone</b>.
+      <row label="switch on" given="1110000011100000" />
+      <row label="primary current" answer="1110000011100000" />
+      <row label="secondary current" answer="0001110000011100" />
+      <row label="capacitor alone" answer="1110001111100011" />
+      <hint>The output diode decides when the secondary may conduct. Can both windings carry current at once?</hint>
+      <solution>
+        The primary loads energy into the core while the switch is on.
+        Only when it opens does the voltage of the secondary turn around, so that the diode conducts.
+        In all other columns nothing arrives at the output, and the capacitor alone holds the voltage.
+      </solution>
+    </signals>
+
+    <calculate id="flyback-duty" skill="duty-cycle" answer="turnsRatio * 5.5 / (Vin + turnsRatio * 5.5)">
+      <let name="Vin" values="12, 24, 36" />
+      <let name="turnsRatio" values="2, 3, 4" />
+      A flyback makes an isolated 5 V from {Vin | V}.
+      The turns ratio $N_p:N_s$ is {turnsRatio}:1 and the output diode drops 0.5 V.
+      What duty cycle does it need, as a number between 0 and 1? Assume the core never fully empties (continuous mode).
+      <hint>
+        The voltage seen by the primary while the switch is off is the turns ratio times (output + diode).
+        Volt-seconds in both halves must balance.
+      </hint>
+      <solution>
+        Reflected voltage on the primary: {turnsRatio} × (5 + 0.5) = {turnsRatio * 5.5 | V}.
+
+        Volt-second balance: $V_{in} D = V_{refl}(1-D)$, so $D = \frac{V_{refl}}{V_{in}+V_{refl}}$ =
+        {turnsRatio * 5.5 | 1} ÷ ({Vin} + {turnsRatio * 5.5 | 1}) = <b>{answer | 3}</b>.
+
+        Designers like to stay below about 0.5 at the lowest input: the control is easier and the peak currents are
+        reasonable.
+      </solution>
+    </calculate>
+
+    <calculate id="flyback-fet-rating" skill="choose-converter" answer="Vpeak / 0.8" unit="V">
+      <let name="VinMax" values="28, 36" />
+      <let name="turnsRatio" values="2, 3, 4" />
+      <let name="Vspike" values="15, 25" />
+      <let name="Vpeak" value="VinMax + turnsRatio * 5.5 + Vspike" />
+      Design decision.
+      A similar flyback (5 V out, 0.5 V diode, $N_p:N_s$ = {turnsRatio}:1) must accept up to {VinMax | V} input.
+      The snubber keeps the leakage spike to {Vspike | V}. You use only 80 % of a MOSFET's voltage rating.
+      What is the lowest acceptable $V_{DS}$ rating, in volts?
+      Give the calculated value, before you round up to a standard part.
+      <hint>Three voltages add up at the drain just after the switch opens. Then apply the margin.</hint>
+      <solution>
+        Peak drain voltage: {VinMax} + {turnsRatio * 5.5 | 1} + {Vspike} = {Vpeak | 1} V.
+
+        With 80 % derating: {Vpeak | 1} ÷ 0.8 = <b>{answer | 1} V</b>.
+
+        Standard ratings are 60, 80, 100 and 150 V, so order the <b>{nextUp(answer, 60, 80, 100, 150)} V</b> part.
+        A 40 V part looks enough for a {VinMax} V input, and it would die at the first switching edge.
+      </solution>
+    </calculate>
+
+    <build id="simulate-boost" skill="duty-cycle" simulator="blank">
+      Build an open-loop boost in the simulator.
+      See the conversion ratio, then see why a boost without feedback is dangerous at light load.
+      <step>Options > Other Options: set the time step to 50 ns.</step>
+      <step>
+        Draw a 5 V DC source, then 47 µH in series to a node called SW.
+        Edit the inductor and set its series resistance to 0.
+      </step>
+      <step>
+        From SW to ground add an Analog Switch (SPST) with 0.05 Ω on resistance.
+        Drive it with a square wave: 100 kHz, duty cycle 58.3 %, 0 V to 5 V (max 2.5 V, offset 2.5 V).
+      </step>
+      <step>
+        From SW add a diode to the output, then 47 µF and 50 Ω to ground. Scope the inductor current and the output.
+      </step>
+      <step>
+        Drag Simulation Speed to the right. Wait until it is steady.
+        Note the output voltage and the lowest inductor current.
+      </step>
+      <step>
+        Change the load from 50 Ω to 1 kΩ and keep the duty cycle.
+        Wait until about 60 ms more have passed on the clock in the corner, and note both again.
+      </step>
+      <result unit="V" min="10.4" max="11.7">
+        With 50 Ω: what is the steady output voltage?
+        <low>
+          About 10 V means that the inductor still has 1 Ω in series.
+          About 4.3 V means that the switch does not switch: check its control voltage.
+        </low>
+        <high>Wait until the start-up swing is over. Then check that the duty cycle is 58.3 % and the load 50 Ω.</high>
+      </result>
+      <result unit="V" min="26" max="36">
+        With 1 kΩ, after about 60 ms: what is the output voltage?
+        <low>The output climbs slowly. Look at the clock of the simulator and wait longer.</low>
+        <high>
+          Check the inductor (47 µH), the frequency (100 kHz) and the load (1 kΩ). A lighter load goes even higher.
+        </high>
+      </result>
+      <result>
+        What does the inductor current do with 1 kΩ?
+        <option correct>
+          It falls to zero in each cycle and stays there for a while
+          <why>This is discontinuous mode. The simple formula for the output is no longer valid.</why>
+        </option>
+        <option>
+          It stays above zero, only with a lower average
+          <why>That is the case with 50 Ω. Look at the lowest part of the curve again.</why>
+        </option>
+        <option>
+          It goes below zero in each cycle
+          <why>The diode does not let current flow back from the output.</why>
+        </option>
+      </result>
+      <solution>
+        With 50 Ω: about 11 V, which is 5 V ÷ (1 − 0.583) = 12 V minus the diode and switch drops.
+        The inductor current averages about 0.53 A and never reaches zero.
+        With 1 kΩ the inductor current falls to zero in every cycle (discontinuous mode) and the output climbs slowly to
+        about 32 V, with exactly the same duty cycle. On a real board this breaks a 25 V capacitor.
+        If you read about 10 V with 50 Ω, the inductor still has its default 1 Ω series resistance.
+        If the output stays at about 4.3 V, the switch is not switching: check the control voltage.
+      </solution>
+    </build>
+  </practice>
+</lesson>

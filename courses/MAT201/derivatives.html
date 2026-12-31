@@ -1,0 +1,383 @@
+<lesson
+  title="Derivatives as rates of change"
+  goal="After this you can turn a graph or a formula into its rate of change, and use that rate to find a current, a
+    speed or a frequency limit."
+>
+  <video
+    id="9vKqVkMQHKk"
+    focus="What a derivative really is: the slope over a very small time step, not a change &quot;at one instant&quot;."
+  />
+  <video
+    id="V0xlG8gq7uc"
+    focus="Learn the power rule and the chain rule well. You need the product and quotient rules much less in circuits."
+  />
+  <video
+    id="m2MIpDrF7Es"
+    focus="Why $e^{kt}$ is special: its slope is proportional to its own value. Every RC circuit depends on this."
+  />
+  <video id="S0_qX4VJhMQ" focus="See with pictures why the slope of a sine is a cosine." optional />
+  <video
+    id="EqlsSqET1kk"
+    focus="A first look at the capacitor equations, in derivative form and in integral form."
+    optional
+  />
+
+  <skill id="slope-to-value" can="turn a slope into current or voltage" />
+  <skill id="read-slope" can="see where a curve is steep or flat" />
+  <skill id="derivative-rules" can="find the derivative of a formula" />
+  <skill id="exponential-slope" can="find the slope of an exponential curve" />
+  <skill id="sine-slope" can="use the peak slope of a sine" />
+
+  <notes>
+    <b>The derivative tells you how fast something changes: its slope at one moment.</b>
+
+    $$
+    \frac{dv}{dt} \approx \frac{v(t+\Delta t) - v(t)}{\Delta t} \quad \text{with a very small } \Delta t
+    $$
+
+    If $v$ is in volts and $t$ in seconds, $dv/dt$ is in volts per second (V/s).
+
+    <table>
+      <tr><th>Function</th><th>Derivative</th></tr>
+      <tr><td>constant</td><td>$0$</td></tr>
+      <tr><td>$t^n$</td><td>$n\,t^{n-1}$</td></tr>
+      <tr><td>$e^{kt}$</td><td>$k\,e^{kt}$</td></tr>
+      <tr><td>$\sin(\omega t)$</td><td>$\omega\cos(\omega t)$</td></tr>
+      <tr><td>$\cos(\omega t)$</td><td>$-\omega\sin(\omega t)$</td></tr>
+    </table>
+
+    The extra $k$ or $\omega$ in front comes from the <b>chain rule</b>: the slope of the outside times the slope of the
+    inside.
+
+    <b>Where you meet it</b>
+
+    <ul>
+      <li>
+        A <b>capacitor</b> is a part that stores charge.
+        Its current is $i = C\,\dfrac{dv}{dt}$, with the capacitance $C$ in farads (F).
+      </li>
+      <li>
+        An <b>inductor</b> is a coil of wire.
+        Its voltage is $v = L\,\dfrac{di}{dt}$, with the inductance $L$ in henries (H).
+      </li>
+      <li>A motor shaft at angle $\theta$ (radians) turns at speed $\omega = \dfrac{d\theta}{dt}$ in rad/s.</li>
+    </ul>
+
+    The next module studies capacitors and inductors in full. Here you only need these formulas.
+
+    <b>Example.</b> 100 nF, and the voltage rises 5 V in 1 ms.
+    The slope is 5000 V/s, so $i$ = 100 nF × 5000 V/s = 0.5 mA.
+
+    <circuit title="A changing voltage source across a 100 nF capacitor">
+      <part type="voltage-source" label="v(t)" from="0,0" to="0,4" />
+      <wire path="0,0 5,0" />
+      <part type="capacitor" label="C 100 nF" from="5,0" to="5,4" />
+      <wire path="5,4 0,4" />
+      <part type="ground" at="0,4" />
+    </circuit>
+
+    <b>Common mistake:</b> thinking "high voltage means high current" in a capacitor.
+    A steady 400 V has slope zero, so the current is zero. Only the <b>change</b> matters.
+  </notes>
+
+  <practice>
+    <calculate id="slope-to-current" skill="slope-to-value" answer="C * dV / dt" unit="A" repeat="3">
+      <let name="C" values="10n, 47n, 100n" />
+      <let name="dV" values="3.3, 5" />
+      <let name="dt" values="10u, 50u" />
+      The output pin of a chip drives a wire that behaves like a {C | F} capacitor.
+      The voltage rises in a straight line from 0 V to {dV} V in {dt | s}.
+      What <b>current</b> must the pin supply during the rise?
+      <hint>A straight line has the same slope everywhere. Find the slope in V/s first.</hint>
+      <solution>
+        Slope: {dV} V ÷ {dt | s} = {dV / dt | V/s}.
+
+        Current: $i = C\,dv/dt$ = {C | F} × {dV / dt | V/s} = <b>{answer | A}</b>.
+      </solution>
+    </calculate>
+
+    <lab-task id="see-the-slope" skill="read-slope" lab="maths/derivative@1">
+      The upper curve is the capacitor voltage, the lower one is its current.
+      Shrink the time step and watch the secant (the line through two points) turn into the tangent (the slope at one
+      point). Find out: when is the current zero although the voltage is high? When is it negative?
+    </lab-task>
+
+    <sketch
+      id="current-of-a-ramp"
+      skill="slope-to-value"
+      answer="x < 1m ? 5m : x < 3m ? 0 : x < 5m ? -2.5m : 0"
+      handles="500u, 1.5m, 2.5m, 3.5m, 4.5m, 5.5m"
+      tolerance="400u"
+    >
+      The dashed line is the voltage across a <b>1 µF</b> capacitor (read 1 mA as 1 V).
+      It rises to 5 V in 1 ms, stays there for 2 ms, and falls to 0 V in 2 ms.
+      Draw the <b>current</b> $i = C\,dv/dt$ in the middle of each part.
+      <x label="Time" min="0" max="6m" unit="s" />
+      <y label="Current" min="-6m" max="6m" unit="A" />
+      <curve label="Voltage, 1 mA = 1 V" y="x < 1m ? 5 * x : x < 3m ? 5m : x < 5m ? 5m - 2.5 * (x - 3m) : 0" />
+      <hint>Each part is a straight line, so its slope is one number. What is the slope of a flat part?</hint>
+      <solution>
+        Rise: 5000 V/s × 1 µF = 5 mA. Flat: 0 mA, although 5 V stand across the capacitor.
+        Fall: −2500 V/s × 1 µF = −2.5 mA. A slower edge needs a smaller current.
+      </solution>
+    </sketch>
+
+    <match id="derivative-rules" skill="derivative-rules">
+      Match each function of time with its derivative.
+      <pair>$5$ <with>$0$</with></pair>
+      <pair>$5t^3$ <with>$15t^2$</with></pair>
+      <pair>$5e^{-20t}$ <with>$-100\,e^{-20t}$</with></pair>
+      <pair>$5\sin(100t)$ <with>$500\cos(100t)$</with></pair>
+      <pair>$5\cos(100t)$ <with>$-500\sin(100t)$</with></pair>
+      <solution>
+        The factor 5 stays. The number that multiplies t inside comes out as an extra factor: this is the chain rule.
+        For signals it means that fast ones have steep slopes.
+      </solution>
+    </match>
+
+    <sketch
+      id="slope-of-a-sine"
+      skill="read-slope"
+      answer="4m * cos(2k * pi * x)"
+      handles="0, 125u, 250u, 375u, 500u, 625u, 750u, 875u, 1m"
+      tolerance="500u"
+    >
+      The voltage across a capacitor is the dashed sine (read 1 mA as 1 V). The largest current is <b>4 mA</b>.
+      Draw the current. Do not calculate: look where the sine is steepest, and where it is flat.
+      <x label="Time" min="0" max="1m" unit="s" />
+      <y label="Current" min="-6m" max="6m" unit="A" />
+      <curve label="Voltage, 1 mA = 1 V" y="2m * sin(2k * pi * x)" />
+      <hint>At the top of the voltage the slope is zero. At t = 0 the voltage is zero, but how steep is it?</hint>
+      <solution>
+        The slope of a sine is a cosine: largest at the zero crossings, zero at the peaks.
+        So the capacitor current reaches its peak a quarter of a period before the voltage does.
+      </solution>
+    </sketch>
+
+    <calculate id="shaft-speed" skill="derivative-rules" answer="2 * a * t + b" unit="rad/s" repeat="3">
+      <let name="a" values="3, 4, 6" />
+      <let name="b" values="2, 5" />
+      <let name="t" values="0.5, 1.5, 2" />
+      A motor starts to accelerate. Its shaft angle in radians is $\theta(t) = {{a}}t^2 + {{b}}t$, with $t$ in seconds.
+      What is the shaft <b>speed</b> at $t$ = {t} s?
+      <hint>Speed is the derivative of angle. Take the derivative first, then put in the time.</hint>
+      <solution>
+        Power rule on each term: $\omega(t) = d\theta/dt = {{2 * a}}t + {{b}}$.
+
+        At $t$ = {t} s: $\omega$ = {2 * a} × {t} + {b} = <b>{answer} rad/s</b>.
+
+        Dividing the angle by the time gives the average speed since the start, which is lower.
+      </solution>
+    </calculate>
+
+    <circuit-task id="peak-current-circuit" skill="sine-slope" frequencies="100 to 10k">
+      The peak slope of a sine is $\omega V_p = 2\pi f V_p$, so the peak capacitor current is $2\pi f C V_p$.
+      The source gives 5 V peak.
+      Choose C1 so that at least <b>3 mA</b> peak flows at 1 kHz, but not more than <b>17 mA</b> at 5 kHz, where the
+      source reaches its limit.
+      <circuit>
+        <part type="ac-source" name="V1" value="5" frequency="1k" from="0,0" to="0,4" />
+        <wire path="0,0 5,0" />
+        <part type="capacitor" name="C1" value="10n" from="5,0" to="5,4" />
+        <wire path="0,4 5,4" />
+        <part type="ground" at="0,4" />
+      </circuit>
+      <probe at="5,0" name="V" />
+      <adjust part="C1" min="1n" max="10u" series="E12" solution="100n" />
+      <goal current="C1" take="amplitude" frequency="1k" min="3m">Peak current at 1 kHz, at least 3 mA</goal>
+      <goal current="C1" take="amplitude" frequency="5k" max="17m">Peak current at 5 kHz, at most 17 mA</goal>
+      <hint>Solve for the capacitance at each limit. A standard value lies between the two results.</hint>
+    </circuit-task>
+
+    <calculate id="coil-spike" skill="slope-to-value" answer="L * I / dt" unit="V" repeat="3">
+      <let name="L" values="10m, 22m" />
+      <let name="I" values="0.2, 0.3, 0.5" />
+      <let name="dt" values="20u, 50u" />
+      A coil answers to the slope of its <b>current</b>: $v = L\,di/dt$.
+      A switch stops a current of {I | A} in a {L | H} relay coil, in a straight line, within {dt | s}.
+      How large is the <b>voltage</b> across the coil during this time? (Give the size, without a sign.)
+      <hint>Find the slope in A/s first. Fast switching gives very large numbers.</hint>
+      <solution>
+        Slope: {I | A} ÷ {dt | s} = {I / dt | A/s}.
+
+        $v$ = {L | H} × {I / dt | A/s} = <b>{answer | V}</b>, from a coil that may run on 12 V.
+        This spike destroys transistors, so designers give the current another way to flow.
+      </solution>
+    </calculate>
+
+    <calculate id="exponential-start" skill="exponential-slope" answer="Vs / (R * C)" unit="V/s" repeat="3">
+      <let name="Vs" values="3.3, 5, 12" />
+      <let name="R" values="1k, 4.7k, 10k" />
+      <let name="C" values="100n, 1u" />
+      When a capacitor charges through a resistor from 0 V, its voltage is $v(t) = V_s\,(1 - e^{-t/RC})$.
+      Here $V_s$ = {Vs} V, $R$ = {R | Ω} and $C$ = {C | F}. What is the <b>slope</b> $dv/dt$ at $t = 0$?
+      <hint>Write the exponent as $kt$. What is $k$? The constant $V_s$ on its own has slope zero.</hint>
+      <solution>
+        Here $k = -1/RC$, so $\dfrac{dv}{dt} = \dfrac{V_s}{RC}\,e^{-t/RC}$. At $t = 0$ the exponential is 1.
+
+        $RC$ = {R | Ω} × {C | F} = {R * C | s}.
+
+        Slope = {Vs} V ÷ {R * C | s} = <b>{answer | V/s}</b>.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="charging-current"
+      skill="read-slope"
+      answer="0.01 * exp(-x / 1m)"
+      handles="0, 1m, 2m, 3m, 5m"
+      tolerance="500u"
+    >
+      A capacitor charges from 0 V to 10 V through 1 kΩ, with $RC$ = 1 ms.
+      The dashed line is its voltage, $10\,(1 - e^{-t/RC})$ (read 1 mA as 1 V). Draw the <b>current</b>.
+      At the start the resistor has all of the 10 V.
+      <x label="Time" min="0" max="5m" unit="s" />
+      <y label="Current" min="0" max="12m" unit="A" />
+      <curve label="Voltage, 1 mA = 1 V" y="0.01 * (1 - exp(-x / 1m))" />
+      <hint>
+        The current is C times the slope of the dashed line.
+        You can also use: what the capacitor does not have, the resistor has.
+      </hint>
+      <solution>
+        It starts at 10 V ÷ 1 kΩ = 10 mA and falls with the slope of the voltage: 3.7 mA after 1 ms, 1.35 mA after 2 ms,
+        0.5 mA after 3 ms. An empty capacitor behaves like a short circuit for a moment.
+      </solution>
+    </sketch>
+
+    <calculate
+      id="exponential-slope"
+      skill="exponential-slope"
+      answer="-V0 / tau * exp(-timeRatio)"
+      unit="V/s"
+      repeat="3"
+    >
+      <let name="V0" values="5, 12" />
+      <let name="tau" values="1m, 47m" />
+      <let name="timeRatio" values="0.5, 1, 2" />
+      A capacitor discharges: $v(t) = {{V0}}\,e^{-t/\tau}$ volts with $\tau$ = {tau | s}.
+      What is the <b>slope</b> $dv/dt$ at $t$ = {timeRatio * tau | s}? Watch the sign.
+      <hint>The derivative of $e^{kt}$ is $k\,e^{kt}$. What is $k$ here?</hint>
+      <solution>
+        $\dfrac{dv}{dt} = -\dfrac{{{V0}}}{\tau}\,e^{-t/\tau}$, and $t/\tau$ = {timeRatio}.
+
+        −{V0} V ÷ {tau | s} × {exp(-timeRatio) | 3 digits} = <b>{answer | V/s}</b>. Negative, because the voltage falls.
+      </solution>
+    </calculate>
+
+    <build id="noisy-derivative" skill="sine-slope">
+      A computer finds a derivative from samples: the difference between neighbours, divided by the time.
+      Try it on a clean sine and on the same sine with a little noise.
+      Paste this into a new notebook at colab.research.google.com (free, nothing to install):
+
+      <pre>
+        import numpy as np
+
+        dt = 1e-3                                # one sample per millisecond
+        t = np.arange(0, 0.4, dt)
+        v = np.sin(2 * np.pi * 5 * t)            # 1 V, 5 Hz
+        rng = np.random.default_rng(1)
+        noisy = v + rng.normal(0, 5e-3, len(t))  # 5 mV of noise
+
+        slope = np.gradient(v, dt)
+        slope_noisy = np.gradient(noisy, dt)
+        print('peak slope, clean:', slope.max())
+        print('peak slope, noisy:', slope_noisy.max())
+        print('RMS error of the slope:', np.std(slope_noisy - slope))
+      </pre>
+      <step>Before you run it, calculate the peak slope by hand from $\omega V_p$.</step>
+      <step>Run it. Compare the clean peak with your result.</step>
+      <step>
+        The last line prints the RMS error: the typical size of the error, up or down.
+        The noise is only 0.5% of the signal.
+        Calculate how large the error of the slope is, in percent of the true peak slope.
+      </step>
+      <step>
+        Make the time step ten times smaller (dt = 1e-4). Predict first: does the noisy slope get better or worse?
+      </step>
+      <result unit="V/s" min="31.2" max="31.6">
+        Peak slope of the clean signal
+        <low>About 5 means the factor $2\pi$ is missing in the sine.</low>
+        <high>Near 39 is the noisy result. Read the first printed line.</high>
+      </result>
+      <result unit="V/s" min="3.2" max="3.7">
+        RMS error of the slope with dt = 1e-3
+        <low>Is the noise still 5e-3? With less noise the error is smaller.</low>
+        <high>About 35 is the result with dt = 1e-4. Set dt back to 1e-3.</high>
+      </result>
+      <result>
+        What happens to the noisy slope when the time step is ten times smaller?
+        <option correct>
+          Its error becomes about ten times larger
+          <why>
+            The noise between two samples stays the same size, but it is divided by a ten times smaller $\Delta t$.
+          </why>
+        </option>
+        <option>
+          Its error becomes about ten times smaller
+          <why>
+            That is true for a curve without noise. With noise the opposite happens.
+            Look at the last printed line again.
+          </why>
+        </option>
+        <option>
+          Its error stays about the same
+          <why>Compare the last printed line of both runs: about 3.4 and about 35 V/s.</why>
+        </option>
+      </result>
+      <solution>
+        By hand: 2π × 5 × 1 V = 31.4 V/s. The clean result is 31.41 V/s.
+
+        The noisy peak is about 39 V/s and the RMS error is about 3.4 V/s, which is 11% of the peak.
+        A noise of 0.5% became an error of 11%.
+
+        With a ten times smaller step the error becomes about ten times <b>larger</b>, near 35 V/s, because the noise is
+        divided by a smaller $\Delta t$. If you see about 5 V/s instead of 31 V/s, you left out the $2\pi$.
+        Remember this result: it is why real controllers filter their derivative term.
+      </solution>
+    </build>
+
+    <choose id="quieter-edges" skill="slope-to-value">
+      A chip switches a wire with 50 pF from 0 V to 5 V in 5 ns. The current spike of 50 mA disturbs a sensor nearby.
+      The voltage must stay 5 V and the wire cannot change. What do you do?
+      <option correct>
+        Make the edge slower, for example 25 ns
+        <why>
+          $i = C\,dv/dt$: five times more time gives a five times smaller slope and only 10 mA.
+          A small resistor in series, or a setting in the chip, does this.
+        </why>
+      </option>
+      <option>
+        Switch less often, for example 1000 times per second
+        <why>Each edge still has the same slope, so each spike is still 50 mA. There are only fewer of them.</why>
+      </option>
+      <option>
+        Keep the wire at 5 V for a longer time after each edge
+        <why>While the voltage is constant no current flows. The spike comes from the edge, not from the level.</why>
+      </option>
+      <option>
+        Add a second capacitor from the wire to ground
+        <why>
+          More capacitance needs <i>more</i> current for the same slope. If the chip keeps its 5 ns, the spike grows.
+        </why>
+      </option>
+    </choose>
+
+    <calculate id="slew-limit" skill="sine-slope" answer="SR / (2 * pi * Vp)" unit="Hz">
+      <let name="SR" values="500k, 2M, 13M" />
+      <let name="Vp" values="2, 5, 10" />
+      Design check. An amplifier output cannot change faster than {SR / 1e6} V/µs.
+      This limit is called its <b>slew rate</b>. It must produce a sine wave with a <b>peak</b> voltage of {Vp} V.
+      What is the highest <b>frequency</b> it can produce without distortion from this limit?
+      <hint>
+        Where is the sine steepest, and how steep is it there? Set that slope equal to the limit. Use $\omega = 2\pi f$.
+      </hint>
+      <solution>
+        The steepest slope of $V_p\sin(\omega t)$ is $\omega V_p = 2\pi f V_p$. It must not be above the slew rate:
+
+        $f = \dfrac{SR}{2\pi V_p}$ = {SR | V/s} ÷ (2π × {Vp} V) = <b>{answer | Hz}</b>.
+
+        For a real design choose an amplifier with at least two or three times this slew rate.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

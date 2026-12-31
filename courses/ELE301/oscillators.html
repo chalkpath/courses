@@ -1,0 +1,395 @@
+<lesson
+  title="Oscillators and the 555 timer"
+  goal="After this you can make a square wave, a timed pulse or a sine wave, and choose the right kind of clock for a
+    job."
+>
+  <video id="gbUXbaxvX94" focus="How a Wien bridge oscillator works and how to design one." />
+  <video id="i0SNb__dkYI" focus="What is inside a 555 and how its parts work together." />
+  <video id="iJYm_BGqa1A" focus="The astable 555 circuit with the derivation of its timing formulas." />
+  <video id="kjOAkHqlQw0" focus="When to replace a crystal circuit by a ready-made oscillator module." optional />
+  <video id="YzcKQWwkzWs" focus="How a quartz crystal sets the frequency of an oscillator." optional />
+
+  <skill id="astable-timing" can="predict how an astable 555 runs" />
+  <skill id="timed-pulse" can="make a pulse of the right length" />
+  <skill id="stable-sine" can="keep a sine wave from clipping" />
+  <skill id="accurate-clock" can="get a clock that is accurate enough" />
+
+  <notes>
+    An oscillator is an amplifier that feeds itself.
+    A steady sine needs a loop with a gain of exactly 1 and a total phase shift of 0° (or 360°) at one frequency.
+    This is the <b>Barkhausen condition</b>. A little more than 1 is needed to start.
+    Something must then reduce the gain, or the wave clips.
+
+    <b>Wien bridge (sine).</b> With equal $R$ (Ω) and $C$ (F): $f = 1/(2\pi RC)$. The amplifier gain must be 3.
+
+    <b>Relaxation oscillators (square).</b> A capacitor charges to one threshold, then discharges to another.
+    The <b>555</b> does this between 1/3 and 2/3 of its supply. <i>Astable</i> means it never rests:
+
+    <circuit title="Timing resistors and capacitor of an astable 555">
+      <part type="supply" label="5 V" at="3,0" />
+      <part type="resistor" label="RA" from="3,0" to="3,4" />
+      <part type="junction" at="3,4" />
+      <wire path="3,4 7,4" />
+      <part type="terminal" label="555 pin 7 (DISCH)" at="7,4" />
+      <part type="resistor" label="RB" from="3,4" to="3,8" />
+      <part type="junction" at="3,8" />
+      <wire path="3,8 7,8" />
+      <part type="terminal" label="555 pins 2 and 6" at="7,8" />
+      <part type="capacitor" label="C" from="3,8" to="3,12" />
+      <part type="ground" at="3,12" />
+    </circuit>
+
+    $$f \approx \frac{1.44}{(R_A + 2R_B)\,C} \qquad \text{duty} = \frac{R_A + R_B}{R_A + 2R_B}$$
+
+    <i>Monostable</i> gives one pulse of $t = 1.1\,R\,C$ (s) after each trigger.
+    The supply voltage cancels out in both formulas.
+
+    The duty cycle (share of time high) is always above 50 %. A diode across $R_B$ lets you go lower.
+
+    <b>Crystal.</b> A piece of quartz vibrates at a very exact frequency. It needs two load capacitors.
+    With stray capacitance $C_s$ (3 to 5 pF):
+
+    $$C = 2\,(C_L - C_s)$$
+
+    $C_L$ comes from the crystal datasheet.
+
+    <table>
+      <tr><th>Kind</th><th>Typical error</th></tr>
+      <tr><td>555 or RC</td><td>2 to 10 %, mostly from the capacitor</td></tr>
+      <tr><td>Crystal</td><td>0.002 to 0.01 % (20 to 100 ppm)</td></tr>
+    </table>
+
+    <b>Common mistake:</b> no 100 nF at the 555 supply pins. It draws a strong current pulse at each output change.
+  </notes>
+
+  <practice>
+    <point-at id="tap-discharge" skill="astable-timing" answer="RB">
+      In the astable 555 circuit, click the resistor that carries current both while the capacitor <b>charges</b> and
+      while it <b>discharges</b>.
+      <circuit>
+        <part type="supply" label="5 V" at="3,0" />
+        <part type="resistor" name="RA" value="10k" from="3,0" to="3,4" />
+        <part type="junction" at="3,4" />
+        <wire path="3,4 7,4" />
+        <part type="terminal" label="555 pin 7 (DISCH)" at="7,4" />
+        <part type="resistor" name="RB" value="68k" from="3,4" to="3,8" />
+        <part type="junction" at="3,8" />
+        <wire path="3,8 7,8" />
+        <part type="terminal" label="555 pins 2 and 6" at="7,8" />
+        <part type="capacitor" name="C1" value="10u" from="3,8" to="3,12" />
+        <part type="ground" at="3,12" />
+      </circuit>
+      <feedback if="RA">
+        While the capacitor discharges, RA carries current from the supply straight into pin 7.
+        It does not come from the capacitor.
+      </feedback>
+      <feedback if="C1">C1 is the part that is charged. The question asks for the resistor in its path.</feedback>
+      <solution>
+        The capacitor charges through RA and RB.
+        To discharge, pin 7 connects the point between them to ground, so the current flows through RB only.
+        That is why RB counts twice in the formula.
+      </solution>
+    </point-at>
+
+    <sketch
+      id="sketch-555-capacitor"
+      skill="astable-timing"
+      answer="mod(x, period) < high ? 9 - 6 * exp(-mod(x, period) / 2m) : 6 * exp(-(mod(x, period) - high) / 1m)"
+      handles="0, 690u, 1.39m, 1.73m, 2.08m, 2.77m, 3.47m, 4.16m"
+      tolerance="0.5"
+    >
+      <let name="high" value="2m * ln(2)" />
+      <let name="period" value="3m * ln(2)" />
+      An astable 555 on 9 V has $R_A$ = $R_B$ = 10 kΩ and C = 100 nF. Draw the <b>capacitor voltage</b> over two cycles.
+      It starts at the lower threshold and begins to rise. Charging takes 1.39 ms, discharging 0.69 ms.
+      <x label="Time" min="0" max="4.2m" unit="s" />
+      <y label="Capacitor voltage" min="0" max="9" unit="V" />
+      <hint>Between which two fractions of the supply does the capacitor move?</hint>
+      <solution>
+        The capacitor moves between 3 V and 6 V, one third and two thirds of 9 V. It never reaches 0 V or 9 V.
+        The rise takes longer, because it goes through both resistors.
+      </solution>
+    </sketch>
+
+    <calculate id="astable-frequency" skill="astable-timing" answer="1.44 / ((RA + 2 * RB) * C)" unit="Hz" repeat="3">
+      <let name="RA" values="4.7k, 10k, 22k" />
+      <let name="RB" values="47k, 100k" />
+      <let name="C" values="10n, 100n" />
+      An astable 555 has $R_A$ = {RA | Ω}, $R_B$ = {RB | Ω} and C = {C | F}. What is its <b>frequency</b>?
+      <hint>One of the two resistors is used for charging and for discharging.</hint>
+      <solution>
+        $R_A$ + 2 $R_B$ = {RA | Ω} + {2 * RB | Ω} = {RA + 2 * RB | Ω, 4 digits}.
+
+        f = 1.44 / ({RA + 2 * RB | Ω, 4 digits} × {C | F}) = <b>{answer | Hz}</b>.
+
+        The duty cycle is ($R_A$ + $R_B$) / ($R_A$ + 2 $R_B$) = {100 * (RA + RB) / (RA + 2 * RB) | 3 digits} %, close to
+        one half because $R_B$ is much larger.
+      </solution>
+    </calculate>
+
+    <signals id="timing-monostable" skill="timed-pulse" look="timing">
+      A monostable 555 makes a pulse that is 4 columns long. The first row shows when a trigger comes.
+      While the pulse runs, a 555 <b>ignores</b> new triggers. Draw the output.
+      It starts at 0 and answers in the same column as the trigger.
+      <row label="trigger" given="0101000000100000" />
+      <row label="output" answer="0111100000111100" />
+      <hint>Is the second trigger inside a pulse?</hint>
+      <solution>
+        The first trigger starts the capacitor.
+        The second one comes while it is still charging, so nothing changes: the pulse does not get longer.
+        After the pulse the next trigger works again.
+      </solution>
+    </signals>
+
+    <circuit-task id="tune-pulse" skill="timed-pulse" time="0 to 2">
+      This is the timing part of a monostable 555 on 5 V. The trigger comes at 0 s, with an empty capacitor.
+      The pulse ends when the capacitor reaches 2/3 of the supply.
+      Make this happen after <b>2 seconds</b>, with a charging current of at most 0.1 mA.
+      <circuit>
+        <part type="supply" value="5" label="5 V" at="2,0" />
+        <part type="resistor" name="R1" value="10k" from="2,0" to="2,4" />
+        <part type="junction" at="2,4" />
+        <part type="electrolytic" name="C1" value="10u" from="2,4" to="2,8" />
+        <part type="ground" at="2,8" />
+        <wire path="2,4 6,4" />
+        <part type="terminal" label="555 pins 6 and 7" at="6,4" />
+      </circuit>
+      <probe at="6,4" name="capacitor" />
+      <adjust part="R1" min="1k" max="220k" series="E12" solution="56k" />
+      <adjust part="C1" min="1u" max="100u" series="E12" solution="33u" />
+      <goal voltage="6,4" take="end" min="3.2" max="3.45">After 2 s the capacitor is at 3.2 V to 3.45 V</goal>
+      <goal current="R1" take="highest" max="100u">The current never exceeds 0.1 mA</goal>
+      <hint>
+        When is the current highest, and what is the voltage across the resistor then? That gives the smallest resistor.
+      </hint>
+    </circuit-task>
+
+    <calculate id="pulse-resistor" skill="timed-pulse" answer="t / (1.1 * C)" unit="Ω">
+      <let name="t" values="0.5, 2, 5" />
+      <let name="C" values="10u, 47u" />
+      A button must switch on a light for {t | s} with a monostable 555. You have a {C | F} capacitor.
+      Which <b>resistor</b> do you need?
+      <hint>Solve the pulse formula for R.</hint>
+      <solution>
+        R = t / (1.1 C) = {t | s} / (1.1 × {C | F}) = <b>{answer | Ω}</b>.
+
+        An electrolytic capacitor may be off by 20 %, and so is the time.
+        If that matters, add a trimmer or use a microcontroller.
+      </solution>
+    </calculate>
+
+    <choose id="wien-clips" skill="stable-sine">
+      You build a Wien bridge oscillator with fixed resistors that give a gain of 3.3.
+      It starts at once, but the output looks like a sine with flat tops and bottoms. What do you change?
+      <option correct>
+        Add a part that lowers the gain to 3 as the wave grows
+        <why>
+          The loop needs a little more than 3 to start and exactly 3 to run.
+          A small lamp or two diodes in the feedback path do this.
+        </why>
+      </option>
+      <option>
+        Lower the fixed gain to 2.9, so that it can never clip
+        <why>Below 3, each round trip makes the wave smaller. It would not start, or it would die out.</why>
+      </option>
+      <option>
+        Raise the supply, so that the wave has more headroom
+        <why>With a loop gain above 1 the wave keeps growing until it reaches the new limit. It would clip there.</why>
+      </option>
+      <option>
+        Use smaller capacitors, so that the wave is not flattened
+        <why>The capacitors set the frequency. The flat tops come from the amplifier reaching its supply.</why>
+      </option>
+      <hint>With a gain above 3, what is the only thing that stops the wave from growing?</hint>
+    </choose>
+
+    <circuit-task id="tune-wien" skill="stable-sine" time="25m to 30m">
+      A Wien bridge with two diodes that hold the amplitude.
+      For a tiny wave the diodes do nothing, and R4 and R5 both count. For a large wave they bridge R5.
+      Choose R4 so that the oscillator <b>starts</b>, but does not reach the supply (±12 V, the output stops at 10.5 V).
+      <circuit>
+        <part type="ground" at="2,4" />
+        <part type="resistor" name="R3" value="10k" from="6,4" to="2,4" />
+        <part type="junction" at="6,4" />
+        <wire path="6,4 7,4" />
+        <wire path="6,1 6,4" />
+        <part type="resistor" name="R4" value="33k" from="6,1" to="10,1" />
+        <part type="junction" at="10,1" />
+        <part type="resistor" name="R5" value="10k" from="10,1" to="14,1" />
+        <part type="junction" at="14,1" />
+        <wire path="10,-3 10,1" />
+        <wire path="14,-3 14,1" />
+        <part type="junction" at="10,-1" />
+        <part type="junction" at="14,-1" />
+        <part type="diode" name="D1" value="0.7" label="D1" from="10,-1" to="14,-1" />
+        <part type="diode" name="D2" value="0.7" label="D2" from="14,-3" to="10,-3" />
+        <part type="opamp" name="U1" label="U1" rails="-10.5, 10.5" at="10,5" />
+        <wire path="10,5 16,5" />
+        <wire path="14,1 14,8" />
+        <part type="junction" at="14,5" />
+        <part type="terminal" label="Vout" at="16,5" />
+        <part type="capacitor" name="C1" value="10n" from="14,8" to="11,8" />
+        <part type="resistor" name="R1" value="10k" from="11,8" to="7,8" />
+        <wire path="7,6 7,8" />
+        <part type="junction" at="7,8" />
+        <part type="resistor" name="R2" value="10k" from="7,8" to="7,11" />
+        <part type="ground" at="7,11" />
+        <wire path="4,8 7,8" />
+        <part type="capacitor" name="C2" value="10n" from="4,8" to="4,11" />
+        <part type="ground" at="4,11" />
+      </circuit>
+      <probe at="Vout" name="Vout" />
+      <adjust part="R4" min="10k" max="47k" series="E12" solution="15k" />
+      <goal voltage="Vout" take="peak-to-peak" min="5">It oscillates: at least 5 V peak to peak</goal>
+      <goal voltage="Vout" take="highest" max="9.5">It does not clip: the peak stays below 9.5 V</goal>
+      <hint>The gain must be above 3 with R4 and R5 together, and below 3 with R4 alone.</hint>
+    </circuit-task>
+
+    <calculate id="clock-error" skill="accurate-clock" answer="ppm * 1u * days * 86.4k" unit="s">
+      <let name="ppm" values="5, 20, 50, 100" />
+      <let name="days" values="1, 30, 365" />
+      <let name="elapsed" value="days * 86.4k" />
+      A clock counts the cycles of a crystal that is {ppm} ppm too fast (ppm means parts per million).
+      By how many <b>seconds</b> is the clock wrong after <if check="days == 1">1 day</if><if check="days != 1">{days}
+      days</if>?
+      <hint>How many seconds does a day have? The error is a fixed fraction of the time.</hint>
+      <solution>
+        {days} × 86 400 s = {elapsed} s.
+
+        {elapsed} s × {ppm} / 1 000 000 = <b>{answer | s}</b>.
+
+        A 555 with an error of 2 % would be wrong by almost half an hour every day.
+      </solution>
+    </calculate>
+
+    <calculate id="crystal-capacitors" skill="accurate-clock" answer="2 * (CL - Cs)" unit="F">
+      <let name="CL" values="12p, 18p, 20p" />
+      <let name="Cs" values="3p, 5p" />
+      A 16 MHz crystal is specified for a load capacitance of {CL | F}.
+      The board and the chip pins add about {Cs | F} of stray capacitance.
+      Which value should <b>each of the two capacitors</b> have?
+      <hint>The crystal sees the two capacitors in series, plus the stray capacitance.</hint>
+      <solution>
+        The capacitors must provide {CL | F} − {Cs | F} = {CL - Cs | F} together.
+
+        Two equal capacitors in series give half of one. So each is 2 × {CL - Cs | F} = <b>{answer | F}</b>.
+        Take the nearest C0G value.
+
+        Wrong values move the frequency by some parts per million.
+        Much too large values can keep the crystal from starting.
+      </solution>
+    </calculate>
+
+    <choose id="low-duty" skill="astable-timing">
+      You need short flashes: high for 10 % of the time.
+      In the standard astable 555 circuit you try $R_A$ = 1 kΩ and $R_B$ = 100 kΩ, but the output is high for half of
+      the time. What gives 10 %?
+      <option correct>
+        A diode across $R_B$, and $R_A$ much smaller than $R_B$
+        <why>
+          The capacitor then charges only through $R_A$ and the diode, and discharges through $R_B$.
+          The two times are independent.
+        </why>
+      </option>
+      <option>
+        The same circuit, but with $R_A$ much larger than $R_B$
+        <why>Then charging takes much longer than discharging. The output is high almost all of the time.</why>
+      </option>
+      <option>
+        The same circuit, but with a ten times smaller C
+        <why>Both times shrink by the same factor. The frequency rises and the duty cycle stays.</why>
+      </option>
+      <option>
+        The same circuit, but with a lower supply voltage
+        <why>Both thresholds follow the supply. The times, and so the duty cycle, do not change.</why>
+      </option>
+      <hint>
+        The capacitor charges through both resistors but discharges through one. How can you make them separate?
+      </hint>
+    </choose>
+
+    <build id="blink-555" skill="astable-timing">
+      Build an astable NE555 that blinks an LED, and check the two thresholds.
+      <step>
+        Supply 5 V to pins 8 and 4, ground to pin 1, and 100 nF directly between pins 8 and 1.
+        Put 10 nF from pin 5 to ground.
+      </step>
+      <step>
+        Connect 10 kΩ from 5 V to pin 7, 68 kΩ from pin 7 to pin 6, and pin 6 to pin 2.
+        Put 10 µF from pin 2 to ground, minus side to ground.
+      </step>
+      <step>Connect pin 3 through 330 Ω to a red LED and ground.</step>
+      <step>Calculate the frequency and the high and low times. Then count the blinks in 60 seconds.</step>
+      <step>Watch pin 2 with a multimeter or an oscilloscope. Note the highest and lowest voltage.</step>
+      <step>Change the supply to 9 V (a battery) and count again.</step>
+      <result min="45" max="78">
+        With 5 V: how many blinks did you count in 60 seconds?
+        <low>
+          If you got about 30, you counted only half of the cycles, or the capacitor is 22 µF.
+          A larger capacitor blinks slower.
+        </low>
+        <high>
+          If you got about 120, you counted every change instead of every flash.
+          Otherwise check the 68 kΩ and the capacitor.
+        </high>
+      </result>
+      <result>
+        What changes when you use 9 V instead of 5 V?
+        <option correct>
+          The LED is brighter, the rate stays almost the same
+          <why>
+            Both thresholds are fractions of the supply, and the charging current grows with it. The two effects cancel.
+          </why>
+        </option>
+        <option>
+          It blinks almost twice as fast
+          <why>The capacitor charges faster, but it must also reach a higher threshold. Count again.</why>
+        </option>
+        <option>
+          It blinks almost twice as slowly
+          <why>The threshold is higher, but the charging current is larger as well. Count again.</why>
+        </option>
+      </result>
+      <solution>
+        f = 1.44 / (146 kΩ × 10 µF) = 0.99 Hz: high for 0.54 s, low for 0.47 s.
+        Count 50 to 70 blinks per minute, because the electrolytic capacitor may be off by 20 %.
+
+        Pin 2 moves between about 1.7 V and 3.3 V. A slow multimeter shows a smaller range.
+        With 9 V the count stays the same within a few percent, and the thresholds become 3 V and 6 V.
+
+        If the LED is always on, check that pin 2 and pin 6 are joined and that pin 7 is not connected to 5 V directly.
+      </solution>
+    </build>
+
+    <choose id="choose-clock" skill="accurate-clock">
+      Two boards exchange data over a wire without a clock line.
+      Each board has its own clock, and the two may differ by at most 2 % over all temperatures.
+      Which clock source do you design in?
+      <option correct>
+        A 16 MHz crystal with ±50 ppm on each board
+        <why>50 ppm is 0.005 %. Even with temperature and ageing you stay far below 2 %, for a very small price.</why>
+      </option>
+      <option>
+        A 555 with 1 % resistors and a 5 % film capacitor
+        <why>
+          The capacitor alone can take 5 %, and the thresholds of the chip add more.
+          Trimming it once does not hold over temperature.
+        </why>
+      </option>
+      <option>
+        A Wien bridge with 1 % resistors and 5 % capacitors
+        <why>
+          Its frequency depends directly on R and C, so it has the same 5 % problem.
+          It also makes a sine, not a clock edge.
+        </why>
+      </option>
+      <option>
+        An op-amp square wave with a 10 % ceramic capacitor
+        <why>
+          A 10 % capacitor gives up to 10 % of frequency error. Many ceramic types also drift strongly with temperature.
+        </why>
+      </option>
+      <hint>Add up the tolerances of each option and compare with 2 % divided between two boards.</hint>
+    </choose>
+  </practice>
+</lesson>

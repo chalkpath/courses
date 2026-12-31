@@ -1,0 +1,486 @@
+<lesson
+  title="Real op-amps: offset, GBW, slew rate, stability"
+  goal="After this you can check an op-amp against an error budget, a speed budget, its input range and its load, and
+    pick the right one."
+>
+  <video
+    id="UooUGC7tNRg"
+    focus="The two speed limits of an op-amp: gain-bandwidth product for small signals and slew rate for large ones."
+  />
+  <video id="F4Huv8O_TiI" focus="What offset voltage and bias current mean in the datasheet." />
+  <video id="6w6vu7LyJQg" focus="When and why an op-amp circuit becomes unstable." />
+  <video id="D60-68JcQD0" focus="The voltage range that the inputs accept, and what happens outside it." optional />
+  <video id="L6ecVTDJ2-4" focus="How a small resistor at the output isolates a capacitive load." optional />
+
+  <skill id="bandwidth" can="find the bandwidth from GBW and gain" />
+  <skill id="slew-rate" can="find the slew rate limit" />
+  <skill id="offset-error" can="find the output error from offset" />
+  <skill id="bias-current" can="choose a resistor for the bias current" />
+  <skill id="choose-op-amp" can="check if an op-amp fits" />
+  <skill id="find-cause" can="find the cause of a wrong output" />
+
+  <notes>
+    A real op-amp breaks the ideal rules a little. Check four budgets.
+
+    <b>1. DC error.</b>
+    The offset $V_{OS}$ (V) and the bias current $I_B$ (A) through the source resistance $R_S$ (Ω) act like an extra
+    input voltage, amplified by the gain $G$:
+
+    $$V_{err} \approx (V_{OS} + I_B R_S)\,G$$
+
+    <b>2. Speed.</b> Bandwidth is $f = \text{GBW}/G$. Two equal stages in a row have 0.64 times the bandwidth of one.
+    A sine with peak $V_p$ also needs a slew rate $SR \ge 2\pi f V_p$ (V/s).
+
+    <b>3. Input and output range.</b> Read "common-mode voltage" and "output swing".
+
+    <b>4. Stability.</b> The feedback must arrive before it is too late.
+    <b>Phase margin</b> says how far you are from oscillation: aim for 60°, never below 45°.
+    A capacitive load (cable, MOSFET gate) forms a delay with the output resistance.
+    A series resistor of 50 to 500 Ω at the output, before the capacitor, usually cures it.
+
+    <circuit title="Op-amp follower with a series resistor before a cable">
+      <part type="terminal" label="Vin" at="2,4" />
+      <wire path="2,4 4,4" />
+      <part type="opamp" at="7,3" />
+      <wire path="4,0 4,2" />
+      <wire path="4,0 7,0 7,3" />
+      <part type="junction" at="7,3" />
+      <part type="resistor" label="Riso 100 Ω" from="7,3" to="11,3" />
+      <part type="capacitor" label="cable" from="11,3" to="11,6" />
+      <part type="ground" at="11,6" />
+      <part type="junction" at="11,3" />
+      <wire path="11,3 13,3" />
+      <part type="terminal" label="Vout" at="13,3" />
+    </circuit>
+
+    <table>
+      <tr><th>Part</th><th>Max offset</th><th>Bias current</th><th>GBW</th><th>Slew rate</th><th>Inputs accept</th></tr>
+      <tr><td>LM358</td><td>7 mV</td><td>250 nA max</td><td>0.7 MHz</td><td>0.3 V/µs</td><td>0 V to V+ − 1.5 V</td></tr>
+      <tr><td>MCP6002</td><td>4.5 mV</td><td>1 pA</td><td>1 MHz</td><td>0.6 V/µs</td><td>rail to rail</td></tr>
+      <tr><td>TL072H</td><td>4 mV</td><td>120 pA max</td><td>5.25 MHz</td><td>20 V/µs</td><td>V− + 1.5 V to V+</td></tr>
+      <tr><td>OPA333</td><td>10 µV</td><td>200 pA max</td><td>0.35 MHz</td><td>0.16 V/µs</td><td>rail to rail</td></tr>
+    </table>
+
+    GBW and slew rate are <i>typical</i> values. Keep a factor of 2 or more in reserve.
+
+    <b>Common mistake:</b> choosing by one number. The OPA333 is the most exact of the four, and the slowest.
+  </notes>
+
+  <practice>
+    <lab-task id="speed-lab" skill="slew-rate" lab="electronics/gbw@1">
+      Find the two speed limits of an op-amp one after the other.
+      First raise the frequency until a small sine gets smaller.
+      Then raise the amplitude until the sine becomes a triangle. Which number of the datasheet explains each one?
+    </lab-task>
+
+    <calculate id="gbw-bandwidth" skill="bandwidth" answer="GBW / G" unit="Hz" repeat="3">
+      <let name="GBW" values="350k, 700k, 1M, 5.25M" />
+      <let name="G" values="5, 11, 21, 101" />
+      An op-amp has a gain-bandwidth product of {GBW | Hz}. The resistors set a gain of {G}.
+      At which <b>frequency</b> has the gain fallen by 3 dB?
+      <hint>The product of gain and bandwidth stays the same.</hint>
+      <solution>
+        {GBW | Hz} / {G} = <b>{answer | Hz}</b>.
+        For a signal of the same frequency you need a much larger bandwidth than this, because 3 dB is already 29 % too
+        small.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="sketch-closed-loop-gain"
+      skill="bandwidth"
+      answer="40 - 10 * log10(1 + (x / 1e4)^2)"
+      handles="10, 100, 1k, 10k, 100k, 1M"
+      tolerance="2.5"
+    >
+      An MCP6002 (GBW 1 MHz) has resistors for a gain of 100. Draw its gain in dB from 10 Hz to 1 MHz.
+      The dashed line is the op-amp without feedback.
+      <x label="Frequency" min="10" max="1M" unit="Hz" log />
+      <y label="Gain" min="-10" max="60" unit="dB" />
+      <curve label="without feedback" y="x < 1000 ? 0/0 : 20 * log10(1e6 / x)" />
+      <hint>Convert the gain into dB. Then find the frequency where it can no longer be kept.</hint>
+      <solution>
+        A gain of 100 is 40 dB. It holds up to 1 MHz / 100 = 10 kHz, where it is 3 dB lower.
+        Above that, the op-amp has nothing in reserve and follows its own line: 20 dB less for each decade.
+      </solution>
+    </sketch>
+
+    <calculate id="dc-error-budget" skill="offset-error" answer="inputError * G" unit="V">
+      <let name="RS" values="1k, 10k, 100k" />
+      <let name="G" values="11, 21" />
+      <let name="inputError" value="7m + 250n * RS" />
+      An LM358 amplifies a sensor with {RS | Ω} source resistance. The non-inverting gain is {G}.
+      Use the maximum offset of 7 mV and the maximum bias current of 250 nA. What is the <b>worst-case output error</b>?
+      <hint>Convert the bias current into a voltage at the input. Add the offset. Then amplify.</hint>
+      <solution>
+        Bias current error: 250 nA × {RS | Ω} = {250n * RS | V}.
+
+        Total at the input: 7 mV + {250n * RS | V} = {inputError | V}.
+
+        At the output: × {G} = <b>{answer | V}</b>. Above about 28 kΩ the bias current is the larger error.
+        A CMOS op-amp such as the MCP6002 (1 pA) removes that part.
+      </solution>
+    </calculate>
+
+    <circuit-task id="balance-bias-current" skill="bias-current">
+      About 100 nA flows out of each input of this LM358 (IB1 and IB2 show it).
+      In R2 that makes an error of 0.1 V, although the signal V1 is 0 V.
+      Choose R3 so that the two currents cancel each other. The supply is ±12 V.
+      <circuit>
+        <part type="voltage-source" name="V1" value="0" from="0,2" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="resistor" name="R1" value="100k" from="0,2" to="4,2" />
+        <part type="junction" at="4,2" />
+        <part type="current-source" name="IB1" value="100n" from="4,5" to="4,2" />
+        <part type="ground" at="4,5" />
+        <wire path="4,2 7,2" />
+        <part type="junction" at="6,2" />
+        <wire path="6,0 6,2" />
+        <part type="resistor" name="R2" value="1M" from="6,0" to="10,0" />
+        <wire path="10,0 10,3" />
+        <part type="opamp" name="U1" label="LM358" rails="-12, 10.5" at="10,3" />
+        <wire path="7,4 7,6" />
+        <part type="junction" at="7,6" />
+        <part type="resistor" name="R3" value="1k" from="7,6" to="7,9" />
+        <part type="ground" at="7,9" />
+        <wire path="7,6 10,6" />
+        <part type="current-source" name="IB2" value="100n" from="10,9" to="10,6" />
+        <part type="ground" at="10,9" />
+        <part type="junction" at="10,3" />
+        <wire path="10,3 13,3" />
+        <part type="terminal" label="Vout" at="13,3" />
+      </circuit>
+      <probe at="Vout" name="Vout" />
+      <adjust part="R3" min="100" max="1M" series="E12" solution="100k" />
+      <goal voltage="Vout" when="V1: 0" min="-12m" max="12m">V1 = 0 V: error at the output at most 12 mV</goal>
+      <goal voltage="Vout" when="V1: 0.2" min="-2.02" max="-1.98">V1 = 0.2 V: output −2 V (within 1 %)</goal>
+      <hint>
+        Both inputs should see the same resistance to a fixed voltage.
+        For the − input the output and V1 are both fixed voltages.
+      </hint>
+    </circuit-task>
+
+    <calculate id="two-stage-bandwidth" skill="bandwidth" answer="1e6 / stageGain * sqrt(sqrt(2) - 1)" unit="Hz">
+      <let name="stageGain" values="10, 20, 30" />
+      You need a total gain of {stageGain^2}.
+      You use two equal MCP6002 stages (GBW 1 MHz) with a gain of {stageGain} each.
+      What is the <b>bandwidth of the whole chain</b>?
+      <hint>
+        Find the bandwidth of one stage.
+        At that frequency both stages have already lost 3 dB, so the chain has lost 6 dB.
+      </hint>
+      <solution>
+        One stage: 1 MHz / {stageGain} = {1e6 / stageGain | Hz}.
+
+        Two equal stages: {1e6 / stageGain | Hz} × 0.644 = <b>{answer | Hz}</b>.
+
+        A single stage with a gain of {stageGain^2} would reach only {1e6 / stageGain^2 | Hz}.
+      </solution>
+    </calculate>
+
+    <match id="match-symptom" skill="find-cause">
+      You look at an amplifier with an oscilloscope. Match each symptom with the limit behind it.
+      <pair>A large sine has turned into a triangle <with>Slew rate</with></pair>
+      <pair>A tiny sine is clean, but 3 dB too small <with>Gain-bandwidth product</with></pair>
+      <pair>The sine has flat tops, at any frequency <with>Output swing</with></pair>
+      <pair>The input is grounded, but the output is at 0.3 V <with>Offset voltage</with></pair>
+      <pair>Each edge rings since a long cable is connected <with>Phase margin</with></pair>
+      <solution>
+        The slew rate depends on size and frequency together. GBW depends on frequency and gain, not on size.
+        The output swing depends only on size. An offset needs no signal at all.
+      </solution>
+    </match>
+
+    <sketch
+      id="sketch-slew"
+      skill="slew-rate"
+      answer="max(0, min(4, 500k * (x - 2u)))"
+      handles="0, 2u, 4u, 6u, 8u, 10u, 12u, 14u"
+      tolerance="0.4"
+    >
+      A follower uses an op-amp with a slew rate of 0.5 V/µs. The input (dashed) jumps from 0 V to 4 V at 2 µs.
+      Draw the <b>output</b>.
+      <x label="Time" min="0" max="14u" unit="s" />
+      <y label="Voltage" min="-1" max="6" unit="V" />
+      <curve label="input" y="x < 2u ? 0 : 4" />
+      <hint>How long does it need for 4 V? Does it slow down near the end?</hint>
+      <solution>
+        The output moves at its constant top speed: 4 V / (0.5 V/µs) = 8 µs, a straight line.
+        It is not the curve of an RC circuit, which slows down near the end.
+      </solution>
+    </sketch>
+
+    <calculate id="slew-limit" skill="slew-rate" answer="SR * 1e6 / (2 * pi * Vp)" unit="Hz">
+      <let name="SR" values="0.3, 0.6, 20" />
+      <let name="Vp" values="1, 2, 4" />
+      An op-amp has a slew rate of {SR} V/µs. The output must be a clean sine wave with a peak of {Vp | V}.
+      What is the <b>highest frequency</b> the slew rate allows?
+      <hint>A sine is steepest where it crosses zero. There its slope is 2π f times the peak.</hint>
+      <solution>
+        Convert: {SR} V/µs = {SR} × 10⁶ V/s.
+
+        f = SR / (2π × peak) = {SR} × 10⁶ V/s / (6.283 × {Vp | V}) = <b>{answer | Hz}</b>.
+
+        Above this frequency the sine turns into a triangle, even if the gain-bandwidth product looks sufficient.
+      </solution>
+    </calculate>
+
+    <calculate id="gbw-for-accuracy" skill="bandwidth" answer="G * f / sqrt(1 / 0.99^2 - 1)" unit="Hz">
+      <let name="G" values="5, 10, 20" />
+      <let name="f" values="1k, 5k, 20k" />
+      An amplifier with a gain of {G} must still be right within 1 % at {f | Hz}.
+      The gain falls with frequency by the factor $1/\sqrt{1+(f/f_c)^2}$, where $f_c$ is the bandwidth.
+      Which <b>GBW</b> does the op-amp need at least?
+      <hint>Set the factor to 0.99 and solve for the ratio of signal frequency and bandwidth.</hint>
+      <solution>
+        $1 + (f/f_c)^2 = 1/0.99^2$ = 1.0203, so $f/f_c$ = 0.1425. The bandwidth must be 7.02 times the signal frequency.
+
+        $f_c$ = 7.02 × {f | Hz} = {f / sqrt(1 / 0.99^2 - 1) | Hz}. GBW = {G} × $f_c$ = <b>{answer | Hz}</b>.
+
+        The simple rule GBW = gain × frequency gives only {G * f | Hz}, and there the signal is already 29 % too small.
+      </solution>
+    </calculate>
+
+    <draw-circuit id="give-a-bias-path" skill="bias-current" time="10m to 50m" steady>
+      A capacitor blocks the dc part of the signal V1.
+      But now the + input has no dc path: the bias current IB (100 nA) charges it up to the supply.
+      Connect one resistor so that the output rests at 2.5 V and the 100 Hz signal still comes through.
+      Choose its value too: both too small and too large are wrong. The op-amp runs from 5 V.
+      <circuit>
+        <part type="ac-source" name="V1" value="0.1" frequency="100" from="0,3" to="0,7" />
+        <part type="ground" at="0,7" />
+        <part type="capacitor" name="C1" value="100n" from="0,3" to="4,3" />
+        <wire path="4,3 9,3" />
+        <part type="junction" at="5,3" />
+        <part type="current-source" name="IB" value="100n" from="5,7" to="5,3" />
+        <part type="ground" at="5,7" />
+        <part type="supply" value="2.5" label="2.5 V reference" at="7,-1" />
+        <part type="terminal" label="+ input" at="7,3" />
+        <part type="opamp" name="U1" label="U1" rails="0.025, 4.975" flip at="12,4" />
+        <wire path="9,5 9,7 12,7" />
+        <wire path="12,4 12,7" />
+        <part type="junction" at="12,4" />
+        <wire path="12,4 14,4" />
+        <part type="terminal" label="Vout" at="14,4" />
+      </circuit>
+      <box>
+        <part type="resistor" name="R1" />
+      </box>
+      <probe at="Vout" name="Vout" />
+      <goal voltage="Vout" take="average" min="2.45" max="2.55">The output rests at 2.45 V to 2.55 V</goal>
+      <goal voltage="Vout" take="peak-to-peak" min="0.19">
+        At least 95 % of the signal arrives: 0.19 V peak to peak
+      </goal>
+      <hint>
+        The largest value follows from 100 nA and 50 mV.
+        The smallest value follows from the high-pass that it forms with C1.
+      </hint>
+      <solution>
+        <circuit>
+          <part type="resistor" name="R1" value="100k" from="7,-1" to="7,2" />
+          <wire path="7,2 7,3" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <choose id="input-range" skill="choose-op-amp">
+      A TL072H works as a follower on a single 12 V supply. With 6 V at the input the output is 6 V.
+      With 0.5 V at the input the output is wrong. The same circuit with an LM358 is correct at both. Why?
+      <option correct>
+        The TL072H inputs need at least 1.5 V above the negative supply
+        <why>
+          Here the negative supply is ground, so 0.5 V is outside its common-mode range.
+          The LM358 inputs work down to ground.
+        </why>
+      </option>
+      <option>
+        The TL072H outputs cannot swing down to 0.5 V on this supply
+        <why>With a light load this output reaches within about 0.2 V of the rail. The limit is at the inputs.</why>
+      </option>
+      <option>
+        The TL072H offset voltage is too large for such small inputs
+        <why>Its offset is at most 4 mV. That would give an error of 4 mV in a follower, not a wrong output.</why>
+      </option>
+      <option>
+        The TL072H bandwidth is too small for a gain of one at 12 V
+        <why>This is a DC measurement. Bandwidth plays no role, and it is several MHz here.</why>
+      </option>
+      <hint>Both chips see the same supply and the same input. Compare the last column of the table.</hint>
+    </choose>
+
+    <find-fault id="fault-microphone-amp" skill="find-cause">
+      This microphone amplifier runs from 5 V. R1 and its partner make a 2.5 V reference.
+      C2 blocks dc, so the gain is 1 for dc and 101 for sound.
+      In silence the + input, the − input and the output should all be at 2.5 V. They are not. Which part is broken?
+      Parts without a number are good.
+      <circuit>
+        <part type="supply" value="5" label="5 V" at="0,-1" />
+        <part type="resistor" name="R1" value="10k" from="0,-1" to="0,3" />
+        <part type="junction" at="0,3" />
+        <part type="resistor" value="10k" label="10 kΩ" from="0,3" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="resistor" name="R3" value="100k" from="0,3" to="4,3" />
+        <wire path="4,3 9,3" />
+        <part type="junction" at="5,3" />
+        <part type="capacitor" name="C1" value="1u" from="5,3" to="5,6" />
+        <part type="voltage-source" value="0" label="mic 0 V" from="5,6" to="5,9" />
+        <part type="ground" at="5,9" />
+        <part type="opamp" name="U1" label="U1" rails="0.025, 4.975" flip at="12,4" />
+        <wire path="9,5 9,7" />
+        <part type="junction" at="9,7" />
+        <part type="resistor" name="R4" value="100k" from="9,7" to="12,7" />
+        <wire path="12,4 12,7" />
+        <part type="junction" at="12,4" />
+        <part type="resistor" value="1k" label="1 kΩ" from="9,7" to="9,10" />
+        <part type="capacitor" name="C2" value="10u" from="9,10" to="9,13" />
+        <part type="ground" at="9,13" />
+        <wire path="12,4 14,4" />
+        <part type="terminal" label="Vout" at="14,4" />
+      </circuit>
+      <fault part="R1" is="open">The reference itself is at 0 V. Everything after it follows correctly.</fault>
+      <fault part="R3" is="open">
+        The reference is right, but the + input is not connected to it. The input has no dc path.
+      </fault>
+      <fault part="C1" is="short">
+        The + input is held at 0 V by the microphone, and it even pulls the reference down a little through R3.
+        A shorted capacitor lets dc through.
+      </fault>
+      <fault part="C2" is="short">
+        The gain is now 101 for dc as well. The 2.5 V of the reference is amplified and the output hits the supply.
+        The − input is at about 0.05 V: the output divided by 101.
+      </fault>
+      <fault part="R4" is="open">
+        No feedback: the − input gets nothing from the output, not even the small part you would see with a shorted C2.
+      </fault>
+      <fault part="U1" is="open">The + input is right and the output is dead. Nothing drives it.</fault>
+      <hint>Follow the 2.5 V: reference, + input, output. Where is it lost?</hint>
+    </find-fault>
+
+    <calculate id="capacitive-phase-margin" skill="find-cause" answer="90 - phaseLag" unit="°" tolerance="3%">
+      <let name="CL" values="470p, 1n, 2.2n" />
+      <let name="phaseLag" value="atan(1e6 * 2 * pi * 200 * CL) * 180 / pi" />
+      <let name="fc" value="1 / (2 * pi * 200 * CL)" />
+      A follower has a 1 MHz op-amp with an output resistance of 200 Ω. Without a load its phase margin is 90°.
+      A cable adds {CL | F} to ground. The output resistance and the cable form a low-pass inside the loop.
+      Assume the loop still crosses gain 1 at 1 MHz. What <b>phase margin</b> in degrees is left?
+      <hint>Find the corner frequency of the RC low-pass. Its delay in degrees is arctan(f / corner frequency).</hint>
+      <solution>
+        Corner: 1 / (2π × 200 Ω × {CL | F}) = {fc | Hz}.
+
+        Extra lag at 1 MHz: arctan(1 MHz / {fc | Hz}) = {phaseLag | 3 digits}°.
+
+        Left: 90° − {phaseLag | 3 digits}° = <b>{answer | 3 digits}°</b>.
+        Below 45° you see strong ringing on every step.
+
+        The real value is a little better, because the load also lowers the crossing frequency.
+        A series resistor after the feedback point brings most of the margin back.
+      </solution>
+    </calculate>
+
+    <build id="measure-offset" skill="offset-error">
+      Measure the offset voltage of your own op-amp with a normal multimeter, by letting the op-amp amplify it.
+      <step>
+        Power an MCP6002 from 5 V, with 100 nF at the supply pins.
+        Make a reference point of about 2.5 V with two 10 kΩ resistors and 10 µF to ground.
+      </step>
+      <step>Connect the + input to the reference point.</step>
+      <step>
+        Connect 1 kΩ from the − input to the same reference point, and 100 kΩ from the output to the − input.
+        The gain for the offset is 101.
+      </step>
+      <step>Measure between output and reference point. Divide by 101.</step>
+      <step>Do the same with the second op-amp in the package, and with an LM358 if you have one.</step>
+      <step>Warm the chip with a finger and watch the reading.</step>
+      <result unit="V" min="0" max="0.5">
+        MCP6002: how large is the voltage between output and reference point? Enter it without its sign.
+        <low>Enter the size only, without a minus sign.</low>
+        <high>
+          More than 4.5 mV × 101 is outside the datasheet.
+          If the output is at a rail, the 100 kΩ is not connected or the inputs are swapped.
+        </high>
+      </result>
+      <result>
+        Compare the two op-amps of the same chip. What do you see?
+        <option correct>
+          Two different offsets, perhaps with different signs
+          <why>
+            Offset comes from tiny random differences inside each op-amp. The datasheet can only promise a maximum.
+          </why>
+        </option>
+        <option>
+          Exactly the same offset, because it is one chip
+          <why>
+            They were made together, but the small differences are random.
+            Measure both again with the finest range of your meter.
+          </why>
+        </option>
+        <option>
+          Exactly 0 V for both, because the inputs are joined
+          <why>
+            The meter should show at least some millivolts at the output.
+            Check that pins 2 and 3 are joined only through the 1 kΩ.
+          </why>
+        </option>
+      </result>
+      <solution>
+        The MCP6002 may show up to ±0.45 V between output and reference (±4.5 mV of offset).
+        Most samples show much less, often 50 to 200 mV. The two halves of one chip differ.
+        An LM358 may show up to ±0.7 V. Its bias current through the 100 kΩ adds typically 2 mV, at most 25 mV.
+        Warming changes the reading only slightly.
+
+        If the output sits at a rail, the feedback resistor is not connected or the inputs are swapped.
+      </solution>
+    </build>
+
+    <calculate id="drift-budget" skill="offset-error" answer="drift * tempRise * G" unit="V">
+      <let name="drift" values="50n, 2u, 7u" />
+      <let name="tempRise" values="20, 40" />
+      <let name="G" values="101, 201" />
+      You remove the offset once, by software, at 25 °C. But the offset drifts by {drift | V} for each °C.
+      The device warms up by {tempRise} °C and the gain is {G}. How large is the <b>error at the output</b> now?
+      <hint>First the change at the input, then the gain.</hint>
+      <solution>
+        At the input: {drift | V} × {tempRise} = {drift * tempRise | V}.
+
+        At the output: × {G} = <b>{answer | V}</b>.
+
+        A constant offset can be subtracted. Drift cannot, unless you also measure the temperature.
+        <if check="drift < 1u">
+          This is a zero-drift op-amp such as the OPA333: it corrects its own offset all the time.
+        </if>
+        <if check="drift >= 1u">With a zero-drift op-amp (0.05 µV/°C) the error would be many times smaller.</if>
+      </solution>
+    </calculate>
+
+    <choose id="choose-precision-amp" skill="choose-op-amp">
+      A low-side shunt gives 0 to 25 mV.
+      You need a gain of 100 on a single 3.3 V supply, an output error below 10 mV from the offset, and a bandwidth of 1
+      kHz. Which op-amp do you choose?
+      <option correct>
+        OPA333: 10 µV offset, 0.35 MHz
+        <why>
+          The offset gives only 1 mV at the output.
+          The bandwidth is 3.5 kHz, inputs work at ground, and 3.3 V is inside its supply range.
+        </why>
+      </option>
+      <option>
+        MCP6002: 4.5 mV offset, 1 MHz
+        <why>It is fast enough and works at 3.3 V, but the offset gives up to 450 mV at the output.</why>
+      </option>
+      <option>
+        TL072H: 4 mV offset, 5.25 MHz
+        <why>
+          It has the most speed, which you do not need.
+          It needs at least 4.5 V of supply and does not accept inputs near ground.
+        </why>
+      </option>
+      <option>
+        LM358: 7 mV offset, 0.7 MHz
+        <why>
+          Its inputs work at ground, but the offset gives up to 700 mV. At 3.3 V its output also stops near 1.8 V.
+        </why>
+      </option>
+      <hint>Multiply each offset by 100. Then divide each GBW by 100.</hint>
+    </choose>
+  </practice>
+</lesson>

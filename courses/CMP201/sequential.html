@@ -1,0 +1,455 @@
+<lesson
+  title="Flip-flops, registers and counters"
+  goal="After this you can explain what a flip-flop stores and when, and design frequency dividers, counters and
+    shift-register outputs."
+>
+  <video id="KM0DdEaY5sY" focus="How two gates that feed each other can remember one bit." />
+  <video id="YW-_GkUguMM" focus="How storing only at the clock edge differs from a latch that stays open." />
+  <video id="ikrNRrIRyMk" focus="How flip-flops combine into registers and counters." />
+  <video
+    id="peCh_859q7Q"
+    focus="The D latch, the step between the SR latch and the D flip-flop. Watch it second if the D flip-flop feels
+      like a jump."
+    optional
+  />
+  <video id="6fVbJbNPrEU" focus="How a shift register turns a serial stream into parallel outputs." optional />
+
+  <skill id="latch-memory" can="explain how a latch remembers" />
+  <skill id="clock-edge" can="predict what a flip-flop stores" />
+  <skill id="divide-frequency" can="divide a clock frequency" />
+  <skill id="design-counter" can="design a counter" />
+  <skill id="safe-clocking" can="avoid glitches on a clock" />
+  <skill id="shift-register" can="send data through a shift register" />
+
+  <notes>
+    <b>Sequential</b> logic has memory: the output depends on the past as well.
+
+    <ul>
+      <li><b>SR latch</b>: S sets the output to 1, R resets it to 0, and with neither it remembers.</li>
+      <li><b>D latch</b>: while its enable is high, Q follows D. It is "transparent".</li>
+      <li>
+        <b>D flip-flop</b>: copies D to Q only at the <b>clock edge</b>, usually the rising one.
+        Between edges, D can do anything.
+      </li>
+    </ul>
+
+    Digital systems use flip-flops with one shared clock, so everything changes at a known moment.
+    This is <b>synchronous</b> design.
+
+    <h3>Built from flip-flops</h3>
+    <ul>
+      <li><b>Register</b>: $n$ flip-flops with one clock. Stores an $n$-bit number.</li>
+      <li>
+        <b>Divide by two</b>: connect $\overline{Q}$ to D.
+        Q changes on every rising edge, so its frequency is half the clock.
+      </li>
+      <li><b>Counter</b>: $n$ stages count 0 to $2^n - 1$, and the last output runs at</li>
+    </ul>
+
+    $$f_{out} = \frac{f_{clk}}{2^n}$$
+
+    <ul>
+      <li><b>Modulo-N counter</b>: counts 0 to $N - 1$, then returns to 0. The output repeats at $f_{clk}/N$.</li>
+      <li>
+        <b>Shift register</b>: each flip-flop feeds the next. One data wire becomes 8 outputs in 8 clocks.
+        The 74HC595 adds a second register, so all outputs change together.
+      </li>
+    </ul>
+
+    <h3>Rule of thumb</h3>
+    A 32.768 kHz watch crystal is $2^{15}$ Hz: fifteen divide-by-two stages give exactly 1 Hz.
+
+    <h3>Common mistakes</h3>
+    <ul>
+      <li>Counting $N$ states but comparing with $N$ instead of $N - 1$.</li>
+      <li>Using a logic signal with glitches as a clock. A flip-flop sees every glitch as an edge.</li>
+      <li>Clocking from a bare push button. Its contacts bounce and give many edges.</li>
+    </ul>
+  </notes>
+
+  <practice>
+    <signals id="sr-latch-waves" skill="latch-memory" look="timing">
+      An SR latch with active-high inputs: S = 1 sets Q to 1, R = 1 resets Q to 0. Q starts at 0. Draw Q.
+      <row label="S" given="001100000001000" />
+      <row label="R" given="000000110000010" />
+      <row label="Q" answer="001111000001100" />
+      <hint>What does the latch do in the columns where S and R are both 0?</hint>
+      <solution>
+        With S = R = 0 the latch holds what the last pulse wrote.
+        A short pulse is enough, so a latch can remember that somebody pressed a button.
+        S = R = 1 is not allowed: both outputs are forced to the same level, and what follows depends on which input
+        ends last.
+      </solution>
+    </signals>
+
+    <calculate id="binary-divider" skill="divide-frequency" answer="fclk / 2^n" unit="Hz" repeat="3">
+      <let name="fclk" values="32768, 1M, 16M" />
+      <let name="n" values="8, 10, 12, 15" />
+      A clock of
+      <if check="fclk == 32768">32.768 kHz</if>
+      <if check="fclk != 32768">{fclk | Hz}</if>
+      enters a chain of {n} divide-by-two flip-flops. What is the frequency at the last output?
+      <hint>Each stage halves the frequency.</hint>
+      <solution>$f_{out} = f_{clk} / 2^{{{n}}}$ = {fclk} Hz / {2^n} = <b>{answer | Hz}</b>.</solution>
+    </calculate>
+
+    <signals id="latch-and-flop-waves" skill="clock-edge" look="timing">
+      A D <b>latch</b> (open while CLK is high) and a rising-edge D <b>flip-flop</b> get the same CLK and the same D.
+      Both start at 0. Draw the output of each.
+      <row label="CLK" given="0011001100110011" />
+      <row label="D" given="0001111001100001" />
+      <row label="latch" answer="0001111000100001" />
+      <row label="flop" answer="0000001111111100" />
+      <hint>
+        For the flip-flop, look only at the columns where CLK goes from 0 to 1 (3, 7, 11, 15) and read D there.
+      </hint>
+      <solution>
+        The latch copies every change of D while CLK is high, and freezes when CLK falls.
+        The flip-flop takes one sample at each rising edge and ignores D for the rest of the time.
+        That is why a chain of flip-flops moves data by exactly one stage per clock, and a chain of latches does not.
+      </solution>
+    </signals>
+
+    <signals id="divide-by-four" skill="divide-frequency" look="timing">
+      Two flip-flops divide a clock.
+      The first has $\overline{Q_0}$ connected to its D, so Q0 changes at every rising edge of CLK.
+      The second has $\overline{Q_1}$ connected to its D, and its clock is $\overline{Q_0}$. Both start at 0.
+      Draw Q0 and Q1.
+      <row label="CLK" given="0101010101010101" />
+      <row label="Q0" answer="0110011001100110" />
+      <row label="Q1" answer="0001111000011110" />
+      <hint>Draw Q0 first. $\overline{Q_0}$ rises when Q0 falls.</hint>
+      <solution>
+        Q0 runs at half of the clock and Q1 at a quarter. Read them together as Q1 Q0: 0, 1, 2, 3, 0.
+        Two dividers in a row are a counter.
+      </solution>
+    </signals>
+
+    <signals id="enable-and-clear" skill="clock-edge" look="timing">
+      A flip-flop from a real chip has two extra inputs. <code>EN</code>: at a rising edge, Q takes D only if EN is 1.
+      <code>nCLR</code> (active-low): when it is 0, Q becomes 0 <b>at once</b>, without waiting for the clock.
+      Q starts at 0. Draw Q.
+      <row label="CLK" given="0101010101010101" />
+      <row label="nCLR" given="1111111111110011" />
+      <row label="EN" given="0011110011111111" />
+      <row label="D" given="0011001111111111" />
+      <row label="Q" answer="0001100001110001" />
+      <hint>
+        Go from edge to edge: columns 2, 4, 6 and so on. At each edge check EN first, then D. Look at nCLR last.
+      </hint>
+      <solution>
+        At column 8 there is an edge, but EN is 0, so Q keeps its value.
+        At column 13 nCLR clears Q between two edges: this is an <b>asynchronous</b> clear.
+        At column 14 there is an edge with EN = 1 and D = 1, but nCLR is still 0 and wins.
+        The edge in column 16 loads the 1 again.
+        An enable that waits for the clock and a clear that does not are both common, so read in the datasheet which
+        kind you have.
+      </solution>
+    </signals>
+
+    <signals id="bouncing-switch" skill="latch-memory" look="timing">
+      A lever switch joins ground to one of two contacts.
+      Each contact has a pull-up, so it reads 1 when it is not touched. The contacts bounce.
+      They drive an SR latch with <b>active-low</b> inputs: <code>nS</code> = 0 sets Q, <code>nR</code> = 0 resets it.
+      The lever is moved to the other contact and later back. Q starts at 0. Draw Q.
+      <row label="nS" given="1111110100111111" />
+      <row label="nR" given="0010111111110100" />
+      <row label="Q" answer="0000001111110000" />
+      <hint>When both inputs are 1, the latch remembers. Which contact did the lever touch last?</hint>
+      <solution>
+        The first touch on the new contact sets the latch, and every bounce after that only repeats the same command.
+        The lever cannot bounce all the way back to the other contact.
+        Q has one clean edge for each movement, so it can safely clock a counter.
+      </solution>
+    </signals>
+
+    <calculate id="last-count" skill="design-counter" answer="fclk / fout - 1" tolerance="0" repeat="3">
+      <let name="fclk" values="1M, 4M, 8M, 12M" />
+      <let name="fout" values="50, 400, 1k" />
+      A counter starts at 0, adds 1 on every edge of a {fclk | Hz} clock, and returns to 0 after its last count.
+      It must repeat exactly {fout} times per second. What is the last count before it returns to 0?
+      <hint>How many states are there, if 0 is one of them?</hint>
+      <solution>
+        It needs $N$ = {fclk} / {fout} = {fclk / fout} states.
+        The first one is 0, so the last one is $N - 1$ = <b>{answer}</b>.
+        If you compare with {fclk / fout}, the output is slightly slow: an error that is easy to miss on an oscilloscope
+        and clear after an hour of timekeeping.
+      </solution>
+    </calculate>
+
+    <build id="sync-counter" skill="design-counter" simulator="synccounter.txt">
+      Study a synchronous counter, then build the smallest divider yourself.
+      <step>Follow the clock wire. Check that it reaches every flip-flop directly.</step>
+      <step>
+        Slow the simulation down and write 10 counts. Note what the lower bits are just before a higher bit changes.
+      </step>
+      <step>Write in words the condition that lets each bit change.</step>
+      <step>
+        On a breadboard: take one half of a 74HC74 at 5 V.
+        Connect its inverted output to D, and tie the unused active-low PRE and CLR inputs to 5 V.
+        Tie all four inputs of the other half to 5 V too. Put 100 nF across the supply pins.
+      </step>
+      <step>
+        Clock it with a 0 to 5 V square wave of about 1 kHz from a function generator.
+        Without a generator, use the timer chip TLC555 in the "astable" circuit of its datasheet, with 10 kΩ from the
+        supply to pin 7, 68 kΩ from pin 7 to pin 6 and 10 nF from pin 6 to ground.
+        Look at the clock and Q with the oscilloscope.
+      </step>
+      <result>
+        In the simulator, when does the highest bit (bit 3) change?
+        <option correct>
+          At a clock edge where all lower bits are 1
+          <why>Then the next count needs a carry into bit 3: 0111 to 1000, and 1111 to 0000.</why>
+        </option>
+        <option>
+          At a clock edge where all lower bits are 0
+          <why>That is the rule for a counter that counts down.</why>
+        </option>
+        <option>
+          Shortly after bit 2 has fallen from 1 to 0
+          <why>That describes a ripple counter. Here all flip-flops get the same clock edge.</why>
+        </option>
+      </result>
+      <result min="1.95" max="2.05">
+        On the breadboard: clock frequency divided by the frequency of Q
+        <low>About 1 means that you measure the clock twice. Move the second probe to the output Q.</low>
+        <high>
+          About 4 means that both halves are in series.
+          Check that the clock pin is connected to the generator and not to another Q.
+        </high>
+      </result>
+      <result min="47" max="53">
+        Duty cycle of Q in percent (type only the number)
+        <low>
+          Measure the high part of Q, not of the clock.
+          If Q really is not symmetric, the clock has extra edges: add 100 nF at the supply pins and use short wires.
+        </low>
+        <high>
+          Measure the high part of Q, not of the clock.
+          If Q really is not symmetric, the clock has extra edges: add 100 nF at the supply pins and use short wires.
+        </high>
+      </result>
+      <solution>
+        A bit changes only when all lower bits are 1, which is the same rule as the carry in an addition.
+        On the breadboard, Q is a square wave of half the clock frequency (500 Hz for 1 kHz) with 50 % duty cycle, even
+        when the clock is not 50 %. If Q never changes, check PRE and CLR: a floating or low one holds the output.
+      </solution>
+    </build>
+
+    <signals id="ripple-steps" skill="safe-clocking" look="timing">
+      In a 4-bit <b>ripple</b> counter, each flip-flop is clocked by the one before it and changes <b>one column
+      later</b>. The count goes from 7 (0111) to 8 (1000). Q0 is given.
+      Draw the other bits, and also <code>ZERO</code>, the output of a decoder that is 1 when all four bits are 0.
+      <row label="Q0" given="11000000" />
+      <row label="Q1" answer="11100000" />
+      <row label="Q2" answer="11110000" />
+      <row label="Q3" answer="00000111" />
+      <row label="ZERO" answer="00001000" />
+      <hint>Q1 changes one column after Q0 falls, Q2 one column after Q1 falls, and so on.</hint>
+      <solution>
+        The count passes through 0111, 0110, 0100, 0000 and 1000. For one delay it really is 0, and the decoder says so.
+        With 74HC parts this pulse lasts some nanoseconds: too short for a lamp, long enough to clock or reset another
+        flip-flop. In a synchronous counter all bits change together.
+      </solution>
+    </signals>
+
+    <logic id="next-bit" skill="design-counter" inputs="Q2, Q1, Q0" answer="Q2 ^ Q1 & Q0" max-letters="3">
+      You design a <b>synchronous</b> counter with D flip-flops. The bits are Q2, Q1, Q0.
+      Write the D input of the highest bit, <code>D2</code>: the value that Q2 must have after the next clock edge.
+      The counter counts up. Reach <b>3 letters</b>.
+      <hint>When must Q2 change? Which gate inverts a bit only when a second signal is 1?</hint>
+      <solution>
+        Q2 changes when both lower bits are 1, and stays otherwise: $D_2 = Q_2 \oplus (Q_1 Q_0)$.
+        The pattern continues: every higher bit needs an XOR and an AND of all the bits below it.
+        It is the carry chain of an adder that adds 1.
+      </solution>
+    </logic>
+
+    <signals id="shift-waves" skill="shift-register" look="timing">
+      Three D flip-flops form a shift register: the serial input SER goes to the first one, Q0 goes to the second, Q1
+      goes to the third. All have the same CLK and start at 0. Draw the three outputs.
+      <row label="CLK" given="0101010101010101" />
+      <row label="SER" given="0011110000110000" />
+      <row label="Q0" answer="0001111000011000" />
+      <row label="Q1" answer="0000011110000110" />
+      <row label="Q2" answer="0000000111100001" />
+      <hint>At each rising edge, Q1 takes the value that Q0 had just <b>before</b> the edge.</hint>
+      <solution>
+        Each output is a copy of the one before, one clock later.
+        All flip-flops read their inputs at the same edge, so a bit moves only one step per clock.
+        The same circuit can delay a signal, or turn a serial stream into parallel bits.
+      </solution>
+    </signals>
+
+    <order id="shift-out" skill="shift-register">
+      You send one byte to a 74HC595 shift register so that Q7 receives the most significant bit and all outputs change
+      together. The latch clock is the first pin you touch, so that nothing reaches the outputs early.
+      Put the steps in order.
+      <item>Hold the latch clock (RCLK) low</item>
+      <item>Put the most significant bit on the data pin (SER)</item>
+      <item>Give one rising edge on the shift clock (SRCLK)</item>
+      <item>Repeat data and shift clock for the other seven bits</item>
+      <item>Give one rising edge on RCLK to update the outputs</item>
+      <solution>
+        Data must be stable before the edge that reads it, so SER comes before SRCLK.
+        The first bit is pushed furthest along the chain, so the MSB goes first to reach Q7.
+        Only the RCLK edge copies the finished byte to the pins.
+      </solution>
+    </order>
+
+    <code-task id="shift-byte" skill="shift-register">
+      A microcontroller sends a byte to a 74HC595.
+      The output Q7 of the chip must show bit 7 of the byte, Q0 must show bit 0.
+      The connected LEDs show the pattern <b>mirrored</b>, and they flicker while a byte is sent.
+      The code below has two faults. Repair them.
+
+      These functions exist: <code>data(v)</code> sets the SER pin to 0 or 1, <code>shift_clock()</code> gives one
+      rising edge on SRCLK, <code>latch_clock()</code> gives one rising edge on RCLK.
+      The <code>for</code> line repeats with <code>k</code> = 0, 1 ... 7.
+      <code>(b >> k) & 1</code> is bit <code>k</code> of <code>b</code>, and you may calculate inside the brackets with
+      <code>+</code> and <code>-</code>.
+      <hidden>
+        uint8_t ser, stage, outputs, shifts, latches;
+        void data(uint8_t v) { ser = v ? 1 : 0; }
+        void shift_clock(void) { stage = (stage << 1) | ser; shifts++; }
+        void latch_clock(void) { outputs = stage; latches++; }
+      </hidden>
+      <start>
+        void send(uint8_t b) {
+          for (uint8_t k = 0; k < 8; k++) {
+            data((b >> k) & 1);
+            shift_clock();
+            latch_clock();
+          }
+        }
+      </start>
+      <test before="send(0x01);" call="outputs" expect="0x01"><code>0x01</code> lights only Q0.</test>
+      <test before="send(0x12);" call="outputs" expect="0x12"><code>0x12</code> arrives as <code>0x12</code>.</test>
+      <test before="send(0xF0);" call="outputs" expect="0xf0"><code>0xF0</code> arrives as <code>0xF0</code>.</test>
+      <test before="send(0x12);" call="shifts" expect="8">Eight shift clocks for one byte.</test>
+      <test before="send(0x12);" call="latches" expect="1">The outputs change only once per byte.</test>
+      <hint>
+        The first bit travels the furthest. Which bit does the loop send first?
+        And at which moment may the LEDs see the new byte?
+      </hint>
+      <solution>
+        <pre>
+          void send(uint8_t b) {
+            for (uint8_t k = 0; k < 8; k++) {
+              data((b >> (7 - k)) & 1);
+              shift_clock();
+            }
+            latch_clock();
+          }
+        </pre>
+        The first bit that enters ends at Q7, so bit 7 must go first.
+        The latch clock belongs after the loop: inside it, the LEDs show seven half-finished patterns for every byte.
+        Test such code with a value that is not symmetric.
+        <code>0xA5</code> looks the same in both directions and would hide the first fault.
+      </solution>
+    </code-task>
+
+    <signals id="count-to-five" skill="design-counter" look="timing">
+      A synchronous modulo-6 counter counts 0 to 5 and then returns to 0. It changes at every rising edge of CLK.
+      It starts at <b>3</b> (Q2 Q1 Q0 = 011).
+      Draw the three bits, and <code>LAST</code>, which is 1 while the count is 5.
+      <row label="CLK" given="0101010101010101" />
+      <row label="Q2" answer="0111100000000111" />
+      <row label="Q1" answer="1000000001111000" />
+      <row label="Q0" answer="1001100110011001" />
+      <row label="LAST" answer="0001100000000001" />
+      <hint>Write the count as a decimal number over each clock period first: 3, 4, 5 ...</hint>
+      <solution>
+        The sequence is 3, 4, 5, 0, 1, 2, 3, 4, 5.
+        The count returns to 0 at the edge <b>after</b> 5, so every count lasts one full clock period.
+        LAST is 1 once in six periods.
+        A clock with tens of minutes is this counter, enabled by the LAST of the counter below it.
+      </solution>
+    </signals>
+
+    <logic
+      id="decade-carry"
+      skill="design-counter"
+      inputs="Q3, Q2, Q1, Q0"
+      answer="Q3 & Q0"
+      max-letters="2"
+      never="1010, 1011, 1100, 1101, 1110, 1111"
+    >
+      A counter for one decimal digit counts 0 to 9 (Q3 is the high bit).
+      Write the signal that is 1 only while the count is <b>9</b>. It enables the next digit.
+      The counts 10 to 15 never happen. Use <b>2 letters</b>.
+      <hint>Which counts from 0 to 9 have Q3 = 1?</hint>
+      <solution>
+        Only 8 and 9 have Q3 = 1, and only 9 of these two is odd. A 2-input AND gate is enough.
+        If a fault put the counter in 11, this signal would be 1 as well, so give the counter a reset at power-up.
+      </solution>
+    </logic>
+
+    <choose id="slow-clock" skill="safe-clocking">
+      A design needs a register that stores a value once per second.
+      The main clock is 1 MHz, and a synchronous counter gives a pulse <code>TICK</code>, one clock period long, once
+      per second. TICK is made with gates from 20 counter bits. How do you connect the register?
+      <option correct>
+        Main clock to CLK, and TICK to the enable input
+        <why>
+          TICK is used only at the next clock edge, long after its gates have settled.
+          All flip-flops in the design share one clock.
+        </why>
+      </option>
+      <option>
+        TICK to CLK, because it comes once per second
+        <why>
+          The gates can make short glitches while the 20 bits change.
+          As a clock input, every glitch is an edge and stores a wrong value.
+        </why>
+      </option>
+      <option>
+        Main clock AND TICK, joined in one gate, to CLK
+        <why>
+          TICK changes shortly after the clock rises, while the clock is still high, so the gate can give a cut or false
+          pulse.
+        </why>
+      </option>
+      <option>
+        The highest counter bit to CLK, without any gates
+        <why>
+          It has no glitches, but this register now runs on its own, later clock.
+          A register on one clock can then read data at the very moment when the other clock changes it.
+        </why>
+      </option>
+      <hint>What can the output of a group of gates do just after the clock edge?</hint>
+    </choose>
+
+    <calculate id="stages-needed" skill="divide-frequency" answer="ceil(log2(fclk / fmax))" tolerance="0">
+      <let name="fclk" values="1M, 4M, 10M, 16M" />
+      <let name="fmax" values="1, 5, 20" />
+      <let name="divisor" value="2^ceil(log2(fclk / fmax))" />
+      A {fclk | Hz} oscillator must drive an LED that a person can see blinking.
+      The LED frequency may be at most {fmax} Hz. You use only divide-by-two flip-flops.
+      How many stages do you need, at least?
+      <hint>By what factor must the frequency go down? Which power of two is the first one that is large enough?</hint>
+      <solution>
+        The factor is {fclk} / {fmax} = {fclk / fmax}.
+        $2^{{{answer - 1}}}$ = {2^(answer - 1)} is too small, $2^{{{answer}}}$ = {divisor} is enough: <b>{answer}
+        stages</b>. The LED then blinks at {fclk / divisor | Hz}.
+        A chip such as the 74HC4060 has 14 stages inside, so count what you need before you choose.
+      </solution>
+    </calculate>
+
+    <calculate id="display-shift-clock" skill="shift-register" answer="8 * chips * refreshRate" unit="Hz">
+      <let name="chips" values="2, 8, 16" />
+      <let name="refreshRate" values="400, 1k" />
+      <let name="fmax" values="20M" />
+      Design decision. {chips} chips of type 74HC595 are connected in a chain.
+      All outputs must be refreshed {refreshRate} times per second.
+      What is the lowest shift-clock frequency that works, if you ignore the time for the latch pulse?
+      <hint>How many bits are there in the whole chain?</hint>
+      <solution>
+        The chain holds 8 × {chips} = {8 * chips} bits, and all of them must be shifted for each refresh.
+        $f$ = {8 * chips} × {refreshRate} = <b>{answer | Hz}</b>.
+        The chip can shift at roughly {fmax | Hz} at 4.5 V, so there is plenty of margin.
+        A practical choice is 1 MHz: the shift then takes only {8 * chips / 1e6 | s} of every {1 / refreshRate | s}.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

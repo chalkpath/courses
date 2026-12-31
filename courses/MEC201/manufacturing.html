@@ -1,0 +1,345 @@
+<lesson
+  title="Manufacturing processes and tolerances"
+  goal="After this you can choose how a part is made, design it so that it can be made, and give tolerances that let
+    the parts fit."
+>
+  <video
+    id="wvVMs2BZdeU"
+    focus="What codes such as H7 and g6 mean, and how the ISO system builds a fit from a hole and a shaft."
+  />
+  <video id="qx_qqVmjCc0" focus="Which shapes are easy and which are expensive when a part is CNC machined." />
+  <video id="yP7_qZ_Mi78" focus="How to design printed parts so that they are strong where the load acts." />
+  <video id="nsuLlW-Aby8" focus="The main design rules for bent sheet metal parts." optional />
+  <video id="kUizKC1gkg0" focus="What the K-factor is and how it gives the flat length of a bent part." optional />
+
+  <skill id="choose-process" can="choose a process by shape and cost" />
+  <skill id="design-for-process" can="design a part to suit its process" />
+  <skill id="find-clearance" can="find the clearance of a fit" />
+  <skill id="length-change" can="calculate how bending or heat changes length" />
+  <skill id="stack-tolerances" can="combine the tolerances of several parts" />
+
+  <notes>
+    <b>No part has its exact size. The tolerance says how wrong it may be.</b>
+    Tighter costs more, so ask for it only where parts must fit.
+
+    <table>
+      <tr><th>Process</th><th>Typical tolerance</th><th>Design rule</th></tr>
+      <tr>
+        <td>3D print (FDM)</td>
+        <td>±0.2 to 0.3 mm</td>
+        <td>Load along the layers; slopes under 45° need no support</td>
+      </tr>
+      <tr><td>CNC milling</td><td>±0.1 mm, finer if asked</td><td>Inner corners get the radius of the tool</td></tr>
+      <tr><td>Laser cutting</td><td>±0.1 to 0.2 mm</td><td>Holes at least as wide as the sheet is thick</td></tr>
+      <tr><td>Sheet bending</td><td>±0.3 to 0.5 mm</td><td>Holes at least $2t + r$ from a bend</td></tr>
+      <tr><td>Injection moulding</td><td>±0.1 mm</td><td>Even walls, 1 to 2° draft; the mould is expensive</td></tr>
+    </table>
+
+    <h3>Fits</h3>
+    The letter gives the position, the number the width of the tolerance. Capital for the hole, small for the shaft.
+
+    <ul>
+      <li><b>H7/g6</b>: clearance, slides and turns.</li>
+      <li><b>H7/k6</b>: transition, located with almost no play.</li>
+      <li><b>H7/p6</b>: interference, pressed in.</li>
+    </ul>
+
+    <h3>Bent sheet</h3>
+    A bend stretches the outside and squeezes the inside. The flat length of a 90° bend is
+
+    $$BA = \tfrac{\pi}{2}(r + K t)$$
+
+    $r$ is the inside radius, $t$ the thickness (same unit) and $K$ about 0.4 to 0.45.
+    Flat length = the two straight parts + $BA$.
+
+    <h3>Stack-up</h3>
+    When parts sit in a row, the worst case is the sum of all their tolerances.
+
+    <b>Common mistake:</b> drawing an 8.00 mm printed hole for an 8.00 mm shaft. FDM holes come out small.
+    Draw 8.2 to 8.4 mm, or drill it.
+  </notes>
+
+  <practice>
+    <match id="choose-process" skill="choose-process">
+      Choose the process for each part.
+      <pair>One prototype enclosure for tomorrow <with>FDM 3D printing</with></pair>
+      <pair>20 aluminium bearing blocks with an H7 bore <with>CNC milling</with></pair>
+      <pair>50 steel chassis with folded sides <with>Laser cutting and bending</with></pair>
+      <pair>50 000 identical plastic housings <with>Injection moulding</with></pair>
+      <pair>A stepped steel shaft, round everywhere <with>CNC turning</with></pair>
+      <solution>
+        Quantity and shape decide. A mould costs thousands of dollars but each part then costs cents.
+        Round parts are turned, because the work spins and the tool is simple.
+        Folding a sheet is far cheaper than milling a box from a solid block.
+      </solution>
+    </match>
+
+    <sketch
+      id="sketch-mould-cost"
+      skill="choose-process"
+      answer="4k / x + 0.5"
+      handles="500, 1k, 2k, 5k, 20k, 50k"
+      tolerance="0.6"
+    >
+      An injection mould costs USD 4000. After that, each housing costs USD 0.50.
+      Draw the cost <b>per housing</b> against the number of housings.
+      The dashed line is the same housing, 3D printed by a service.
+      <x label="Number of housings" min="500" max="50k" log />
+      <y label="Cost per housing (USD)" min="0" max="11" />
+      <curve label="Printed, USD 6 each" y="6" />
+      <hint>Share the price of the mould between all housings. What remains when the number is very large?</hint>
+      <solution>
+        At 500 pieces the mould adds USD 8 to each one, at 20 000 only USD 0.20.
+        The two lines cross at about 730 pieces.
+        Left of that, printing is cheaper, and you can still change the design for free.
+      </solution>
+    </sketch>
+
+    <calculate id="break-even" skill="choose-process" answer="floor(breakEven) + 1" tolerance="0">
+      <let name="mouldCost" values="2.5k, 4k, 9k" />
+      <let name="printedPrice" values="4, 6" />
+      <let name="mouldedPrice" values="0.5, 1" />
+      <let name="breakEven" value="mouldCost / (printedPrice - mouldedPrice)" />
+      A mould costs USD {mouldCost} and each moulded part USD {mouldedPrice}.
+      A 3D printed part costs USD {printedPrice} and needs no mould. From how many parts on is moulding cheaper?
+      Give the smallest whole number.
+      <hint>How much do you save with each moulded part? How many savings pay for the mould?</hint>
+      <solution>
+        Saved per part: {printedPrice} − {mouldedPrice} = USD {printedPrice - mouldedPrice}.
+
+        {mouldCost} / {printedPrice - mouldedPrice} = {breakEven | 1}.
+        With one more whole part the mould has paid for itself: <b>{answer} parts</b>.
+
+        Do not order the mould too early.
+        A change of the design can cost as much as a new mould, so sell the first series printed.
+      </solution>
+    </calculate>
+
+    <choose id="square-pocket" skill="design-for-process">
+      You ask a CNC shop for a 20 mm deep pocket that holds a square-cornered module. The quote is very high.
+      You drew sharp inside corners. What is the best change?
+      <option correct>
+        Add a round relief at each corner, so the module fits and a tool can cut it
+        <why>
+          A milling tool is round.
+          Reliefs of, say, 3 mm radius that reach past each corner leave room for the square module and let a stiff 5 or
+          6 mm tool do the work.
+        </why>
+      </option>
+      <option>
+        Tighten the tolerance of the pocket, so the shop cuts the corners exactly
+        <why>A round tool cannot make a sharp inner corner at any tolerance. The price would rise even more.</why>
+      </option>
+      <option>
+        Make the pocket deeper, so the tool has more room at the bottom
+        <why>Depth makes it worse: a long thin tool bends and must cut slowly.</why>
+      </option>
+      <option>
+        Change to a softer metal, so a smaller tool can form a sharp corner
+        <why>Softer metal cuts faster, but the corner still has the radius of the tool.</why>
+      </option>
+    </choose>
+
+    <choose id="hook-layers" skill="design-for-process">
+      A printed wall hook snapped where the arm meets the back plate. The break is flat and smooth.
+      It was printed with the back plate flat on the bed and the arm growing straight up. How do you print the next one?
+      <option correct>
+        Lying on its side, so each layer runs through plate and arm in one piece
+        <why>
+          A flat, smooth break is a separation between layers.
+          On its side, the plastic lines follow the bend and carry the load.
+        </why>
+      </option>
+      <option>
+        The same way again, with 100 % infill to fill the inside of the arm
+        <why>
+          More plastic helps a little, but the load still pulls the layers apart, and the bond between layers is the
+          weak place.
+        </why>
+      </option>
+      <option>
+        The same way again, in thinner layers so there are more bonds in total
+        <why>Every layer joint carries the full load, one after the other. More joints do not share it.</why>
+      </option>
+      <option>
+        Standing on the tip of the arm, so the plate is printed last
+        <why>
+          It would need much support, and the joints between layers still cross the arm, where the pull is highest.
+        </why>
+      </option>
+    </choose>
+
+    <build id="build-fit-gauge" skill="find-clearance">
+      Make a fit gauge: a small plate that tells you the real clearance of your process.
+      <step>
+        Model a plate 100 × 25 × 6 mm with six holes: 8.0, 8.1, 8.2, 8.3, 8.4 and 8.5 mm.
+        Emboss the size beside each hole.
+      </step>
+      <step>Print it flat, or order it from a printing service. Let it cool.</step>
+      <step>
+        Try an 8 mm steel rod, or the smooth shank of an 8 mm drill, in each hole.
+        Note: does not enter, needs pressure, slides, or wobbles.
+      </step>
+      <step>Measure the hole diameters with a caliper and make a table of drawn against real size.</step>
+      <step>
+        No printer?
+        Use a caliper on five parts that slide in each other at home (pen and cap, a drawer runner, plug and socket) and
+        note each clearance. Use the smallest one for the first question.
+      </step>
+      <result unit="mm" min="50m" max="0.55">
+        Clearance of the tightest fit that still slides: drawn hole minus 8 mm, or the difference you measured
+        <low>
+          Check with a second rod: many "8 mm" rods are only 7.9 mm. A clearance near zero should need pressure.
+        </low>
+        <high>
+          If the rod enters no hole, the first layer is squashed wide: chamfer the edge or adjust the nozzle height.
+          Then print again.
+        </high>
+      </result>
+      <result>
+        You need a hole in which an 8 mm rod sits firmly and does not turn. What do you do with your table?
+        <option correct>
+          Take the size that needed pressure, and use it in the next model
+          <why>
+            Your own numbers are better than any rule of thumb.
+            They are valid for this printer, this material and this direction of printing.
+          </why>
+        </option>
+        <option>
+          Draw exactly 8.00 mm, because the rod is 8 mm
+          <why>Printed holes come out smaller than drawn. The rod would not enter, or it would split the layers.</why>
+        </option>
+        <option>
+          Take the size that slides, and add glue in every case
+          <why>Glue in a loose fit lets the rod sit crooked. It can help, but the fit must hold the position.</why>
+        </option>
+      </result>
+      <solution>
+        On a normal FDM printer real holes are 0.1 to 0.3 mm smaller than drawn.
+        The rod typically needs pressure at 8.1 to 8.2 mm and slides at 8.3 to 8.4 mm.
+        Write your two numbers (press and slide) on the plate and use them in every later design.
+      </solution>
+    </build>
+
+    <calculate id="sliding-fit" skill="find-clearance" answer="(boreUpper - shaftLower) * 1u" unit="m">
+      <let name="diameter" values="8, 12, 20" />
+      <let name="boreUpper" value="diameter == 8 ? 15 : diameter == 12 ? 18 : 21" />
+      <let name="shaftLower" value="diameter == 8 ? -14 : diameter == 12 ? -17 : -20" />
+      <let name="shaftUpper" value="diameter == 8 ? -5 : diameter == 12 ? -6 : -7" />
+      A shaft of {diameter} mm slides in a bore with an H7/g6 fit.
+      From the ISO table: bore +{boreUpper} / 0 µm, shaft {shaftUpper} / {shaftLower} µm.
+      What is the largest clearance (difference in diameter) you can get?
+      <hint>When is the gap largest: with which bore and which shaft?</hint>
+      <solution>
+        Largest bore: {diameter} mm + {boreUpper} µm. Smallest shaft: {diameter} mm − {-shaftLower} µm.
+
+        Clearance: {boreUpper} − ({shaftLower}) = <b>{boreUpper - shaftLower} µm</b>.
+        The smallest clearance is 0 − ({shaftUpper}) = {-shaftUpper} µm, so it always slides.
+
+        FDM printing varies by 200 µm or more, so it cannot make this fit. Press in a metal or plastic bushing instead.
+      </solution>
+    </calculate>
+
+    <calculate id="thermal-growth" skill="length-change" answer="length * tempRise * expansion" unit="m">
+      <let name="length" values="0.2, 0.5, 1" />
+      <let name="tempRise" values="30, 50" />
+      <let name="expansion" values="12u, 23u, 70u" />
+      <let name="micronsPerDegree" value="round(expansion * 1e6)" />
+      {expansion == 12u ? 'A steel' : expansion == 23u ? 'An aluminium' : 'A printed PLA'} part is {length} m long.
+      It gets {tempRise} °C warmer. Each metre of the material grows by {micronsPerDegree} µm per °C.
+      How much longer does the part get?
+      <hint>The growth is proportional to the length and to the change of temperature.</hint>
+      <solution>
+        {length} m × {tempRise} °C × {micronsPerDegree} µm/(m·°C) = <b>{answer | m}</b>.
+
+        Compare that with your tolerances:
+        <if check="answer > 200u">
+          it is more than a milled part may be wrong.
+          Give long parts a slot instead of a second round hole, so that they can grow.
+        </if>
+        <if check="answer <= 200u">it is small, but it already matters for a bearing seat or a measuring device.</if>
+        Two materials screwed together bend when they grow by different amounts.
+      </solution>
+    </calculate>
+
+    <calculate
+      id="flat-length"
+      skill="length-change"
+      answer="(legA + legB - 4 * t + BA) / 1000"
+      unit="m"
+      tolerance="0.3%"
+    >
+      <let name="legA" values="40, 60" />
+      <let name="legB" values="20, 25" />
+      <let name="t" values="1, 1.5, 2" />
+      <let name="BA" value="pi / 2 * (t + 0.44 * t)" />
+      An L-bracket is bent from {t} mm steel with outside legs of {legA} mm and {legB} mm.
+      The inside bend radius equals the thickness, and K = 0.44. How long must the flat blank be?
+      <hint>Which length of each leg stays straight? Take away both the thickness and the radius.</hint>
+      <solution>
+        Straight parts: {legA} − {2 * t} = {legA - 2 * t} mm and {legB} − {2 * t} = {legB - 2 * t} mm (thickness and
+        radius removed).
+
+        Bend: $\tfrac{\pi}{2}(r+Kt)$ = 1.5708 × ({t} + 0.44 × {t}) = {BA | 3} mm.
+
+        Flat length: {legA - 2 * t} + {legB - 2 * t} + {BA | 3} = <b>{legA + legB - 4 * t + BA | 2} mm</b>.
+
+        Simply adding the legs gives {legA + legB} mm, which is {4 * t - BA | 2} mm too long.
+        Ask the shop for its own K or bend table before the final version.
+      </solution>
+    </calculate>
+
+    <lab-task id="lab-tolerance-stack" skill="stack-tolerances" lab="mechanics/tolerance-stack@1">
+      Fit a row of parts into a slot.
+      Compare the worst case with what really happens in 1000 sets, and find out which tolerance is worth paying for.
+    </lab-task>
+
+    <calculate id="statistical-stack" skill="stack-tolerances" answer="statTol / 1000" unit="m">
+      <let name="tolA" values="0.05, 0.1" />
+      <let name="tolB" values="0.1, 0.2" />
+      <let name="tolC" values="0.2, 0.3" />
+      <let name="statTol" value="sqrt(tolA^2 + tolB^2 + tolC^2)" />
+      Three parts in a row have tolerances of ±{tolA}, ±{tolB} and ±{tolC} mm.
+      In a large series it is very rare that all are at their limit together.
+      The <b>statistical</b> tolerance of the row is the square root of the sum of the squares. How large is it?
+      <hint>Square each one, add, and take the root. Compare the result with the largest single tolerance.</hint>
+      <solution>
+        $\sqrt{{{tolA}}^2+{{tolB}}^2+{{tolC}}^2}$ = <b>±{statTol | 3} mm</b>.
+
+        The worst case would be ±{tolA + tolB + tolC | 2} mm.
+        The statistical value is close to the largest tolerance alone (±{tolC} mm), so improve that one first.
+
+        Use the statistical value only for many parts whose sizes scatter around the middle.
+        For a single prototype, or when a failure is dangerous, use the worst case.
+      </solution>
+    </calculate>
+
+    <calculate
+      id="enclosure-height"
+      skill="stack-tolerances"
+      answer="(spacer + 1.6 + capacitor + 0.5 + 0.1 + 0.16 + 0.5 + boxTol) / 1000"
+      unit="m"
+      tolerance="0.3%"
+    >
+      <let name="spacer" values="5, 8" />
+      <let name="capacitor" values="12.5, 20" />
+      <let name="boxTol" values="0.1, 0.3" />
+      Design decision. Inside a box, a PCB stands on spacers.
+      From the floor up: spacer {spacer} ± 0.1 mm, PCB 1.6 ± 0.16 mm, tallest capacitor {capacitor} ± 0.5 mm.
+      The box is {boxTol == 0.1 ? 'CNC milled' : '3D printed'}: its inside height can be {boxTol} mm off.
+      At least 0.5 mm of air must remain in the worst case. What nominal inside height do you draw?
+      <hint>In the worst case, every part is as tall as allowed. And the box?</hint>
+      <solution>
+        Nominal stack: {spacer} + 1.6 + {capacitor} = {spacer + 1.6 + capacitor} mm.
+
+        Tolerances of the parts: 0.1 + 0.16 + 0.5 = 0.76 mm. The box can be {boxTol} mm too low.
+
+        Height: {spacer + 1.6 + capacitor} + 0.76 + {boxTol} + 0.5 = <b>{spacer + 1.6 + capacitor + 1.26 + boxTol | 2}
+        mm</b>.
+
+        The capacitor has the largest tolerance.
+        Its maximum height is in the datasheet drawing, not in the name of the package.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

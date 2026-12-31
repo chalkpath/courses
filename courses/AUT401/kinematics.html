@@ -1,0 +1,408 @@
+<lesson
+  title="Robot kinematics"
+  goal="After this you can find where a two-link arm points, which joint angles reach a target, and how joint speeds
+    and torques relate to the tip."
+>
+  <video
+    id="mO7JJxaVtkE"
+    focus="Forward kinematics: multiply one transformation matrix per joint to get the gripper position."
+  />
+  <video
+    id="1-FJhmey7vk"
+    focus="Inverse kinematics: start from the target, solve for the angles, and see why two answers appear."
+  />
+  <video id="Wud3aCXiSm8" focus="The Jacobian matrix turns joint speeds into tip speed." />
+  <video
+    id="6tj8QLF69Ok"
+    focus="The same Jacobian also turns tip forces into joint torques, and shows where the arm becomes singular."
+    optional
+  />
+  <video
+    id="lD2HQcxeNoA"
+    focus="A real six-axis robot shown at its wrist, elbow and shoulder singularities."
+    optional
+  />
+
+  <skill id="find-tip" can="find the tip position from joint angles" />
+  <skill id="find-joint-angles" can="find joint angles for a target" />
+  <skill id="two-poses" can="explain two poses for one point" />
+  <skill id="speed-and-torque" can="calculate tip speed and joint torque" />
+
+  <notes>
+    <b>Kinematics connects joint angles with tip position, without asking about forces.</b>
+    Flat arm with two links: $L_1$, $L_2$ are lengths in metres.
+    $\theta_1$ is measured from the x axis, $\theta_2$ from the line of link 1.
+
+    <b>Forward</b> (angles to position):
+
+    $$x = L_1\cos\theta_1 + L_2\cos(\theta_1+\theta_2) \qquad y = L_1\sin\theta_1 + L_2\sin(\theta_1+\theta_2)$$
+
+    <b>Inverse</b> (position to angles):
+
+    $$\cos\theta_2 = \frac{x^2+y^2-L_1^2-L_2^2}{2L_1L_2}$$
+
+    $$\theta_1 = \text{atan2}(y,x) - \text{atan2}(L_2\sin\theta_2,\; L_1+L_2\cos\theta_2)$$
+
+    $+\theta_2$ and $-\theta_2$ both work: elbow on one side or the other.
+    If $\cos\theta_2$ is outside −1 to 1, the target cannot be reached.
+
+    <b>Jacobian</b> (joint speeds in rad/s to tip speed in m/s), with $s_1=\sin\theta_1$,
+    $c_{12}=\cos(\theta_1+\theta_2)$ and so on:
+
+    $$\begin{bmatrix}\dot x\\ \dot y\end{bmatrix} = \begin{bmatrix}-L_1s_1-L_2s_{12} & -L_2s_{12}\\ L_1c_1+L_2c_{12} & L_2c_{12}\end{bmatrix}\begin{bmatrix}\dot\theta_1\\ \dot\theta_2\end{bmatrix}$$
+
+    Its determinant is $L_1L_2\sin\theta_2$. It is zero when the arm is straight: a <b>singularity</b>.
+    Near it, a small tip speed can need huge joint speeds.
+    Static torques use the same matrix: $\tau = J^TF$, with tip force $F$ in newtons.
+
+    <b>Example:</b> $L_1$ = 0.3 m, $L_2$ = 0.2 m, 30° and 45° give x = 0.260 + 0.052 = 0.312 m, y = 0.150 + 0.193 =
+    0.343 m.
+
+    <b>Common mistake:</b> degrees in a sin() that wants radians.
+  </notes>
+
+  <practice>
+    <calculate id="forward-x" skill="find-tip" answer="x1 + x2" unit="m" repeat="3">
+      <let name="L1" values="0.25, 0.3" />
+      <let name="L2" values="0.15, 0.2" />
+      <let name="theta1" values="20, 40, 60" />
+      <let name="theta2" values="35, 45, -30" />
+      <let name="x1" value="L1 * cos(theta1 * pi / 180)" />
+      <let name="x2" value="L2 * cos((theta1 + theta2) * pi / 180)" />
+      A two-link arm has $L_1$ = {L1 | m} and $L_2$ = {L2 | m}.
+      The joints are at $\theta_1$ = {theta1}° and $\theta_2$ = {theta2}° (measured from link 1).
+      What is the <b>x position</b> of the tip?
+      <hint>What angle does link 2 make with the x axis?</hint>
+      <solution>
+        Link 2 points at {theta1}° + ({theta2}°) = {theta1 + theta2}° from the x axis.
+
+        x = {L1} × cos {theta1}° + {L2} × cos {theta1 + theta2}°
+
+        x = {x1 | 3} + ({x2 | 3}) = <b>{answer | m}</b>
+      </solution>
+    </calculate>
+
+    <code-task id="forward-in-c" skill="find-tip">
+      Write <code>forward(d1, d2)</code>: it gets the two joint angles in <b>degrees</b> and stores the tip position in
+      the variables <code>x</code> and <code>y</code>, in metres.
+      <code>L1</code> (0.3), <code>L2</code> (0.2), <code>PI</code>, <code>sin</code> and <code>cos</code> exist.
+      The angle of joint 2 is measured from link 1.
+      <hidden>
+        #define L1 0.3f
+        #define L2 0.2f
+        #define PI 3.14159265f
+        float x, y;
+      </hidden>
+      <start>
+        void forward(float d1, float d2) {
+          x = L1 * cos(d1) + L2 * cos(d2);
+          y = L1 * sin(d1) + L2 * sin(d2);
+        }
+      </start>
+      <test before="forward(0, 0);" call="x" expect="0.5" tolerance="500u">
+        Both joints at 0: the arm is straight along x.
+      </test>
+      <test before="forward(30, 45);" call="x" expect="0.3116" tolerance="500u">30° and 45°, x.</test>
+      <test before="forward(30, 45);" call="y" expect="0.3432" tolerance="500u">30° and 45°, y.</test>
+      <test before="forward(90, -90);" call="x" expect="0.2" tolerance="500u">
+        Shoulder up, elbow bent back by 90°.
+      </test>
+      <hint>Two mistakes: the unit that sin and cos expect, and the direction of link 2 seen from the x axis.</hint>
+      <solution>
+        <pre>
+          void forward(float d1, float d2) {
+            float a = d1 * PI / 180;
+            float b = (d1 + d2) * PI / 180;
+            x = L1 * cos(a) + L2 * cos(b);
+            y = L1 * sin(a) + L2 * sin(b);
+          }
+        </pre>
+        The first test passes even with both mistakes, because sin 0 and cos 0 are the same in every unit.
+        Always test a pose where all angles are different from zero.
+      </solution>
+    </code-task>
+
+    <calculate id="elbow-angle" skill="find-joint-angles" answer="acos(cosTheta2) * 180 / pi" unit="°">
+      <let name="x" values="0.3, 0.33, 0.36" />
+      <let name="y" values="0.1, 0.15, 0.22" />
+      <let name="cosTheta2" value="(x^2 + y^2 - 0.13) / 0.12" />
+      An arm with $L_1$ = 0.3 m and $L_2$ = 0.2 m must reach x = {x} m, y = {y} m.
+      Find the <b>elbow angle</b> $\theta_2$ in degrees. Give the positive solution.
+      <hint>Only the distance from shoulder to target matters for the elbow.</hint>
+      <solution>
+        Distance squared: {x}² + {y}² = {x^2 + y^2 | 4} m².
+
+        cos θ₂ = ({x^2 + y^2 | 4} − 0.09 − 0.04) ÷ (2 × 0.3 × 0.2) = {cosTheta2 | 4}
+
+        θ₂ = <b>{answer | 1}°</b>. The other solution is −{answer | 1}°, with a different shoulder angle.
+      </solution>
+    </calculate>
+
+    <lab-task id="arm-lab" skill="two-poses" lab="automation/arm@1">
+      Move the joints and watch the tip.
+      Discover how two different poses can reach the same point, where the reach ends, and what happens to the arm when
+      it becomes straight.
+    </lab-task>
+
+    <code-task id="inverse-in-c" skill="find-joint-angles">
+      Write <code>inverse(x, y)</code>: it stores the joint angles in radians in <code>q1</code> and <code>q2</code>
+      (positive elbow) and returns true.
+      If the target is too far away <b>or too close</b>, it returns false and leaves both angles as they were.
+      <code>L1</code> (0.3), <code>L2</code> (0.2), <code>acos</code>, <code>atan2</code>, <code>sin</code>,
+      <code>cos</code> exist.
+      <code>miss(x, y)</code> calls your function and gives the distance in mm between the target and the tip.
+      <hidden>
+        #define L1 0.3f
+        #define L2 0.2f
+        float q1 = 0, q2 = 0;
+        bool inverse(float x, float y);
+        float miss(float x, float y) {
+          if (!inverse(x, y)) return 1000;
+          float dx = L1 * cos(q1) + L2 * cos(q1 + q2) - x;
+          float dy = L1 * sin(q1) + L2 * sin(q1 + q2) - y;
+          return 1000 * sqrt(dx * dx + dy * dy);
+        }
+      </hidden>
+      <start>
+        bool inverse(float x, float y) {
+          float c2 = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);
+          q2 = acos(c2);
+          q1 = atan2(y, x);
+          return true;
+        }
+      </start>
+      <test call="miss(0.35, 0.20)" expect="0" tolerance="0.1">The tip comes to (0.35, 0.20).</test>
+      <test call="miss(-0.2, 0.3)" expect="0" tolerance="0.1">A target on the left side.</test>
+      <test before="inverse(0.35, 0.20);" call="q2" expect="1.2965" tolerance="1m">
+        The elbow angle is the positive one.
+      </test>
+      <test call="inverse(0.45, 0.30)" expect="0">0.54 m away: out of reach.</test>
+      <test call="inverse(0.05, 0)" expect="0">0.05 m away: too close, because the links have different lengths.</test>
+      <test before="q1 = 1; q2 = 1; inverse(0.6, 0);" call="q1 + q2" expect="2" tolerance="1m">
+        An unreachable target does not move the arm.
+      </test>
+      <hint>
+        The cosine tells you if the target can be reached. For the shoulder, the notes subtract a second angle.
+      </hint>
+      <solution>
+        <pre>
+          bool inverse(float x, float y) {
+            float c2 = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);
+            if (c2 > 1 || c2 < -1) return false;
+            q2 = acos(c2);
+            q1 = atan2(y, x) - atan2(L2 * sin(q2), L1 + L2 * cos(q2));
+            return true;
+          }
+        </pre>
+        acos of a number outside −1 to 1 gives "not a number", and this value would travel through your code to the
+        servos. The check must come before anything is stored.
+        Checking inverse with forward is the cheapest good test for robot code.
+      </solution>
+    </code-task>
+
+    <calculate id="tip-speed" skill="speed-and-torque" answer="J21 * omega1 + J22 * omega2" unit="m/s">
+      <let name="theta2" values="30, 45" />
+      <let name="omega1" values="0.5, 1" />
+      <let name="omega2" values="0.8, -0.8" />
+      <let name="J22" value="0.2 * cos((30 + theta2) * pi / 180)" />
+      <let name="J21" value="0.3 * cos(30 * pi / 180) + J22" />
+      Arm: $L_1$ = 0.3 m, $L_2$ = 0.2 m, now at $\theta_1$ = 30°, $\theta_2$ = {theta2}°.
+      The joints turn at $\dot\theta_1$ = {omega1} rad/s and $\dot\theta_2$ = {omega2} rad/s.
+      What is the <b>vertical tip speed</b> $\dot y$ (up is positive)?
+      <hint>Use the second row of the Jacobian.</hint>
+      <solution>
+        Second row of J:
+
+        First entry: 0.3 × cos 30° + 0.2 × cos {30 + theta2}° = {J21 | 4} m.
+
+        Second entry: 0.2 × cos {30 + theta2}° = {J22 | 4} m.
+
+        $\dot y$ = {J21 | 4} × {omega1} + {J22 | 4} × ({omega2}) = <b>{answer | m/s}</b>
+      </solution>
+    </calculate>
+
+    <calculate id="torque-from-push" skill="speed-and-torque" answer="F * tipHeight" unit="N·m">
+      <let name="theta1" values="0, 30" />
+      <let name="theta2" values="45, 60, 90" />
+      <let name="F" values="5, 10, 20" />
+      <let name="tipHeight" value="0.3 * sin(theta1 * pi / 180) + 0.2 * sin((theta1 + theta2) * pi / 180)" />
+      The arm (0.3 m and 0.2 m) lies flat on a table, so gravity does not matter.
+      It stands at $\theta_1$ = {theta1}°, $\theta_2$ = {theta2}° and presses with {F} N in the <b>x direction</b>
+      against a part. How large is the torque in the <b>shoulder</b>, without its sign?
+      <hint>
+        In $\tau = J^TF$ the first row is the first <b>column</b> of the Jacobian.
+        With a force along x only one entry is left. What length is it?
+      </hint>
+      <solution>
+        First column, first entry: $-(L_1 s_1 + L_2 s_{12})$ = −(0.3 × {sin(theta1 * pi / 180) | 3} + 0.2 ×
+        {sin((theta1 + theta2) * pi / 180) | 3}) = −{tipHeight | 3} m. This is just the height $y$ of the tip.
+
+        Torque: {tipHeight | 3} m × {F} N = <b>{answer | N·m}</b>.
+
+        The arm is strongest in a direction where the line of the force passes close to the joint.
+      </solution>
+    </calculate>
+
+    <build id="arm-in-python" skill="find-joint-angles">
+      Write the arm in Python and test it against itself.
+      This is how you check real robot code: inverse, then forward, must return the target.
+
+      <pre>
+        from math import acos, atan2, cos, sin, degrees
+
+        L1, L2 = 0.3, 0.2
+
+        def forward(q1, q2):
+            return (L1 * cos(q1) + L2 * cos(q1 + q2),
+                    L1 * sin(q1) + L2 * sin(q1 + q2))
+
+        def inverse(x, y, side=1):
+            c2 = (x*x + y*y - L1*L1 - L2*L2) / (2 * L1 * L2)
+            if abs(c2) > 1:
+                raise ValueError('target out of reach')
+            q2 = side * acos(c2)
+            q1 = atan2(y, x) - atan2(L2 * sin(q2), L1 + L2 * cos(q2))
+            return q1, q2
+
+        for side in (1, -1):
+            q = inverse(0.35, 0.20, side)
+            print([round(degrees(a), 1) for a in q], forward(*q))
+      </pre>
+      <step>Run the code. Compare both printed positions with the target.</step>
+      <step>Ask for the point (0.45, 0.30). Predict the result first from the distance to the shoulder.</step>
+      <step>
+        Check one Jacobian entry by experiment: start at 30° and 45° (in radians), add 0.001 rad to <code>q1</code>
+        only, and divide the change of y by 0.001.
+      </step>
+      <step>
+        Optional: print 50 points on a straight line from (0.2, 0.2) to (0.4, 0.2) and plot both angles in a
+        spreadsheet.
+      </step>
+      <result unit="°" min="74" max="74.6">
+        Positive elbow angle for the target (0.35, 0.20), in degrees
+        <low>About 1.3 means radians. The first line has degrees(a) for the output.</low>
+        <high>Check L1 = 0.3 and L2 = 0.2 and the sign of L1<i>L1 and L2</i>L2 in c2.</high>
+      </result>
+      <result unit="m" min="0.535" max="0.546">
+        Distance of the point (0.45, 0.30) from the shoulder
+        <low>Use Pythagoras: the root of x² + y².</low>
+        <high>Do not add x and y. The distance is the root of the sum of the squares.</high>
+      </result>
+      <result unit="m" min="0.308" max="0.314">
+        Jacobian entry from the experiment: change of y ÷ 0.001
+        <low>0.052 means that you moved q2. Add the small step to q1 only.</low>
+        <high>Check that you converted 30° and 45° to radians and that you divided by 0.001.</high>
+      </result>
+      <solution>
+        The two poses are about [1.2°, 74.3°] and [58.3°, −74.3°], and both give (0.35, 0.20).
+        The second target is 0.541 m away, more than 0.5 m, so you get "target out of reach".
+        The Jacobian test gives about 0.311, equal to L1·cos 30° + L2·cos 75°.
+        If forward does not return the target, look for degrees used as radians or a wrong sign on <code>q2</code>.
+      </solution>
+    </build>
+
+    <sketch
+      id="elbow-speed-sketch"
+      skill="speed-and-torque"
+      answer="sqrt(0.13 + 0.12 * cos(x * pi / 180)) * 0.1 / (0.06 * sin(x * pi / 180))"
+      handles="5, 10, 15, 20, 30, 45, 90"
+      tolerance="0.55"
+    >
+      The tip of the same arm is pulled straight towards the shoulder with a constant 0.1 m/s.
+      The elbow speed is $\dot\theta_2 = \dfrac{d \times 0.1}{0.06\,\sin\theta_2}$, where the distance $d$ is 0.5 m for
+      the straight arm and 0.36 m at 90°. Draw the elbow speed against the elbow angle.
+      <x label="Elbow angle (0° = straight)" min="0" max="90" unit="°" />
+      <y label="Elbow speed" min="0" max="11" unit="rad/s" />
+      <hint>Calculate the two ends first: 5° and 90°. Which part of the formula changes a lot between them?</hint>
+      <solution>
+        At 90° the elbow turns at 0.6 rad/s.
+        At 5° it needs 9.6 rad/s for the same tip speed, 16 times more, and at 0° no speed is enough.
+        A robot controller slows the whole path down there or refuses it.
+      </solution>
+    </sketch>
+
+    <choose id="elbow-flips" skill="two-poses">
+      A program sends a list of close points on a smooth curve to your inverse kinematics.
+      In the middle of the curve the real arm suddenly swings its elbow to the other side at full speed.
+      The points are correct, and every point is reached. What is the cause?
+      <option correct>
+        The code picks one of the two solutions freshly for each point
+        <why>
+          Both elbow sides reach the point.
+          If the choice depends on something like the smaller shoulder angle, it can change between two neighbours.
+          Take the solution that is closest to the present joint angles.
+        </why>
+      </option>
+      <option>
+        The curve passes a point outside the reach of the arm
+        <why>
+          Then the solver would find no angles at all, and the point would not be reached. Here every point is reached.
+        </why>
+      </option>
+      <option>
+        The forward kinematics uses degrees and the inverse uses radians
+        <why>
+          With such an error no point would be right. A single jump in a correct path needs another explanation.
+        </why>
+      </option>
+      <option>
+        The motors are too weak to hold the elbow at this point
+        <why>A weak motor lags behind or sags. It does not move at full speed to the exact mirror position.</why>
+      </option>
+    </choose>
+
+    <calculate
+      id="near-singular"
+      skill="speed-and-torque"
+      answer="d * tipSpeed / (0.06 * sin(theta2 * pi / 180))"
+      unit="rad/s"
+    >
+      <let name="theta2" values="5, 10, 40" />
+      <let name="tipSpeed" values="0.1, 0.2" />
+      <let name="d" value="sqrt(0.13 + 0.12 * cos(theta2 * pi / 180))" />
+      The same arm (0.3 m and 0.2 m) stands at $\theta_2$ = {theta2}°, where 0° is a straight arm.
+      The tip must be pulled straight towards the shoulder at {tipSpeed | m/s}.
+      The shoulder distance is $d$, with $d^2 = 0.13 + 0.12\cos\theta_2$ in m².
+      Taking the slope of this gives $\dot d = -0.06\,\sin\theta_2\,\dot\theta_2 / d$.
+      How fast must the <b>elbow</b> turn, as a positive number in rad/s?
+      <hint>Calculate the distance first, then solve the slope formula for the elbow speed.</hint>
+      <solution>
+        Distance: d = √(0.13 + 0.12 × cos {theta2}°) = {d | 4} m.
+
+        Elbow speed = d × speed ÷ (0.06 × sin {theta2}°)
+
+        = {d | 4} × {tipSpeed} ÷ {0.06 * sin(theta2 * pi / 180) | 5} = <b>{answer | rad/s}</b> ({answer * 30 / pi | 0}
+        rpm)
+
+        At 40° the same move at 0.1 m/s needs only 1.22 rad/s. Keep straight-line paths away from the straight arm.
+      </solution>
+    </calculate>
+
+    <calculate
+      id="shoulder-motor"
+      skill="speed-and-torque"
+      answer="2 * 9.81 * (motorMass * 0.3 + loadMass * 0.5)"
+      unit="Nm"
+    >
+      <let name="loadMass" values="0.2, 0.5, 1" />
+      <let name="motorMass" values="0.3, 0.5" />
+      Choose the shoulder gearmotor. The arm (0.3 m and 0.2 m) works in a vertical plane.
+      The elbow motor has mass {motorMass * 1000 | g} and sits at the end of link 1.
+      Gripper and part together are {loadMass * 1000 | g} at the tip. The links are light, so ignore them.
+      Use g = 9.81 m/s² and a safety factor of 2. What <b>continuous torque rating</b> must the gearmotor have at least?
+      <hint>In which pose is the distance from the shoulder to each weight largest?</hint>
+      <solution>
+        The worst pose is the arm straight and horizontal. Then the lever arms are 0.3 m and 0.5 m.
+
+        Elbow motor: {motorMass} kg × 9.81 × 0.3 m = {motorMass * 9.81 * 0.3 | 3} Nm.
+
+        Gripper and part: {loadMass} kg × 9.81 × 0.5 m = {loadMass * 9.81 * 0.5 | 3} Nm.
+
+        Sum × 2 = <b>{answer | Nm}</b>
+
+        Choose the next larger gearmotor by its <i>continuous</i> torque.
+        Hobby servo adverts give <i>stall</i> torque, which it can hold only for a moment.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

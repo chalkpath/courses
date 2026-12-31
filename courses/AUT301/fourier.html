@@ -1,0 +1,396 @@
+<lesson
+  title="Fourier series and the FFT"
+  goal="After this you can choose the sampling rate, record length and window for an FFT, and read the spectrum
+    without being fooled."
+>
+  <video
+    id="spUNpyF58BY"
+    focus="The picture to keep: wind the signal around a circle and see at which frequency it no longer balances."
+  />
+  <video
+    id="QmgJmh2I3Fw"
+    focus="How the discrete Fourier transform works on samples, and why the FFT is the fast way to compute it."
+  />
+  <video id="pD7f6X9-_Kg" focus="Why one clean tone can smear over many lines, and how a window reduces it." />
+  <video
+    id="wmCIrpLBFds"
+    focus="The main idea of a Fourier series: build a periodic wave from sines and cosines."
+    optional
+  />
+  <video id="r6sGWTCMz2k" focus="Where Fourier series came from, with rotating vectors that draw any shape." optional />
+
+  <skill id="predict-harmonics" can="predict the harmonics of a wave" />
+  <skill id="bins-and-record" can="find the bins and record length" />
+  <skill id="tone-size" can="find the size of a tone" />
+  <skill id="stop-leakage" can="choose a window to reduce leakage" />
+
+  <notes>
+    <b>Any repeating signal is a sum of sines.</b>
+    The lowest is the <b>fundamental</b> $f_1$; the others, at $2f_1, 3f_1 ...$, are <b>harmonics</b>.
+    A symmetric square wave with peak-to-peak size $V_{pp}$ has only odd harmonics, with peak value
+
+    $$V_n = \frac{2V_{pp}}{n\pi}\qquad n = 1, 3, 5, \dots$$
+
+    <h3>FFT</h3>
+    The <b>FFT</b> takes $N$ samples and gives the size of each frequency <b>bin</b>:
+
+    $$\Delta f = \frac{f_s}{N} = \frac{1}{T} \qquad k = \frac{f}{\Delta f}$$
+
+    $\Delta f$ is the bin width (Hz), $f_s$ the sampling rate (Hz), $T$ the record length (s), $k$ the bin number.
+    Useful bins run from 0 to $f_s/2$. The peak value of a sine is $2|X_k|/N$.
+
+    Example: 1000 samples at 1 kHz last 1 s, so bins are 1 Hz apart. Only a <b>longer recording</b> makes bins finer.
+    Sampling faster for the same time adds higher frequencies, not detail.
+
+    <h3>Leakage and windows</h3>
+    If a tone does not complete a whole number of cycles in the record, its energy <b>leaks</b> into neighbouring bins.
+    A <b>window</b> fades the start and end of the record to zero.
+
+    <table>
+      <tr><th>Window</th><th>Use</th></tr>
+      <tr><td>Rectangular (none)</td><td>Tone exactly on a bin</td></tr>
+      <tr><td>Hann</td><td>General use; wider peak, much less leakage</td></tr>
+      <tr><td>Flat-top</td><td>Reading amplitudes accurately</td></tr>
+    </table>
+
+    With a Hann window, two equal tones need to be about 2 bins apart to show as two peaks.
+
+    <b>Common mistake:</b> padding the data with zeros and expecting better resolution.
+    It only draws the same curve with more points.
+  </notes>
+
+  <practice>
+    <sketch
+      id="sketch-two-sines"
+      skill="predict-harmonics"
+      answer="4 / pi * (sin(2 * pi * x) + sin(6 * pi * x) / 3)"
+      handles="0, 83.3m, 0.1667, 0.25, 0.3333, 0.4167, 0.5"
+      tolerance="0.1"
+    >
+      The first two sines of a square wave are shown: harmonic 1 and harmonic 3.
+      Draw their <b>sum</b> over half a period.
+      <x label="Time (periods)" min="0" max="0.5" />
+      <y label="Signal" min="-0.6" max="1.5" />
+      <curve label="Harmonic 1" y="4 / pi * sin(2 * pi * x)" />
+      <curve label="Harmonic 3" y="4 / pi * sin(6 * pi * x) / 3" />
+      <hint>Add the two curves point by point. Where is harmonic 3 positive, and where does it pull down?</hint>
+      <solution>
+        Harmonic 3 lifts the shoulders and presses the middle down. The sum already has steep sides and a flatter top.
+        Each further odd harmonic makes the sides steeper: fast edges need high frequencies.
+      </solution>
+    </sketch>
+
+    <lab-task id="lab-fourier" skill="predict-harmonics" lab="signals/fourier@1">
+      Build waves from sines by hand.
+      Find out which harmonics a square wave needs, and which part of the wave the highest harmonics are responsible
+      for.
+    </lab-task>
+
+    <calculate id="square-harmonic" skill="predict-harmonics" answer="2 * Vpp / (n * pi)" unit="V">
+      <let name="Vpp" values="3.3, 5" />
+      <let name="n" values="3, 5, 7" />
+      A 10 MHz clock is a square wave from 0 to {Vpp} V with 50 % duty cycle.
+      What is the peak voltage of its harmonic at {n * 10} MHz?
+      <hint>Which harmonic number is it? The DC level does not change the harmonics.</hint>
+      <solution>
+        {n * 10} MHz is harmonic $n$ = {n}.
+
+        $V_n = 2V_{pp}/(n\pi)$ = 2 × {Vpp} / ({n} × 3.1416) = <b>{answer | V}</b>.
+
+        This is why a slow clock can disturb a radio at a much higher frequency.
+      </solution>
+    </calculate>
+
+    <choose id="even-harmonic" skill="predict-harmonics">
+      The spectrum of your 1 MHz clock should have lines at 1, 3, 5 MHz and so on. You also see a clear line at 2 MHz.
+      What does it tell you?
+      <option correct>
+        The clock is not high for exactly half of the period
+        <why>
+          Even harmonics vanish only when the two halves of the wave mirror each other.
+          A duty cycle of 45 % is enough to make them appear.
+        </why>
+      </option>
+      <option>
+        The edges of the clock are too slow for its frequency
+        <why>
+          Slow edges make the high harmonics smaller.
+          They do not create new ones, as long as rising and falling edges are alike.
+        </why>
+      </option>
+      <option>
+        The clock has a dc level, because it runs from 0 to 3.3 V
+        <why>A dc level only adds a line at 0 Hz. The other lines do not change.</why>
+      </option>
+      <option>
+        The clock runs at 2 MHz and the 1 MHz line is an error
+        <why>If it ran at 2 MHz, there would be nothing at 1 MHz: no line can exist below the fundamental.</why>
+      </option>
+    </choose>
+
+    <circuit-task id="class-d-filter" skill="predict-harmonics" frequencies="1k to 1M">
+      A class-D amplifier drives an 8 Ω loudspeaker with a square wave of 100 kHz.
+      The music is hidden in its duty cycle.
+      In the spectrum there is music up to 20 kHz, and lines at 100 kHz, 300 kHz and so on.
+      Choose L1 and C1 so that only the music reaches the loudspeaker.
+      <circuit>
+        <part type="ac-source" name="V1" value="10" frequency="100k" from="0,0" to="0,4" />
+        <part type="inductor" name="L1" value="10u" from="0,0" to="4,0" />
+        <part type="capacitor" name="C1" value="100n" from="4,0" to="4,4" />
+        <wire path="4,0 8,0" />
+        <part type="resistor" name="RL" value="8" from="8,0" to="8,4" />
+        <wire path="0,4 8,4" />
+        <part type="ground" at="0,4" />
+      </circuit>
+      <probe at="8,0" name="Loudspeaker" />
+      <adjust part="L1" min="1u" max="1m" series="E12" solution="100u" />
+      <adjust part="C1" min="10n" max="10u" series="E12" solution="680n" />
+      <goal voltage="8,0" take="gain" frequency="5k" min="-0.5" max="0.5">Gain at 5 kHz, within 0.5 dB of 0</goal>
+      <goal voltage="8,0" take="gain" frequency="20k" min="-4" max="1">Gain at 20 kHz, −4 to +1 dB</goal>
+      <goal voltage="8,0" take="gain" frequency="100k" max="-26">Gain at 100 kHz, −26 dB or lower</goal>
+      <goal voltage="8,0" take="gain" frequency="300k" max="-45">Gain at 300 kHz, −45 dB or lower</goal>
+      <hint>
+        Put the corner $1/(2\pi\sqrt{LC})$ between the music and the first line.
+        If the curve has a peak there, C1 is too large for this L1.
+      </hint>
+    </circuit-task>
+
+    <calculate id="bin-width" skill="bins-and-record" answer="fs / N" unit="Hz" repeat="3">
+      <let name="fs" values="1k, 8k, 48k" />
+      <let name="N" values="256, 1024, 2048, 4096" />
+      You take {N} samples at {fs | Hz} and run an FFT. How far apart are the bins?
+      <hint>How long is the recording? The bin width is one divided by that time.</hint>
+      <solution>
+        Recording: {N} / {fs} = {N / fs | s}.
+
+        $\Delta f = f_s/N$ = {fs} / {N} = <b>{answer | Hz}</b>.
+      </solution>
+    </calculate>
+
+    <calculate id="which-bin" skill="bins-and-record" answer="round(k)" tolerance="0">
+      <let name="f" values="120, 440, 1k, 1750" />
+      <let name="fs" values="4k, 8k" />
+      <let name="k" value="f * 1024 / fs" />
+      With {fs | Hz} sampling and 1024 samples, in which bin is the peak of a {f} Hz tone? Bin 0 is DC.
+      Give the nearest whole number.
+      <hint>Find the bin width first.</hint>
+      <solution>
+        Bin width: {fs} / 1024 = {fs / 1024 | 4} Hz.
+
+        k = {f} / {fs / 1024 | 4} = {k | 2}, so the peak is in bin <b>{answer}</b>.
+        <if check="answer == k">It falls exactly on a bin: no leakage.</if>
+        <if check="answer != k">It falls between two bins, so you must expect leakage.</if>
+      </solution>
+    </calculate>
+
+    <build id="build-fft" skill="tone-size">
+      Run an FFT on a signal you made yourself, so you know the right answer.
+      <step>Install Python with numpy and matplotlib, or open a free online notebook.</step>
+      <step>
+        Run:
+        <code>import numpy as np; fs=1000; N=1000; t=np.arange(N)/fs; x=np.sin(2*np.pi*50*t)+0.5*np.sin(2*np.pi*120*t); A=2*np.abs(np.fft.rfft(x))/N</code>
+      </step>
+      <step>Print <code>A[50]</code>, <code>A[120]</code> and <code>A[49]</code>, and plot <code>A</code>.</step>
+      <step>Change 50 to 50.5 Hz and print <code>A[50]</code>, <code>A[51]</code> and <code>A[60]</code>.</step>
+      <step>
+        Multiply <code>x</code> by <code>np.hanning(N)</code>, double <code>A</code> to correct for the smaller area of
+        the window, and print the same bins.
+      </step>
+      <result min="0.495" max="0.505">
+        A[120] in the first run
+        <low>
+          About 0.25: the factor 2 is missing.
+          The energy of a sine is split between a positive and a negative frequency.
+        </low>
+        <high>About 250 or 500: you forgot to divide by N.</high>
+      </result>
+      <result min="0.6" max="0.68">
+        A[50] with the 50.5 Hz tone and no window
+        <low>Check that fs and N are both still 1000, so that the bins are 1 Hz apart.</low>
+        <high>1.0 means that the tone is still at 50 Hz. 0.85 means that the window is already on.</high>
+      </result>
+      <result min="0.82" max="0.88">
+        A[50] with the 50.5 Hz tone and the Hann window
+        <low>About 0.42: you did not double A after the window.</low>
+        <high>Multiply x by the window before the FFT, not A after it.</high>
+      </result>
+      <solution>
+        First run: A[50] = 1.0, A[120] = 0.5, everything else almost 0.
+        At 50.5 Hz without a window: A[50] and A[51] are both about 0.64, and A[60] is about 0.03 although no 60 Hz
+        exists. With the Hann window: A[50] and A[51] are about 0.85, and A[60] falls below 0.001.
+        A tone between two bins never shows its full size, not even with a Hann window. A flat-top window repairs that.
+      </solution>
+    </build>
+
+    <calculate id="tone-size" skill="tone-size" answer="2 * Xk / N * 800u" unit="V" repeat="3">
+      <let name="Xk" values="180, 640, 2.3k, 9k" />
+      <let name="N" values="512, 1024, 4096" />
+      An FFT of {N} ADC samples has a clean peak of $|X_k|$ = {Xk}. One ADC step is 0.8 mV.
+      There is no window, and the tone lies exactly on a bin. What is the peak voltage of the tone?
+      <hint>
+        The energy of a sine is split between a positive and a negative frequency, and the FFT adds up all samples
+        without dividing.
+      </hint>
+      <solution>
+        Peak value in steps: 2 × {Xk} / {N} = {round(2 * Xk / N * 10k) / 10k}.
+
+        Times 0.8 mV: <b>{answer | V}</b>.
+
+        <if check="2 * Xk / N < 1">
+          This is less than one ADC step.
+          An FFT can show such small tones, because it averages over all samples and noise helps to cross the steps.
+        </if>
+        <if check="2 * Xk / N >= 1">The effective value (RMS) is this divided by √2.</if>
+      </solution>
+    </calculate>
+
+    <choose id="smeared-tone" skill="stop-leakage">
+      A signal generator gives a clean 50.5 Hz sine. Your FFT has 1 Hz bins and no window.
+      The plot shows a peak at 50 and 51 Hz with a wide skirt that hides a small 60 Hz signal.
+      What is the best next step?
+      <option correct>
+        Apply a Hann window to the samples before the FFT
+        <why>
+          The record does not hold a whole number of cycles, so its ends do not join and the energy leaks.
+          The window fades the ends and pushes the skirt far down.
+        </why>
+      </option>
+      <option>
+        Add a steep analog low-pass filter before the ADC
+        <why>
+          That is the cure for aliasing.
+          Here all signals are far below half the sampling rate; the skirt is made by the finite record.
+        </why>
+      </option>
+      <option>
+        Sample ten times faster and keep the 1 s recording
+        <why>The bins stay 1 Hz wide because the record is still 1 s long. The tone is still between two bins.</why>
+      </option>
+      <option>
+        Add zeros after the samples to get narrower bins
+        <why>
+          Zero padding draws the same smeared curve with more points.
+          The jump at the end of the real data is still there.
+        </why>
+      </option>
+    </choose>
+
+    <match id="choose-window" skill="stop-leakage">
+      Match the measurement to the best setup.
+      <pair>Unknown vibration with many tones <with>Hann window</with></pair>
+      <pair>Exact amplitude of one calibration tone <with>Flat-top window</with></pair>
+      <pair>Your own test tone, exactly 100 cycles in the record <with>No window</with></pair>
+      <pair>Two tones only 0.2 Hz apart <with>Much longer recording</with></pair>
+      <pair>Tones appear that move the wrong way when you change speed <with>Anti-alias filter</with></pair>
+      <solution>
+        Windows trade peak width against leakage. Close tones need time, because the bin width is 1/T.
+        A tone that moves the wrong way is folded around half the sampling rate, which no window can repair.
+      </solution>
+    </match>
+
+    <code-task id="dft-code" skill="tone-size">
+      Sometimes you need one frequency only, for example 60 Hz hum, and a whole FFT is a waste.
+      Write <code>tone(x, n, k)</code>: the peak value of the sine in bin <code>k</code> of <code>n</code> samples,
+      $2|X_k|/n$.
+      The real part of $X_k$ is the sum of $x_i\cos(2\pi k i/n)$, the imaginary part is the sum of
+      $x_i\sin(2\pi k i/n)$.
+      <start>
+        float tone(const int *x, int n, int k) {
+          float re = 0;
+          for (int i = 0; i < n; i++) re += x[i] * cos(6.2832 * k * i / n);
+          return 2 * fabs(re) / n;
+        }
+      </start>
+      <test
+        before="int x[8] = {100, 71, 0, -71, -100, -71, 0, 71};"
+        call="tone(x, 8, 1)"
+        expect="100.2"
+        tolerance="0.3"
+      >
+        A cosine of 100 in bin 1.
+      </test>
+      <test
+        before="int x[8] = {0, 71, 100, 71, 0, -71, -100, -71};"
+        call="tone(x, 8, 1)"
+        expect="100.2"
+        tolerance="0.3"
+      >
+        A sine of 100 in bin 1. The phase must not matter.
+      </test>
+      <test before="int x[8] = {0, 71, 100, 71, 0, -71, -100, -71};" call="tone(x, 8, 2)" expect="0" tolerance="0.3">
+        The same sine has nothing in bin 2.
+      </test>
+      <test
+        before="int x[8] = {500, 571, 600, 571, 500, 429, 400, 429};"
+        call="tone(x, 8, 1)"
+        expect="100.2"
+        tolerance="0.3"
+      >
+        A dc level of 500 does not disturb.
+      </test>
+      <hint>
+        The starter finds a cosine but misses a sine.
+        Which part is missing, and how do you get the length of a vector from its two parts?
+      </hint>
+      <solution>
+        <pre>
+          float tone(const int *x, int n, int k) {
+            float re = 0, im = 0;
+            for (int i = 0; i < n; i++) {
+              re += x[i] * cos(6.2832 * k * i / n);
+              im += x[i] * sin(6.2832 * k * i / n);
+            }
+            return 2 * sqrt(re * re + im * im) / n;
+          }
+        </pre>
+        One sum compares the signal with a cosine, the other with a sine. Together they give the size at any phase.
+        This is one bin of the discrete Fourier transform.
+        On a small processor put the sine values in a table, because <code>sin()</code> is slow.
+      </solution>
+    </code-task>
+
+    <sketch
+      id="sketch-clock-spectrum"
+      skill="predict-harmonics"
+      answer="-20 * log10(x / 10M) - 20 * log10(max(1, x * pi * 5n))"
+      handles="10M, 30M, 64M, 200M, 1G"
+      tolerance="4.5"
+    >
+      Real clocks have sloping edges. A 10 MHz clock has edges of 5 ns.
+      Up to $f = 1/(\pi t_r)$ its harmonics fall like those of a perfect square wave.
+      Above that they fall twice as fast in dB.
+      Draw the line along the tops of the harmonics, relative to the one at 10 MHz.
+      <x label="Frequency" min="10M" max="1G" unit="Hz" log />
+      <y label="Size of the harmonics" min="-75" max="15" unit="dB" />
+      <hint>
+        First calculate the corner.
+        The harmonics of a square wave fall as 1/n: how many dB is that for ten times the frequency?
+      </hint>
+      <solution>
+        The corner is at 64 MHz.
+        Below it the slope is −20 dB per decade, above it −40 dB per decade, so −64 dB remain at 1 GHz.
+        Edges of 1 ns would move the corner to 318 MHz and make everything above that up to 14 dB stronger.
+        The edge, not the clock frequency, decides how much a board radiates.
+      </solution>
+    </sketch>
+
+    <calculate id="record-length" skill="bins-and-record" answer="2^ceil(log2(Nmin))" tolerance="0">
+      <let name="spacing" values="0.5, 1.5, 2" />
+      <let name="fs" values="1k, 2k" />
+      <let name="Nmin" value="2 * fs / spacing" />
+      Design decision. Two fans on one machine turn at speeds {spacing} Hz apart.
+      You sample the vibration at {fs} Hz with a Hann window and need the tones at least 2 bins apart.
+      Your FFT library accepts only powers of two. What is the smallest $N$?
+      <hint>What is the widest bin you can accept? Then find N and round in the safe direction.</hint>
+      <solution>
+        Widest acceptable bin: {spacing} / 2 = {spacing / 2} Hz.
+
+        N ≥ $f_s/\Delta f$ = {fs} / {spacing / 2} = {ceil(Nmin)}. The next power of two is <b>{answer}</b>.
+
+        The recording lasts {answer / fs | s}, and the fan speeds must stay constant all that time.
+        As 32-bit floats the samples need {answer * 4 | B} of RAM: check your microcontroller.
+        Sampling slower, with a suitable filter, would reduce it.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

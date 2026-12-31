@@ -1,0 +1,458 @@
+<lesson
+  title="Complex numbers and Euler's formula"
+  goal="After this you can change a complex number between its two forms, multiply and divide it, and use it to
+    describe the size and the shift of a sine wave."
+>
+  <video
+    id="Yddjxj49C_M"
+    focus="Learn to add, multiply and use the conjugate. You can ignore the part about factoring polynomials."
+  />
+  <video id="8RasCV_Lggg" focus="Change from real and imaginary parts to length and angle, step by step." />
+  <video
+    id="-j8PzkZ70Lg"
+    focus="Read $e^{i\omega t}$ as a point that moves in a circle, and see why oscillation needs it."
+  />
+  <video id="T647CGsuOVU" focus="Where imaginary numbers come from, if they still feel like a trick." optional />
+  <video
+    id="FCNHN7B9iDM"
+    focus="Why electrical engineers use them for AC circuits, before you reach the lesson on impedance."
+    optional
+  />
+
+  <skill id="change-form" can="change between parts and size with angle" />
+  <skill id="add-complex" can="add AC values as complex numbers" />
+  <skill id="multiply-divide" can="multiply and divide complex numbers" />
+  <skill id="rotating-point" can="describe a sine as a rotating point" />
+  <skill id="filter-response" can="find what a filter does to sines" />
+
+  <notes>
+    <b>A complex number is a point on a plane: one number that holds both a size and an angle.</b>
+
+    Engineers write $j$ for $\sqrt{-1}$, because $i$ is already current.
+
+    $$z = a + jb = |z|\,\angle\,\varphi = |z|\,e^{j\varphi}$$
+
+    <ul>
+      <li>$a$: real part, along the horizontal axis. $b$: imaginary part, along the vertical axis.</li>
+      <li>Size: $|z| = \sqrt{a^2+b^2}$. Angle: $\varphi = \operatorname{atan2}(b, a)$.</li>
+      <li>Back again: $a = |z|\cos\varphi$, $b = |z|\sin\varphi$.</li>
+    </ul>
+
+    <b>Euler's formula</b> connects them: $e^{j\varphi} = \cos\varphi + j\sin\varphi$.
+
+    <table>
+      <tr><th>Operation</th><th>Easy form</th></tr>
+      <tr><td>Add, subtract</td><td>$a + jb$: add the parts</td></tr>
+      <tr><td>Multiply</td><td>sizes multiply, angles <b>add</b></td></tr>
+      <tr><td>Divide</td><td>sizes divide, angles <b>subtract</b></td></tr>
+    </table>
+
+    Multiplying by $j$ turns a number by +90°. Dividing by $j$ turns it by −90°.
+
+    <b>Why circuits need this.</b>
+    The sine wave $V_p\cos(\omega t + \varphi)$ is the shadow, on the real axis, of the rotating point
+    $V_p\,e^{j\varphi}e^{j\omega t}$. The derivative of $e^{j\omega t}$ is $j\omega\,e^{j\omega t}$.
+    So "take the derivative" becomes "multiply by $j\omega$", and calculus becomes algebra.
+
+    <b>Example.</b> $3 + j4$ has size 5 and angle 53.1°.
+
+    <b>Common mistake:</b> using plain $\arctan(b/a)$ when $a$ is negative.
+    The calculator then gives an angle that is wrong by 180°. Sketch the point first, then check the quadrant.
+  </notes>
+
+  <practice>
+    <calculate id="size" skill="change-form" answer="hypot(a, b)" repeat="3">
+      <let name="a" values="120, 220, 330, 470" />
+      <let name="b" values="150, 390, 680" />
+      A complex number is $z = {{a}} + j{{b}}$. What is its <b>size</b> $|z|$?
+      <hint>The two parts are the sides of a right triangle. The size is the long side.</hint>
+      <solution>
+        $|z| = \sqrt{{{a}}^2 + {{b}}^2}$ = <b>{answer | 3 digits}</b>.
+
+        Adding the parts gives {a + b}, which is too large: they are at a right angle.
+      </solution>
+    </calculate>
+
+    <calculate id="angle-quadrant" skill="change-form" answer="atan2(b, a) * 180 / pi" unit="°" repeat="3">
+      <let name="a" values="-8, -3, 5" />
+      <let name="b" values="-12, -4, 4, 7" />
+      <let name="axisAngle" value="atan(abs(b / a)) * 180 / pi" />
+      What is the <b>angle</b> of $z = {{a}} {{b < 0 ? '-' : '+'}} j{{abs(b)}}$, in degrees, measured from the positive
+      real axis? Give it between −180° and +180°.
+      <hint>Sketch the point. In which quarter of the plane is it?</hint>
+      <solution>
+        The point is {b > 0 ? 'upper' : 'lower'} {a > 0 ? 'right' : 'left'}.
+        $\arctan({{abs(b)}}/{{abs(a)}})$ = {axisAngle | 3 digits}° is the angle to the
+        <if check="a > 0">positive</if>
+        <if check="a <= 0"><b>negative</b></if>
+        real axis.
+
+        <if check="a > 0">
+          The point is {b > 0 ? 'above' : 'below'} the axis, so $\varphi$ = <b>{answer | 3 digits}°</b>.
+        </if>
+        <if check="a <= 0">
+          So $\varphi$ = {b > 0 ? '' : '−('}180° − {axisAngle | 3 digits}°{b > 0 ? '' : ')'} =
+          <b>{answer | 3 digits}°</b>.
+        </if>
+      </solution>
+    </calculate>
+
+    <calculate
+      id="back-to-parts"
+      skill="change-form"
+      answer="size * (askImaginary ? sin(angleRad) : cos(angleRad))"
+      repeat="3"
+    >
+      <let name="size" values="5, 10, 24" />
+      <let name="angle" values="30, 50, 120, -60" />
+      <let name="askImaginary" values="0, 1" />
+      <let name="angleRad" value="angle * pi / 180" />
+      Go back: $z = {{size}}\,\angle\,{{angle}}^\circ$.
+      What is its <b><if check="askImaginary">imaginary part $b$</if><if check="not askImaginary">real part
+      $a$</if></b>?
+      <hint>Sketch the arrow. Which part lies along the horizontal axis, and which sign does it have?</hint>
+      <solution>
+        <if check="askImaginary">
+          $b = |z|\sin\varphi$ = {size} × sin({angle}°) = <b>{size * sin(angleRad) | 3 digits}</b>.
+        </if>
+        <if check="not askImaginary">
+          $a = |z|\cos\varphi$ = {size} × cos({angle}°) = <b>{size * cos(angleRad) | 3 digits}</b>.
+        </if>
+      </solution>
+    </calculate>
+
+    <sketch
+      id="shadow"
+      skill="rotating-point"
+      answer="5 * cos(2 * pi * x / 0.012 + pi / 3)"
+      handles="0, 1m, 4m, 7m, 10m, 12m"
+      tolerance="0.5"
+    >
+      The arrow $5\,\angle\,60^\circ$ V turns anticlockwise, one full turn in <b>12 ms</b>.
+      The real voltage is its shadow on the horizontal axis. Draw this voltage for one turn.
+      Follow the arrow: where is it at $t$ = 0, when does it point straight up, when straight left?
+      <x label="Time" min="0" max="12m" unit="s" />
+      <y label="Voltage" min="-6" max="6" unit="V" />
+      <hint>The arrow turns 30° in each millisecond.</hint>
+      <solution>
+        At 0: $5\cos 60^\circ$ = 2.5 V. After 1 ms the arrow is at 90° and its shadow is 0.
+        At 4 ms it points left (180°): −5 V. At 7 ms it points down: 0. At 10 ms it points right (360°): +5 V.
+        So one arrow holds the peak and the phase of the whole wave.
+      </solution>
+    </sketch>
+
+    <match id="turns" skill="multiply-divide">
+      Match each operation to what it does to a point on the complex plane.
+      <pair>Multiply by $j$ <with>Turn by +90°, same size</with></pair>
+      <pair>Divide by $j$ <with>Turn by −90°, same size</with></pair>
+      <pair>Multiply by $-1$ <with>Turn by 180°, same size</with></pair>
+      <pair>Take the conjugate <with>Mirror across the real axis</with></pair>
+      <pair>Multiply by $2e^{j30°}$ <with>Turn by +30°, double the size</with></pair>
+      <solution>
+        Angles add when you multiply.
+        $j$ is $1\angle 90°$ and $-1$ is $1\angle 180°$, so $j \times j = -1$ is just two quarter turns.
+        The conjugate changes $+jb$ into $-jb$, which is a mirror and not a turn.
+      </solution>
+    </match>
+
+    <calculate
+      id="add-currents"
+      skill="add-complex"
+      answer="hypot(I1 + I2 * cos(angleRad), I2imag) * 1m"
+      unit="A"
+      repeat="3"
+    >
+      <let name="I1" values="2, 3" />
+      <let name="I2" values="4, 5" />
+      <let name="angle" values="60, 90, 120" />
+      <let name="angleRad" value="angle * pi / 180" />
+      <let name="I2imag" value="I2 * sin(angleRad)" />
+      <let name="I2real" value="round(I2 * cos(angleRad) * 1e6) / 1e6" />
+      <let name="sumReal" value="I1 + I2real" />
+      Two AC currents flow into one wire: {I1} mA at 0° and {I2} mA at {angle}°.
+      The current in the wire is their sum, added as complex numbers. What is its <b>size</b>?
+      <hint>You can only add real and imaginary parts, not sizes. Change the second current first.</hint>
+      <solution>
+        Second current: {I2real} + j{I2imag | 3 digits} mA. Sum: {sumReal} + j{I2imag | 3 digits} mA.
+
+        Size: $\sqrt{({{sumReal}})^2 + {{I2imag | 3 digits}}^2}$ = <b>{hypot(sumReal, I2imag) | 3 digits} mA</b>.
+        Adding the sizes would give {I1 + I2} mA, which happens only when both have the same angle.
+      </solution>
+    </calculate>
+
+    <choose id="meters-do-not-add" skill="add-complex">
+      A resistor and a capacitor are in series on an AC source.
+      The voltmeter shows <b>3 V</b> on the resistor and <b>4 V</b> on the capacitor.
+      The voltage of the capacitor is 90° behind that of the resistor. What does the meter show on both together?
+      <option correct>
+        5 V, because the voltages are at a right angle
+        <why>
+          $3 - j4$ has the size $\sqrt{9 + 16} = 5$. A meter shows only sizes, so AC readings do not have to add up.
+        </why>
+      </option>
+      <option>
+        7 V, because voltages in series always add
+        <why>
+          They do add at every moment, but their peaks come at different times. As complex numbers: 3 − j4, not 3 + 4.
+        </why>
+      </option>
+      <option>
+        1 V, because the capacitor works against the resistor
+        <why>That would need 180° between them. Here it is 90°.</why>
+      </option>
+      <option>
+        3.5 V, because the meter shows the average
+        <why>The total is measured across both parts, so it cannot be a mean of the two readings.</why>
+      </option>
+    </choose>
+
+    <calculate id="multiply-angles" skill="multiply-divide" answer="angleIn + angleH" unit="°" repeat="3">
+      <let name="angleIn" values="10, 75, 90" />
+      <let name="a" values="3, 5" />
+      <let name="b" values="-7, -2, 4" />
+      <let name="angleH" value="atan2(b, a) * 180 / pi" />
+      A signal $2\,\angle\,{{angleIn}}^\circ$ V goes through a stage that multiplies it by
+      $H = {{a}} {{b < 0 ? '-' : '+'}} j{{abs(b)}}$. What is the <b>angle</b> of the output, in degrees?
+      <hint>Find the angle of H. What happens to angles when you multiply?</hint>
+      <solution>
+        Angle of $H$: atan2({b}, {a}) = {angleH | 3 digits}°.
+
+        Angles add: {angleIn}° + ({angleH | 3 digits}°) = <b>{answer | 3 digits}°</b>.
+      </solution>
+    </calculate>
+
+    <calculate id="divide-angles" skill="multiply-divide" answer="angleV - angleZ" unit="°" repeat="3">
+      <let name="angleV" values="0, 20, 30" />
+      <let name="a" values="100, 220" />
+      <let name="b" values="-330, -150, 270" />
+      <let name="angleZ" value="atan2(b, a) * 180 / pi" />
+      $I = V/Z$ with $V = 10\,\angle\,{{angleV}}^\circ$ V and $Z = {{a}} {{b < 0 ? '-' : '+'}} j{{abs(b)}}$ Ω.
+      What is the <b>angle</b> of the current, in degrees?
+      <hint>When you divide, the angle of the bottom is subtracted. Be careful when it is negative already.</hint>
+      <solution>
+        Angle of $Z$: atan2({b}, {a}) = {angleZ | 3 digits}°.
+
+        Angles subtract: {angleV}° − ({angleZ | 3 digits}°) = <b>{answer | 3 digits}°</b>.
+        <if check="b > 0">The current is behind the voltage.</if>
+        <if check="b <= 0">The current is ahead of the voltage.</if>
+      </solution>
+    </calculate>
+
+    <calculate id="divide-for-current" skill="multiply-divide" answer="V / hypot(a, b)" unit="A" repeat="3">
+      <let name="V" values="5, 10, 12" />
+      <let name="a" values="100, 220, 470" />
+      <let name="b" values="100, 330" />
+      In AC circuits Ohm's law works with complex numbers.
+      A source of {V} V (angle 0°) drives a part whose complex resistance is $Z = {{a}} + j{{b}}$ Ω.
+      What is the <b>size</b> of the current?
+      <hint>When you divide, what happens to the sizes?</hint>
+      <solution>
+        $|Z| = \sqrt{{{a}}^2 + {{b}}^2}$ = {hypot(a, b) | 3 digits} Ω.
+
+        $|I| = |V|/|Z|$ = {V} ÷ {hypot(a, b) | 3 digits} = <b>{answer | A}</b>.
+
+        The angle is 0° − {atan2(b, a) * 180 / pi | 3 digits}°: the current comes later than the voltage.
+      </solution>
+    </calculate>
+
+    <calculate id="clear-the-bottom" skill="multiply-divide" answer="-b / (a^2 + b^2)" unit="S">
+      <let name="a" values="30, 60, 80" />
+      <let name="b" values="40, 50, 90" />
+      To add parts in parallel you need $\dfrac{1}{Z}$ as $a + jb$.
+      For $Z = {{a}} + j{{b}}$ Ω, multiply top and bottom by the conjugate ${{a}} - j{{b}}$.
+      What is the <b>imaginary part</b> of $\dfrac{1}{Z}$, in siemens (1/Ω)?
+      <hint>$(a + jb)(a - jb) = a^2 + b^2$: the $j$ is gone from the bottom. What is left on top?</hint>
+      <solution>
+        $\dfrac{1}{{{a}} + j{{b}}} = \dfrac{{{a}} - j{{b}}}{{{a}}^2 + {{b}}^2} = \dfrac{{{a}} - j{{b}}}{{{a^2 + b^2}}}$.
+
+        Imaginary part: −{b} ÷ {a^2 + b^2} = <b>{answer | S}</b>.
+        The sign changed, as it must: the angle of $1/Z$ is the opposite of the angle of $Z$.
+      </solution>
+    </calculate>
+
+    <calculate id="derivative-by-multiplying" skill="rotating-point" answer="2 * pi * f * C * Vp" unit="A" repeat="3">
+      <let name="Vp" values="5, 10" />
+      <let name="f" values="100, 1k, 5k" />
+      <let name="C" values="100n, 470n, 1u" />
+      The voltage across a {C | F} capacitor is a sine with a peak of {Vp} V at {f | Hz}. Its current is $i = C\,dv/dt$.
+      Replace $d/dt$ by $j\omega$. What is the <b>peak current</b>?
+      <hint>The complex current is $j\omega C V$. What is the size of $j$?</hint>
+      <solution>
+        $I = j\omega C\,V$. The size of $j$ is 1, so $|I| = 2\pi f C V_p$.
+
+        2π × {f} × {C | F} × {Vp} V = <b>{answer | A}</b>.
+
+        The $j$ is still useful: it says the current is 90° <b>ahead</b> of the voltage.
+      </solution>
+    </calculate>
+
+    <circuit-task id="size-and-angle" skill="change-form" frequencies="100 to 10k">
+      A resistor and a coil in series have $Z = R + j\,2\pi f L$. The source gives 10 V peak at 1 kHz.
+      Set R1 and L1 so that the current has a peak of <b>10 mA</b> and is <b>60° behind</b> the voltage.
+      Two conditions, two unknowns: write $Z$ with size and angle, then find its parts.
+      <circuit>
+        <part type="ac-source" name="V1" value="10" frequency="1k" from="0,0" to="0,6" />
+        <wire path="0,0 5,0" />
+        <part type="resistor" name="R1" value="1k" from="5,0" to="5,3" />
+        <part type="inductor" name="L1" value="50m" from="5,3" to="5,6" />
+        <wire path="0,6 5,6" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <probe at="5,3" name="VL" />
+      <adjust part="R1" min="100" max="2k" step="10" solution="500" />
+      <adjust part="L1" min="10m" max="0.3" step="1m" solution="0.138" />
+      <goal current="R1" take="amplitude" min="9.8m" max="10.2m">Peak current at 1 kHz, 9.8 to 10.2 mA</goal>
+      <goal current="R1" take="phase" min="-61" max="-59">Angle of the current, −61° to −59°</goal>
+      <hint>$|Z|$ = 10 V ÷ 10 mA, and the angle of $Z$ is the opposite of the angle of the current.</hint>
+    </circuit-task>
+
+    <sketch
+      id="filter-size"
+      skill="filter-response"
+      answer="1 / hypot(1, x / 1000)"
+      handles="10, 100, 1k, 2k, 10k, 100k"
+      tolerance="0.05"
+    >
+      A resistor and a capacitor multiply a sine by $H = \dfrac{1}{1 + jx}$, where $x = f \div 1\text{ kHz}$ for these
+      parts. Draw the <b>size</b> $|H|$ (a plain ratio, not dB).
+      <x label="Frequency" min="10" max="100k" unit="Hz" log />
+      <y label="Size of H" min="0" max="1.2" />
+      <hint>What is $|1 + jx|$ for $x$ = 0.01, 1, 2 and 10?</hint>
+      <solution>
+        $|H| = 1/\sqrt{1 + x^2}$: 1, 1, 0.71, 0.45, 0.1 and 0.01. Low frequencies pass and high ones are made small.
+        At $x = 1$ the size is not one half but $1/\sqrt 2$, because the 1 and the $j1$ are at a right angle.
+      </solution>
+    </sketch>
+
+    <sketch
+      id="filter-angle"
+      skill="filter-response"
+      answer="-(atan(x / 1000) * 180 / pi)"
+      handles="10, 100, 1k, 10k, 100k"
+      tolerance="4"
+    >
+      The same $H = \dfrac{1}{1 + jx}$ with $x = f \div 1\text{ kHz}$. Now draw its <b>angle</b>.
+      <x label="Frequency" min="10" max="100k" unit="Hz" log />
+      <y label="Angle" min="-100" max="10" unit="°" />
+      <hint>The 1 on top has the angle 0°. You divide, so the angle of the bottom is subtracted.</hint>
+      <solution>
+        The bottom $1 + jx$ turns from 0° (almost only the 1) through 45° ($x = 1$) towards 90° (almost only the $jx$).
+        Dividing by it gives the opposite: −0.6°, −6°, −45°, −84° and −89°.
+      </solution>
+    </sketch>
+
+    <circuit-task id="filter-for-both" skill="filter-response" frequencies="10 to 100k">
+      The circuit multiplies by $H = \dfrac{1}{1 + j\,2\pi f R C}$.
+      Your signal has 1 kHz, the noise 20 kHz, and both have a peak of 1 V at the input.
+      With R1 = 4.7 kΩ choose C1 so that all three goals hold. Turn each goal into a limit for $x = 2\pi f R C$.
+      <circuit>
+        <part type="ac-source" name="V1" value="1" frequency="1k" from="0,0" to="0,4" />
+        <part type="resistor" name="R1" value="4.7k" from="0,0" to="4,0" />
+        <part type="capacitor" name="C1" value="1n" from="4,0" to="4,4" />
+        <wire path="0,4 4,4" />
+        <part type="ground" at="0,4" />
+        <wire path="4,0 7,0" />
+        <part type="terminal" label="Vout" at="7,0" />
+      </circuit>
+      <probe at="Vout" name="Vout" />
+      <adjust part="C1" min="1n" max="1u" series="E12" solution="15n" />
+      <goal voltage="Vout" take="amplitude" frequency="1k" min="0.9">Signal at 1 kHz, at least 0.9 V</goal>
+      <goal voltage="Vout" take="amplitude" frequency="20k" max="0.12">Noise at 20 kHz, at most 0.12 V</goal>
+      <goal voltage="Vout" take="phase" frequency="1k" min="-25">Angle at 1 kHz, not below −25°</goal>
+      <hint>$|1 + jx|$ must be at most 1/0.9 at 1 kHz and at least 1/0.12 at 20 kHz.</hint>
+    </circuit-task>
+
+    <build id="rotating-point" skill="rotating-point">
+      Test the claim "a derivative is a multiplication by $j\omega$" with numbers.
+      In a Colab notebook (Python writes j the same way engineers do):
+
+      <pre>
+        import cmath, math
+
+        Vp, f, C = 5, 1000, 1e-6
+        w = 2 * math.pi * f
+        v = lambda t: (Vp * cmath.exp(1j * w * t)).real   # shadow on the real axis
+
+        t, h = 0.1e-3, 1e-7
+        by_slope = C * (v(t + h) - v(t - h)) / (2 * h)
+        by_jw = (1j * w * C * Vp * cmath.exp(1j * w * t)).real
+        print(by_slope, by_jw)
+
+        z = 3 + 4j
+        print(abs(z), math.degrees(cmath.phase(z)))
+        print(z * 1j, z * 1j * 1j)
+      </pre>
+      <step>
+        Calculate the size and angle of $3 + j4$, and the products $(3+j4)\cdot j$ and $(3+j4)\cdot j \cdot j$ by hand.
+      </step>
+      <step>Run the code and compare.</step>
+      <step>
+        The first line prints the capacitor current twice: once from the slope, once from the multiplication.
+        Compare the two numbers.
+      </step>
+      <step>Change t to three other times, then change f. Do the two numbers still agree?</step>
+      <result unit="A" min="-18.7m" max="-18.2m">
+        The capacitor current from the first printed line
+        <low>Are f = 1000, C = 1e-6 and t = 0.1e-3 still set?</low>
+        <high>If you see a positive number, a sign or the time t is different. Use t = 0.1e-3.</high>
+      </result>
+      <result unit="°" min="53" max="53.3">
+        The angle of $3 + j4$
+        <low>
+          36.9° is the angle with both parts swapped. 0.927 is the same angle in radians: math.degrees is missing.
+        </low>
+        <high>Check that z is 3 + 4j.</high>
+      </result>
+      <result>
+        You change t and f. What do the two numbers of the first line do?
+        <option correct>
+          They stay equal to each other every time
+          <why>
+            The derivative of $e^{j\omega t}$ is $j\omega e^{j\omega t}$ at every moment and for every frequency.
+          </why>
+        </option>
+        <option>
+          They are equal only when t is 0.1 ms
+          <why>If they differ, a formula was changed in one line only. Both must use the same w, C and t.</why>
+        </option>
+        <option>
+          They are equal in size but have opposite signs
+          <why>Then one of the lines has a wrong sign. It must be v(t + h) − v(t − h).</why>
+        </option>
+      </result>
+      <solution>
+        The first line prints −0.01847 A twice, equal to at least six digits.
+        They agree at every time and every frequency.
+
+        $3+j4$ has size 5 and angle 53.13°. The products are $-4 + j3$ and $-3 - j4$: a quarter turn each time.
+
+        If you get a "name j is not defined" error, you wrote j alone. Python needs 1j.
+      </solution>
+    </build>
+
+    <calculate
+      id="choose-attenuation"
+      skill="filter-response"
+      answer="xNeeded / (2 * pi * f * R)"
+      unit="F"
+      tolerance="3%"
+    >
+      <let name="f" values="1k, 5k, 20k" />
+      <let name="R" values="1k, 4.7k, 10k" />
+      <let name="reduction" values="5, 10, 20" />
+      <let name="xNeeded" value="sqrt(reduction^2 - 1)" />
+      Design decision.
+      A simple noise filter made from a resistor $R$ and a capacitor $C$ multiplies every sine by
+      $H = \dfrac{1}{1 + j\,2\pi f R C}$. With $R$ = {R | Ω}, noise at {f | Hz} must become {reduction} times smaller.
+      Which <b>capacitance</b> makes $|H|$ exactly 1/{reduction}?
+      <hint>Let $x = 2\pi fRC$. The size of $1 + jx$ must be equal to the wanted factor. Find $x$ first.</hint>
+      <solution>
+        $|1 + jx| = \sqrt{1 + x^2} = {{reduction}}$, so $x = \sqrt{{{reduction^2}} - 1}$ = {xNeeded | 3 digits}.
+
+        $C = \dfrac{x}{2\pi f R}$ = {xNeeded | 3 digits} ÷ (2π × {f} × {R}) = <b>{answer | F}</b>.
+
+        In practice take the next larger standard value. It reduces the noise a little more.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

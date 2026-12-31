@@ -1,0 +1,351 @@
+<lesson
+  title="Feedback and system modelling"
+  goal="After this you can describe a motor or a heater with two numbers, close a loop around it, and calculate how
+    much error is left."
+>
+  <video id="O-OqgFE9SD4" focus="The difference between open loop and closed loop, and what feedback gives you." />
+  <video id="C5dyU_7nBBM" focus="Learn to read and draw a block diagram. Every later lesson uses this language." />
+  <video id="HCnMdfQgDmI" focus="Turn a DC motor into two equations: one electrical, one mechanical." />
+  <video id="Oj7eAZCtJRk" focus="What a model is for, and how to choose what to leave out of it." optional />
+  <video id="Mbx5IMICS_Y" focus="How to begin with a real system when nobody gives you the equations." optional />
+
+  <skill id="time-constant" can="calculate a time constant" />
+  <skill id="step-response" can="describe a system from its step response" />
+  <skill id="closed-loop" can="calculate what a closed loop achieves" />
+  <skill id="sensor-faults" can="predict what a wrong sensor causes" />
+
+  <notes>
+    <b>Feedback measures the result, compares it with the wish, and acts on the difference.</b>
+
+    <pre>
+       r --->(+)--- e --->[ controller ]--- u --->[ plant ]---+---> y
+              ^ -                                              |
+              +----------------[ sensor ]<---------------------+
+    </pre>
+
+    $r$ is the reference (wish), $y$ the output, $e = r - y$ the error, $u$ the control signal.
+    The <b>plant</b> is the thing you control.
+    A <b>disturbance</b> is anything that pushes the output away, such as load or cold air.
+
+    <b>A first-order plant needs two numbers.</b> After a step of $u$:
+
+    <ul>
+      <li><b>Gain</b> $K$: final change of output ÷ change of input.</li>
+      <li><b>Time constant</b> $\tau$: time to reach 63% of that change.</li>
+    </ul>
+
+    <table>
+      <tr><th>Plant</th><th>$K$</th><th>$\tau$</th></tr>
+      <tr><td>Motor speed</td><td>$1/K_e$, in (rad/s)/V</td><td>$\dfrac{RJ}{K_t K_e}$</td></tr>
+      <tr><td>Heater</td><td>$R_{th}$, in °C/W</td><td>$R_{th}\,C_{th}$</td></tr>
+    </table>
+
+    $R$: winding resistance (Ω). $J$: inertia (kg·m²). $K_t$: torque constant (N·m/A).
+    $K_e$: back-EMF constant (V·s/rad). $R_{th}$: thermal resistance. $C_{th}$: heat capacity (J/°C).
+    Friction and winding inductance are ignored.
+
+    <b>Proportional control</b>, $u = K_p\,e$, gives a <b>loop gain</b> $L = K_p K$. In steady state:
+
+    $$y = \frac{L}{1+L}\,r \qquad \text{disturbance effect} = \frac{d}{1+L}$$
+
+    With $L = 10$ the output is 91% of the wish, and disturbances become 11 times smaller.
+
+    <b>Common mistake:</b> believing that feedback removes sensor errors.
+    The loop makes the <b>measured</b> value correct. A wrong sensor gives a wrong output.
+  </notes>
+
+  <practice>
+    <choose id="motor-runs-away" skill="sensor-faults">
+      A motor has a closed speed loop and normally runs at 150 rad/s.
+      Suddenly it goes to full speed and stays there, whatever reference (above zero) you set.
+      The controller reports a measured speed of 0. What broke?
+      <option correct>
+        The encoder signal is lost, so the loop reads 0
+        <why>
+          The controller sees a large positive error and gives more voltage.
+          The reading never changes, so it goes to the limit. Good firmware detects "high output, no speed" and stops.
+        </why>
+      </option>
+      <option>
+        The motor driver is dead and gives no output
+        <why>
+          Then the motor would stop. The measured speed would be 0 too, but the shaft would not turn at full speed.
+        </why>
+      </option>
+      <option>
+        The controller gain has dropped close to zero
+        <why>
+          A gain near zero gives almost no voltage, so the motor would slow down. It would not go to full speed.
+        </why>
+      </option>
+      <option>
+        The load on the motor shaft became much heavier
+        <why>
+          A heavy load slows the motor, and the encoder would still show a speed.
+          It cannot make the reading exactly 0 at full speed.
+        </why>
+      </option>
+    </choose>
+
+    <calculate id="heater-time-constant" skill="time-constant" answer="mass * 900 * Rth" unit="s">
+      <let name="mass" values="0.02, 0.035, 0.05" />
+      <let name="Rth" values="6, 8, 12" />
+      An aluminium heater block has a mass of {mass * 1000} g. Aluminium needs 900 J to warm 1 kg by 1 °C.
+      The thermal resistance from the block to the air is {Rth} °C/W. What is the <b>time constant</b> of this heater?
+      <hint>It is like an RC circuit: a thermal resistance times a heat capacity.</hint>
+      <solution>
+        $C_{th}$ = {mass} kg × 900 J/(kg·°C) = {mass * 900} J/°C.
+
+        $\tau = R_{th} C_{th}$ = {Rth} °C/W × {mass * 900} J/°C = <b>{answer} s</b>.
+
+        The gain is {Rth} °C for each watt: 10 W makes the block {Rth * 10} °C warmer than the air in the end.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="speed-step-sketch"
+      skill="step-response"
+      answer="150 * (1 - exp(-x / 0.05))"
+      handles="0, 25m, 50m, 0.1, 0.15, 0.25"
+      tolerance="8"
+    >
+      A motor has a gain of 25 (rad/s)/V and a time constant of 50 ms.
+      It stands still, and at time 0 it gets <b>6 V</b>. Draw its speed.
+      <x label="Time" min="0" max="0.25" unit="s" />
+      <y label="Speed" min="0" max="200" unit="rad/s" />
+      <hint>Mark two things first: the final value, and the point after one time constant.</hint>
+      <solution>
+        It goes to 6 × 25 = 150 rad/s. After 50 ms it has 63% of that, 95 rad/s, after 100 ms 86%, after 150 ms 95%.
+        At 25 ms it already has 39%, more than half of 63%, because the curve is steepest at the start.
+      </solution>
+    </sketch>
+
+    <calculate id="gain-from-step" skill="step-response" answer="(newSpeed - oldSpeed) / (newVoltage - 3)" repeat="3">
+      <let name="newVoltage" values="5, 6, 9" />
+      <let name="oldSpeed" values="60, 75" />
+      <let name="newSpeed" values="120, 150, 210" />
+      A motor runs steadily at {oldSpeed} rad/s with 3 V.
+      You change the voltage to {newVoltage} V, and it settles at {newSpeed} rad/s.
+      What is its <b>gain $K$</b>, in (rad/s)/V? Type a plain number.
+      <hint>The gain compares changes, not the values themselves. Friction shifts both points.</hint>
+      <solution>
+        Change of speed: {newSpeed} − {oldSpeed} = {newSpeed - oldSpeed} rad/s.
+        Change of voltage: {newVoltage} − 3 = {newVoltage - 3} V.
+
+        $K$ = {newSpeed - oldSpeed} ÷ {newVoltage - 3} = <b>{answer}</b>.
+
+        The simple division {newSpeed} ÷ {newVoltage} = {newSpeed / newVoltage | 3 digits} would hide the voltage that
+        the motor needs only for friction.
+      </solution>
+    </calculate>
+
+    <calculate id="motor-time-constant" skill="time-constant" answer="R * J / Ke^2" unit="s">
+      <let name="R" values="1.2, 2.4, 5.1" />
+      <let name="J" values="10u, 25u" />
+      <let name="Ke" values="0.024, 0.036, 0.048" />
+      A motor data sheet says: winding resistance {R} Ω, $K_t$ = {Ke} N·m/A, $K_e$ = {Ke} V·s/rad.
+      The inertia of rotor and load together is {J * 1e5} × 10⁻⁵ kg·m². What is the <b>time constant</b> of the speed?
+      <hint>Use the formula in the table. In SI units both constants have the same number.</hint>
+      <solution>
+        $K_t K_e$ = {Ke}² = {Ke^2 * 1e3 | 3 digits} × 10⁻³.
+
+        $\tau = \dfrac{RJ}{K_t K_e}$ = {R} × {J * 1e5} × 10⁻⁵ ÷ ({Ke^2 * 1e3 | 3 digits} × 10⁻³) = <b>{answer | s}</b>.
+
+        The gain is $1/K_e$ = {1 / Ke | 3 digits} (rad/s)/V.
+      </solution>
+    </calculate>
+
+    <circuit-task id="motor-as-rc" skill="step-response" time="0 to 46m">
+      A motor behaves like an RC circuit: <code>R1</code> is the winding, and the voltage on <code>C1</code> is the back
+      EMF, which follows the speed. $C = J/(K_tK_e)$ stands for the inertia.
+      A step test with <b>6 V</b> gave these readings: 2.5 A at the start, and 63% of the final speed after <b>46
+      ms</b>. Set <code>R1</code> and <code>C1</code> so that the model does the same.
+      <circuit>
+        <part type="voltage-source" name="V1" value="6" from="0,0" to="0,6" />
+        <part type="resistor" name="R1" value="1" from="0,0" to="6,0" />
+        <part type="capacitor" name="C1" value="5m" from="6,0" to="6,6" />
+        <wire path="6,0 9,0" />
+        <part type="terminal" label="back EMF" at="9,0" />
+        <wire path="0,6 6,6" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <probe at="back EMF" name="Back EMF" />
+      <adjust part="R1" min="0.5" max="10" step="0.1" solution="2.4" />
+      <adjust part="C1" min="1m" max="50m" step="100u" solution="19.2m" />
+      <goal current="R1" take="highest" min="2.4" max="2.6">Start current, 2.4 to 2.6 A</goal>
+      <goal voltage="back EMF" take="end" min="3.7" max="3.88">
+        After 46 ms the back EMF has 63% of 6 V: 3.70 to 3.88 V
+      </goal>
+      <hint>
+        At the start the back EMF is zero, so one part alone decides the current.
+        The other part then follows from the time constant.
+      </hint>
+    </circuit-task>
+
+    <calculate id="speed-in-closed-loop" skill="closed-loop" answer="K * Kp / (1 + K * Kp) * r" unit="rad/s" repeat="3">
+      <let name="K" values="20, 25, 40" />
+      <let name="Kp" values="0.1, 0.2, 0.4" />
+      <let name="r" values="100, 150, 200" />
+      A motor has a gain of {K} (rad/s)/V. A proportional controller gives $u = K_p\,e$ with $K_p$ = {Kp} V per rad/s.
+      The reference is {r} rad/s. The voltage limit is not reached in steady state.
+      At what <b>speed</b> does the motor settle?
+      <hint>If the error were zero, how much voltage would the motor get?</hint>
+      <solution>
+        Loop gain: $L$ = {Kp} × {K} = {Kp * K}.
+
+        $y = \dfrac{L}{1+L}\,r$ = {Kp * K} ÷ {1 + Kp * K} × {r} = <b>{answer | 3 digits} rad/s</b>.
+
+        Check: the error is {r / (1 + K * Kp) | 3 digits} rad/s, which gives {Kp * r / (1 + K * Kp) | 3 digits} V, and
+        that voltage times {K} is the same speed.
+      </solution>
+    </calculate>
+
+    <calculate id="load-disturbance" skill="closed-loop" answer="d / (1 + K * Kp)" unit="rad/s">
+      <let name="d" values="30, 50, 80" />
+      <let name="K" values="25, 40" />
+      <let name="Kp" values="0.1, 0.4, 0.6" />
+      Without feedback, a sudden load slows a motor by {d} rad/s.
+      Now you add proportional control with $K_p$ = {Kp} V per rad/s. The motor gain is {K} (rad/s)/V.
+      By how many <b>rad/s</b> does the same load slow the motor now?
+      <hint>When the speed drops, the controller adds voltage. The loop gain tells how strongly it fights back.</hint>
+      <solution>
+        $L$ = {Kp} × {K} = {Kp * K}.
+
+        Drop = $d/(1+L)$ = {d} ÷ {1 + K * Kp} = <b>{answer | 3 digits} rad/s</b>.
+      </solution>
+    </calculate>
+
+    <find-fault id="heater-reads-cold" skill="sensor-faults">
+      A heater loop misbehaves, because the controller believes that the block is at the wrong temperature.
+      The sensor <code>RT</code> has 10 kΩ at 25 °C and less when it is hot, and the block is at 25 °C now.
+      The controller reads the point between <code>R1</code> and <code>RT</code>: 2.5 V is correct.
+      Find the fault in the sensor circuit.
+      <circuit>
+        <part type="voltage-source" name="V1" value="5" from="0,0" to="0,9" />
+        <wire path="0,0 5,0" />
+        <part type="resistor" name="R1" value="10k" from="5,0" to="5,3" />
+        <part type="resistor" name="RT" value="10k" from="5,3" to="5,6" />
+        <part type="resistor" value="100" label="protection 100 Ω" from="5,6" to="5,9" />
+        <wire path="5,3 9,3" />
+        <part type="terminal" label="to controller" at="9,3" />
+        <wire path="0,9 5,9" />
+        <part type="ground" at="0,9" />
+      </circuit>
+      <fault part="RT" is="open">
+        The point is pulled up to 5 V.
+        To the controller this looks like an extremely cold block, so it heats without end.
+        This is the most dangerous sensor fault, and a broken cable is enough.
+        Good firmware treats readings near 5 V as an error.
+      </fault>
+      <fault part="RT" is="short">
+        Only about 50 mV are left across the 100 Ω. The controller sees an extremely hot block and switches off.
+        Annoying, but safe.
+      </fault>
+      <fault part="R1" is="open">
+        Nothing pulls the point up, and no current flows: exactly 0 V everywhere below R1.
+      </fault>
+      <fault part="RT" is="wrong" value="30k">
+        The sensor has three times its correct resistance at 25 °C.
+        It is a wrong type or damaged, and the block will be much too hot when the controller is content.
+      </fault>
+      <hint>Which of the two resistors pulls the point up, and which one pulls it down?</hint>
+    </find-fault>
+
+    <calculate id="sensor-scale-error" skill="sensor-faults" answer="measured / sensorScale" unit="°C">
+      <let name="measured" values="80, 125, 200" />
+      <let name="sensorScale" values="0.92, 0.95, 1.04" />
+      An oven loop works without any remaining error: the <b>measured</b> temperature is exactly {measured} °C.
+      But the sensor shows {sensorScale} times the real temperature in °C. How <b>hot</b> is the oven really?
+      <hint>The loop changes the oven until the number from the sensor is right.</hint>
+      <solution>
+        The loop makes {sensorScale} × $T$ = {measured}, so $T$ = {measured} ÷ {sensorScale} = <b>{answer | 3 digits}
+        °C</b>.
+
+        A higher gain does not help.
+        Feedback removes errors of the plant, never errors of the sensor, so money for accuracy belongs in the sensor.
+      </solution>
+    </calculate>
+
+    <build id="open-against-closed" skill="closed-loop">
+      Compare a motor without and with feedback. The motor has $K$ = 25 (rad/s)/V and τ = 50 ms.
+      A load hits it after 0.5 s. In a Colab notebook:
+
+      <pre>
+        K, tau = 25, 0.05
+
+        def run(closed, Kp=0.4, r=200, dt=1e-4):
+            w = 0.0
+            out = []
+            for k in range(int(1.0 / dt)):
+                d = -50 if k * dt >= 0.5 else 0       # load, in rad/s of lost speed
+                u = Kp * (r - w) if closed else r / K
+                w += dt * (K * u + d - w) / tau
+                out.append(w)
+            return out
+
+        for closed in (False, True):
+            out = run(closed)
+            before, after = out[4999], out[-1]
+            t63 = next(k for k, w in enumerate(out) if w >= 0.632 * before) * 1e-4
+            print(closed, round(before, 1), round(after, 1), 't63 =', round(t63, 4), 's')
+      </pre>
+      <step>Calculate the final speed before and after the load, for open loop and for closed loop.</step>
+      <step>Run it and compare all four speeds.</step>
+      <step>Compare the two times to reach 63%. Which system is faster, and by what factor?</step>
+      <step>Print the largest voltage in the closed loop. Could you do this with a 12 V supply?</step>
+      <result unit="rad/s" min="4.3" max="4.8">
+        Closed loop: how many rad/s does the load cost?
+        <low>
+          Subtract the last speed from the speed just before the load, both from the line that starts with True.
+        </low>
+        <high>If you see 50, you read the open loop. Everything else: check Kp = 0.4 and K = 25.</high>
+      </result>
+      <result min="10" max="12.5">
+        Time to 63%: open loop divided by closed loop
+        <low>
+          The time is measured against 63% of each own final speed.
+          Check that the variable before is used in the t63 line.
+        </low>
+        <high>Check dt. With a time step much larger than 0.1 ms the closed loop is not calculated well.</high>
+      </result>
+      <result unit="V" min="79" max="81">
+        Largest voltage in the closed loop
+        <low>The largest value comes in the very first step, when the speed is still 0. Print u there.</low>
+        <high>u = Kp × (r − w) can never be more than Kp × r here. Check the sign of w.</high>
+      </result>
+      <solution>
+        Open loop: 200.0, then 150.0 rad/s, with 50 ms to reach 63%.
+
+        Closed loop: 181.8, then 177.3 rad/s. The load costs 4.5 rad/s instead of 50.
+        It reaches 63% in about 4.5 ms, which is 11 times faster.
+        That factor is $1 + L$ again, with $L = 0.4 \times 25 = 10$.
+
+        The price is voltage: at the start $u$ = 0.4 × 200 = 80 V.
+        With 12 V the controller would hit its limit, and the start would be much slower than this.
+        The steady error (181.8 instead of 200) needs integral action, in the PID lesson.
+      </solution>
+    </build>
+
+    <calculate id="choose-gain-for-error" skill="closed-loop" answer="(100 / errorPercent - 1) / K">
+      <let name="K" values="20, 25, 40" />
+      <let name="errorPercent" values="2, 5, 10" />
+      <let name="r" values="100, 200" />
+      <let name="startVoltage" value="(100 / errorPercent - 1) / K * r" />
+      Design decision. A conveyor motor has a gain of {K} (rad/s)/V.
+      With proportional control only, the steady speed error may be at most {errorPercent}% of the {r} rad/s reference.
+      What is the smallest <b>$K_p$</b>, in V per rad/s? Type a plain number.
+      Then check the voltage it asks for at the start.
+      <hint>The error is $r/(1+L)$. Which $L$ do you need?</hint>
+      <solution>
+        $\dfrac{1}{1+L} = \dfrac{{{errorPercent}}}{100}$, so $L$ = {100 / errorPercent} − 1 = {100 / errorPercent - 1}.
+
+        $K_p = L/K$ = {100 / errorPercent - 1} ÷ {K} = <b>{answer | 3 digits}</b>.
+
+        At the start the error is {r} rad/s, so the controller asks for {startVoltage | 3 digits} V.
+        <if check="startVoltage > 24">That is more than a 24 V supply can give: it will saturate.</if>
+        <if check="startVoltage <= 24">A 24 V supply can give this.</if>
+        High gain alone is a poor way to remove the error. Integral action does it better.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

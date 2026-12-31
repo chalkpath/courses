@@ -1,0 +1,766 @@
+<lesson
+  title="Nodal and mesh analysis"
+  goal="After this you can solve any two-node or two-loop resistor circuit with a fixed method, without guessing."
+>
+  <video
+    id="f-sbANgw4fo"
+    focus="Nodal analysis: choose ground, then write KCL at every node whose voltage you do not know."
+  />
+  <video id="eQpc2QRFv7Y" focus="Mesh analysis: give each loop its own current and write KVL around it." />
+  <video
+    id="JptsfzvKbuo"
+    focus="More worked nodal examples of growing difficulty. The dependent sources in the later examples are not
+      needed yet."
+  />
+  <video
+    id="8f-2yXiYmRI"
+    focus="One circuit solved by mesh, nodal and superposition, all with the same result."
+    optional
+  />
+  <video
+    id="khtZubT9K8E"
+    focus="The supernode: what to do when a voltage source sits between two unknown nodes."
+    optional
+  />
+
+  <symbol tex="V_1" name="Voltage of source V1" unit="V" />
+  <symbol tex="V_2" name="Voltage of source V2" unit="V" />
+  <symbol tex="V_A" name="Voltage of node A" unit="V" about="Measured from ground. This is the unknown." />
+  <symbol tex="V_B" name="Voltage of node B" unit="V" about="Measured from ground." />
+  <symbol tex="V_S" name="Voltage of the source between A and B" unit="V" />
+  <symbol tex="G" name="Conductance" unit="S" about="One divided by the resistance: how easily current passes." />
+  <symbol tex="I_a" name="Mesh current on the left" unit="A" about="Clockwise." />
+  <symbol tex="I_b" name="Mesh current on the right" unit="A" about="Clockwise." />
+
+  <skill id="plan-nodal" can="set up the right node equations" />
+  <skill id="one-node-voltage" can="find one unknown node voltage" />
+  <skill id="two-node-circuits" can="solve circuits with two unknown nodes" />
+  <skill id="mesh-currents" can="work with mesh currents" />
+  <skill id="check-nodes" can="find mistakes and faults at a node" />
+  <skill id="choose-resistors" can="choose resistors for a wanted node voltage" />
+
+  <notes>
+    <b>Nodal analysis turns a circuit into one KCL equation for each unknown node voltage.</b>
+    It is also how simulators work.
+
+    <b>Method</b>
+
+    <ol>
+      <li>Choose ground (0 V). The node with most connections is a good choice.</li>
+      <li>
+        A source to ground gives you the voltage of its node for free. Name the node voltages that are still unknown.
+      </li>
+      <li>
+        At each unknown node, add the currents <b>leaving</b> through every resistor: (this node − the other end) ÷ R.
+      </li>
+      <li>Set the sum equal to the current pushed in by current sources, usually zero.</li>
+      <li>Solve.</li>
+    </ol>
+
+    For node A below:
+
+    $$\frac{V_A - V_1}{R_1} + \frac{V_A - V_2}{R_2} + \frac{V_A}{R_3} = 0$$
+
+    <circuit title="Two voltage sources and three resistors meeting at node A">
+      <part type="voltage-source" label="V1" from="0,0" to="0,4" />
+      <wire path="0,0 2,0" />
+      <part type="resistor" label="R1" from="2,0" to="5,0" />
+      <wire path="5,0 8,0" />
+      <part type="resistor" label="R2" from="8,0" to="11,0" />
+      <wire path="11,0 13,0" />
+      <part type="voltage-source" label="V2" from="13,0" to="13,4" />
+      <wire path="13,4 0,4" />
+      <part type="junction" at="6,0" />
+      <wire path="6,0 6,-1" />
+      <part type="terminal" label="A" at="6,-1" />
+      <part type="resistor" label="R3" from="6,0" to="6,4" />
+      <part type="junction" at="6,4" />
+      <part type="ground" at="6,4" />
+    </circuit>
+
+    <b>Example.</b>
+    $V_1$ = 12 V, $V_2$ = 6 V, all resistors 1 kΩ, in V, kΩ and mA: $(V_A - 12) + (V_A - 6) + V_A = 0$, so $V_A$ = 6 V.
+
+    <formula
+      title="The equation of node A, solved"
+      tex="V_A = \frac{\dfrac{V_1}{R_1} + \dfrac{V_2}{R_2}}{\dfrac{1}{R_1} + \dfrac{1}{R_2} + \dfrac{1}{R_3}}"
+      notice="Make $R_1$ very small: $V_A$ goes to $V_1$. The source behind the smallest resistor pulls the hardest."
+    >
+      <quantity tex="V_A" min="-12" max="12" is="(V1 / R1 + V2 / R2) / (1 / R1 + 1 / R2 + 1 / R3)" />
+      <quantity tex="V_1" min="-12" max="12" value="12" />
+      <quantity tex="V_2" min="-12" max="12" value="6" />
+      <quantity tex="R_1" min="100" max="100k" value="1k" log />
+      <quantity tex="R_2" min="100" max="100k" value="1k" log />
+      <quantity tex="R_3" min="100" max="100k" value="1k" log />
+    </formula>
+
+    A <b>current source</b> pushes a fixed current, whatever voltage that needs.
+
+    $1/R$ is <b>conductance</b> $G$, in siemens (S). With kΩ, $1/R$ is in mS.
+
+    <b>Mesh analysis</b> is the partner: give each inner loop a clockwise current and write KVL.
+    A resistor shared by two loops carries the <i>difference</i> of their currents.
+
+    <b>Which one?</b> Take the method with fewer unknowns. Nodal is usually shorter in electronics.
+
+    <b>A voltage source between two unknown nodes</b> has a current that you do not know.
+    Treat both nodes as one (a <i>supernode</i>): write one KCL for the two together, and add the equation that the
+    source gives you, $V_B = V_A + V_S$.
+
+    <b>Common mistake:</b> mixing directions. If all currents leave, each term starts with <i>this node's</i> voltage.
+  </notes>
+
+  <practice>
+    <choose id="which-equation" skill="plan-nodal">
+      Which KCL equation is right for node A? Units are V, kΩ and mA.
+      <circuit>
+        <part type="voltage-source" label="10 V" from="0,0" to="0,4" />
+        <wire path="0,0 2,0" />
+        <part type="resistor" label="2.2 kΩ" from="2,0" to="5,0" />
+        <wire path="5,0 8,0" />
+        <part type="resistor" label="1 kΩ" from="8,0" to="11,0" />
+        <wire path="11,0 13,0" />
+        <part type="voltage-source" label="5 V" from="13,0" to="13,4" />
+        <wire path="13,4 0,4" />
+        <part type="junction" at="6,0" />
+        <wire path="6,0 6,-1" />
+        <part type="terminal" label="A" at="6,-1" />
+        <part type="resistor" label="4.7 kΩ" from="6,0" to="6,4" />
+        <part type="junction" at="6,4" />
+        <part type="ground" at="6,4" />
+      </circuit>
+      <option correct>
+        $\dfrac{V_A - 10}{2.2} + \dfrac{V_A - 5}{1} + \dfrac{V_A}{4.7} = 0$
+        <why>
+          All three currents leave A, each term starts with $V_A$, and the other end of the 4.7 kΩ resistor is ground, 0
+          V.
+        </why>
+      </option>
+      <option>
+        $\dfrac{10 - V_A}{2.2} + \dfrac{V_A - 5}{1} + \dfrac{V_A}{4.7} = 0$
+        <why>
+          The first current is written as entering A and the others as leaving.
+          They cannot be added in the same sum without a sign change.
+        </why>
+      </option>
+      <option>
+        $\dfrac{10}{2.2} + \dfrac{5}{1} + \dfrac{V_A}{4.7} = 0$
+        <why>
+          The current in a resistor depends on the voltage <i>across</i> it, so on the difference between its two ends.
+          10 V alone is not across the 2.2 kΩ resistor.
+        </why>
+      </option>
+      <option>
+        $2.2\,(V_A - 10) + 1\,(V_A - 5) + 4.7\,V_A = 0$
+        <why>Volts times kilohms is not a current. Divide by the resistance.</why>
+      </option>
+    </choose>
+
+    <calculate id="one-node" skill="one-node-voltage" answer="Isum / Gsum" unit="V" repeat="3">
+      <let name="V1" values="9, 12" />
+      <let name="V2" values="3.3, 5" />
+      <let name="R1" values="1k, 2.2k" />
+      <let name="R2" values="2.2k, 4.7k" />
+      <let name="R3" values="3.3k, 10k" />
+      <let name="Isum" value="V1 / R1 + V2 / R2" />
+      <let name="Gsum" value="1 / R1 + 1 / R2 + 1 / R3" />
+      Find the <b>voltage of node A</b> with one KCL equation.
+      <circuit>
+        <part type="voltage-source" label="V1 {V1} V" from="0,0" to="0,4" />
+        <wire path="0,0 2,0" />
+        <part type="resistor" label="R1 {R1 | Ω}" from="2,0" to="5,0" />
+        <wire path="5,0 8,0" />
+        <part type="resistor" label="R2 {R2 | Ω}" from="8,0" to="11,0" />
+        <wire path="11,0 13,0" />
+        <part type="voltage-source" label="V2 {V2} V" from="13,0" to="13,4" />
+        <wire path="13,4 0,4" />
+        <part type="junction" at="6,0" />
+        <wire path="6,0 6,-1" />
+        <part type="terminal" label="A" at="6,-1" />
+        <part type="resistor" label="R3 {R3 | Ω}" from="6,0" to="6,4" />
+        <part type="junction" at="6,4" />
+        <part type="ground" at="6,4" />
+      </circuit>
+      <hint>
+        Write the three leaving currents, move the known terms to the right, and collect everything with V_A on the
+        left.
+      </hint>
+      <solution>
+        In kΩ and mA: ($V_A$ − {V1})/{R1 / 1000} + ($V_A$ − {V2})/{R2 / 1000} + $V_A$/{R3 / 1000} = 0.
+
+        Collect: $V_A$ × ({1 / R1 * 1000 | 4 digits} + {1 / R2 * 1000 | 4} + {1 / R3 * 1000 | 3 digits}) mS =
+        {V1 / R1 | A, 4 digits} + {V2 / R2 | A, 4 digits}.
+
+        $V_A$ = {Isum | A, 4 digits} ÷ {Gsum * 1000 | 4} mS = <b>{answer | V}</b>.
+      </solution>
+    </calculate>
+
+    <order id="nodal-steps" skill="plan-nodal">
+      Put the steps of nodal analysis in order.
+      <item>Choose one node as ground and mark it 0 V</item>
+      <item>Write down the node voltages that sources to ground already fix</item>
+      <item>Give names to the node voltages that are still unknown</item>
+      <item>Write one KCL equation for each named node</item>
+      <item>Solve the equations for the node voltages</item>
+      <item>Calculate the branch currents from the voltage differences</item>
+      <solution>
+        Every node voltage is measured from ground, so ground comes first.
+        Known nodes come next because they reduce the number of equations.
+        Currents come last: once all node voltages are known, each current is one use of Ohm's law.
+      </solution>
+    </order>
+
+    <sketch
+      id="node-against-source"
+      skill="one-node-voltage"
+      answer="(12 + x) / 3"
+      handles="-12, -6, 0, 6, 12"
+      tolerance="0.4"
+    >
+      In the circuit from the notes, $V_1$ = 12 V and all three resistors are 1 kΩ.
+      $V_2$ is adjusted from −12 V to +12 V. Draw the voltage of <b>node A</b> against $V_2$.
+      <x label="V2" min="-12" max="12" unit="V" />
+      <y label="Node A" min="-2" max="10" unit="V" />
+      <hint>
+        Write the KCL equation with V2 as a letter and solve for the node voltage. Which kind of graph is that?
+      </hint>
+      <solution>
+        KCL gives $(V_A - 12) + (V_A - V_2) + V_A = 0$, so $V_A = (12 + V_2)/3$: a straight line with slope ⅓.
+        It is 0 V when the two supplies cancel each other and 8 V when both give 12 V.
+        In every circuit of sources and resistors the answer is a straight line in each source.
+      </solution>
+    </sketch>
+
+    <calculate id="current-into-node" skill="one-node-voltage" answer="Itotal / G" unit="V">
+      <let name="Vs" values="5, 12" />
+      <let name="Is" values="1m, 2m, 5m" />
+      <let name="R1" values="1k, 2.2k" />
+      <let name="R2" values="1k, 4.7k" />
+      <let name="Itotal" value="Vs / R1 + Is" />
+      <let name="G" value="1 / R1 + 1 / R2" />
+      A current source pushes its current <b>into</b> node A. Find the <b>voltage of node A</b>.
+      <circuit>
+        <part type="voltage-source" label="{Vs} V" from="0,0" to="0,4" />
+        <wire path="0,0 1,0" />
+        <part type="resistor" label="R1 {R1 | Ω}" from="1,0" to="4,0" />
+        <wire path="4,0 10,0" />
+        <part type="resistor" label="R2 {R2 | Ω}" from="6,0" to="6,4" />
+        <part type="current-source" label="{Is | A}" from="10,4" to="10,0" />
+        <wire path="5,0 5,-1" />
+        <part type="terminal" label="A" at="5,-1" />
+        <wire path="10,4 0,4" />
+        <part type="ground" at="6,4" />
+      </circuit>
+      <hint>
+        Two currents leave A through resistors. Their sum is what the source pushes in.
+        The result may be higher than the voltage source.
+      </hint>
+      <solution>
+        In V, kΩ and mA: ($V_A$ − {Vs})/{R1 / 1000} + $V_A$/{R2 / 1000} = {Is * 1000}.
+
+        Collect: $V_A$ × {round(G * 1000 * 10k) / 10k} mS = {Vs / R1 | A, 4 digits} + {Is | A} = {Itotal | A, 4 digits}.
+
+        $V_A$ =
+        <b>{answer | V}</b>.{answer > Vs ? ' This is above the voltage source: the current source pushes current back into it.' : ''}
+      </solution>
+    </calculate>
+
+    <point-at id="shared-by-two-meshes" skill="mesh-currents" answer="R2, R4">
+      This circuit has three inner loops, each with its own clockwise mesh current.
+      Tap <b>every resistor whose current is the difference of two mesh currents</b>.
+      <circuit>
+        <part type="voltage-source" label="V1" from="0,0" to="0,4" />
+        <wire path="0,0 1,0" />
+        <part type="resistor" name="R1" from="1,0" to="4,0" />
+        <wire path="4,0 6,0" />
+        <part type="resistor" name="R2" from="5,0" to="5,4" />
+        <part type="resistor" name="R3" from="6,0" to="9,0" />
+        <wire path="9,0 11,0" />
+        <part type="resistor" name="R4" from="10,0" to="10,4" />
+        <part type="resistor" name="R5" from="11,0" to="14,0" />
+        <wire path="14,0 15,0" />
+        <part type="resistor" name="R6" from="15,0" to="15,4" />
+        <wire path="15,4 0,4" />
+      </circuit>
+      <hint>A shared resistor has a loop on its left and another loop on its right.</hint>
+      <feedback if="R1">R1 is only on the edge of the left loop. It carries exactly the left mesh current.</feedback>
+      <feedback if="R3">
+        R3 is on the upper edge of the middle loop only. It carries exactly the middle mesh current.
+      </feedback>
+      <feedback if="R5">R5 is on the edge of the right loop only.</feedback>
+      <feedback if="R6">R6 is on the outer edge of the right loop. There is no second loop on its other side.</feedback>
+      <solution>
+        R2 stands between the left and the middle loop, R4 between the middle and the right one.
+        One mesh current goes down through it and the other goes up, so you subtract.
+        All other resistors have only one loop.
+      </solution>
+    </point-at>
+
+    <calculate id="two-meshes" skill="mesh-currents" answer="(V1 * (R2 + R3) - V2 * R3) / det" unit="A">
+      <let name="V1" values="12, 15" />
+      <let name="V2" values="5, 6" />
+      <let name="R1" values="1k, 1.5k" />
+      <let name="R2" values="1k, 2.2k" />
+      <let name="R3" values="2.2k, 3.3k" />
+      <let name="det" value="(R1 + R3) * (R2 + R3) - R3^2" />
+      <let name="Ib" value="(V1 * R3 - V2 * (R1 + R3)) / det" />
+      <let name="VR1" value="(V1 * (R2 + R3) - V2 * R3) / det * R1" />
+      Use mesh analysis with two <b>clockwise</b> loop currents: $I_a$ on the left and $I_b$ on the right.
+      Find <b>$I_a$</b>, the current through R1.
+      <circuit>
+        <part type="voltage-source" label="V1 {V1} V" from="0,0" to="0,4" />
+        <wire path="0,0 2,0" />
+        <part type="resistor" label="R1 {R1 | Ω}" from="2,0" to="5,0" />
+        <wire path="5,0 8,0" />
+        <part type="resistor" label="R2 {R2 | Ω}" from="8,0" to="11,0" />
+        <wire path="11,0 13,0" />
+        <part type="voltage-source" label="V2 {V2} V" from="13,0" to="13,4" />
+        <wire path="13,4 0,4" />
+        <part type="junction" at="6,0" />
+        <wire path="6,0 6,-1" />
+        <part type="terminal" label="A" at="6,-1" />
+        <part type="resistor" label="R3 {R3 | Ω}" from="6,0" to="6,4" />
+        <part type="junction" at="6,4" />
+        <part type="ground" at="6,4" />
+      </circuit>
+      <hint>R3 carries Ia − Ib downwards. In the right loop, the clockwise current goes into the plus side of V2.</hint>
+      <solution>
+        In kΩ and mA.
+
+        Left: {V1} = {R1 / 1000}·$I_a$ + {R3 / 1000}·($I_a - I_b$), so {(R1 + R3) / 1000}·$I_a$ − {R3 / 1000}·$I_b$ =
+        {V1}.
+
+        Right: {R3 / 1000}·($I_b - I_a$) + {R2 / 1000}·$I_b$ + {V2} = 0, so −{R3 / 1000}·$I_a$ +
+        {(R2 + R3) / 1000}·$I_b$ = −{V2}.
+
+        From the right loop $I_b$ = ({R3 / 1000}·$I_a$ − {V2}) ÷ {(R2 + R3) / 1000}.
+        Put this into the left loop: $I_a$ = <b>{answer | A}</b> and $I_b$ = {Ib | A}.
+
+        Check with node A: {V1} V − {VR1 | V} = {V1 - VR1 | V}, and R3 gives {(answer - Ib) * R3 | V}.
+      </solution>
+    </calculate>
+
+    <build id="verify-two-loops" skill="one-node-voltage" simulator="blank">
+      Solve this circuit by nodal analysis on paper, then let the simulator check you: V1 = 12 V through R1 = 1 kΩ into
+      node A, V2 = 5 V through R2 = 2.2 kΩ into node A, and R3 = 3.3 kΩ from A to ground.
+      <step>Write the KCL equation for A and solve it. Write down the three currents too.</step>
+      <step>Build the circuit and add a ground symbol on the lower wire.</step>
+      <step>Point at a wire that is joined to node A and read its voltage.</step>
+      <step>Read the current of each resistor. Find which one flows into V2 instead of out of it.</step>
+      <step>Change R3 to 1 kΩ, solve again on paper, and compare.</step>
+      <result unit="V" min="8.08" max="8.16">
+        Voltage of node A with R3 = 3.3 kΩ
+        <low>
+          If it is 5.95 V, R1 and R2 are swapped. If it is 5.81 V, R3 is already 1 kΩ.
+          If it is 5 V, R2 is bridged by a wire.
+        </low>
+        <high>If it is 9.81 V, R3 is not connected. If it is 12 V, a wire bridges R1.</high>
+      </result>
+      <result unit="V" min="5.78" max="5.85">
+        Voltage of node A with R3 = 1 kΩ
+        <low>If it is 4.26 V, R1 and R2 are swapped. If it is 4.89 V, V2 is set to 0 V.</low>
+        <high>About 8.12 V belongs to R3 = 3.3 kΩ. If it is 6 V, V2 is not connected.</high>
+      </result>
+      <result>
+        With R3 = 3.3 kΩ, what does the 5 V supply do?
+        <option correct>
+          It takes in 1.42 mA, because A is above 5 V
+          <why>
+            Current flows from 8.12 V to 5 V.
+            A real 5 V regulator often cannot take current in: then its output voltage rises.
+            Remember this when two supplies meet.
+          </why>
+        </option>
+        <option>
+          It gives 1.42 mA and helps to feed R3
+          <why>The size is right but not the direction. Compare the voltage of A with 5 V.</why>
+        </option>
+        <option>
+          It gives nothing, because V1 is stronger
+          <why>"Stronger" is not a rule. There are 3.12 V across R2, so a current must flow.</why>
+        </option>
+      </result>
+      <solution>
+        With R3 = 3.3 kΩ: A is at 8.12 V.
+        3.88 mA comes from V1, 2.46 mA goes down R3 and 1.42 mA flows <b>into</b> V2, because A is above 5 V.
+        With R3 = 1 kΩ: A is at 5.81 V, still above 5 V.
+        If your paper result is above 12 V or below 0 V, look for a sign error.
+      </solution>
+    </build>
+
+    <choose id="cannot-be-right" skill="check-nodes">
+      Three students solve this circuit. Before you calculate anything: which result for node A <b>can</b> be right?
+      <circuit>
+        <part type="voltage-source" label="12 V" from="0,0" to="0,4" />
+        <wire path="0,0 2,0" />
+        <part type="resistor" label="1.5 kΩ" from="2,0" to="5,0" />
+        <wire path="5,0 8,0" />
+        <part type="resistor" label="3.3 kΩ" from="8,0" to="11,0" />
+        <wire path="11,0 13,0" />
+        <part type="voltage-source" label="5 V" from="13,0" to="13,4" />
+        <wire path="13,4 0,4" />
+        <part type="junction" at="6,0" />
+        <wire path="6,0 6,-1" />
+        <part type="terminal" label="A" at="6,-1" />
+        <part type="resistor" label="6.8 kΩ" from="6,0" to="6,4" />
+        <part type="junction" at="6,4" />
+        <part type="ground" at="6,4" />
+      </circuit>
+      <option correct>
+        8.5 V
+        <why>
+          It lies between the lowest end (0 V) and the highest end (12 V) of the resistors at A.
+          An exact calculation gives 8.52 V.
+        </why>
+      </option>
+      <option>
+        13.1 V
+        <why>Above 12 V, all three currents would leave A and none would arrive. That breaks the current law.</why>
+      </option>
+      <option>
+        −1.2 V
+        <why>Below 0 V, all three currents would flow into A and none would leave. Look for a sign error.</why>
+      </option>
+      <hint>
+        Resistors only share voltages that the sources give.
+        What is the highest and the lowest voltage that touches node A through a resistor?
+      </hint>
+    </choose>
+
+    <calculate id="two-nodes" skill="two-node-circuits" answer="VB" unit="V">
+      <let name="Vsupply" values="10, 12" />
+      <let name="Isource" values="1m, 2m" />
+      <let name="R1" values="1k, 2.2k" />
+      <let name="R2" values="2.2k, 4.7k" />
+      <let name="R3" values="1k" />
+      <let name="R4" values="3.3k, 6.8k" />
+      <let name="GA" value="1 / R1 + 1 / R2 + 1 / R3" />
+      <let name="GB" value="1 / R3 + 1 / R4" />
+      <let name="VB" value="(GA * Isource + Vsupply / (R1 * R3)) / (GA * GB - 1 / R3^2)" />
+      <let name="VA" value="(Vsupply / R1 + VB / R3) / GA" />
+      Two unknown nodes, one voltage source and one current source that pushes its current into B.
+      Find the <b>voltage of node B</b>.
+      <circuit>
+        <part type="voltage-source" label="{Vsupply} V" from="0,0" to="0,4" />
+        <wire path="0,0 2,0" />
+        <part type="resistor" label="R1 {R1 | Ω}" from="2,0" to="5,0" />
+        <wire path="5,0 8,0" />
+        <part type="junction" at="6,0" />
+        <part type="resistor" label="R2 {R2 | Ω}" from="6,0" to="6,4" />
+        <wire path="6,0 6,-1" />
+        <part type="terminal" label="A" at="6,-1" />
+        <part type="resistor" label="R3 {R3 | Ω}" from="8,0" to="11,0" />
+        <wire path="11,0 16,0" />
+        <part type="junction" at="12,0" />
+        <part type="resistor" label="R4 {R4 | Ω}" from="12,0" to="12,4" />
+        <wire path="12,0 12,-1" />
+        <part type="terminal" label="B" at="12,-1" />
+        <part type="current-source" label="{Isource | A}" from="16,4" to="16,0" />
+        <wire path="16,4 0,4" />
+        <part type="junction" at="6,4" />
+        <part type="junction" at="12,4" />
+        <part type="ground" at="6,4" />
+      </circuit>
+      <hint>
+        Two equations: the currents leaving A add to zero, the currents leaving B add to the source current.
+        Then remove V_A.
+      </hint>
+      <solution>
+        In V, kΩ and mA.
+
+        Node A: ($V_A$ − {Vsupply})/{R1 / 1000} + $V_A$/{R2 / 1000} + ($V_A - V_B$)/{R3 / 1000} = 0, so
+        {GA * 1000 | 4}·$V_A$ − {1000 / R3}·$V_B$ = {Vsupply / R1 * 1000 | 5 digits}.
+
+        Node B: ($V_B - V_A$)/{R3 / 1000} + $V_B$/{R4 / 1000} = {Isource * 1000}, so −{1000 / R3}·$V_A$ +
+        {GB * 1000 | 5 digits}·$V_B$ = {Isource * 1000}.
+
+        From B: $V_A$ = {GB * R3 | 5 digits}·$V_B$ − {Isource * R3}.
+        Put this into A and solve: $V_B$ = <b>{answer | V}</b>, and $V_A$ = {VA | V}.
+
+        Check at B: ({answer | V, 4 digits} − {VA | V, 4 digits}) ÷ {R3 | Ω} + {answer | V, 4 digits} ÷ {R4 | Ω} =
+        {(answer - VA) / R3 + answer / R4 | A}.
+      </solution>
+    </calculate>
+
+    <find-fault id="balance-every-node" skill="check-nodes">
+      V1 = 12 V, V2 = 6 V, and all five resistors are marked <b>1 kΩ</b>.
+      The healthy circuit has 5.25 V at the left node and 3.75 V at the right one.
+      R1, R5 and the supplies are tested and good.
+      Measure both nodes, write KCL for each with the good values, and see which node does not balance.
+      <circuit>
+        <part type="voltage-source" value="12" label="12 V" from="0,0" to="0,4" />
+        <wire path="0,0 1,0" />
+        <part type="resistor" value="1k" label="R1 1 kΩ" from="1,0" to="4,0" />
+        <wire path="4,0 6,0" />
+        <part type="resistor" name="R2" value="1k" from="5,0" to="5,4" />
+        <part type="resistor" name="R3" value="1k" from="6,0" to="9,0" />
+        <wire path="9,0 11,0" />
+        <part type="resistor" name="R4" value="1k" from="10,0" to="10,4" />
+        <part type="resistor" value="1k" label="R5 1 kΩ" from="11,0" to="14,0" />
+        <wire path="14,0 15,0" />
+        <part type="voltage-source" value="6" label="6 V" from="15,0" to="15,4" />
+        <wire path="15,4 0,4" />
+        <part type="ground" at="5,4" />
+      </circuit>
+      <fault part="R2" is="open">
+        At the right node the three currents add up to zero, so R3 and R4 are good.
+        At the left node the current through R1 equals the current through R3, so nothing is left for R2: it is open.
+      </fault>
+      <fault part="R3" is="open">
+        Each node behaves as if the other did not exist: 6 V and 3 V, two simple dividers.
+        No current crosses R3, although there are 3 V across it.
+      </fault>
+      <fault part="R4" is="open">
+        The left node balances.
+        The right node is at 6 V like the left node and like V2, so no current arrives through R3 or R5.
+        A good R4 with 6 V across it would need 6 mA: it is open.
+      </fault>
+      <fault part="R4" is="wrong" value="4.7k">
+        The left node balances.
+        At the right node, R3 and R5 together bring about 1.13 mA, but 5.32 V across 1 kΩ would need 5.32 mA.
+        5.32 V ÷ 1.13 mA = 4.7 kΩ: somebody fitted yellow, violet, red instead of brown, black, red.
+      </fault>
+      <hint>
+        With 1 kΩ everywhere, each voltage difference in volts is a current in mA.
+        If only one node fails to balance, the bad part touches only that node. If both fail, it is between them.
+      </hint>
+    </find-fault>
+
+    <draw-circuit id="draw-the-bridge" skill="two-node-circuits">
+      Draw a <b>bridge</b>, the circuit inside most scales.
+      R1 = 1 kΩ goes from the supply to A and R2 = 2.2 kΩ from A to ground.
+      R3 = 3.3 kΩ goes from the supply to B and R4 = 1 kΩ from B to ground. R5 = 1 kΩ connects A and B.
+      <circuit>
+        <part type="voltage-source" value="10" label="10 V" from="0,0" to="0,8" />
+        <part type="ground" at="0,8" />
+        <part type="terminal" label="A" at="6,4" />
+        <part type="terminal" label="B" at="12,4" />
+      </circuit>
+      <box>
+        <part type="resistor" name="R1" value="1k" />
+        <part type="resistor" name="R2" value="2.2k" />
+        <part type="resistor" name="R3" value="3.3k" />
+        <part type="resistor" name="R4" value="1k" />
+        <part type="resistor" name="R5" value="1k" />
+      </box>
+      <probe at="A" name="A" />
+      <probe at="B" name="B" />
+      <goal voltage="A" min="5.55" max="5.65">Node A is at 5.60 V</goal>
+      <goal voltage="B" min="3.7" max="3.8">Node B is at 3.75 V</goal>
+      <hint>Two dividers stand side by side on the same supply. R5 is the bar between their middle points.</hint>
+      <solution>
+        <circuit>
+          <wire path="0,0 12,0" />
+          <wire path="12,8 0,8" />
+          <part type="resistor" name="R1" value="1k" from="6,0" to="6,3" />
+          <wire path="6,3 6,5" />
+          <part type="resistor" name="R2" value="2.2k" from="6,5" to="6,8" />
+          <part type="resistor" name="R3" value="3.3k" from="12,0" to="12,3" />
+          <wire path="12,3 12,5" />
+          <part type="resistor" name="R4" value="1k" from="12,5" to="12,8" />
+          <wire path="6,4 7,4" />
+          <part type="resistor" name="R5" value="1k" from="7,4" to="10,4" />
+          <wire path="10,4 12,4" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <circuit-task id="balance-the-bridge" skill="choose-resistors">
+      Turn R4 until the bridge is <b>balanced</b>: no voltage between A and B, so no current in R5.
+      Calculate R4 before you move the slider. Then think: does the value of R5 matter for this?
+      <circuit>
+        <part type="voltage-source" value="5" label="5 V" from="0,0" to="0,8" />
+        <wire path="0,0 12,0" />
+        <part type="resistor" name="R1" value="1k" from="6,0" to="6,3" />
+        <wire path="6,3 6,5" />
+        <part type="resistor" name="R2" value="2.2k" from="6,5" to="6,8" />
+        <part type="resistor" name="R3" value="3.3k" from="12,0" to="12,3" />
+        <wire path="12,3 12,5" />
+        <part type="potentiometer" name="R4" value="5k" from="12,5" to="12,8" />
+        <wire path="6,4 7,4" />
+        <part type="resistor" name="R5" value="10k" from="7,4" to="10,4" />
+        <wire path="10,4 12,4" />
+        <wire path="12,8 0,8" />
+        <part type="ground" at="0,8" />
+      </circuit>
+      <probe at="6,4" name="A" />
+      <probe at="12,4" name="B" />
+      <adjust part="R4" min="1k" max="10k" step="20" solution="7260" />
+      <goal voltage="6,4" to="12,4" min="-5m" max="5m">From A to B: between −5 mV and +5 mV</goal>
+      <hint>If A and B are at the same voltage, both dividers have the same ratio.</hint>
+    </circuit-task>
+
+    <calculate
+      id="bridge-node"
+      skill="two-node-circuits"
+      answer="Vsupply * (1 / R1 * GB + 1 / R3 * (1 / R5)) / det"
+      unit="V"
+    >
+      <let name="Vsupply" values="10, 12" />
+      <let name="R1" values="1k, 2.2k" />
+      <let name="R3" values="2.2k, 4.7k" />
+      <let name="R4" values="1k, 1.5k" />
+      <let name="R5" values="1k, 3.3k" />
+      <let name="GB" value="1 / R3 + 1 / R4 + 1 / R5" />
+      <let name="GA" value="1 / R1 + 1 / 3.3k + 1 / R5" />
+      <let name="det" value="GA * GB - (1 / R5)^2" />
+      <let name="VB" value="Vsupply * (1 / R3 * GA + 1 / R1 * (1 / R5)) / det" />
+      <let name="IR2" value="Vsupply * (1 / R1 * GB + 1 / R3 * (1 / R5)) / det * (1 / 3.3k)" />
+      <let name="IR5" value="(Vsupply * (1 / R1 * GB + 1 / R3 * (1 / R5)) / det - VB) * (1 / R5)" />
+      No two resistors here are in series or in parallel, so you cannot reduce this circuit step by step.
+      Write KCL for A and B and find the <b>voltage of node A</b>.
+      <circuit>
+        <part type="voltage-source" label="{Vsupply} V" from="0,0" to="0,6" />
+        <wire path="0,0 12,0" />
+        <part type="resistor" label="R1 {R1 | Ω}" from="5,0" to="5,3" />
+        <part type="resistor" label="R2 3.3 kΩ" from="5,3" to="5,6" />
+        <part type="resistor" label="R3 {R3 | Ω}" from="12,0" to="12,3" />
+        <part type="resistor" label="R4 {R4 | Ω}" from="12,3" to="12,6" />
+        <wire path="5,3 8,3" />
+        <part type="resistor" label="R5 {R5 | Ω}" from="8,3" to="11,3" />
+        <wire path="11,3 12,3" />
+        <wire path="5,3 4,3" />
+        <part type="terminal" label="A" at="4,3" />
+        <wire path="12,3 13,3" />
+        <part type="terminal" label="B" at="13,3" />
+        <wire path="12,6 0,6" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <hint>Three currents leave A: up to the supply, down to ground, across to B. Three leave B in the same way.</hint>
+      <solution>
+        In V, kΩ and mA.
+
+        Node A: ($V_A$ − {Vsupply})/{R1 / 1000} + $V_A$/3.3 + ($V_A - V_B$)/{R5 / 1000} = 0, so
+        {GA * 1000 | 5 digits}·$V_A$ − {1 / R5 * 1000 | 3 digits}·$V_B$ = {Vsupply * (1 / R1) * 1000 | 5 digits}.
+
+        Node B: ($V_B$ − {Vsupply})/{R3 / 1000} + $V_B$/{R4 / 1000} + ($V_B - V_A$)/{R5 / 1000} = 0, so
+        −{1 / R5 * 1000 | 3 digits}·$V_A$ + {GB * 1000 | 4}·$V_B$ = {Vsupply * (1 / R3) * 1000 | 4}.
+
+        Write $V_B$ from the second equation, put it into the first and solve: $V_A$ = <b>{answer | V}</b> and $V_B$ =
+        {VB | V}.
+
+        Check at A: {(Vsupply - answer) * (1 / R1) | A, 4 digits} arrives through R1, and {IR2 | A, 4 digits} +
+        {IR5 | A, 4 digits} = {IR2 + IR5 | A, 4 digits} leaves.
+      </solution>
+    </calculate>
+
+    <calculate id="source-between-nodes" skill="two-node-circuits" answer="VA + VS" unit="V">
+      <let name="Vsupply" values="9, 12" />
+      <let name="VS" values="1.5, 3" />
+      <let name="R1" values="1k, 2.2k" />
+      <let name="R2" values="4.7k" />
+      <let name="R3" values="1k, 3.3k" />
+      <let name="Isum" value="Vsupply / R1 - VS / R3" />
+      <let name="Gsum" value="1 / R1 + 1 / R2 + 1 / R3" />
+      <let name="VA" value="Isum / Gsum" />
+      A {VS} V battery sits <b>between</b> two unknown nodes, with its plus on B. Find the <b>voltage of node B</b>.
+      <circuit>
+        <part type="voltage-source" label="{Vsupply} V" from="0,0" to="0,4" />
+        <wire path="0,0 1,0" />
+        <part type="resistor" label="R1 {R1 | Ω}" from="1,0" to="4,0" />
+        <wire path="4,0 7,0" />
+        <part type="resistor" label="R2 {R2 | Ω}" from="5,0" to="5,4" />
+        <wire path="5,0 5,-1" />
+        <part type="terminal" label="A" at="5,-1" />
+        <part type="battery" label="{VS} V" from="10,0" to="7,0" />
+        <wire path="10,0 12,0" />
+        <part type="resistor" label="R3 {R3 | Ω}" from="12,0" to="12,4" />
+        <wire path="12,0 12,-1" />
+        <part type="terminal" label="B" at="12,-1" />
+        <wire path="12,4 0,4" />
+        <part type="ground" at="5,4" />
+      </circuit>
+      <hint>
+        You do not know the current in the battery, so draw one large circle around A, the battery and B.
+        Only resistor currents cross the circle.
+      </hint>
+      <solution>
+        The battery gives $V_B = V_A$ + {VS}.
+
+        KCL for A and B together, in V, kΩ and mA: ($V_A$ − {Vsupply})/{R1 / 1000} + $V_A$/{R2 / 1000} + ($V_A$ +
+        {VS})/{R3 / 1000} = 0.
+
+        Collect: $V_A$ × {Gsum * 1000 | 4} mS = {Vsupply / R1 * 1000 | 5 digits} − {VS / R3 * 1000 | 4 digits} =
+        {round(Isum * 1000 * 10k) / 10k} mA, so $V_A$ = {VA | V, 4 digits}.
+
+        $V_B$ = {VA | V, 4 digits} + {VS} V = <b>{answer | V}</b>.
+      </solution>
+    </calculate>
+
+    <choose id="fewer-equations" skill="plan-nodal">
+      Three batteries feed one load. You want the load voltage with as little work as possible. What do you choose?
+      <circuit>
+        <part type="voltage-source" label="V1" from="0,3" to="0,6" />
+        <part type="resistor" label="R1" from="0,0" to="0,3" />
+        <part type="voltage-source" label="V2" from="4,3" to="4,6" />
+        <part type="resistor" label="R2" from="4,0" to="4,3" />
+        <part type="voltage-source" label="V3" from="8,3" to="8,6" />
+        <part type="resistor" label="R3" from="8,0" to="8,3" />
+        <part type="resistor" label="load" from="12,0" to="12,6" />
+        <wire path="0,0 12,0" />
+        <wire path="0,6 12,6" />
+        <part type="ground" at="6,6" />
+      </circuit>
+      <option correct>
+        Nodal analysis with one equation
+        <why>
+          Only the upper wire is unknown. Every source is connected to ground, so its upper end is known.
+          One equation with four terms gives the load voltage directly.
+        </why>
+      </option>
+      <option>
+        Nodal analysis with four equations
+        <why>
+          The points between each source and its resistor are nodes too, but the sources fix their voltages.
+          Known nodes need no equation.
+        </why>
+      </option>
+      <option>
+        Mesh analysis with three equations
+        <why>
+          It works: there are three inner loops.
+          But three equations are more work than one, and you still have to turn the last current into a voltage.
+        </why>
+      </option>
+      <option>
+        Combine all four resistors in parallel
+        <why>
+          The resistors share the upper wire, but their lower ends are at different voltages. They are not in parallel.
+        </why>
+      </option>
+    </choose>
+
+    <circuit-task id="bipolar-to-chip" skill="choose-resistors">
+      A sensor VS gives <b>−10 V to +10 V</b>. The chip input at node A accepts only 0 V to 3.3 V.
+      R1 brings the signal, R2 lifts it with a 3.3 V reference, R3 goes to ground.
+      Use almost the full range: <b>3.0 V to 3.3 V</b> at +10 V and <b>0 V to 0.3 V</b> at −10 V.
+      The sensor can give or take at most 0.35 mA.
+      <circuit>
+        <part type="voltage-source" name="VS" value="10" from="0,0" to="0,4" />
+        <wire path="0,0 1,0" />
+        <part type="resistor" name="R1" value="33k" from="1,0" to="4,0" />
+        <wire path="4,0 8,0" />
+        <part type="resistor" name="R3" value="47k" from="6,0" to="6,4" />
+        <part type="resistor" name="R2" value="33k" from="8,0" to="11,0" />
+        <wire path="11,0 13,0" />
+        <part type="voltage-source" value="3.3" label="3.3 V" from="13,0" to="13,4" />
+        <wire path="13,4 0,4" />
+        <part type="ground" at="6,4" />
+      </circuit>
+      <probe at="6,0" name="A" />
+      <adjust part="R1" min="1k" max="100k" series="E12" solution="33k" />
+      <adjust part="R2" min="1k" max="100k" series="E12" solution="10k" />
+      <adjust part="R3" min="1k" max="100k" series="E12" solution="15k" />
+      <goal voltage="6,0" when="VS: 10" min="3" max="3.3">VS = +10 V: A is at 3.0 V to 3.3 V</goal>
+      <goal voltage="6,0" when="VS: -10" min="-1m" max="0.3">VS = −10 V: A is at 0 V to 0.3 V</goal>
+      <goal current="R1" when="VS: 10" max="350u">VS = +10 V: the sensor gives at most 0.35 mA</goal>
+      <goal current="R1" when="VS: -10" min="-350u">
+        VS = −10 V: the sensor takes at most 0.35 mA (negative: the current flows into the sensor)
+      </goal>
+      <hint>
+        Start with the low end: A is near 0 V when the current that R1 takes away equals the current that R2 brings.
+        That gives the ratio R1 : R2. Then use the high end to find R3.
+      </hint>
+    </circuit-task>
+  </practice>
+</lesson>

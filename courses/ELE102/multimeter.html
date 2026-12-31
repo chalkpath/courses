@@ -1,0 +1,377 @@
+<lesson
+  title="Using a multimeter"
+  goal="After this you can measure voltage, current and resistance safely, and say how far the reading can be from the
+    truth."
+>
+  <video
+    id="52w3xeXrMU8"
+    focus="What each function and specification of a meter means, and what matters when you choose your first one."
+  />
+  <video
+    id="R1n4HSCTE9I"
+    focus="The practical steps for voltage, continuity, resistance and current, including why current is the risky one."
+  />
+  <video id="1LH3ICvIpL0" focus="Why the ohms function gives nonsense on a powered circuit." />
+
+  <skill id="connect-meter" can="connect a meter the right way" />
+  <skill id="meter-loading" can="predict how a voltmeter changes the voltage" />
+  <skill id="measure-current" can="measure current in series" />
+  <skill id="judge-readings" can="judge if a reading can be true" />
+
+  <notes>
+    A meter becomes part of the circuit, so connect it in a way that changes the circuit as little as possible.
+
+    <ul>
+      <li>
+        <b>Voltage</b>: probes <i>across</i> the part (parallel).
+        The meter looks like a large resistor, usually $R_{in} = 10$ MΩ.
+      </li>
+      <li>
+        <b>Current</b>: <i>break</i> the circuit and put the meter in the gap (series).
+        The meter looks like a small resistor and loses a little voltage, the <i>burden voltage</i>.
+      </li>
+      <li><b>Resistance, continuity, diode</b>: power off, capacitors empty, one leg of the part free.</li>
+    </ul>
+
+    <circuit title="Voltmeter across R2 of a divider on 9 V">
+      <part type="battery" label="9 V" from="0,0" to="0,6" />
+      <part type="resistor" label="R1" from="0,0" to="4,0" />
+      <part type="resistor" label="R2" from="4,0" to="4,6" />
+      <wire path="4,6 0,6" />
+      <part type="junction" at="4,0" />
+      <part type="junction" at="4,6" />
+      <wire path="4,0 9,0" />
+      <part type="resistor" label="voltmeter 10 MΩ" from="9,0" to="9,6" />
+      <wire path="9,6 4,6" />
+    </circuit>
+
+    A real source with Thévenin resistance $R_{th}$ reads low by the fraction $R_{th}/(R_{th}+R_{in})$.
+    With 100 kΩ and 10 MΩ that is about 1 %.
+
+    Accuracy looks like ±(0.5 % + 2): 0.5 % of the reading plus 2 counts of the last digit.
+
+    <b>The classic mistake:</b> leaving the red lead in the A socket and then measuring a voltage.
+    The meter is now a short circuit. Move the lead back to V as soon as you finish.
+
+    <table>
+      <tr><th>Tier</th><th>Meter</th></tr>
+      <tr><td>Starter</td><td>autoranging, 10 MΩ input, continuity beeper, fused current inputs</td></tr>
+      <tr>
+        <td>Solid</td>
+        <td>
+          add true RMS, 6000 counts, capacitance, ceramic fuses, printed safety standard (IEC 61010, CAT III 600 V) from
+          a known brand
+        </td>
+      </tr>
+      <tr><td>Later</td><td>a second meter, to see voltage and current at once</td></tr>
+    </table>
+
+    A safety rating does not permit mains work here. We measure 24 V or less.
+  </notes>
+
+  <practice>
+    <match id="function-match" skill="connect-meter">
+      Match each question to the correct way of measuring it.
+      <pair>
+        Is this 9 V battery flat?
+        <with>DC volts, probes across the two terminals while it feeds a load</with>
+      </pair>
+      <pair>
+        How much current does this circuit take?
+        <with>mA socket, meter in series with the battery wire</with>
+      </pair>
+      <pair>Is this resistor really 4.7 kΩ? <with>Ohms, power off, one leg lifted out of the circuit</with></pair>
+      <pair>Is this wire broken inside? <with>Continuity beeper, power off, one probe at each end</with></pair>
+      <solution>
+        Voltage exists between two points, so it is measured across.
+        Current flows through one point, so the meter must be in the path.
+        Ohms and continuity send the meter's own small current through the part, so no other source may be active.
+        A tired battery often shows a normal voltage without load, so test it loaded.
+      </solution>
+    </match>
+
+    <lab-task id="meter-lab" skill="connect-meter" lab="electronics/multimeter@1">
+      Work with a meter that you cannot damage for real.
+      Measure a voltage, make the classic mistake once and see what it costs, then measure a current and a resistance
+      correctly. Discover what has to change each time in the jacks, on the dial and in the circuit.
+    </lab-task>
+
+    <calculate id="accuracy" skill="judge-readings" answer="percentPart + 0.02" unit="V" repeat="3">
+      <let name="reading" values="1.52, 3.3, 5.02, 9.15, 12.6" />
+      <let name="percent" values="0.5, 0.8, 1" />
+      <let name="percentPart" value="reading * percent / 100" />
+      Your meter shows {reading | 2} V.
+      For this range the manual says ±({percent} % + 2 counts), and one count is 0.01 V.
+      What is the largest possible error, in volts?
+      <hint>There are two errors to add: one depends on the reading, the other on the last digit.</hint>
+      <solution>
+        Percentage part: {reading | 2} V × {percent} % = {percentPart | V}. Counts: 2 × 0.01 V = 20 mV.
+        Sum = <b>{answer | V}</b>.
+        The true value is between {reading - percentPart - 0.02 | 3} V and {reading + percentPart + 0.02 | 3} V.
+        Do not write more digits than this in a report.
+      </solution>
+    </calculate>
+
+    <draw-circuit id="wire-the-meters" skill="connect-meter">
+      Draw wires only.
+      The ammeter A1 (it behaves like 10 Ω) must show the current of the load, the voltmeter VM1 (it behaves like 10 MΩ)
+      must show the voltage across the load.
+      Both must read positive: the red lead is the left end of A1 and the upper end of VM1.
+      <circuit>
+        <part type="battery" name="V1" value="9" from="0,3" to="0,9" />
+        <part type="ground" at="0,9" />
+        <part type="resistor" name="A1" value="10" from="2,1" to="5,1" />
+        <part type="resistor" name="RL" value="1k" from="7,3" to="7,9" />
+        <part type="resistor" name="VM1" value="10M" from="11,3" to="11,9" />
+      </circuit>
+      <box>
+      </box>
+      <goal current="A1" min="8.8m" max="9m">A1 shows the load current, 8.8 to 9 mA</goal>
+      <goal voltage="11,3" to="11,9" min="8.8" max="8.95">
+        VM1 shows the voltage of the load, not of the battery: 8.8 to 8.95 V
+      </goal>
+      <goal current="V1" min="-9m">
+        The battery gives no more than 9 mA (it counts negative, because it flows out of the plus pin)
+      </goal>
+      <hint>Trace the current from the battery plus with your finger. Which meter must the finger go through?</hint>
+      <solution>
+        <circuit>
+          <wire path="0,3 0,1 2,1" />
+          <wire path="5,1 7,1 7,3 11,3" />
+          <wire path="0,9 7,9 11,9" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <calculate id="loading" skill="meter-loading" answer="Vin * Rparallel / (R + Rparallel)" unit="V">
+      <let name="Vin" values="9, 12" />
+      <let name="R" values="470k, 1M, 2.2M" />
+      <let name="Rparallel" value="R * 10M / (R + 10M)" />
+      A divider of two equal {R | Ω} resistors runs from {Vin} V.
+      You measure across R2 with a meter of 10 MΩ input resistance. What does the meter show?
+      <circuit>
+        <part type="battery" label="{Vin} V" from="0,0" to="0,6" />
+        <wire path="0,0 4,0" />
+        <part type="resistor" label="R1 {R | Ω}" from="4,0" to="4,3" />
+        <part type="resistor" label="R2 {R | Ω}" from="4,3" to="4,6" />
+        <wire path="4,6 0,6" />
+        <part type="junction" at="4,3" />
+        <part type="junction" at="4,6" />
+        <wire path="4,3 9,3" />
+        <part type="resistor" label="meter 10 MΩ" from="9,3" to="9,6" />
+        <wire path="9,6 4,6" />
+      </circuit>
+      <hint>Replace R2 and the meter by one resistor first.</hint>
+      <solution>
+        R2 in parallel with 10 MΩ is {Rparallel | Ω, 4 digits}.
+        The divider then gives {Vin} V × {Rparallel | Ω, 4 digits} / ({R | Ω} + {Rparallel | Ω, 4 digits}) =
+        <b>{answer | V}</b>. Without the meter it is {Vin / 2} V. The circuit is fine: the measurement changed it.
+      </solution>
+    </calculate>
+
+    <calculate id="burden" skill="measure-current" answer="3.3 / (Rload + Rmeter)" unit="A">
+      <let name="Rload" values="47, 68, 100" />
+      <let name="Rmeter" values="2, 10" />
+      You want the current of a {Rload} Ω load on a 3.3 V supply. On the mA range your meter behaves like {Rmeter} Ω.
+      What current does the meter show?
+      <circuit>
+        <part type="voltage-source" label="3.3 V" from="0,0" to="0,5" />
+        <part type="resistor" label="meter {Rmeter} Ω" from="0,0" to="6,0" />
+        <part type="resistor" label="load {Rload} Ω" from="6,0" to="6,5" />
+        <wire path="6,5 0,5" />
+      </circuit>
+      <hint>The meter is in series, so it is part of the total resistance.</hint>
+      <solution>
+        $I = V/(R_{load}+R_{meter})$ = 3.3 V / ({Rload} Ω + {Rmeter} Ω) = <b>{answer | A}</b>.
+        Without the meter it would be {3.3 / Rload | A}.
+        The meter takes {3.3 * Rmeter / (Rload + Rmeter) | V}, so a 3.3 V chip could reset while you measure it.
+        A higher current range has a smaller resistance.
+      </solution>
+    </calculate>
+
+    <find-fault id="dark-led-fault" skill="judge-readings">
+      The switch is closed but the LED is dark. A working LED drops about 2 V here.
+      Predict the voltage at each point of the healthy circuit, then measure and name the broken part.
+      <circuit>
+        <part type="battery" value="9" label="9 V" from="0,0" to="0,9" />
+        <part type="ground" at="0,9" />
+        <part type="switch" name="S1" closed from="0,0" to="5,0" />
+        <wire path="5,0 8,0" />
+        <part type="resistor" name="R1" value="330" from="8,0" to="8,3" />
+        <part type="led" name="D1" value="2" from="8,3" to="8,6" />
+        <part type="resistor" name="R2" value="220" from="8,6" to="8,9" />
+        <wire path="8,9 0,9" />
+      </circuit>
+      <fault part="D1" is="open">
+        R1 and R2 have 0 V across them, so no current flows.
+        The full 9 V stands across the LED: the path is broken there. An LED fitted backwards gives the same readings.
+      </fault>
+      <fault part="R1" is="open">
+        The 9 V reach the upper end of R1 and nothing comes out below. The break takes the full voltage.
+      </fault>
+      <fault part="R2" is="open">
+        R1 has 0 V across it, and most of the 9 V are still there below the LED, so the path to ground is missing.
+        Without current the LED drops much less than 2 V.
+      </fault>
+      <fault part="D1" is="short">
+        Both sides of the LED have the same voltage while current flows: R1 and R2 share the 9 V.
+        A short takes no voltage.
+      </fault>
+      <fault part="S1" is="open">
+        There are 9 V before the switch and 0 V after it, although it is closed. Its contact is broken.
+      </fault>
+      <hint>
+        Start with the black lead on ground.
+        Without current, every resistor has 0 V across it, and the break takes the full supply voltage.
+      </hint>
+    </find-fault>
+
+    <point-at id="open-which-lead" skill="measure-current" answer="R1, D1">
+      You want the current of the LED D1 <b>alone</b>, not of the whole circuit.
+      Tap every part whose lead you could lift to put the ammeter in the gap.
+      <circuit>
+        <part type="battery" name="V1" value="9" from="0,0" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="fuse" name="F1" value="0.5" from="0,0" to="4,0" />
+        <wire path="4,0 12,0" />
+        <part type="resistor" name="R1" value="470" from="6,0" to="6,3" />
+        <part type="led" name="D1" value="2" from="6,3" to="6,6" />
+        <part type="resistor" name="R2" value="1k" from="12,0" to="12,6" />
+        <wire path="0,6 12,6" />
+        <part type="junction" at="6,0" />
+        <part type="junction" at="6,6" />
+      </circuit>
+      <hint>The same current flows everywhere in a series path, until the path splits.</hint>
+      <feedback if="F1">The fuse carries the current of both branches. You would read D1 and R2 together.</feedback>
+      <feedback if="V1">All current passes the battery, so this gives the total.</feedback>
+      <feedback if="R2">R2 is the other branch. Its current never passes D1.</feedback>
+      <solution>
+        R1 and D1 are in series in one branch, so one current flows through both.
+        A gap at either part gives the same reading.
+      </solution>
+    </point-at>
+
+    <calculate id="in-circuit-ohms" skill="judge-readings" answer="R1 * (R2 + R3) / (R1 + R2 + R3)" unit="Ω">
+      <let name="R1" values="2.2k, 4.7k, 10k" />
+      <let name="R2" values="1k, 3.3k" />
+      <let name="R3" values="2.2k, 6.8k" />
+      Battery out. You want to check R1 = {R1 | Ω} but you do not lift a leg.
+      R2 = {R2 | Ω} and R3 = {R3 | Ω} are also on the board. All three are good. What does the ohmmeter show across R1?
+      <circuit>
+        <part type="terminal" label="red" at="0,0" />
+        <wire path="0,0 8,0" />
+        <part type="terminal" label="black" at="0,6" />
+        <wire path="0,6 8,6" />
+        <part type="resistor" label="R1 {R1 | Ω}" from="3,0" to="3,6" />
+        <part type="resistor" label="R2 {R2 | Ω}" from="8,0" to="8,3" />
+        <part type="resistor" label="R3 {R3 | Ω}" from="8,3" to="8,6" />
+        <part type="junction" at="3,0" />
+        <part type="junction" at="3,6" />
+      </circuit>
+      <hint>The small current of the meter has two ways from one probe to the other.</hint>
+      <solution>
+        R2 and R3 in series are {R2 + R3 | Ω}, parallel to R1: {R1 | Ω} × {R2 + R3 | Ω} / {R1 + R2 + R3 | Ω} =
+        <b>{answer | Ω}</b>. R1 looks broken but is not.
+        In a circuit a resistor can only read too <b>low</b> because of other paths.
+        A steady reading clearly above the tolerance means that the part itself is bad, if the circuit has no voltage
+        left (also check the capacitors).
+      </solution>
+    </calculate>
+
+    <circuit-task id="readable-test-point" skill="meter-loading">
+      Choose R1 and R2 so that this 5 V test point can be read with two kinds of meter: a modern one of 10 MΩ and an old
+      needle meter of 200 kΩ. The divider may not waste much current. RM is the meter.
+      <circuit>
+        <part type="voltage-source" name="V1" value="12" from="0,0" to="0,6" />
+        <part type="ground" at="0,6" />
+        <wire path="0,0 5,0" />
+        <part type="resistor" name="R1" value="100k" from="5,0" to="5,3" />
+        <part type="resistor" name="R2" value="100k" from="5,3" to="5,6" />
+        <wire path="5,3 10,3" />
+        <part type="junction" at="5,3" />
+        <part type="resistor" name="RM" value="10M" from="10,3" to="10,6" />
+        <wire path="0,6 10,6" />
+      </circuit>
+      <probe at="10,3" name="Test point" />
+      <adjust part="R1" min="1k" max="1M" series="E12" solution="10k" />
+      <adjust part="R2" min="1k" max="1M" series="E12" solution="6.8k" />
+      <goal voltage="10,3" min="4.75" max="5.25">10 MΩ meter reads 4.75 to 5.25 V</goal>
+      <goal voltage="10,3" when="RM: 200k" min="4.7">200 kΩ meter reads 4.7 V or more</goal>
+      <goal current="R1" max="1m">Current through R1 at most 1 mA</goal>
+      <hint>First find the ratio of R1 to R2 for 5 V. Then decide if both must be larger or smaller.</hint>
+    </circuit-task>
+
+    <calculate
+      id="max-source-resistance"
+      skill="meter-loading"
+      answer="Rin * (percent / 100) / (1 - percent / 100)"
+      unit="Ω"
+    >
+      <let name="Rin" values="1M, 10M" />
+      <let name="percent" values="0.5, 1, 2" />
+      Design decision: you add a test point to a board.
+      The technicians use meters with {Rin | Ω} input resistance, and loading may make the reading at most {percent} %
+      low. What is the largest Thévenin resistance the test point may have?
+      <hint>The meter reads the fraction $R_{in}/(R_{th}+R_{in})$ of the true voltage.</hint>
+      <solution>
+        We need $R_{th}/(R_{th}+R_{in}) = e$ with $e$ = {percent / 100}.
+        Solve: $R_{th} = R_{in}\,e/(1-e)$ = {Rin | Ω} × {percent / 100} / {1 - percent / 100} = <b>{answer | Ω}</b>.
+        If the node has more resistance, use smaller resistors or add a buffer (you learn buffers in the analog module).
+      </solution>
+    </calculate>
+
+    <build id="two-ways-current" skill="measure-current">
+      Measure one current in two ways and see that they agree.
+      You need a 9 V battery, 1 kΩ and 2.2 kΩ resistors, crocodile clips and your meter.
+      <step>Measure both resistors alone on the ohms range. Write down the real values.</step>
+      <step>
+        Measure the battery voltage. Predict the current through both resistors in series, and the voltage across each.
+      </step>
+      <step>
+        Join battery, 1 kΩ and 2.2 kΩ in one loop with the clips. Measure the voltage across each resistor.
+        Divide the voltage of the 1 kΩ by its measured resistance: this is your first value of the current.
+      </step>
+      <step>
+        Disconnect one battery wire. Move the red lead to the mA socket, choose mA DC, and put the meter into the gap.
+        Read the current.
+      </step>
+      <step>
+        Disconnect the meter first, then move the red lead back to the V socket. Say it aloud: this habit saves fuses.
+      </step>
+      <step>Check it: with everything disconnected, measure the battery voltage again.</step>
+      <result unit="A" min="2.3m" max="3.2m">
+        What current did the meter show in series?
+        <low>
+          A reading of 0 usually means a blown meter fuse, an open clip, or the red lead still in the V socket.
+          A little too low: measure the battery while it feeds the loop, it may be weak.
+        </low>
+        <high>
+          The loop has less than 3.2 kΩ.
+          Check that no clip touches both ends of a resistor, and measure each resistor alone again.
+        </high>
+      </result>
+      <result min="1.98" max="2.44">
+        Divide the voltage across the 2.2 kΩ by the voltage across the 1 kΩ. What is the ratio?
+        <low>
+          About 0.45 means that you divided the other way round.
+          Otherwise one resistor is not the value you think: check its colours and its ohms reading.
+        </low>
+        <high>In series the voltages have the same ratio as the resistances. Measure both resistors alone again.</high>
+      </result>
+      <result unit="%" min="0" max="5">
+        By how many percent do your two current values differ (without sign)?
+        <low>Give the size of the difference, without a minus sign.</low>
+        <high>
+          Use the measured resistance, not the printed one.
+          Then check the clips: a loose contact changes the current from one moment to the next.
+        </high>
+      </result>
+      <solution>
+        With exactly 9 V: 2.81 mA, 2.81 V across 1 kΩ and 6.19 V across 2.2 kΩ.
+        The two current values should agree within about 3 %.
+        A mA reading of 0 usually means a blown meter fuse, an open clip, or the red lead still in the V socket.
+        If the two voltages do not add up to the battery voltage, measure the battery while it is connected.
+      </solution>
+    </build>
+  </practice>
+</lesson>

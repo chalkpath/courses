@@ -1,0 +1,323 @@
+<lesson
+  title="Logarithms and decibels"
+  goal="After this you can change ratios to decibels and back, and add up the gains and losses of a signal chain."
+>
+  <video id="ntBWrcbAhaY" focus="A logarithm asks: which power of this base gives this number?" />
+  <video
+    id="aiEI8KiuVT8"
+    focus="Decibels are not only for sound. They describe how much larger or smaller one value is than another."
+  />
+  <video id="ta1sUTiJNkY" focus="Why power uses 10 log and voltage uses 20 log, and what dBm and dBV add." />
+  <video
+    id="VSi0Z04fWj0"
+    focus="A second clear explanation of logs, with the reason why log scales suit ratios."
+    optional
+  />
+  <video id="mLMfUi2yVu8" focus="An engineer explains how decibels are used in daily work." optional />
+
+  <skill id="estimate-logs" can="estimate logarithms without a calculator" />
+  <skill id="ratio-to-db" can="change a ratio to decibels" />
+  <skill id="power-or-voltage" can="choose between 10 log and 20 log" />
+  <skill id="db-to-ratio" can="change decibels back to a ratio" />
+  <skill id="add-decibels" can="add up gains and losses in decibels" />
+
+  <notes>
+    <b>A logarithm counts powers of ten.</b> $\log_{10}(1000) = 3$ because $10^3 = 1000$.
+
+    Logs turn multiplying into adding: $\log(ab) = \log a + \log b$.
+    They turn dividing into subtracting: $\log(a/b) = \log a - \log b$.
+
+    <b>Gain</b> is output divided by input. The <b>decibel</b> (dB) writes this ratio on a log scale:
+
+    $$G_{dB} = 10 \log_{10}\frac{P_{out}}{P_{in}} \qquad G_{dB} = 20 \log_{10}\frac{V_{out}}{V_{in}}$$
+
+    $P$ is power in watts (W), energy per second. $V$ is voltage in volts.
+    Voltage uses 20 because, in the same resistance, power grows with voltage <i>squared</i>, and
+    $\log(x^2) = 2 \log x$.
+
+    <b>Going back:</b> voltage ratio = $10^{\,dB/20}$, power ratio = $10^{\,dB/10}$.
+
+    <table>
+      <tr><th>dB</th><th>Voltage ratio</th><th>Power ratio</th></tr>
+      <tr><td>0</td><td>1</td><td>1</td></tr>
+      <tr><td>3</td><td>1.41</td><td>2</td></tr>
+      <tr><td>6</td><td>2</td><td>4</td></tr>
+      <tr><td>20</td><td>10</td><td>100</td></tr>
+      <tr><td>−20</td><td>0.1</td><td>0.01</td></tr>
+    </table>
+
+    <b>Chains:</b> ratios multiply, decibels add. Negative dB means a loss.
+
+    <b>Example.</b> An amplifier with gain × 50 has $20 \log 50$ = 34 dB.
+
+    <b>dBm</b> is not a ratio of two signals. It is power compared with 1 mW: 0 dBm = 1 mW, 20 dBm = 100 mW.
+
+    <b>Common mistakes:</b> using 10 for voltages, and reading 0 dB as "no signal". 0 dB means output = input.
+  </notes>
+
+  <practice>
+    <match id="logs-by-head" skill="estimate-logs">
+      Match each logarithm (base 10) with its value. Do not use a calculator.
+      <pair>$\log_{10}(10\,000)$ <with>4</with></pair>
+      <pair>$\log_{10}(1)$ <with>0</with></pair>
+      <pair>$\log_{10}(0.01)$ <with>−2</with></pair>
+      <pair>$\log_{10}(2)$ <with>about 0.3</with></pair>
+      <pair>$\log_{10}(50)$ <with>about 1.7</with></pair>
+      <solution>
+        Count the powers of ten. 50 is between 10 (its log is 1) and 100 (its log is 2).
+        Also 50 = 100 ÷ 2, so its log is 2 − 0.3 = 1.7.
+      </solution>
+    </match>
+
+    <sketch id="log-curve" skill="estimate-logs" answer="log10(x)" handles="1, 2, 4, 5, 8, 10" tolerance="0.05">
+      Draw $\log_{10}(x)$ from 1 to 10. You know both ends.
+      For the middle use $\log 2 \approx 0.3$ and the rule $\log(ab) = \log a + \log b$. No calculator.
+      <x label="x" min="1" max="10" />
+      <y label="log x" min="0" max="1.2" />
+      <hint>4 is 2 × 2, and 8 is 2 × 2 × 2. And 5 is 10 ÷ 2.</hint>
+      <solution>
+        0, 0.3, 0.6, 0.7, 0.9 and 1. If you know log 2, you know half of the table.
+        The curve rises fast and then slowly: a log makes large numbers small and keeps small ones visible.
+      </solution>
+    </sketch>
+
+    <calculate id="power-gain" skill="ratio-to-db" answer="10 * log10(Pout / Pin)" unit="dB" repeat="3">
+      <let name="Pin" values="10m, 20m, 50m" />
+      <let name="Pout" values="1, 2, 5, 8" />
+      A radio amplifier takes {Pin | W} at its input and delivers {Pout | W}. What is its <b>gain in dB</b>?
+      <hint>These are powers. Find the ratio first, with both in watts.</hint>
+      <solution>
+        Ratio: {Pout} ÷ {Pin} = {Pout / Pin}.
+
+        $10 \log_{10}$({Pout / Pin}) = <b>{answer | 3 digits} dB</b>.
+      </solution>
+    </calculate>
+
+    <calculate id="voltage-gain" skill="ratio-to-db" answer="20 * log10(Vout / Vin)" unit="dB" repeat="3">
+      <let name="Vin" values="10m, 25m, 40m" />
+      <let name="Vout" values="0.8, 1.5, 2.2, 3" />
+      A microphone amplifier turns {Vin | V} into {Vout} V. What is its <b>voltage gain in dB</b>?
+      <hint>These are voltages, so take the other factor.</hint>
+      <solution>
+        Ratio: {Vout} ÷ {Vin} = {Vout / Vin}.
+
+        $20 \log_{10}$({Vout / Vin}) = <b>{answer | 3 digits} dB</b>.
+      </solution>
+    </calculate>
+
+    <choose id="ten-or-twenty" skill="power-or-voltage">
+      An amplifier makes a voltage 10 times larger, across the same resistor.
+      One engineer calculates from the voltage and another from the power. What do they find?
+      <option correct>
+        Both find 20 dB, because the power is 100 times larger
+        <why>
+          $20 \log 10 = 20$ and $10 \log 100 = 20$. The factor 20 exists so that both ways give the same number.
+        </why>
+      </option>
+      <option>
+        20 dB from the voltage and 10 dB from the power
+        <why>This forgets that power grows with the square of the voltage. The power ratio is 100, not 10.</why>
+      </option>
+      <option>
+        10 dB from the voltage and 20 dB from the power
+        <why>The factors are swapped: voltage ratios use 20 log, and power ratios use 10 log.</why>
+      </option>
+      <option>
+        Both find 10 dB, because the voltage is 10 times larger
+        <why>A ratio of 10 is 10 dB only when it is a ratio of powers.</why>
+      </option>
+      <hint>If the voltage is 10 times larger, how much larger is V²/R?</hint>
+    </choose>
+
+    <calculate id="ratio-by-head" skill="db-to-ratio" answer="10^(dB / 20)" tolerance="3%" repeat="3">
+      <let name="dB" values="6, 12, 14, 20, 26, 32, 34, 40, 46, -6, -14, -20, -26, -40" />
+      <!-- dB = 20 * twenties + 6 * sixes. The rest after steps of 20 is 0, 6, 12 or 14, and 14 is 20 - 6. -->
+      <let name="rest" value="mod(dB, 20)" />
+      <let name="sixes" value="rest == 14 ? -1 : rest / 6" />
+      <let name="twenties" value="(dB - 6 * sixes) / 20" />
+      <let name="plus" value="twenties == 0 ? '6' : ' + 6'" />
+      A <b>voltage</b> changes by <b>{dB < 0 ? '−' : ''}{abs(dB)} dB</b>. By which factor is it multiplied?
+      Do it without a calculator: 20 dB is × 10 and 6 dB is × 2.
+      <hint>Build the number from steps of 20 and 6. Adding dB multiplies the ratio, subtracting dB divides it.</hint>
+      <solution>
+        {dB < 0 ? '−' : ''}{abs(dB)} =
+        {item(twenties + 3, '− 20 − 20', '− 20', '', '20', '20 + 20')}{item(sixes + 2, ' − 6', '', plus, plus)}{sixes == 2 ? ' + 6' : ''},
+        so the factor is 1 {item(twenties + 3, '÷ 10 ÷ 10', '÷ 10', '', '× 10', '× 10 × 10')} {item(sixes + 2, '÷ 2', '', '× 2', '× 2 × 2')}
+        = <b>{answer | 2 digits}</b>.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="db-line"
+      skill="ratio-to-db"
+      answer="20 * log10(x)"
+      handles="0.01, 0.1, 0.5, 1, 2, 10, 100"
+      tolerance="2.5"
+    >
+      Draw the gain in dB for <b>voltage</b> ratios from 0.01 to 100.
+      The horizontal axis is logarithmic: every step to the next gridline group multiplies by 10.
+      <x label="Output voltage ÷ input voltage" min="0.01" max="100" log />
+      <y label="Gain" min="-50" max="50" unit="dB" />
+      <hint>Where is 0 dB? What does one factor of 10 add?</hint>
+      <solution>
+        −40, −20, −6, 0, 6, 20 and 40 dB: a straight line on this axis.
+        Ratios below 1 get a negative sign, and a ratio and its inverse have the same number of dB.
+      </solution>
+    </sketch>
+
+    <circuit-task id="make-minus-twenty" skill="db-to-ratio" frequencies="10 to 100k">
+      Your signal is too large for the next stage.
+      Two resistors make it smaller: $\dfrac{V_{out}}{V_{in}} = \dfrac{R_2}{R_1 + R_2}$. Set the gain to <b>−20 dB</b>.
+      The source is weak: with its 1 V peak it may give at most 100 µA, so R1 and R2 together must be 10 kΩ or more.
+      <circuit>
+        <part type="ac-source" name="V1" value="1" frequency="1k" from="0,0" to="0,6" />
+        <wire path="0,0 5,0" />
+        <part type="resistor" name="R1" value="5k" from="5,0" to="5,3" />
+        <part type="resistor" name="R2" value="5k" from="5,3" to="5,6" />
+        <wire path="5,3 8,3" />
+        <part type="terminal" label="Vout" at="8,3" />
+        <wire path="0,6 5,6" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <probe at="Vout" name="Vout" />
+      <adjust part="R1" min="1k" max="47k" step="100" solution="18k" />
+      <adjust part="R2" min="100" max="10k" step="100" solution="2k" />
+      <goal voltage="Vout" take="gain" min="-20.2" max="-19.8">Gain, −20.2 to −19.8 dB</goal>
+      <goal current="R1" take="amplitude" max="100u">Peak current from the source, at most 100 µA</goal>
+      <hint>Which voltage ratio is −20 dB? Then R2 is this part of R1 + R2, and R1 is the rest.</hint>
+    </circuit-task>
+
+    <calculate id="signal-chain" skill="add-decibels" answer="Vin * ratio" unit="V">
+      <let name="Vin" values="2m, 5m" />
+      <let name="gain1" values="20, 26" />
+      <let name="loss" values="3, 6" />
+      <let name="gain2" values="14, 20" />
+      <let name="totalGain" value="gain1 - loss + gain2" />
+      <let name="ratio" value="10^(totalGain / 20)" />
+      A signal of {Vin | V} goes through an amplifier of +{gain1} dB, a filter that loses {loss} dB, and a second
+      amplifier of +{gain2} dB. What is the <b>output voltage</b>?
+      <hint>Add the decibels first, with a minus for the loss. Change to a ratio only once, at the end.</hint>
+      <solution>
+        Total: {gain1} − {loss} + {gain2} = {totalGain} dB.
+
+        Voltage ratio: $10^{{{totalGain}}/20}$ = {ratio | 4 digits}.
+
+        Output: {Vin | V} × {ratio | 4 digits} = <b>{answer | V}</b>.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="falling-gain"
+      skill="db-to-ratio"
+      answer="x < 1000 ? 20 : 20 - 20 * log10(x / 1000)"
+      handles="10, 100, 1k, 10k, 100k"
+      tolerance="2"
+    >
+      A datasheet says: "Voltage gain × 10 up to 1 kHz. Above that, the gain falls by 20 dB per decade."
+      A decade is a factor of 10 in frequency. Draw the gain with straight lines.
+      <x label="Frequency" min="10" max="100k" unit="Hz" log />
+      <y label="Gain" min="-30" max="30" unit="dB" />
+      <hint>Change × 10 to dB. Then count the decades from 1 kHz.</hint>
+      <solution>
+        × 10 is 20 dB. At 10 kHz it is 0 dB (output = input), at 100 kHz −20 dB (one tenth).
+        You will draw many graphs like this one: they are called Bode plots.
+      </solution>
+    </sketch>
+
+    <calculate id="dbm-to-power" skill="db-to-ratio" answer="1m * 10^(dBm / 10)" unit="W" tolerance="3%" repeat="3">
+      <let name="dBm" values="-30, -20, -13, -10, -3, 3, 7, 10, 13, 17, 20, 23, 27, 30" />
+      A radio datasheet gives <b><if check="dBm < 0">−{-dBm}</if><if check="dBm >= 0">{dBm}</if> dBm</b>. 0 dBm is 1 mW.
+      How much <b>power</b> is that?
+      <hint>For power, 10 dB is × 10 and 3 dB is × 2. Start from 1 mW.</hint>
+      <solution>
+        Power ratio: $10^{{{dBm}}/10}$ = {10^(dBm / 10) | 3 digits}. Multiplied by 1 mW: <b>{answer | W}</b>.
+
+        In your head: 13 = 10 + 3 is × 10 × 2, and 7 = 10 − 3 is × 10 ÷ 2.
+      </solution>
+    </calculate>
+
+    <build id="db-table" skill="db-to-ratio">
+      Make your own decibel table in a spreadsheet and see why engineers like log scales.
+      <step>In A1 to A9 type −40, −20, −6, −3, 0, 3, 6, 20, 40 (these are dB).</step>
+      <step>
+        In B1 write the voltage ratio <code>=10^(A1/20)</code> and in C1 the power ratio <code>=10^(A1/10)</code>.
+        Copy both down.
+      </step>
+      <step>In D1 go back from the ratio: <code>=20*LOG10(B1)</code>. It must equal column A.</step>
+      <step>Draw a scatter chart of B against A. Then set its vertical axis to a logarithmic scale.</step>
+      <result min="0.7" max="0.715">
+        Voltage ratio at −3 dB (column B)
+        <low>About 0.501 is the power ratio. For voltage you divide by 20.</low>
+        <high>1.41 is +3 dB. Is the minus sign in A4?</high>
+      </result>
+      <result min="9990" max="10010">
+        Power ratio at 40 dB (column C)
+        <low>100 is the voltage ratio. For power you divide by 10.</low>
+        <high>Check that A9 is 40.</high>
+      </result>
+      <result>
+        What do the points look like when the vertical axis is logarithmic?
+        <option correct>
+          A straight line
+          <why>Equal steps in dB are equal factors, and a log axis draws equal factors as equal steps.</why>
+        </option>
+        <option>
+          A curve that rises more and more
+          <why>That is the normal axis. Change the scale of the vertical axis, not the horizontal one.</why>
+        </option>
+        <option>
+          A flat line near zero
+          <why>On a normal axis the small ratios look like this. On the log axis each of them has its own height.</why>
+        </option>
+      </result>
+      <solution>
+        At 6 dB: voltage ratio 1.995 and power ratio 3.98. At −3 dB: 0.708 and 0.501. At 40 dB: 100 and 10 000.
+        With a normal axis the small ratios all look like zero.
+        With the log axis the points form a straight line and every ratio is readable.
+        If D does not equal A, you used 10 in one place and 20 in the other.
+      </solution>
+    </build>
+
+    <calculate id="radio-margin" skill="add-decibels" answer="arriving - needed" unit="dB">
+      <let name="sent" values="0, 4, 10" />
+      <let name="cableLoss" values="2, 3" />
+      <let name="pathLoss" values="70, 80, 88" />
+      <let name="needed" values="-105, -97" />
+      <let name="arriving" value="sent - cableLoss - pathLoss" />
+      A radio sensor sends with {sent} dBm.
+      Its cable loses {cableLoss} dB and the air between the houses loses {pathLoss} dB.
+      The receiver needs at least −{-needed} dBm. How many <b>dB of margin</b> are left?
+      <hint>First find the power that arrives, in dBm. Then compare it with what the receiver needs.</hint>
+      <solution>
+        Arriving: {sent} − {cableLoss} − {pathLoss} = −{-arriving} dBm.
+
+        Margin: −{-arriving} − (−{-needed}) = <b>{answer} dB</b>.
+        Designers like 10 to 20 dB, because rain, people and bad antenna positions take some of it.
+        {answer > 20 ? 'This is comfortable.' : answer >= 10 ? 'This is enough.' : 'This is thin.'}
+      </solution>
+    </calculate>
+
+    <choose id="choose-the-gain" skill="power-or-voltage">
+      A vibration sensor gives 2 mV. The next circuit needs about 1 V, and it is damaged above 3 V.
+      Which amplifier do you order?
+      <option correct>
+        Voltage gain of 54 dB
+        <why>The ratio is 1 V ÷ 2 mV = 500, and $20 \log 500$ = 54 dB. The output is 1.0 V.</why>
+      </option>
+      <option>
+        Voltage gain of 27 dB
+        <why>
+          27 is $10 \log 500$, the formula for power. As a voltage gain, 27 dB is only × 22, and the output is 45 mV.
+        </why>
+      </option>
+      <option>Voltage gain of 40 dB <why>40 dB is × 100. The output is 0.2 V, five times too low.</why></option>
+      <option>
+        Voltage gain of 74 dB
+        <why>
+          74 dB is 20 dB more than you need, so ten times more voltage.
+          It would push the output towards 10 V, far above the 3 V limit.
+        </why>
+      </option>
+    </choose>
+  </practice>
+</lesson>

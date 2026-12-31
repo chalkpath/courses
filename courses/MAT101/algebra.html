@@ -1,0 +1,391 @@
+<lesson
+  title="Rearranging formulas"
+  goal="After this you can turn a formula around to find any quantity in it, and solve two equations with two unknowns."
+>
+  <video
+    id="l3XzepN03KQ"
+    focus="An equation is a balance: do the same thing to both sides. Here with adding and subtracting."
+  />
+  <video
+    id="_BYxuxEIZqw"
+    focus="Four short examples of making another letter the subject, including fractions and brackets."
+  />
+  <video id="ablcp1ulGwg" focus="More practice in changing the subject of a formula, one step per line." />
+  <video id="oZ-k71dW6do" focus="Twenty minutes of extra examples, if you need more practice." optional />
+
+  <skill id="rearrange" can="get any letter in a formula alone" />
+  <skill id="light-resistor" can="find the resistor for a light" />
+  <skill id="one-over" can="solve formulas with one-over fractions" />
+  <skill id="two-unknowns" can="find two unknowns from two conditions" />
+  <skill id="squares" can="work with squares in power formulas" />
+  <skill id="check-algebra" can="check your algebra and find mistakes" />
+
+  <notes>
+    <b>You may do anything to one side of an equation if you do the same to the other side.</b>
+
+    To get a letter alone, undo what is done to it, in reverse order:
+
+    <table>
+      <tr><th>Done to it</th><th>Undo with</th></tr>
+      <tr><td>+ 5</td><td>− 5 on both sides</td></tr>
+      <tr><td>× R</td><td>÷ R on both sides</td></tr>
+      <tr><td>÷ R</td><td>× R on both sides</td></tr>
+      <tr><td>squared</td><td>square root of both sides</td></tr>
+    </table>
+
+    <b>First circuit formulas.</b>
+    $V$ is voltage in volts (V), $I$ current in amperes (A), $R$ resistance in ohms (Ω), $P$ power in watts (W).
+    You will learn what they mean in the next module. Here they are only letters.
+
+    $$V = I R \;\Rightarrow\; I = \frac{V}{R} \;\Rightarrow\; R = \frac{V}{I}$$
+
+    <b>Two unknowns need two equations.</b> Write one unknown using the other, then put it in the second equation.
+
+    <b>Example.</b> $x + y = 10$ and $x = 4y$. Then $4y + y = 10$, so $y = 2$ and $x = 8$.
+
+    <b>Check every result:</b> put the numbers back in the <i>original</i> formula.
+
+    <b>Common mistakes</b>
+
+    <ul>
+      <li>Dividing only one term: from $V = E + IR$ you must subtract $E$ first and then divide.</li>
+      <li>
+        Turning fractions over one by one: $\frac{1}{R} = \frac{1}{A} + \frac{1}{B}$ does <b>not</b> give $R = A + B$.
+      </li>
+    </ul>
+  </notes>
+
+  <practice>
+    <calculate id="three-ways" skill="rearrange" answer="asked == 0 ? I * R : asked == 1 ? I : R" repeat="3">
+      <let name="asked" values="0, 1, 2" />
+      <let name="I" values="2m, 15m, 40m" />
+      <let name="R" values="330, 1k, 4.7k" />
+      $V = I R$.
+      <if check="asked == 0">$I$ = {I | A} and $R$ = {R | Ω}. Find <b>$V$</b> in volts.</if>
+      <if check="asked == 1">$V$ = {I * R} V and $R$ = {R | Ω}. Find <b>$I$</b> in amperes.</if>
+      <if check="asked != 0 and asked != 1">$V$ = {I * R} V and $I$ = {I | A}. Find <b>$R$</b> in ohms.</if>
+      Type the number without its unit. A prefix is fine: 15m, 4.7k.
+      <hint>Which letter is alone already? If it is not the one you want, divide both sides by its neighbour.</hint>
+      <solution>
+        <if check="asked == 0">$V = I R$ = {I} × {R} = <b>{I * R | V}</b>.</if>
+        <if check="asked == 1">$I = V/R$ = {I * R} ÷ {R} = <b>{I | A}</b>.</if>
+        <if check="asked != 0 and asked != 1">$R = V/I$ = {I * R} ÷ {I} = <b>{R | Ω}</b>.</if>
+      </solution>
+    </calculate>
+
+    <choose id="solve-for-r" skill="rearrange">
+      A supply gives $V_S$. A light takes $V_D$ of it and a resistor takes the rest: $V_S = V_D + I R$.
+      Which formula gives $R$?
+      <option correct>
+        $R = \dfrac{V_S - V_D}{I}$
+        <why>Subtract $V_D$ from both sides: $V_S - V_D = I R$. Then divide both sides by $I$.</why>
+      </option>
+      <option>
+        $R = \dfrac{V_S}{I} - V_D$
+        <why>Only $V_S$ was divided by $I$. When you divide a side, every term on it is divided.</why>
+      </option>
+      <option>
+        $R = I\,(V_S - V_D)$
+        <why>$R$ is multiplied by $I$, so you undo it with a division, not with another multiplication.</why>
+      </option>
+      <option>
+        $R = \dfrac{V_S + V_D}{I}$
+        <why>$V_D$ is added on the right side, so it must be <i>subtracted</i> from both sides.</why>
+      </option>
+    </choose>
+
+    <calculate id="use-the-formula" skill="light-resistor" answer="(VS - VD) / I" unit="Ω" repeat="3">
+      <let name="VS" values="5, 9, 12" />
+      <let name="VD" values="1.8, 2.1, 3" />
+      <let name="I" values="5m, 10m, 20m" />
+      Now with numbers: $V_S = V_D + I R$, with $V_S$ = {VS} V, $V_D$ = {VD} V and $I$ = {I | A}. Find <b>R</b> in ohms.
+      <hint>Put in the numbers only after the letter is alone. Write the current in amperes.</hint>
+      <solution>
+        $R = (V_S - V_D)/I$ = ({VS} − {VD}) ÷ {I} = <b>{answer | Ω}</b>.
+
+        Check: {VD} + {I} × {answer} = {VS}.
+      </solution>
+    </calculate>
+
+    <circuit-task id="light-resistor" skill="light-resistor">
+      Now your formula has to work. D1 is a small light (an LED) that keeps about $V_D$ = 2 V for itself.
+      The battery gives $V_S$ = 9 V. Choose R1 so that about <b>10 mA</b> flows. Solve $V_S = V_D + I R$ on paper first.
+      The slider has only values that shops sell, so take the nearest one.
+      <circuit>
+        <part type="battery" name="V1" value="9" from="0,0" to="0,6" />
+        <wire path="0,0 5,0" />
+        <part type="resistor" name="R1" value="4.7k" from="5,0" to="5,3" />
+        <part type="led" name="D1" value="2" from="5,3" to="5,6" />
+        <wire path="0,6 5,6" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <probe at="5,3" name="VD" />
+      <adjust part="R1" min="100" max="10k" series="E12" solution="680" />
+      <goal current="D1" min="9.5m" max="11m">Current through the LED, 9.5 to 11 mA</goal>
+      <hint>How many volts are left for the resistor?</hint>
+    </circuit-task>
+
+    <order id="undo-in-order" skill="rearrange">
+      Rearrange $V_{out} = V_{in} - \dfrac{I}{G}$ to find $G$. Put the lines in order.
+      <item>$V_{out} = V_{in} - \dfrac{I}{G}$</item>
+      <item>$V_{out} + \dfrac{I}{G} = V_{in}$</item>
+      <item>$\dfrac{I}{G} = V_{in} - V_{out}$</item>
+      <item>$I = G\,(V_{in} - V_{out})$</item>
+      <item>$G = \dfrac{I}{V_{in} - V_{out}}$</item>
+      <solution>
+        First get the fraction alone with a plus sign, then bring G up by multiplying, then divide by the bracket.
+        A letter in the bottom of a fraction always needs this multiplication step.
+      </solution>
+    </order>
+
+    <sketch id="power-curve" skill="squares" answer="x * x / 100" handles="0, 2.5, 5, 7.5, 10" tolerance="50m">
+      A 100 Ω resistor turns $P = \dfrac{V^2}{R}$ watts into heat. Draw the <b>power</b> for voltages from 0 V to 10 V.
+      Calculate the point at 10 V first. Then think: how much is left at half of the voltage?
+      <x label="Voltage" min="0" max="10" unit="V" />
+      <y label="Power" min="0" max="1.2" unit="W" />
+      <hint>Half of the voltage, squared, is not half of the power.</hint>
+      <solution>
+        0, 0.0625, 0.25, 0.5625 and 1 W.
+        Half of the voltage gives a quarter of the power, because the voltage is squared.
+        This is why a small overvoltage heats a part so much.
+      </solution>
+    </sketch>
+
+    <calculate id="one-over" skill="one-over" answer="A * B / (A + B)" unit="Ω" repeat="3">
+      <let name="A" values="1k, 2.2k, 4.7k" />
+      <let name="B" values="3.3k, 6.8k, 10k, 22k" />
+      <let name="oneOverR" value="1 / A + 1 / B" />
+      In a circuit you find $\dfrac{1}{R} = \dfrac{1}{A} + \dfrac{1}{B}$ with $A$ = {A | Ω} and $B$ = {B | Ω}.
+      Find <b>R</b>.
+      <hint>Calculate the whole right side first. Then turn the result over once.</hint>
+      <solution>
+        1/A = {1 / A | 4 digits} and 1/B = {1 / B | 4 digits}. The sum is {oneOverR | 4 digits}.
+
+        R = 1 ÷ {oneOverR | 4 digits} = <b>{answer | Ω}</b>. The same in one step: $R = AB/(A + B)$.
+      </solution>
+    </calculate>
+
+    <calculate id="other-branch" skill="one-over" answer="A * R / (A - R)" unit="Ω" repeat="3">
+      <let name="A" values="4.7k, 10k, 22k" />
+      <let name="R" values="1k, 2.2k, 3.3k, 3.9k" />
+      The same formula, another unknown: $\dfrac{1}{R} = \dfrac{1}{A} + \dfrac{1}{B}$.
+      You have $A$ = {A | Ω} and you want $R$ = {R | Ω}. Which <b>$B$</b> do you need?
+      <hint>Get 1/B alone. Turn the fraction over only at the very end.</hint>
+      <solution>
+        $\dfrac{1}{B} = \dfrac{1}{R} - \dfrac{1}{A}$ = {1 / R | 4 digits} − {1 / A | 4 digits} =
+        {1 / R - 1 / A | 4 digits}.
+
+        $B$ = <b>{answer | Ω}</b>. In one step: $B = AR/(A - R)$. Check: $B$ must be larger than $R$.
+      </solution>
+    </calculate>
+
+    <circuit-task id="add-a-branch" skill="one-over">
+      Two resistors side by side act like one resistor $R$ with $\dfrac{1}{R} = \dfrac{1}{R_1} + \dfrac{1}{R_2}$.
+      The total current $V/R$ flows through the fuse F1.
+      With 5 V you need about <b>1.5 mA</b>, so find $R$ first, then choose R2.
+      <circuit>
+        <part type="battery" name="V1" value="5" from="0,0" to="0,4" />
+        <part type="fuse" name="F1" value="0.1" label="F1" from="0,0" to="4,0" />
+        <wire path="4,0 9,0" />
+        <part type="resistor" name="R1" value="10k" from="5,0" to="5,4" />
+        <part type="resistor" name="R2" value="47k" from="9,0" to="9,4" />
+        <wire path="0,4 9,4" />
+        <part type="ground" at="0,4" />
+      </circuit>
+      <adjust part="R2" min="1k" max="100k" series="E12" solution="4.7k" />
+      <goal current="F1" min="1.45m" max="1.6m">Current through F1, 1.45 to 1.6 mA</goal>
+      <hint>R1 alone takes 0.5 mA. The formula from the last exercise gives R2.</hint>
+    </circuit-task>
+
+    <match id="same-formula" skill="rearrange">
+      Match each formula with the same formula solved for another letter.
+      <pair>$P = \dfrac{V^2}{R}$ <with>$V = \sqrt{P R}$</with></pair>
+      <pair>$P = I^2 R$ <with>$I = \sqrt{P / R}$</with></pair>
+      <pair>$V = E - I r$ <with>$r = \dfrac{E - V}{I}$</with></pair>
+      <pair>$f = \dfrac{1}{T}$ <with>$T = \dfrac{1}{f}$</with></pair>
+      <pair>$Q = C V$ <with>$C = \dfrac{Q}{V}$</with></pair>
+      <solution>
+        Check with the original each time. Put $V = \sqrt{PR}$ back: $V^2/R = PR/R = P$.
+        You do not have to know what the letters mean to test this.
+      </solution>
+    </match>
+
+    <calculate id="two-unknowns" skill="two-unknowns" answer="Itotal * R2 / (R1 + R2)" unit="A">
+      <let name="Itotal" values="12m, 20m, 30m" />
+      <let name="R1" values="1k, 2k" />
+      <let name="R2" values="3k, 4k" />
+      <let name="I2" value="Itotal - Itotal * R2 / (R1 + R2)" />
+      A current of {Itotal | A} splits into two paths: $I_1 + I_2$ = {Itotal | A}.
+      Both paths have the same voltage: {R1}·$I_1$ = {R2}·$I_2$. Find <b>$I_1$</b>.
+      <hint>Use the second equation to write one current as a number times the other.</hint>
+      <solution>
+        From the second equation: $I_2$ = ({R1} ÷ {R2})·$I_1$ = {R1 / R2 | 4 digits}·$I_1$.
+
+        Put it in the first: {1 + R1 / R2 | 5 digits}·$I_1$ = {Itotal | A}.
+
+        $I_1$ = <b>{answer | A}</b>, and $I_2$ = {I2 | A}.
+        Check: {R1} × {answer | A, 4 digits} = {R1 * answer | V} and {R2} × {I2 | A, 4 digits} = {R2 * I2 | V}.
+      </solution>
+    </calculate>
+
+    <circuit-task id="share-the-current" skill="two-unknowns">
+      I1 always pushes 20 mA. It splits into R1 and R2, and both have the same voltage.
+      You want <b>15 mA</b> in R1 and <b>6 V</b> across both.
+      Two conditions, two unknowns: find R1 and R2 on paper, then set them.
+      <circuit>
+        <part type="current-source" name="I1" value="20m" from="0,4" to="0,0" />
+        <wire path="0,0 9,0" />
+        <part type="resistor" name="R1" value="1k" from="4,0" to="4,4" />
+        <part type="resistor" name="R2" value="1k" from="9,0" to="9,4" />
+        <wire path="0,4 9,4" />
+        <part type="ground" at="0,4" />
+      </circuit>
+      <probe at="9,0" name="V" />
+      <adjust part="R1" min="100" max="2k" step="10" solution="400" />
+      <adjust part="R2" min="100" max="2k" step="10" solution="1.2k" />
+      <goal current="R1" min="14.8m" max="15.2m">Current through R1, 14.8 to 15.2 mA</goal>
+      <goal voltage="9,0" min="5.9" max="6.1">Voltage across both, 5.9 to 6.1 V</goal>
+      <hint>How much current is left for R2? Then use R = V ÷ I for each path.</hint>
+    </circuit-task>
+
+    <calculate id="letter-twice" skill="rearrange" answer="R1 * Vout / (Vin - Vout)" unit="Ω" repeat="3">
+      <let name="Vin" values="5, 9, 12" />
+      <let name="Vout" values="1.2, 2.5, 3.3" />
+      <let name="R1" values="10k, 22k, 47k" />
+      Two resistors make a smaller voltage from a larger one: $V_{out} = V_{in}\,\dfrac{R_2}{R_1 + R_2}$.
+      With $V_{in}$ = {Vin} V and $R_1$ = {R1 | Ω} you want $V_{out}$ = {Vout} V. Find <b>$R_2$</b>.
+      <hint>Multiply by the bottom of the fraction, then bring both terms with $R_2$ to the same side.</hint>
+      <solution>
+        $V_{out}(R_1 + R_2) = V_{in} R_2$, so $V_{out} R_1 = (V_{in} - V_{out}) R_2$.
+
+        $R_2 = \dfrac{V_{out} R_1}{V_{in} - V_{out}}$ = {Vout} × {R1} ÷ {Vin - Vout} = <b>{answer | Ω}</b>.
+      </solution>
+    </calculate>
+
+    <circuit-task id="divider-target" skill="rearrange">
+      Use it: make <b>3.3 V</b> from 5 V for a small chip input. $R_1$ is 10 kΩ. Calculate $R_2$ and set it.
+      The circuit tells you if your algebra was right.
+      <circuit>
+        <part type="battery" name="V1" value="5" from="0,0" to="0,6" />
+        <wire path="0,0 5,0" />
+        <part type="resistor" name="R1" value="10k" from="5,0" to="5,3" />
+        <part type="resistor" name="R2" value="5k" from="5,3" to="5,6" />
+        <wire path="5,3 8,3" />
+        <part type="terminal" label="Vout" at="8,3" />
+        <wire path="0,6 5,6" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <probe at="Vout" name="Vout" />
+      <adjust part="R2" min="1k" max="50k" step="100" solution="19.4k" />
+      <goal voltage="Vout" min="3.28" max="3.32">Vout, 3.28 to 3.32 V</goal>
+      <hint>The rest of the 5 V stands across R1. Which of the two resistors must be larger?</hint>
+    </circuit-task>
+
+    <choose id="spot-the-slip" skill="check-algebra">
+      A student wants $r$ from $V = E - I r$ and writes four lines:
+
+      A: $V = E - I r$
+
+      B: $V - E = -I r$
+
+      C: $V - E = I r$
+
+      D: $r = \dfrac{V - E}{I}$
+
+      With $E$ = 9 V, $V$ = 8.4 V and $I$ = 0.3 A the result is −2 Ω, which is impossible. Where is the mistake?
+      <option correct>
+        From B to C, where only one side changed its sign
+        <why>Multiplying by −1 changes <i>both</i> sides: $E - V = I r$. Then $r$ = 0.6 ÷ 0.3 = 2 Ω.</why>
+      </option>
+      <option>
+        From A to B, where $E$ went to the wrong side
+        <why>Subtracting $E$ from both sides gives exactly $V - E = -Ir$. Line B is right.</why>
+      </option>
+      <option>
+        From C to D, where it should be multiplied by $I$
+        <why>$r$ is multiplied by $I$, so dividing is right. The mistake was made before.</why>
+      </option>
+      <option>
+        In line A, because it should be $V = E + I r$
+        <why>Line A is given and right: the battery loses some voltage inside when current flows.</why>
+      </option>
+    </choose>
+
+    <build id="solver-sheet" skill="check-algebra">
+      Make a spreadsheet that proves your rearranging is right.
+      If you rearranged correctly, going forward and back returns the number you started with.
+      <step>In A1 to A3 type VS = 9, VD = 2 and I = 0.015.</step>
+      <step>In B1 write your formula for R: <code>=(A1-A2)/A3</code>.</step>
+      <step>In B2 go back to VS with the original formula: <code>=A2+A3*B1</code>.</step>
+      <step>Change A1, A2 and A3 to other values. B2 must always equal A1.</step>
+      <step>Now put a wrong formula in B1, <code>=A1/A3-A2</code>, and look at B2.</step>
+      <result unit="Ω" min="466" max="467.5">
+        What is B1 with the right formula and the values of the first step?
+        <low>If you see about 0.1, you multiplied by I. If B1 is negative, VS and VD are swapped.</low>
+        <high>598 comes from dividing only VS by I. Put the brackets back: the whole difference is divided.</high>
+      </result>
+      <result unit="V" min="10.9" max="11.05">
+        What is B2 when the wrong formula is in B1, with VS = 9, VD = 2 and I = 0.015 again?
+        <low>If it is 9, the right formula is still in B1.</low>
+        <high>Put the first values back in A1 to A3 before you read B2.</high>
+      </result>
+      <result>
+        With the right formula, you change A1, A2 and A3 to other values. What does B2 do?
+        <option correct>
+          It is always equal to A1
+          <why>
+            Going forward and back brings you to the start, for every set of numbers.
+            That is a real test of your algebra.
+          </why>
+        </option>
+        <option>
+          It is always equal to 9
+          <why>Then B2 does not use the cells. The formula must contain A2, A3 and B1, not numbers.</why>
+        </option>
+        <option>
+          It is equal to A1 only for the first values
+          <why>Then the formula in B1 is wrong for the general case. Check the brackets.</why>
+        </option>
+      </result>
+      <solution>
+        With the right formula B1 is 466.67 and B2 is 9. With the wrong one B1 is 598 and B2 is 10.97, not 9.
+        If B2 is not 9 with the right formula, check the brackets.
+      </solution>
+    </build>
+
+    <calculate id="worst-case" skill="light-resistor" answer="(VSmax - VD) / Imax" unit="Ω">
+      <let name="VS" values="5, 9, 12" />
+      <let name="tolerance" values="5, 10" />
+      <let name="VD" values="1.8, 2.1, 3" />
+      <let name="Imax" values="10m, 20m" />
+      <let name="VSmax" value="VS * (1 + tolerance / 100)" />
+      Design for the worst case. $V_S = V_D + I R$.
+      The supply says {VS} V, but it can be up to {tolerance}% <b>higher</b>.
+      The light takes $V_D$ = {VD} V and is damaged above {Imax | A}.
+      What is the <b>smallest resistance</b> that is still safe?
+      <hint>First find the highest supply voltage. Then use this value in the formula for R.</hint>
+      <solution>
+        Highest supply: {VS} × {1 + tolerance / 100} = {VSmax} V.
+
+        $R = (V_S - V_D)/I$ = ({VSmax} − {VD}) ÷ {Imax} = <b>{answer | Ω}</b>.
+
+        The normal {VS} V would give {(VS - VD) / Imax | Ω}, too small when the supply is high.
+        Then buy the next <i>larger</i> standard value.
+      </solution>
+    </calculate>
+
+    <calculate id="highest-voltage" skill="squares" answer="sqrt(P * R)" unit="V">
+      <let name="P" values="0.125, 0.25, 0.5" />
+      <let name="R" values="470, 1k, 4.7k" />
+      A resistor turns $P = \dfrac{V^2}{R}$ watts into heat. Yours is {R | Ω} and it survives {P | W} at most.
+      What is the <b>highest voltage</b> you may put across it?
+      <hint>Get V² alone first. The square is the last thing to undo.</hint>
+      <solution>
+        $V^2 = P R$ = {P} × {R} = {P * R}.
+
+        $V = \sqrt{P R}$ = <b>{answer | V}</b>.
+        A designer stays well below this, for example at half of the power, {sqrt(P * R / 2) | V}.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

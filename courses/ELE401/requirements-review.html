@@ -1,0 +1,320 @@
+<lesson
+  title="Requirements, block diagrams and design review"
+  goal="After this you can turn a wish into testable requirements, split it into blocks with budgets, and run a design
+    review."
+>
+  <video id="Iblo2Il-pOA" focus="What makes a requirement valid, and how requirements form a hierarchy." />
+  <video
+    id="rLDqQ2L_mUQ"
+    focus="A real path from aims to requirements, block diagram and parts; watch the first 11 minutes for this lesson."
+  />
+  <video id="FztXQ2UwllQ" focus="What to look for in a schematic review and in a layout review." />
+  <video
+    id="6jEcD-wXHvI"
+    focus="Thirty steps of a real board project, most of them outside schematic and layout."
+    optional
+  />
+  <video
+    id="DZdDwuMvvD0"
+    focus="Scope, requirements, part choice and power rails of an embedded device, built up step by step."
+    optional
+  />
+
+  <skill id="testable-requirements" can="write requirements that can be tested" />
+  <skill id="make-budget" can="make a power or error budget" />
+  <skill id="check-ratings" can="find parts outside their ratings" />
+  <skill id="worst-case" can="check a design at its worst case" />
+
+  <notes>
+    A <b>requirement</b> says <i>what</i> the product must do, with a number, a condition and a way to verify it.
+    It does not say <i>how</i>.
+
+    <blockquote>
+      R-07: The controller shall hold the motor speed within ±2 % of the set point, from 500 to 3000 rpm, with a load of
+      0 to 0.1 N·m, at 10 to 40 °C. <i>Verify: test T-07.</i>
+    </blockquote>
+
+    "Fast", "robust" and "user-friendly" are wishes. Ask "how would I measure that?" until a number appears.
+
+    <b>Block diagram:</b> one box per function. Write voltage and current on each arrow.
+    Then make <b>budgets</b>: power, error, cost, size.
+
+    <ul>
+      <li>Power through a converter: $P_{in} = P_{out}/\eta$, with efficiency $\eta$.</li>
+      <li>
+        Independent errors: the worst case is the sum.
+        The likely total is the root of the sum of squares (<b>RSS</b>), $e = \sqrt{e_1^2+e_2^2+\dots}$
+      </li>
+    </ul>
+
+    <h3>Review checklist</h3>
+    <table>
+      <tr><th>Area</th><th>Ask</th></tr>
+      <tr><td>Limits</td><td>Is every part inside its ratings, with margin, at maximum input?</td></tr>
+      <tr><td>Power</td><td>Is every supply pin fed and decoupled? What is the start-up order?</td></tr>
+      <tr><td>States</td><td>What do outputs do at reset, and with no firmware?</td></tr>
+      <tr><td>Interfaces</td><td>Do logic levels, pin order and connector direction match?</td></tr>
+      <tr><td>Faults</td><td>Reverse polarity, short, cable pulled out?</td></tr>
+      <tr><td>Test</td><td>Can I measure each rail and program it?</td></tr>
+    </table>
+
+    Review at three gates: requirements, schematic, layout.
+    The author explains, the others ask, and one person writes every action with a name and a date.
+
+    <b>Common mistake:</b> a review where everybody nods.
+  </notes>
+
+  <practice>
+    <choose id="good-requirement" skill="testable-requirements">
+      Which sentence is a usable requirement for a motor controller?
+      <option correct>
+        The output shall turn off within 10 ms after the stop input opens
+        <why>It has a number, a clear start event, and a scope can verify it. It leaves the solution open.</why>
+      </option>
+      <option>
+        The controller shall react very quickly when the user stops it
+        <why>"Very quickly" cannot pass or fail a test. Two people will imagine two different times.</why>
+      </option>
+      <option>
+        The controller shall use an STM32G431 with a 170 MHz clock
+        <why>
+          This is a solution.
+          It may be a good choice, but it does not say what the user needs, and it blocks better options.
+        </why>
+      </option>
+      <option>
+        The controller shall never fail during its complete lifetime
+        <why>
+          No test can prove "never", and no product can meet it.
+          State a failure rate, a lifetime and the safe reaction to a fault.
+        </why>
+      </option>
+    </choose>
+
+    <order id="project-flow" skill="testable-requirements">
+      Order the stages of a small hardware project so that mistakes are found while they are cheap.
+      <item>Write numbered requirements, each with a verification method</item>
+      <item>Draw the block diagram with power and error budgets</item>
+      <item>Test the riskiest block on an evaluation board</item>
+      <item>Capture the schematic and hold the schematic review</item>
+      <item>Lay out the board and hold the layout review</item>
+      <item>Bring up the prototype with a written log</item>
+      <item>Verify every requirement and write the test report</item>
+      <solution>
+        The risky block is tested before the schematic, because a bad surprise there can change the whole architecture.
+        Verification closes the loop: every requirement ends as passed, failed or changed by agreement.
+      </solution>
+    </order>
+
+    <calculate id="power-budget" skill="make-budget" answer="Pin / 24" unit="A" tolerance="3%">
+      <let name="I3V3" values="0.15, 0.3" />
+      <let name="I5V" values="0.2, 0.5" />
+      <let name="Pout" value="(I3V3 + I5V) * 5" />
+      <let name="Pin" value="Pout / 0.85" />
+      A 24 V input feeds a 5 V buck converter with 85 % efficiency.
+      The 5 V rail supplies {I5V | A} of loads, and also a <b>linear</b> 3.3 V regulator with {I3V3 | A} of load.
+      How much current does the board take from 24 V?
+      <hint>
+        The linear regulator passes the current of the 3.3 V rail straight to the 5 V rail.
+        Work from the loads back to the input.
+      </hint>
+      <solution>
+        Current on the 5 V rail: {I5V | A} + {I3V3 | A} = {I5V + I3V3 | A} (a linear regulator takes in what it gives
+        out)
+
+        Power out of the buck: 5 V × {I5V + I3V3 | A} = {Pout | W}
+
+        Power in: {Pout | W} / 0.85 = {Pin | W}
+
+        Current: that power / 24 V = <b>{answer | A}</b>
+
+        The linear regulator turns 1.7 V × {I3V3 | A} = {1.7 * I3V3 | W} into heat.
+        The budget shows this before the board gets hot.
+      </solution>
+    </calculate>
+
+    <calculate id="error-budget" skill="make-budget" answer="sqrt(sumOfSquares)" unit="%" tolerance="3%">
+      <let name="shuntError" values="1, 2" />
+      <let name="gainError" values="0.5, 1" />
+      <let name="refError" values="0.3, 1.5" />
+      <let name="sumOfSquares" value="shuntError^2 + gainError^2 + refError^2" />
+      A current measurement has three independent errors: shunt resistor {shuntError} %, amplifier gain {gainError} %,
+      ADC reference {refError} %. What is the RSS total, in percent?
+      <hint>Square each error, add them, take the root.</hint>
+      <solution>
+        $e = \sqrt{{{shuntError}}^2 + {{gainError}}^2 + {{refError}}^2}$ = √{sumOfSquares | 2} = <b>{answer | 2} %</b>
+
+        The worst case is the plain sum, {shuntError + gainError + refError | 1} %.
+        Use the sum for safety limits, and RSS for "what will most units do".
+
+        To improve the result, attack the largest term first. Halving the smallest one changes almost nothing.
+      </solution>
+    </calculate>
+
+    <point-at id="ratings-review" skill="check-ratings" answer="C1, R4">
+      You review the power page of a controller on a 24 V battery bus.
+      While the battery is charging, the bus reaches <b>28.8 V</b>.
+      The size and rating of each part is written beside it. A 0402 resistor is rated for 63 mW.
+      Tap the <b>two</b> parts that must be changed.
+      <circuit>
+        <part type="terminal" label="bus" at="0,0" />
+        <wire path="0,0 13,0" />
+        <part type="capacitor" name="C1" label="C1 25 V" from="2,0" to="2,3" />
+        <part type="ground" at="2,3" />
+        <part type="capacitor" name="C2" label="C2 50 V" from="6,0" to="6,3" />
+        <part type="ground" at="6,3" />
+        <part type="resistor" name="R4" label="R4 1 kΩ 0402" from="10,0" to="10,3" />
+        <part type="led" name="D1" label="D1" from="10,3" to="10,6" />
+        <part type="ground" at="10,6" />
+        <part type="resistor" label="3.3 V buck" from="13,0" to="16,0" />
+        <wire path="16,0 20,0" />
+        <part type="capacitor" name="C3" label="C3 6.3 V" from="18,0" to="18,3" />
+        <part type="ground" at="18,3" />
+        <part type="terminal" label="3.3 V" at="20,0" />
+        <part type="junction" at="2,0" />
+        <part type="junction" at="6,0" />
+        <part type="junction" at="10,0" />
+        <part type="junction" at="18,0" />
+      </circuit>
+      <hint>Compare each voltage with its rating. Then calculate the heat in the resistor of the LED.</hint>
+      <feedback if="C2">28.8 V on a 50 V part is 58 %. That is fine.</feedback>
+      <feedback if="D1">The LED gets 27 mA. That is too much too, but the cause is the resistor.</feedback>
+      <feedback if="C3">3.3 V on a 6.3 V part is 52 %.</feedback>
+      <solution>
+        C1 sees 28.8 V with a rating of 25 V.
+        R4 has 28.8 − 2 = 26.8 V across it, so it must lose 26.8² / 1000 = 0.72 W, more than ten times its rating.
+        The first fault is easy to see. The second one hides behind the word "indicator", and it needs a calculation.
+        Take 50 V for C1, and about 10 kΩ in a 1206 package for R4.
+      </solution>
+    </point-at>
+
+    <choose id="blocking-finding" skill="check-ratings">
+      A schematic review ends with four findings, and there is time for one change before the order.
+      The board runs from a 24 V battery system that reaches 28.8 V while charging. Which finding must stop the release?
+      <option correct>
+        The input capacitors are ceramic parts rated for 25 V
+        <why>
+          At 28.8 V they are above their rating on every charge cycle.
+          A cracked or shorted ceramic across a battery is a fire risk. Take 50 V parts.
+        </why>
+      </option>
+      <option>
+        The status LED uses 1 mA, and one reviewer prefers 5 mA
+        <why>This is taste. 1 mA is visible on a modern LED, and a resistor value can change later.</why>
+      </option>
+      <option>
+        The reference designators on sheet 3 are not in order
+        <why>It is annoying during assembly, but it does not change the function or the safety.</why>
+      </option>
+      <option>
+        The microcontroller has eight pins without a connection
+        <why>Spare pins are normal if the firmware sets them to a defined state. Bring some of them to test pads.</why>
+      </option>
+    </choose>
+
+    <calculate
+      id="divider-review"
+      skill="worst-case"
+      answer="28.8 * R2 * 1.01 / (R2 * 1.01 + 99k)"
+      unit="V"
+      tolerance="1%"
+    >
+      <let name="R2" values="10k, 12k, 13k" />
+      <let name="R2maxInK" value="R2 * 1.01 / 1000" />
+      You review a battery measurement. The bus reaches 28.8 V.
+      The divider is R1 = 100 kΩ (to the bus) and R2 = {R2 | Ω} (to ground), both 1 %.
+      The ADC input must never exceed 3.3 V.
+      Calculate the <b>worst-case</b> voltage at the ADC and decide if you approve.
+      <circuit>
+        <part type="terminal" label="bus, up to 28.8 V" at="1,0" />
+        <wire path="1,0 5,0" />
+        <part type="resistor" label="R1 100 kΩ" from="5,0" to="5,3" />
+        <part type="resistor" label="R2 {R2 | Ω}" from="5,3" to="5,6" />
+        <part type="junction" at="5,3" />
+        <wire path="5,3 9,3" />
+        <part type="terminal" label="ADC" at="9,3" />
+        <part type="ground" at="5,6" />
+      </circuit>
+      <hint>For the highest output, take the upper resistor at its lowest value and the lower one at its highest.</hint>
+      <solution>
+        Worst case: R1 = 99 kΩ and R2 = {R2 * 1.01 | Ω, 4 digits}.
+
+        $V = 28.8\cdot\dfrac{R_2}{R_1+R_2}$ = 28.8 × {R2maxInK | 2} / {99 + R2maxInK | 2} = <b>{answer | 2} V</b>
+
+        <if check="answer > 3.3">
+          <b>Not approved.</b> The limit is 3.3 V.
+          Nominal resistors already give 3.31 V, and the tolerance makes it worse. Take a smaller R2.
+        </if>
+        <if check="answer <= 3.3"><b>Approved</b>, with {3.3 - answer | 2} V of margin.</if>
+        Also ask for a small capacitor at the ADC pin, and check what happens during spikes on the bus.
+      </solution>
+    </calculate>
+
+    <circuit-task id="divider-design" skill="worst-case">
+      Now make the design that you would approve. R1 is 100 kΩ, 1 %.
+      Choose R2 so that the ADC never sees more than 3.2 V, not even with R1 at the low end of its tolerance, and so
+      that the signal still uses most of the range. The bus is between 18 V (empty) and 28.8 V (charging).
+      <circuit>
+        <part type="voltage-source" name="BUS" value="28.8" from="0,0" to="0,6" />
+        <wire path="0,0 5,0" />
+        <part type="resistor" name="R1" value="100k" from="5,0" to="5,3" />
+        <part type="resistor" name="R2" value="22k" from="5,3" to="5,6" />
+        <wire path="0,6 5,6" />
+        <part type="ground" at="0,6" />
+        <part type="junction" at="5,3" />
+        <wire path="5,3 9,3" />
+        <part type="terminal" label="ADC" at="9,3" />
+      </circuit>
+      <probe at="ADC" name="ADC" />
+      <adjust part="R2" min="1k" max="100k" series="E12" solution="12k" />
+      <goal voltage="ADC" when="BUS: 28.8, R1: 99k" max="3.2">Bus 28.8 V, R1 1 % low: at most 3.2 V at the ADC</goal>
+      <goal voltage="ADC" when="BUS: 28.8" min="2.8">Bus 28.8 V, R1 exact: at least 2.8 V at the ADC</goal>
+      <goal current="BUS" when="BUS: 28.8" min="-300u">
+        Current taken from the bus, at most 0.3 mA (negative, it flows out)
+      </goal>
+      <hint>Start with the ratio 3.2 / 28.8, then go down to the next standard value.</hint>
+    </circuit-task>
+
+    <build id="capstone-spec" skill="testable-requirements">
+      Write the specification of your capstone project (a closed-loop motor controller) and hold the first review.
+      <step>
+        Write 10 to 15 requirements with numbers R-01, R-02 and so on: supply range, motor current, speed range,
+        accuracy, reaction to a stall, stop time, temperature, size, interface.
+      </step>
+      <step>Add one column "how verified" (test, calculation, inspection) and one column "test number".</step>
+      <step>Draw the block diagram on one page. Write voltage and maximum current on each power arrow.</step>
+      <step>Make the power budget in a spreadsheet, with the efficiency of each converter.</step>
+      <step>Give the document to another person. Ask them to find one requirement that they could not test.</step>
+      <step>Correct it, and mark it as revision A with a date.</step>
+      <result min="10" max="40">
+        How many of your requirements have a number with a unit, or a clear yes/no check?
+        <low>Take each wish and ask "how would I measure that?" until a number appears. You need at least 10.</low>
+        <high>That is a lot for this project. Join the ones that say the same thing twice.</high>
+      </result>
+      <result unit="W" min="24" max="30">
+        Power budget: how much power does the board take from 12 V, with the motor at 2 A?
+        <low>The motor alone takes 12 V × 2 A. Did you leave it out, or use its voltage at half speed?</low>
+        <high>
+          The electronics need less than 1 W, and the driver loses about 1 W at 2 A.
+          Check the efficiency of each converter.
+        </high>
+      </result>
+      <result min="1" max="100">
+        How many remarks did your reviewer write down?
+        <low>
+          A review without remarks usually means that nobody really read it.
+          Give the reviewer the checklist and ask for one requirement that cannot be tested.
+        </low>
+        <high>Check the number. More than 100 remarks need a new document, not a correction.</high>
+      </result>
+      <solution>
+        Every requirement contains at least one number with a unit, or a clear yes/no check, and nobody needs to ask you
+        what it means.
+        In the power budget the motor takes most of the power, for example 12 V × 2 A = 24 W, against less than 0.5 W
+        for the electronics.
+        If your reviewer finds nothing in 15 minutes, give them the checklist from the notes and ask again.
+        A first review of a new specification normally produces 5 or more actions.
+      </solution>
+    </build>
+  </practice>
+</lesson>

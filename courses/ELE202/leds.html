@@ -1,0 +1,437 @@
+<lesson
+  title="LEDs, current limiting and optocouplers"
+  goal="After this you can drive LEDs with a safe current and pass a signal between two isolated circuits."
+>
+  <video id="26nW37Cy4V8" focus="What the forward voltage of an LED is and how to work with it." />
+  <video id="81zNcctopBI" focus="Why an LED needs something that limits its current." />
+  <video
+    id="3AVHqV_xASQ"
+    focus="How light carries a signal across an isolation gap, and how the phototransistor side is connected."
+  />
+  <video id="eHevtwPn27w" focus="A second explanation of the optocoupler, closer to the circuit side." optional />
+
+  <skill id="series-resistor" can="choose a series resistor for an LED" />
+  <skill id="worst-case" can="check the highest and lowest current" />
+  <skill id="share-current" can="connect several LEDs correctly" />
+  <skill id="find-fault" can="find a fault by measuring" />
+  <skill id="use-ctr" can="calculate with the CTR" />
+  <skill id="keep-isolation" can="keep two circuits isolated" />
+
+  <notes>
+    An LED is a diode that gives light.
+    Brightness follows the <b>current</b>, so you control the current, not the voltage.
+
+    <b>Series resistor.</b> With supply $V_S$ (V), LED forward voltage $V_F$ (V) and wanted current $I$ (A):
+
+    $$R = \frac{V_S - V_F}{I}$$
+
+    Typical $V_F$: red about 2 V, blue and white about 3 V. Modern LEDs are bright enough at 2 to 5 mA.
+    Check the heat in the resistor: $P = I^2R$.
+
+    <b>Leave voltage for the resistor.</b>
+    If the supply is only a little above $V_F$, small changes make large current changes.
+    Give the resistor at least 1 V. Calculate the worst case with the <i>highest</i> supply and the <i>lowest</i> $V_F$.
+
+    <b>Never put LEDs in parallel on one resistor.</b> The one with the lowest $V_F$ takes most of the current.
+    In series they share the same current.
+
+    <h3>Optocoupler</h3>
+    An LED and a phototransistor sit in one package with an insulating gap between them. Only light crosses.
+    The <b>current transfer ratio</b> says how much comes out:
+
+    <circuit title="PC817 optocoupler between a 24 V input and 5 V output">
+      <part type="terminal" label="24 V in" at="0,0" />
+      <part type="resistor" label="R1" from="0,0" to="4,0" />
+      <part type="led" label="PC817 LED" from="4,0" to="4,4" />
+      <wire path="0,4 4,4" />
+      <part type="terminal" label="0 V field" at="0,4" />
+      <part type="npn" label="PC817 output" at="10,2" />
+      <part type="terminal" label="light" at="10,2" />
+      <part type="supply" label="5 V" at="11,-4" />
+      <part type="resistor" label="RL" from="11,-4" to="11,0" />
+      <wire path="11,0 11,1" />
+      <wire path="11,0 14,0" />
+      <part type="terminal" label="Vout" at="14,0" />
+      <wire path="11,3 11,4" />
+      <part type="ground" at="11,4" />
+    </circuit>
+
+    $$\text{CTR} = \frac{I_C}{I_F} \times 100\,\%$$
+
+    A PC817 guarantees only 50 % (at $I_F$ = 5 mA).
+    To switch a load fully on, give the LED enough current for the <i>minimum</i> CTR.
+    Then double it, because the LED gets weaker over the years.
+
+    <b>Common mistake:</b> joining the two grounds. Then nothing is isolated any more.
+  </notes>
+
+  <practice>
+    <calculate id="series-resistor" skill="series-resistor" answer="(VS - VF) / I" unit="Ω" repeat="3">
+      <let name="VS" values="5, 12, 24" />
+      <let name="VF" values="1.9, 2.1" />
+      <let name="I" values="5m, 10m, 15m" />
+      A red LED with a forward voltage of {VF | V} must run at {I | A} from {VS | V}.
+      What <b>series resistance</b> do you need?
+      <circuit>
+        <part type="battery" label="{VS | V}" from="0,0" to="0,4" />
+        <part type="resistor" label="R = ?" from="0,0" to="4,0" />
+        <part type="led" label="{VF | V}" from="4,0" to="4,4" />
+        <wire path="0,4 4,4" />
+        <part type="ground" at="0,4" />
+      </circuit>
+      <hint>Resistor and LED carry the same current. How much voltage is left for the resistor?</hint>
+      <solution>
+        R = ({VS | V} − {VF | V}) / {I | A} = {VS - VF | V} / {I | A} = <b>{answer | Ω}</b>.
+
+        Its heat is {VS - VF | V} × {I | A} = {(VS - VF) * I | W}.
+        Compare this with the rating of the resistor before you buy it.
+      </solution>
+    </calculate>
+
+    <circuit-task id="two-colours" skill="series-resistor">
+      A status light has a red LED (2 V) and a blue LED (3 V). The 5 V supply may be 5 % low or high.
+      Both LEDs must always get between 4 mA and 6 mA. Choose R1 and R2.
+      <circuit>
+        <part type="voltage-source" name="V1" value="5" from="0,0" to="0,7" />
+        <wire path="0,0 12,0" />
+        <part type="resistor" name="R1" value="1k" from="5,0" to="5,3" />
+        <wire path="5,3 5,4" />
+        <part type="led" name="LED1" value="2" label="LED1 red" from="5,4" to="5,7" />
+        <part type="resistor" name="R2" value="1k" from="12,0" to="12,3" />
+        <wire path="12,3 12,4" />
+        <part type="led" name="LED2" value="3" label="LED2 blue" from="12,4" to="12,7" />
+        <wire path="0,7 12,7" />
+        <part type="ground" at="0,7" />
+      </circuit>
+      <probe at="5,4" name="red" />
+      <probe at="12,4" name="blue" />
+      <adjust part="R1" min="100" max="4.7k" series="E12" solution="680" />
+      <adjust part="R2" min="100" max="4.7k" series="E12" solution="390" />
+      <goal current="LED1" when="V1: 4.75" min="4m">Red at 4.75 V: at least 4 mA</goal>
+      <goal current="LED1" when="V1: 5.25" max="6m">Red at 5.25 V: at most 6 mA</goal>
+      <goal current="LED2" when="V1: 4.75" min="4m">Blue at 4.75 V: at least 4 mA</goal>
+      <goal current="LED2" when="V1: 5.25" max="6m">Blue at 5.25 V: at most 6 mA</goal>
+      <hint>
+        Work out each LED alone: low supply gives the largest resistor, high supply the smallest.
+        For which colour is the window narrower, and why?
+      </hint>
+    </circuit-task>
+
+    <choose id="shared-resistor" skill="share-current">
+      Three red LEDs from the same bag are connected in parallel, with one shared 100 Ω resistor.
+      One LED is clearly brighter than the others. Why?
+      <option correct>
+        It has a slightly lower forward voltage than the others
+        <why>
+          All three get the same voltage.
+          On the steep LED curve, a few hundredths of a volt decide who takes the current.
+        </why>
+      </option>
+      <option>
+        It is the one closest to the resistor in the wiring
+        <why>A few centimetres of wire have almost no resistance. The order on the wire does not matter.</why>
+      </option>
+      <option>
+        It has a slightly higher forward voltage than others
+        <why>It is the opposite. A higher forward voltage means less current at the same shared voltage.</why>
+      </option>
+      <option>
+        The resistor is too small for a group of three LEDs
+        <why>The resistor sets the total current. It cannot decide how three parallel LEDs divide it.</why>
+      </option>
+      <hint>What is the same for all parallel parts? What can then still differ?</hint>
+    </choose>
+
+    <draw-circuit id="two-leds-one-current" skill="share-current">
+      Light two red LEDs from 9 V with 8 to 12 mA each. The battery may give at most 12 mA in total.
+      The small fuse F1 in the battery wire is there so that you can read the total current.
+      Draw the circuit and choose R1.
+      <circuit>
+        <part type="battery" name="B1" value="9" from="0,0" to="0,7" />
+        <part type="fuse" name="F1" value="0.1" label="F1" from="0,0" to="4,0" />
+        <part type="terminal" label="+" at="4,0" />
+        <part type="ground" at="0,7" />
+      </circuit>
+      <box>
+        <part type="resistor" name="R1" />
+        <part type="led" name="LED1" value="2" />
+        <part type="led" name="LED2" value="2" />
+      </box>
+      <probe at="+" name="+" />
+      <goal current="LED1" min="8m" max="12m">LED1 gets 8 to 12 mA</goal>
+      <goal current="LED2" min="8m" max="12m">LED2 gets 8 to 12 mA</goal>
+      <goal current="F1" max="12m">The battery gives at most 12 mA</goal>
+      <hint>Two currents of 8 mA would already be 16 mA. How can both LEDs use the same current?</hint>
+      <solution>
+        <circuit>
+          <part type="resistor" name="R1" value="470" from="4,0" to="8,0" />
+          <part type="led" name="LED1" value="2" from="8,0" to="8,3" />
+          <part type="led" name="LED2" value="2" from="8,3" to="8,6" />
+          <wire path="8,6 8,7 0,7" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <find-fault id="dark-branch" skill="find-fault">
+      A 12 V panel light has two branches with two red LEDs each. One branch is dark or has the wrong brightness.
+      Measure, compare with the good branch, and find the part.
+      <circuit>
+        <part type="voltage-source" value="12" label="12 V" from="0,0" to="0,9" />
+        <wire path="0,0 10,0" />
+        <wire path="0,9 10,9" />
+        <part type="ground" at="0,9" />
+        <part type="resistor" name="R1" value="820" from="5,0" to="5,3" />
+        <part type="led" name="LED1" value="2" label="LED1" from="5,3" to="5,6" />
+        <part type="led" name="LED2" value="2" label="LED2" from="5,6" to="5,9" />
+        <part type="resistor" name="R2" value="820" from="10,0" to="10,3" />
+        <part type="led" name="LED3" value="2" label="LED3" from="10,3" to="10,6" />
+        <part type="led" name="LED4" value="2" label="LED4" from="10,6" to="10,9" />
+      </circuit>
+      <fault part="LED1" is="open">
+        There are about 12 V above LED1 and almost nothing below it.
+        The full supply is across this LED, so the break is inside it. LED2 is dark too, but it is healthy.
+      </fault>
+      <fault part="LED4" is="open">
+        Both points of the branch are far too high: no current flows, and the voltage only ends at LED4.
+        A break pulls everything above it up to the supply.
+      </fault>
+      <fault part="LED3" is="short">
+        Both sides of LED3 have the same voltage of about 2 V.
+        LED4 still shines, even a little brighter, because R2 now has more voltage across it.
+      </fault>
+      <fault part="R2" is="open">The branch has 0 V everywhere below R2. The LEDs never get any voltage.</fault>
+      <fault part="R1" is="wrong" value="8.2k">
+        Both LED voltages of the first branch are a little too low, by a similar amount.
+        The LEDs are fine but get only about 1 mA. Somebody fitted 8.2 kΩ instead of 820 Ω: one wrong colour ring.
+      </fault>
+      <hint>The two branches are identical. The first point where they differ is next to the fault.</hint>
+    </find-fault>
+
+    <calculate id="worst-case-white" skill="worst-case" answer="(5.25 - 2.8) / R" unit="A">
+      <let name="R" values="47, 68, 100" />
+      A white LED has a forward voltage between 2.8 V and 3.4 V, depending on the sample.
+      It runs from 5 V ±5 % through {R | Ω}. What is the <b>highest</b> current it can get?
+      <hint>Choose the end of each range that leaves the most voltage for the resistor.</hint>
+      <solution>
+        Highest supply: 5 V × 1.05 = 5.25 V. Lowest forward voltage: 2.8 V.
+
+        I = (5.25 V − 2.8 V) / {R | Ω} = <b>{2.45 / R | A}</b>.
+
+        The other extreme is (4.75 V − 3.4 V) / {R | Ω} = {1.35 / R | A}.
+        So two correct samples can differ almost 2 to 1 in current.
+      </solution>
+    </calculate>
+
+    <circuit-task id="white-from-three-cells" skill="worst-case">
+      A torch runs a white LED (3 V) from three AA cells: 4.8 V when new, 3.6 V when nearly empty. The LED allows 20 mA.
+      It must still get 5 mA from the old cells. Choose R1.
+      Then compare how strongly the brightness changes with your 5 V status light.
+      <circuit>
+        <part type="battery" name="B1" value="4.8" from="0,0" to="0,4" />
+        <part type="resistor" name="R1" value="330" from="0,0" to="5,0" />
+        <part type="led" name="LED1" value="3" label="LED1 white" from="5,0" to="5,4" />
+        <wire path="0,4 5,4" />
+        <part type="ground" at="0,4" />
+      </circuit>
+      <probe at="5,0" name="LED" />
+      <adjust part="R1" min="10" max="1k" series="E12" solution="100" />
+      <goal current="LED1" max="20m">New cells, 4.8 V: at most 20 mA</goal>
+      <goal current="LED1" when="B1: 3.6" min="5m">Old cells, 3.6 V: at least 5 mA</goal>
+      <hint>With old cells only about 0.6 V is left for the resistor.</hint>
+    </circuit-task>
+
+    <point-at id="broken-isolation" skill="keep-isolation" answer="R3">
+      This input card should isolate the 24 V machine side from the 5 V logic side.
+      A test shows a direct connection between the two sides. Tap the part that must be removed.
+      <circuit>
+        <part type="terminal" label="24 V in" at="0,0" />
+        <part type="resistor" name="R1" label="R1 4.7 kΩ" from="0,0" to="4,0" />
+        <part type="led" name="D1" label="PC817 LED" from="4,0" to="4,5" />
+        <wire path="0,5 4,5" />
+        <part type="terminal" label="0 V machine" at="0,5" />
+        <part type="resistor" name="R3" label="R3 0 Ω" from="4,5" to="9,5" />
+        <wire path="9,5 12,5" />
+        <part type="npn" name="Q1" label="PC817 output" at="11,3" />
+        <part type="terminal" label="light" at="11,3" />
+        <wire path="12,4 12,5" />
+        <part type="ground" at="12,5" />
+        <part type="supply" label="5 V" at="12,-3" />
+        <part type="resistor" name="R2" label="R2 10 kΩ" from="12,-3" to="12,0" />
+        <wire path="12,0 12,2" />
+        <wire path="12,1 16,1" />
+        <part type="terminal" label="logic" at="16,1" />
+        <part type="junction" at="12,1" />
+      </circuit>
+      <hint>Colour everything that belongs to the machine side. Which part has one end on each side?</hint>
+      <feedback if="R1">R1 only sets the LED current. Both of its ends are on the machine side.</feedback>
+      <feedback if="D1">The LED belongs to the machine side. Only its light crosses the gap.</feedback>
+      <feedback if="Q1">The phototransistor belongs to the logic side. It has no wire to the LED.</feedback>
+      <feedback if="R2">The pull-up connects the output to 5 V. Both ends are on the logic side.</feedback>
+      <solution>
+        R3 is a 0 Ω bridge between the two grounds.
+        With it, noise and dangerous voltages from the machine have a copper path into the logic.
+        An optocoupler isolates only when nothing else connects the two sides.
+      </solution>
+    </point-at>
+
+    <calculate id="measure-ctr" skill="use-ctr" answer="IC / IF * 100" unit="%">
+      <let name="IF" values="2m, 5m" />
+      <let name="RL" values="470, 1k" />
+      <let name="Vout" values="3.2, 3.8, 4.2" />
+      <let name="IC" value="(5 - Vout) / RL" />
+      You test an optocoupler. Its LED gets {IF | A}.
+      The output has a {RL | Ω} pull-up to 5 V, and you measure {Vout} V from collector to emitter, so it is not
+      saturated. What is its <b>CTR</b>, in %?
+      <hint>The pull-up resistor tells you the collector current.</hint>
+      <solution>
+        Collector current: (5 V − {Vout} V) / {RL | Ω} = {IC | A}.
+
+        CTR = {IC | A} / {IF | A} × 100 % = <b>{answer | 3 digits} %</b>.
+        This only works while the transistor is not saturated.
+        In saturation the resistor limits the current, and you would measure a CTR that is too low.
+      </solution>
+    </calculate>
+
+    <choose id="opto-always-high" skill="find-fault">
+      The output of an optocoupler circuit stays at 5 V. You measure 1.2 V across the input LED and 5 mA through it.
+      The pull-up goes from the output pin to 5 V. What do you check next?
+      <option correct>
+        Whether the emitter pin is connected to ground
+        <why>
+          The input side is healthy: 1.2 V at 5 mA.
+          If the output still does nothing, its collector current has no way to ground.
+        </why>
+      </option>
+      <option>
+        Whether the input LED is connected backwards
+        <why>A reversed LED carries no current. You measured 1.2 V and 5 mA, so it conducts correctly.</why>
+      </option>
+      <option>
+        Whether both grounds are joined by a wire
+        <why>They must not be joined. The light carries the signal, and a joined ground removes the isolation.</why>
+      </option>
+      <option>
+        Whether the pull-up resistor has gone open
+        <why>With an open pull-up, nothing would lift the output to 5 V. You would read about 0 V.</why>
+      </option>
+      <hint>Use the measurements to clear one half of the circuit. Then look at the other half.</hint>
+    </choose>
+
+    <calculate id="opto-led-current" skill="use-ctr" answer="IC / 0.5 * 2" unit="A">
+      <let name="VCC" values="3.3, 5" />
+      <let name="RL" values="2.2k, 4.7k, 10k" />
+      <let name="IC" value="(VCC - 0.2) / RL" />
+      A PC817 must pull its output low (to about 0.2 V). The output has a {RL | Ω} pull-up to {VCC | V}.
+      The guaranteed CTR is 50 %. Double the result for ageing. What <b>LED current</b> do you design for?
+      <hint>Find the collector current first. The LED needs more than that, because the CTR is below 100 %.</hint>
+      <solution>
+        Collector current: ({VCC | V} − 0.2 V) / {RL | Ω} = {IC | A}.
+
+        LED current at 50 % CTR: {IC | A} / 0.5 = {IC / 0.5 | A}.
+
+        Doubled for ageing: <b>{answer | A}</b>. The 50 % is guaranteed at 5 mA.
+        For much smaller currents, read the CTR curve in the datasheet.
+      </solution>
+    </calculate>
+
+    <build id="isolated-blink" skill="keep-isolation">
+      Build an isolated switch with a PC817 and prove that the two sides share no wire.
+      <step>Input side: battery A (9 V), a push button, 1.5 kΩ, then the PC817 LED (pin 1 anode, pin 2 cathode).</step>
+      <step>
+        Output side: battery B (9 V), 1.5 kΩ, a red LED, then PC817 pin 4 (collector).
+        Pin 3 (emitter) goes to the minus of battery B.
+      </step>
+      <step>Calculate both currents before you press the button.</step>
+      <step>Press the button. Measure the input LED voltage, and the voltage between pins 4 and 3.</step>
+      <step>
+        Remove both batteries. Measure the resistance between the two minus wires with the highest range of your meter.
+      </step>
+      <step>Swap the 1.5 kΩ on the input for 47 kΩ and press again.</step>
+      <result unit="V" min="1" max="1.4">
+        Voltage across the input LED (pins 1 and 2) with the button pressed
+        <low>Near 0 V: no current reaches the LED. Check the button and the battery.</low>
+        <high>Near 9 V: the LED is backwards or not connected. The dot marks pin 1, the anode.</high>
+      </result>
+      <result unit="V" min="30m" max="1">
+        Voltage from pin 4 to pin 3 with the button pressed
+        <low>Exactly 0 V: is battery B connected? Is there a short between pins 3 and 4?</low>
+        <high>
+          About 1 to 5 V: your sample has a low CTR and does not saturate. Use 1 kΩ at the input and try again.
+          About 7 to 9 V: the output does not conduct at all; check the input side first.
+        </high>
+      </result>
+      <result>
+        What does the meter show between the two minus wires, without batteries?
+        <option correct>
+          Over-range (OL), no connection at all
+          <why>Only light crosses the gap. This is what isolation means.</why>
+        </option>
+        <option>
+          A few ohms, like a piece of wire
+          <why>Somewhere the two sides touch. Look for a shared power rail on the breadboard.</why>
+        </option>
+        <option>
+          Some kilohms, like the resistors used
+          <why>
+            The two sides are joined through a part. Check that no resistor leg sits in a row of the other side.
+          </why>
+        </option>
+      </result>
+      <result>
+        What did the output LED do with 47 kΩ at the input?
+        <option correct>
+          It was very dim or dark
+          <why>
+            About 0.17 mA goes in, and the CTR is even lower at such a small current.
+            The output has only a fraction of a milliampere to give.
+          </why>
+        </option>
+        <option>
+          It was as bright as before
+          <why>
+            Check that you changed the resistor on the input side, and that it is really 47 kΩ (yellow, violet, orange).
+          </why>
+        </option>
+        <option>
+          It was brighter than before
+          <why>
+            Less input current cannot give more output current. You probably changed the resistor on the output side.
+          </why>
+        </option>
+      </result>
+      <solution>
+        Input current: (9 − 1.2) / 1500 = 5.2 mA. The output needs at most (9 − 2) / 1500 = 4.7 mA.
+        Expect about 1.1 to 1.2 V on the input LED, and well below 1 V between pins 4 and 3 with a typical part.
+        A part at the 50 % minimum gives only 2.6 mA and stays above 1 V: then you have measured a low CTR.
+
+        The resistance between the two sides must show over-range.
+        With 47 kΩ the input gets 0.17 mA and the output LED is dim or dark.
+      </solution>
+    </build>
+
+    <choose id="choose-input-resistor" skill="worst-case">
+      A machine input must accept anything from 15 V to 30 V as "on".
+      It drives a PC817 (LED 1.2 V, maximum 50 mA, CTR specified at 5 mA).
+      Which series resistor do you put before the LED?
+      <option correct>
+        2.2 kΩ, rated 0.5 W
+        <why>It gives 6.3 mA at 15 V and 13 mA at 30 V. The heat at 30 V is 0.38 W, inside the rating.</why>
+      </option>
+      <option>
+        2.2 kΩ, rated 0.25 W
+        <why>The currents are right, but at 30 V the resistor makes 0.38 W. It would overheat.</why>
+      </option>
+      <option>
+        22 kΩ, rated 0.25 W
+        <why>
+          It stays cool, but 15 V gives only 0.63 mA. The CTR is not specified there and the input may miss signals.
+        </why>
+      </option>
+      <option>
+        470 Ω, rated 2 W
+        <why>At 30 V the LED gets 61 mA, above its 50 mA limit. The resistor survives, the LED does not.</why>
+      </option>
+      <hint>Check the current at 15 V. Then check current and heat at 30 V.</hint>
+    </choose>
+  </practice>
+</lesson>

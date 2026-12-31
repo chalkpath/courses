@@ -1,0 +1,353 @@
+<lesson
+  title="Laplace transforms and transfer functions"
+  goal="After this you can turn a differential equation into a transfer function and read its speed, its final value
+    and its stability from it."
+>
+  <video
+    id="KqokoYr_h1A"
+    focus="What the transform is, with the first three examples. You will use a table later, but see once where it
+      comes from."
+  />
+  <video id="c6YnYr8KsSo" focus="Go back from $s$ to time by splitting a fraction into simple parts." />
+  <video id="2Xl7--Df3g8" focus="Why control engineers describe each block as output divided by input." />
+  <video id="j0wJBEZdwLs" focus="A visual meaning for the integral behind the transform." optional />
+  <video id="FE-hM1kRK4Y" focus="What poles tell you about an oscillator that is pushed from outside." optional />
+
+  <skill id="read-poles" can="predict the behaviour from the poles" />
+  <skill id="circuit-transfer" can="connect a circuit to its transfer function" />
+  <skill id="response-values" can="calculate output values after a step" />
+  <skill id="closed-loop" can="predict how feedback moves the poles" />
+
+  <notes>
+    <b>The Laplace transform changes a function of time into a function of $s$, where a derivative becomes a
+    multiplication.</b>
+
+    $$
+    \frac{d}{dt}\;\rightarrow\;s \qquad \int dt\;\rightarrow\;\frac{1}{s} \qquad \text{(starting from rest)}
+    $$
+
+    $s$ is a complex number with the unit 1/s. For a steady sine wave, put in $s = j\omega$.
+
+    <table>
+      <tr><th>Time ($t \ge 0$)</th><th>Laplace</th></tr>
+      <tr><td>step of size 1</td><td>$\dfrac{1}{s}$</td></tr>
+      <tr><td>ramp $t$</td><td>$\dfrac{1}{s^2}$</td></tr>
+      <tr><td>$e^{-at}$</td><td>$\dfrac{1}{s+a}$</td></tr>
+      <tr><td>$\sin(\omega t)$</td><td>$\dfrac{\omega}{s^2+\omega^2}$</td></tr>
+    </table>
+
+    <b>Transfer function:</b> $G(s) = \dfrac{\text{output}}{\text{input}}$.
+    First-order plant: $\tau\dot y + y = K u$ becomes $G(s) = \dfrac{K}{\tau s + 1}$.
+
+    <ul>
+      <li>
+        <b>Poles:</b> the values of $s$ that make the denominator zero.
+        A pole at $-a$ gives a term $e^{-at}$ with time constant $1/a$.
+        The pole closest to zero is the slowest and usually decides the speed.
+      </li>
+      <li><b>Stable:</b> all poles have a negative real part.</li>
+      <li><b>Final value</b> after a step of size $U$: $U \times G(0)$, only if $G$ is stable.</li>
+      <li><b>Blocks in series</b> multiply. <b>Closed loop</b> with controller $C$ and a perfect sensor:</li>
+    </ul>
+
+    $$T(s) = \frac{C\,G}{1 + C\,G}$$
+
+    <b>Example.</b> $G = \dfrac{25}{0.05s+1}$ and $C = 0.4$ give $T = \dfrac{10}{0.05s + 11}$.
+    The pole moves from −20 to −220: eleven times faster.
+
+    <b>Common mistake:</b> using $G(0)$ on an unstable system.
+    The formula gives a number, but the real output never settles.
+  </notes>
+
+  <practice>
+    <match id="pole-to-behaviour" skill="read-poles">
+      Match each transfer function to what its output does after a step at the input.
+      <pair>$\dfrac{1}{s + 5}$ <with>Settles smoothly with a time constant of 0.2 s</with></pair>
+      <pair>$\dfrac{1}{s + 0.5}$ <with>Settles smoothly with a time constant of 2 s</with></pair>
+      <pair>$\dfrac{1}{s}$ <with>Rises in a straight line, without end</with></pair>
+      <pair>$\dfrac{1}{s - 5}$ <with>Grows faster and faster</with></pair>
+      <pair>$\dfrac{1}{s^2 + 25}$ <with>Oscillates forever, with the same height</with></pair>
+      <solution>
+        Look only at the poles: −5, −0.5, 0, +5 and ±j5.
+        A negative real pole decays, and the further left it is, the faster.
+        A pole at zero adds up its input (an integrator). A pole on the right grows.
+        Two poles on the imaginary axis oscillate without damping.
+      </solution>
+    </match>
+
+    <lab-task id="pole-map-lab" skill="read-poles" lab="control/pole-map@1">
+      Drag the poles and watch the step response.
+      Find out what moving left, moving up and moving on a line through zero each change, and when you may forget a
+      third pole.
+    </lab-task>
+
+    <choose id="rc-transfer-function" skill="circuit-transfer">
+      A capacitor has the impedance $1/(sC)$. What is $V_{out}/V_{in}$ for this circuit?
+      <circuit>
+        <part type="voltage-source" label="Vin" from="0,0" to="0,4" />
+        <part type="resistor" label="R" from="0,0" to="5,0" />
+        <part type="junction" at="5,0" />
+        <part type="capacitor" label="C" from="5,0" to="5,4" />
+        <wire path="0,4 5,4" />
+        <part type="ground" at="5,4" />
+        <wire path="5,0 8,0" />
+        <part type="terminal" label="Vout" at="8,0" />
+      </circuit>
+      <option correct>
+        $\dfrac{1}{sRC + 1}$
+        <why>
+          Voltage divider: $\dfrac{1/(sC)}{R + 1/(sC)}$. Multiply top and bottom by $sC$.
+          At $s=0$ the result is 1, and a charged capacitor does carry the full DC voltage.
+        </why>
+      </option>
+      <option>
+        $\dfrac{sRC}{sRC + 1}$
+        <why>
+          This is the voltage across the <b>resistor</b>.
+          At $s = 0$ it gives 0, but after a long time this output is equal to the input.
+        </why>
+      </option>
+      <option>
+        $\dfrac{1}{sRC}$
+        <why>
+          This forgets that the capacitor voltage works against the input.
+          It would be a perfect integrator that rises without end.
+        </why>
+      </option>
+      <option>
+        $\dfrac{1}{s + RC}$
+        <why>
+          Check the units: $s$ is 1/seconds and $RC$ is seconds, so they cannot be added. The product $sRC$ has no unit.
+        </why>
+      </option>
+    </choose>
+
+    <circuit-task id="lead-network" skill="circuit-transfer" frequencies="1 to 10k">
+      This network speeds up a slow signal. With $Z$ for R1 parallel to C1, its transfer function is $R_2/(R_2 + Z)$.
+      It has a <b>zero</b> (a value of $s$ where the numerator is zero) at $-\dfrac{1}{R_1C_1}$ and a <b>pole</b> at
+      $-\dfrac{1}{(R_1 \parallel R_2)\,C_1}$.
+      Choose <code>R2</code> and <code>C1</code> for a zero near −100 and a pole near −1000.
+      <circuit>
+        <part type="ac-source" name="V1" value="1" frequency="50" from="0,0" to="0,6" />
+        <wire path="0,0 3,0" />
+        <part type="resistor" value="10k" label="R1 10 kΩ" from="3,0" to="7,0" />
+        <wire path="3,0 3,-3" />
+        <part type="capacitor" name="C1" value="10n" from="3,-3" to="7,-3" />
+        <wire path="7,-3 7,0" />
+        <part type="resistor" name="R2" value="10k" from="7,0" to="7,6" />
+        <wire path="7,0 10,0" />
+        <part type="terminal" label="Vout" at="10,0" />
+        <wire path="0,6 7,6" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <probe at="Vout" name="Vout" />
+      <adjust part="R2" min="100" max="100k" series="E12" solution="1.2k" />
+      <adjust part="C1" min="1n" max="10u" series="E12" solution="1u" />
+      <goal voltage="Vout" take="gain" frequency="1" min="-21.5" max="-18.5">
+        Slow signals become about 10 times smaller: −21.5 to −18.5 dB at 1 Hz
+      </goal>
+      <goal voltage="Vout" take="phase" frequency="50" min="52" max="58">
+        Between zero and pole the output leads: +52° to +58° at 50 Hz
+      </goal>
+      <goal voltage="Vout" take="gain" frequency="5k" min="-0.5">Fast signals pass: above −0.5 dB at 5 kHz</goal>
+      <hint>
+        R1 is fixed, so the zero gives C1 directly. Then ask: how much smaller than R1 must the parallel pair be?
+      </hint>
+    </circuit-task>
+
+    <calculate id="final-value" skill="response-values" answer="U * numerator / a0" unit="rad/s">
+      <let name="numerator" values="400, 900, 1.2k" />
+      <let name="a1" values="12, 30" />
+      <let name="a0" values="50, 80, 200" />
+      <let name="U" values="3, 6, 12" />
+      From voltage to speed, a motor has the transfer function
+
+      $$G(s) = \frac{{{numerator}}}{s^2 + {{a1}}s + {{a0}}}$$
+
+      You switch on {U} V. What is the <b>final speed</b> in rad/s?
+      <hint>In the end nothing changes any more. Which value of s means "no change"?</hint>
+      <solution>
+        All coefficients of this second-order denominator are positive, so it is stable and the final value exists.
+
+        $G(0)$ = {numerator} ÷ {a0} = {numerator / a0 | 3 digits} (rad/s)/V.
+
+        Final speed: {U} V × {numerator / a0 | 3 digits} = <b>{answer | 3 digits} rad/s</b>.
+      </solution>
+    </calculate>
+
+    <calculate id="slowest-pole" skill="read-poles" answer="1 / slowPole" unit="s">
+      <let name="slowPole" values="2, 4, 5" />
+      <let name="fastPole" values="20, 50, 100" />
+      A plant has the denominator $s^2 + {{slowPole + fastPole}}s + {{slowPole * fastPole}}$.
+      What is its <b>slowest time constant</b>?
+      <hint>Find the two roots. Which one is closer to zero?</hint>
+      <solution>
+        Two numbers with the sum {slowPole + fastPole} and the product {slowPole * fastPole}: {slowPole} and {fastPole}.
+        The poles are −{slowPole} and −{fastPole}.
+
+        Slowest: 1 ÷ {slowPole} = <b>{answer | s}</b>.
+
+        The other pole has {1 / fastPole | s}, which is {fastPole / slowPole} times faster, so you can often leave it
+        out of the model.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="two-pole-step"
+      skill="read-poles"
+      answer="1 - (20 * exp(-2 * x) - 2 * exp(-20 * x)) / 18"
+      handles="0, 0.25, 0.5, 1, 1.5, 2.5"
+      tolerance="0.07"
+    >
+      A system has the poles −2 and −20, and its output ends at 1 after a step.
+      The slow pole takes most of the response, but at the very start the output leaves zero <b>without a jump in
+      slope</b>. Draw the step response.
+      <x label="Time" min="0" max="2.5" unit="s" />
+      <y label="Output" min="0" max="1.2" />
+      <hint>
+        Use only the time constant of the pole that is closest to zero.
+        Where is the output after one, two and three of these times?
+      </hint>
+      <solution>
+        The pole at −2 has a time constant of 0.5 s, so the curve is near 59% after 0.5 s and 85% after 1 s.
+        The pole at −20 is gone after 0.2 s and only delays everything by about 50 ms.
+        This is why a first-order model is often good enough.
+      </solution>
+    </sketch>
+
+    <calculate id="swing-from-denominator" skill="read-poles" answer="2 * pi / omega" unit="s">
+      <let name="b" values="4, 8, 12" />
+      <let name="c" values="100, 200, 400" />
+      <let name="omega" value="sqrt(c - b^2 / 4)" />
+      A system has the denominator $s^2 + {{b}}s + {{c}}$. Its step response swings.
+      How long does <b>one full swing</b> take?
+      <hint>Solve the quadratic equation. The imaginary part of the poles is the frequency of the swing in rad/s.</hint>
+      <solution>
+        Poles: $-{{b / 2}} \pm j\sqrt{{{c}} - {{(b / 2)^2}}}$ = −{b / 2} ± j{omega | 3 digits}.
+
+        One swing: 2π ÷ {omega | 3 digits} = <b>{answer | s}</b>.
+
+        The real part −{b / 2} says how fast it dies out: the swing loses 63% of its size every {2 / b | s}.
+      </solution>
+    </calculate>
+
+    <calculate id="back-to-time" skill="response-values" answer="A + B * decay1 + C * decay2">
+      <let name="numerator" values="40, 100" />
+      <let name="p1" values="2, 4" />
+      <let name="p2" values="10, 20" />
+      <let name="t" values="0.2, 0.5" />
+      <let name="A" value="numerator / (p1 * p2)" />
+      <let name="B" value="numerator / (p1 * (p1 - p2))" />
+      <let name="decay1" value="exp(-p1 * t)" />
+      <let name="C" value="numerator / (p2 * (p2 - p1))" />
+      <let name="decay2" value="exp(-p2 * t)" />
+      The step response of a system is
+
+      $$Y(s) = \frac{{{numerator}}}{s\,(s + {{p1}})(s + {{p2}})}$$
+
+      Split it into simple fractions. What is the <b>value of $y$</b> at $t$ = {t} s? Type a plain number.
+      <hint>
+        Write $Y = \dfrac{A}{s} + \dfrac{B}{s+p_1} + \dfrac{C}{s+p_2}$.
+        To find one letter, cover its factor and put its pole into the rest.
+      </hint>
+      <solution>
+        $A$ (at $s = 0$) = {numerator} ÷ ({p1} × {p2}) = {A}.
+
+        $B$ (at $s = -{{p1}}$) = {numerator} ÷ (−{p1} × {p2 - p1}) = {B | 3 digits}.
+
+        $C$ (at $s = -{{p2}}$) = {numerator} ÷ (−{p2} × −{p2 - p1}) = {C | 3 digits}.
+
+        $y(t) = A + B\,e^{-{{p1}}t} + C\,e^{-{{p2}}t}$.
+        At {t} s the exponentials are {decay1 | 3 digits} and {decay2 | 3 digits}, so $y$ = <b>{answer | 3 digits}</b>.
+
+        Check: at $t = 0$ the sum $A + B + C$ is 0, as it must be.
+      </solution>
+    </calculate>
+
+    <calculate id="closed-loop-pole" skill="closed-loop" answer="-(1 + K * Kp) / tau" repeat="3">
+      <let name="K" values="20, 40" />
+      <let name="tau" values="0.05, 0.1, 0.2" />
+      <let name="Kp" values="0.1, 0.3, 0.5" />
+      The plant $\dfrac{{{K}}}{{{tau}}s + 1}$ gets a proportional controller with $K_p$ = {Kp} and a perfect sensor.
+      Where is the <b>pole of the closed loop</b>, in 1/s? Give the sign too, as a plain number.
+      <hint>Write the closed loop formula and multiply numerator and denominator until only one fraction is left.</hint>
+      <solution>
+        $T = \dfrac{{{K * Kp}}}{{{tau}}s + 1 + {{K * Kp}}}$.
+        The denominator is zero at $s$ = −{1 + K * Kp} ÷ {tau} = <b>−{(1 + K * Kp) / tau}</b>.
+
+        Without feedback the pole was at −{1 / tau}.
+        Feedback moved it {1 + K * Kp} times further to the left, so the loop is that much faster.
+      </solution>
+    </calculate>
+
+    <build id="poles-in-python" skill="closed-loop">
+      Let a library do the algebra.
+      In a Colab notebook, install it with <b>!pip install control</b> in a cell of its own, then:
+
+      <pre>
+        import control as ct
+
+        s = ct.tf('s')
+        Kp = 0.4
+        G = 25 / (0.05 * s + 1)                       # motor
+        T = ct.feedback(Kp * G, 1)
+        print('open loop pole  ', G.poles())
+        print('closed loop pole', T.poles(), ' final value', ct.dcgain(T))
+
+        G2 = G / (0.005 * s + 1)                      # plus a 5 ms lag, for example a filter
+        T2 = ct.feedback(Kp * G2, 1)
+        print('with extra lag  ', T2.poles())
+        print('overshoot', ct.step_info(T2)['Overshoot'], '%')
+      </pre>
+      <step>Calculate the closed-loop pole and the final value of the first loop by hand.</step>
+      <step>Run it and compare.</step>
+      <step>Look at the poles of the second loop. What is new about them?</step>
+      <step>Raise Kp to 2 and run again. Which part of the poles changes: the real part or the imaginary part?</step>
+      <result min="-222" max="-218">
+        Pole of the first closed loop (type the number with its sign)
+        <low>Further left than expected: check that Kp is 0.4 and that the denominator is 0.05 s + 1.</low>
+        <high>−20 is the pole of the motor alone. Look at the line closed loop pole.</high>
+      </result>
+      <result unit="%" min="13.5" max="15.5">
+        Overshoot of the second loop with Kp = 0.4, in percent
+        <low>With 0% you looked at the first loop T. The question is about T2, which has the extra lag.</low>
+        <high>Too much overshoot means a larger Kp or a longer lag. Set Kp back to 0.4 and the lag to 0.005.</high>
+      </result>
+      <result min="430" max="446">
+        Imaginary part of the poles of the second loop with Kp = 2
+        <low>About 179 belongs to Kp = 0.4. Change Kp and run the whole cell again.</low>
+        <high>Check that only Kp changed. The real part must still be −110.</high>
+      </result>
+      <solution>
+        First loop: pole at −220, final value 0.909. By hand: $T = 10/(0.05s + 11)$.
+
+        With the extra 5 ms lag the poles are −110 ± j178.6: a complex pair, so the response now overshoots, by about
+        14.4%.
+
+        With $K_p$ = 2 the real part stays at −110 and only the imaginary part grows, to about ±j440.
+        More gain gives faster and longer ringing, but it does not settle sooner.
+        A small lag that you ignored on paper decides how much gain you can use.
+      </solution>
+    </build>
+
+    <calculate id="gain-for-speed" skill="closed-loop" answer="(speedup - 1) / K">
+      <let name="K" values="20, 25, 40" />
+      <let name="tau" values="50m, 0.1, 0.2" />
+      <let name="speedup" values="4, 5, 10" />
+      Design decision. A motor has the transfer function $\dfrac{{{K}}}{{{tau}}s + 1}$ from volts to rad/s.
+      The closed loop must have a time constant of {tau / speedup | s}.
+      Which proportional gain <b>$K_p$</b> (V per rad/s) do you choose? Type a plain number.
+      <hint>Write $T(s)$ with $C = K_p$ and find its pole.</hint>
+      <solution>
+        $T = \dfrac{{{K}}K_p}{{{tau}}s + 1 + {{K}}K_p}$, with the time constant $\dfrac{{{tau}}}{1 + {{K}}K_p}$.
+
+        It must be {speedup} times shorter than {tau | s}, so $1 + {{K}}K_p = {{speedup}}$.
+
+        $K_p$ = {speedup - 1} ÷ {K} = <b>{answer}</b>.
+
+        This only holds while the driver does not reach its voltage limit.
+        A 100 rad/s step asks for {answer * 100} V at the start.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

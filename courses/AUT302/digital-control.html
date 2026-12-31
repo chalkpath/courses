@@ -1,0 +1,404 @@
+<lesson
+  title="Digital control on a microcontroller"
+  goal="After this you can write a PID controller in C with anti-windup, run it in a timer interrupt, and choose its
+    sample rate."
+>
+  <video id="14cMhrp5wlk" focus="What changes when a controller works in steps instead of continuously." />
+  <video id="zOByx3Izf5U" focus="How a PID controller becomes C code. Compare it with the shorter code in the notes." />
+  <video
+    id="yetLPW9sQaI"
+    focus="The zero-order hold: the output stays constant between samples, and what that costs."
+  />
+  <video id="rL_1oWrOplk" focus="Ways to change a continuous controller into a discrete one." optional />
+  <video id="RZW1PsfgVEI" focus="A basic PID controller written from nothing on an Arduino." optional />
+
+  <skill id="sampling-delay" can="calculate what sampling delay costs" />
+  <skill id="sample-rate" can="choose a sample rate and matching gains" />
+  <skill id="pid-code" can="write a PID step with anti-windup" />
+  <skill id="decode-encoder" can="decode the two encoder signals" />
+  <skill id="encoder-speed" can="get the speed from encoder counts" />
+
+  <notes>
+    <b>A digital controller measures, calculates and writes its output once every $T$ seconds.</b>
+
+    <pre>
+      typedef struct { float kp, ki, kd, dt, tau, umin, umax, i, d, y1; } Pid;
+
+      float pid_step(Pid *p, float r, float y) {
+        float e = r - y;
+        // D on the measurement, with a low-pass filter (time constant tau)
+        p->d += p->dt / (p->tau + p->dt) * (-(y - p->y1) / p->dt - p->d);
+        p->y1 = y;
+        float v = p->kp * e + p->i + p->kd * p->d;
+        // anti-windup: do not push further into a limit
+        if ((v < p->umax || e < 0) && (v > p->umin || e > 0))
+          p->i += p->ki * p->dt * e;
+        return fminf(fmaxf(v, p->umin), p->umax);
+      }
+    </pre>
+
+    The term <b>i</b> is stored already multiplied by $K_i$, so you can change the gain while it runs without a jump.
+    Set <b>y1</b> to the first measurement before you start.
+
+    <b>Timing</b>
+
+    <ul>
+      <li>
+        Call it from a <b>timer interrupt</b>, never from a loop with a variable duration.
+        The time step must be the real one.
+      </li>
+      <li>
+        The output is held between samples. On average that is a delay of $T/2$.
+        If the result is written one period later, the total is $1.5\,T$.
+      </li>
+      <li>Lost phase at the crossover frequency $f_c$ (Hz): $360° \times f_c \times \text{delay}$.</li>
+      <li>
+        Rule of thumb: sample at least 20 times faster than the crossover.
+        With 50 times, a delay of 1.5 periods costs about 11°.
+      </li>
+    </ul>
+
+    <b>Encoder speed:</b> one count in one period $T$ is $\dfrac{2\pi}{N\,T}$ rad/s, with $N$ counts per turn.
+    A shorter $T$ gives a coarser speed.
+
+    <b>Common mistake:</b> changing the loop rate but not <b>dt</b>.
+    Then I and D are wrong by the same factor, in opposite directions: a loop that runs faster than <b>dt</b> says has
+    too much I and too little D.
+  </notes>
+
+  <practice>
+    <sketch
+      id="held-output"
+      skill="sampling-delay"
+      answer="2 + 200 * floor(x * 100 + 1n) / 100"
+      handles="5m, 15m, 25m, 35m, 45m"
+      tolerance="0.6"
+    >
+      The dashed line is what a continuous controller would give.
+      Your digital controller samples it at 0, 10, 20, 30 and 40 ms and <b>holds</b> each value until the next sample.
+      Draw the held output. The points sit in the middle of each period.
+      <x label="Time" min="0" max="50m" unit="s" />
+      <y label="Output" min="0" max="12" unit="V" />
+      <curve label="continuous" y="2 + 200 * x" />
+      <hint>At 15 ms the controller does not know the value of 15 ms. Which one does it still show?</hint>
+      <solution>
+        The output is a staircase that is always a little behind: 2, 4, 6, 8 and 10 V.
+        In the middle of each period it is 1 V too low, exactly as if the whole line came 5 ms later.
+        That is the delay of half a sample period.
+      </solution>
+    </sketch>
+
+    <calculate id="phase-lost-to-sampling" skill="sampling-delay" answer="phaseMargin - lostPhase" unit="°" repeat="3">
+      <let name="fc" values="10, 20, 40" />
+      <let name="fs" values="500, 1k, 2k" />
+      <let name="phaseMargin" values="55, 65" />
+      <let name="lostPhase" value="360 * fc * 1.5 / fs" />
+      On paper a loop has a crossover at {fc} Hz and a phase margin of {phaseMargin}°.
+      You run it at {fs | Hz}, and the total delay is 1.5 sample periods. What <b>phase margin</b> is left, in degrees?
+      <hint>What part of one full cycle at the crossover frequency is the delay?</hint>
+      <solution>
+        Delay: 1.5 ÷ {fs | Hz} = {1.5 / fs | s}.
+
+        Lost phase: 360° × {fc} Hz × {1.5 / fs | s} = {lostPhase}°.
+
+        Left: {phaseMargin}° − {lostPhase}° = <b>{answer}°</b>.
+      </solution>
+    </calculate>
+
+    <calculate id="be-the-processor" skill="pid-code" answer="min(12, sum)" unit="V" tolerance="1%">
+      <let name="Kp" values="0.1, 0.12" />
+      <let name="Ki" values="2, 10, 20" />
+      <let name="dt" values="1m, 5m" />
+      <let name="y2" values="155, 160" />
+      <let name="integral" value="4 + Ki * dt * 50" />
+      <let name="sum" value="integral + Kp * (200 - y2)" />
+      Run the code of the notes by hand. $K_p$ = {Kp}, $K_i$ = {Ki}, $K_d$ = 0, dt = {dt | s}, limits ±12 V.
+      The integral term is now 4 V and the reference is 200 rad/s.
+      The first measurement is 150 rad/s, the next one is {y2} rad/s.
+      What <b>voltage</b> does the <b>second</b> call return?
+      <hint>
+        In each call the sum is calculated first and the integral is updated after it. Do not forget the last line.
+      </hint>
+      <solution>
+        First call: e = 50, sum = {Kp} × 50 + 4 = {Kp * 50 + 4} V, inside the limits.
+        So the integral grows: 4 + {Ki} × {dt} × 50 = {integral} V.
+
+        Second call: e = {200 - y2}, sum = {Kp} × {200 - y2} + {integral} = {sum} V.
+
+        <if check="sum > 12">This is above the limit, so the function returns</if>
+        <if check="sum <= 12">This is inside the limits, so the function returns</if>
+        <b>{answer} V</b>.{sum > 12 ? ' The integral is not updated this time, because the error is positive.' : ''}
+      </solution>
+    </calculate>
+
+    <lab-task id="sample-time-lab" skill="sample-rate" lab="control/sample-time@1">
+      The same PID gains run at different sample times.
+      Find the longest time that still works, what one more period of delay costs, and how jitter turns into noise in
+      the D term.
+    </lab-task>
+
+    <choose id="changed-loop-rate" skill="sample-rate">
+      This code was tuned at 1 kHz and worked well:
+
+      <pre>
+        integral += Ki * e;
+        u = Kp * e + integral + Kd * (e - e_old);
+        e_old = e;
+      </pre>
+
+      To save processor time, someone runs it at 200 Hz with the same gains.
+      How does the controller behave now, compared with before?
+      <option correct>
+        I is about 5 times weaker, and D about 5 times stronger
+        <why>
+          The sum gets 5 times fewer additions per second.
+          The difference between two samples is about 5 times larger, because 5 times more time passes between them.
+          With dt in both lines the gains would keep their meaning.
+        </why>
+      </option>
+      <option>
+        I is about 5 times stronger, and D about 5 times weaker
+        <why>
+          This is the wrong way around.
+          Fewer additions per second make the integral grow more slowly, and a longer wait makes each difference larger.
+        </why>
+      </option>
+      <option>
+        P, I and D are all about 5 times weaker than before
+        <why>
+          P uses only the present error, so the rate does not change its strength. D becomes stronger, not weaker.
+        </why>
+      </option>
+      <option>
+        Nothing changes, because the three gains are the same
+        <why>
+          The gains hide the sample time here.
+          Without dt in the code, the numbers fit only the rate at which they were tuned.
+        </why>
+      </option>
+    </choose>
+
+    <order id="interrupt-order" skill="pid-code">
+      Put the work of one control interrupt in the order that gives the shortest delay from measurement to output and
+      keeps anti-windup correct. Logging is the least urgent work.
+      <item>Read the encoder counter</item>
+      <item>Calculate the error and the sum of the P, I and D terms</item>
+      <item>Limit the sum to what the driver can give</item>
+      <item>Write the limited value to the PWM register</item>
+      <item>Update the integral, unless the output is at its limit</item>
+      <item>Send a sample to the log buffer</item>
+      <solution>
+        The output is written as soon as it is known, because all time between measurement and output is delay.
+        The integral update needs to know if the limit was reached, and its new value is only used in the next period,
+        so it can wait. Logging is the least urgent.
+        The small function in the notes updates the integral before it returns, which costs less than a microsecond on a
+        processor with a floating point unit.
+      </solution>
+    </order>
+
+    <signals id="quadrature-table" skill="decode-encoder" look="table">
+      An encoder gives two signals, A and B, a quarter period apart. Forward, the pair AB goes 00, 10, 11, 01, 00.
+      Backward it goes the other way.
+      For each change from the <b>old</b> to the <b>new</b> pair, mark UP (one count forward) or DOWN (one count back).
+      No change, or both signals changed at once: neither.
+      <row label="old A" given="0000000011111111" />
+      <row label="old B" given="0000111100001111" />
+      <row label="new A" given="0011001100110011" />
+      <row label="new B" given="0101010101010101" />
+      <row label="UP" answer="0010100000010100" />
+      <row label="DOWN" answer="0100000110000010" />
+      <hint>
+        Write the forward circle on paper.
+        Each arrow in it is one UP column, and the same arrow backwards is a DOWN column.
+      </hint>
+      <solution>
+        There are four forward and four backward changes, so one line of the encoder gives four counts.
+        When both signals change at once, a step was missed: you know that something is wrong, but not in which
+        direction.
+      </solution>
+    </signals>
+
+    <code-task id="quadrature-decoder" skill="decode-encoder">
+      Write <code>encoder(ab)</code>, called at every sample with the pair as a number (A = bit 1, B = bit 0).
+      It compares with <code>old</code>, changes <code>count</code> by +1 or −1, adds 1 to <code>errors</code> if both
+      bits changed, and then stores the new pair. Forward is 0, 2, 3, 1, 0.
+      <hidden>
+        uint8_t old = 0;
+        long count = 0;
+        int errors = 0;
+        const uint8_t RING[4] = {0, 2, 3, 1};
+        void encoder(uint8_t ab);
+        void turn(int steps) {
+          int k = 0;
+          while (steps > 0) { k++; steps--; encoder(RING[k & 3]); }
+          while (steps < 0) { k--; steps++; encoder(RING[k & 3]); }
+        }
+      </hidden>
+      <start>
+        void encoder(uint8_t ab) {
+          if (ab != old) count++;
+          old = ab;
+        }
+      </start>
+      <test before="turn(10);" call="count" expect="10">Ten steps forward.</test>
+      <test before="turn(-7);" call="count" expect="-7">Seven steps back.</test>
+      <test before="encoder(2); encoder(2); encoder(2);" call="count" expect="1">
+        The same pair again is no movement.
+      </test>
+      <test before="encoder(2); encoder(0); encoder(2); encoder(0);" call="count" expect="0">
+        Shaking on one edge must not add up.
+      </test>
+      <test before="encoder(3);" call="errors * 10 + count" expect="10">Both bits change: an error, no count.</test>
+      <hint>
+        Put the old and the new pair next to each other in one 4 bit number.
+        The table of the exercise before says what each of the 16 numbers means.
+      </hint>
+      <solution>
+        <pre>
+          void encoder(uint8_t ab) {
+            switch (old << 2 | ab) {
+              case 0b0010: case 0b1011: case 0b1101: case 0b0100: count++; break;
+              case 0b0001: case 0b0111: case 0b1110: case 0b1000: count--; break;
+              case 0b0011: case 0b1100: case 0b0110: case 0b1001: errors++; break;
+            }
+            old = ab;
+          }
+        </pre>
+        A mechanical shaft trembles on an edge, and a decoder that only counts edges runs away.
+        With the direction the tremble cancels.
+        In a real drive a timer does this in hardware, and the error counter tells you about bad cables.
+      </solution>
+    </code-task>
+
+    <calculate id="encoder-speed-step" skill="encoder-speed" answer="2 * pi / (countsPerTurn * T)" unit="rad/s">
+      <let name="countsPerTurn" values="1.2k, 2048, 4096" />
+      <let name="T" values="1m, 2m, 5m" />
+      An encoder gives {countsPerTurn} counts per turn of the shaft (after quadrature decoding).
+      You calculate the speed every {T | s} from the difference of two readings.
+      What <b>speed</b> does a difference of one count mean?
+      <hint>How many radians is one count? In how many seconds did it happen?</hint>
+      <solution>
+        One count: 2π ÷ {countsPerTurn} = {2 * pi / countsPerTurn * 1e3 | 3 digits} mrad.
+
+        In {T | s}: <b>{answer | 3 digits} rad/s</b>, or {60 / (countsPerTurn * T) | 3 digits} rpm.
+
+        At a constant speed the reading still jumps by this amount.
+        A filter, a longer period for the speed loop, or an observer makes it smoother.
+      </solution>
+    </calculate>
+
+    <code-task id="speed-across-the-wrap" skill="encoder-speed">
+      The encoder timer is a 16 bit counter: after 65535 comes 0, and backwards after 0 comes 65535.
+      <code>speed(now)</code> is called every millisecond with the counter value and must return the speed in <b>counts
+      per millisecond</b>, negative for backwards. <code>last</code> holds the value of the last call.
+      With this starter the motor gets a violent kick once in a while.
+      <hidden>
+        uint16_t last = 0;
+      </hidden>
+      <start>
+        long speed(uint16_t now) {
+          long d = (long)now - last;
+          last = now;
+          return d;
+        }
+      </start>
+      <test before="last = 1000;" call="speed(1012)" expect="12">Normal, forward.</test>
+      <test before="last = 1000;" call="speed(970)" expect="-30">Normal, backward.</test>
+      <test before="last = 65530;" call="speed(4)" expect="10">Forward over the end of the counter.</test>
+      <test before="last = 5;" call="speed(65531)" expect="-10">Backward over zero.</test>
+      <test before="last = 0; speed(20);" call="speed(25)" expect="5">The value is stored for the next call.</test>
+      <hint>
+        What happens to 4 − 65530 when only 16 bits are kept, and these bits are read as a number with a sign?
+      </hint>
+      <solution>
+        <pre>
+          long speed(uint16_t now) {
+            int16_t d = now - last;
+            last = now;
+            return d;
+          }
+        </pre>
+        A signed 16 bit difference is right across the wrap, as long as the shaft moves less than 32 768 counts between
+        two calls.
+        The long version sees a jump of 65 526 counts, and the D term turns it into full voltage for one period.
+      </solution>
+    </code-task>
+
+    <build id="pid-in-c" skill="pid-code">
+      Test your controller on the PC before it touches a motor.
+      Copy the struct and the function from the notes into a file, with stdio.h and math.h included, and add this test.
+      The motor has 25 (rad/s)/V and τ = 50 ms, and a load arrives after 500 ms.
+
+      <pre>
+        int main(void) {
+          Pid c = { .kp = 0.1f, .ki = 2.0f, .dt = 0.001f, .tau = 0.005f, .umin = -12, .umax = 12 };
+          float w = 0, peak = 0;
+          for (int k = 0; k < 1000; k++) {
+            float load = k < 500 ? 0 : -50;
+            float u = pid_step(&c, 200, w);
+            w += c.dt * (25 * u + load - w) / 0.05f;
+            if (w > peak) peak = w;
+            if (k % 50 == 49) printf("%4d ms  w = %6.1f rad/s  u = %5.2f V\n", k + 1, w, u);
+          }
+          printf("peak %.1f rad/s\n", peak);
+        }
+      </pre>
+      <step>
+        Calculate by hand: which voltage holds 200 rad/s without load, and which one with the load of −50 rad/s?
+      </step>
+      <step>Compile and run it: cc pid.c -o pid -lm, then ./pid. An online C compiler works too.</step>
+      <step>Write down the peak speed and the two steady voltages.</step>
+      <step>
+        Remove the "if" line of the anti-windup, so that the integral always grows. Run it again and compare the peak.
+      </step>
+      <step>
+        Optional: call the same function from a 1 kHz timer interrupt on your microcontroller, with a real motor and
+        encoder.
+      </step>
+      <result unit="rad/s" min="160" max="163">
+        Speed after 50 ms
+        <low>Check the gains: kp 0.1 and ki 2. If the speed hardly rises, the integral is not updated.</low>
+        <high>Check the limits of ±12 V. Without them the start is much faster.</high>
+      </result>
+      <result unit="V" min="9.95" max="10.05">
+        Voltage at the end, with the load
+        <low>8 V is the value without load. The load comes after 500 ms: read the last line.</low>
+        <high>If it stays at 12 V, the speed never arrives. Check the sign of the error.</high>
+      </result>
+      <result unit="rad/s" min="205" max="209">
+        Peak speed without the anti-windup line
+        <low>200.0 is the peak with anti-windup. Remove only the if, and keep the line that adds to the integral.</low>
+        <high>Too much overshoot: check that the output is still limited in the return line.</high>
+      </result>
+      <solution>
+        By hand: 200 ÷ 25 = 8 V, and 250 ÷ 25 = 10 V with the load.
+
+        The program shows 161.4 rad/s after 50 ms, 200.0 rad/s and 8.00 V after 500 ms, 190.4 rad/s just after the load
+        (550 ms), and 200.0 rad/s with 10.00 V at the end. The peak is 200.0 rad/s, so there is no overshoot.
+
+        Without the anti-windup line the peak is 206.9 rad/s.
+        If your speed grows without limit, check the sign of the error.
+        If the steady voltage is right but the speed never arrives, the integral is not updated: check the condition.
+      </solution>
+    </build>
+
+    <calculate id="choose-sample-rate" skill="sampling-delay" answer="360 * fc * 1.5 / maxLoss" unit="Hz">
+      <let name="fc" values="15, 30, 50" />
+      <let name="maxLoss" values="5, 10" />
+      <let name="maxDelay" value="maxLoss / 360 / fc" />
+      Design decision. A balancing robot needs a crossover of {fc} Hz.
+      Sampling and calculation together may cost at most {maxLoss}° of phase margin, and the total delay is 1.5 sample
+      periods. What is the lowest <b>sample rate</b> you can accept?
+      <hint>First find the longest delay that is allowed, then the period, then the rate.</hint>
+      <solution>
+        Longest delay: {maxLoss}° ÷ (360° × {fc} Hz) = {maxDelay | s}.
+
+        Period: ÷ 1.5 = {maxDelay / 1.5 | s}, so the rate is <b>{answer | Hz}</b>.
+
+        That is {540 / maxLoss} samples for each period of the crossover frequency.
+        Choose the next round timer value above it, and check that the control code uses less than about half of the
+        period.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

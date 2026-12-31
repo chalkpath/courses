@@ -1,0 +1,327 @@
+<lesson
+  title="RLC resonance and Q"
+  goal="After this you can find the resonant frequency and Q of an RLC circuit, use resonance to select a frequency,
+    and recognise ringing that you do not want."
+>
+  <video
+    id="og6KsSDd644"
+    focus="Resonance, bandwidth and quality factor of a series circuit, derived step by step with pictures."
+  />
+  <video
+    id="AUirtqrm-o0"
+    focus="Worked numbers: resonant frequency, current at resonance, Q, and choosing a capacitor."
+  />
+  <video id="CjYGb0QvuxQ" focus="Series and parallel LC circuits on real instruments." optional />
+  <video id="YfpMKsmD-4Y" focus="Real, imperfect parts and the comparison with a mass on a spring." optional />
+
+  <skill id="resonance-formula" can="use the resonant frequency formula" />
+  <skill id="resonance-behaviour" can="predict voltages and currents at resonance" />
+  <skill id="q-bandwidth" can="connect Q, bandwidth and resistance" />
+  <skill id="stop-ringing" can="explain and stop unwanted ringing" />
+
+  <notes>
+    Energy can swing between a capacitor and an inductor, like a mass on a spring.
+    It does this at the <b>resonant frequency</b>, where $X_L = X_C$:
+
+    <circuit title="Resistor, inductor and capacitor in series with an AC source">
+      <part type="ac-source" label="Vs" from="0,0" to="0,5" />
+      <part type="resistor" label="R" from="0,0" to="4,0" />
+      <part type="inductor" label="L" from="4,0" to="8,0" />
+      <part type="capacitor" label="C" from="8,0" to="8,5" />
+      <wire path="8,5 0,5" />
+    </circuit>
+
+    $$f_0 = \frac{1}{2\pi\sqrt{LC}} \qquad Z_0 = \sqrt{\frac{L}{C}}$$
+
+    $f_0$ is in hertz. $Z_0$ (ohms) is the reactance of L, and of C, at $f_0$.
+
+    <b>Quality factor</b> $Q$ (no unit) compares stored energy with loss:
+
+    $$Q_{series} = \frac{Z_0}{R} \qquad Q_{parallel} = \frac{R}{Z_0} \qquad BW = \frac{f_0}{Q}$$
+
+    $R$ is all the resistance, with the coil wire included. $BW$ is the width in hertz between the −3 dB points.
+
+    <table>
+      <tr><th>At $f_0$</th><th>Series LC</th><th>Parallel LC</th></tr>
+      <tr><td>Impedance</td><td>smallest, only $R$</td><td>largest</td></tr>
+      <tr><td>Voltage on L and on C</td><td>$Q$ × source</td><td>equal to source</td></tr>
+    </table>
+
+    <b>Example.</b> 100 µH, 10 nF, 5 Ω: $f_0$ = 159 kHz, $Z_0$ = 100 Ω, $Q$ = 20, $BW$ = 8 kHz.
+
+    <b>Damping.</b> $Q > 0.5$: a step makes the circuit ring.
+    $Q = 0.5$: fastest answer without overshoot (critical damping).
+
+    Common mistakes: rating the capacitor for the source voltage, when it gets $Q$ times more; forgetting that a short
+    cable (about 1 µH per metre) and a ceramic capacitor are also an LC circuit.
+  </notes>
+
+  <practice>
+    <calculate
+      id="resonant-frequency"
+      skill="resonance-formula"
+      answer="1 / (2 * pi * sqrt(L * C))"
+      unit="Hz"
+      repeat="3"
+    >
+      <let name="L" values="10u, 100u, 1m" />
+      <let name="C" values="1n, 4.7n, 10n, 100n" />
+      What is the resonant frequency of L = {L | H} and C = {C | F}?
+      <hint>Multiply L and C first, then take the root. Be careful with powers of ten.</hint>
+      <solution>
+        $\sqrt{LC}$ = {sqrt(L * C) | s}. $f_0 = 1/(2\pi\sqrt{LC})$ = <b>{answer | Hz}</b>.
+        To halve this frequency you need four times the capacitance.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="resonance-sketch"
+      skill="q-bandwidth"
+      answer="-10 * log10(1 + (x / 10k - 10k / x)^2)"
+      handles="1k, 3k, 6k, 10k, 17k, 33k, 100k"
+      tolerance="1.8"
+    >
+      R, L and C are in series, and the output is the voltage across R. The resonance is at 10 kHz and $Q$ = 1.
+      Draw the gain from 1 kHz to 100 kHz.
+      <x label="Frequency" min="1k" max="100k" unit="Hz" log />
+      <y label="Gain" min="-26" max="6" unit="dB" />
+      <hint>At resonance L and C cancel. Far below only C counts, far above only L.</hint>
+      <solution>
+        At 10 kHz only R is left, so the full input appears: 0 dB.
+        With $Q$ = 1 the bandwidth is 10 kHz, from about 6 to 16 kHz at −3 dB.
+        Far away the reactance of C or L grows ten times per decade, so the gain falls by 20 dB per decade on both
+        sides. A higher $Q$ would give the same slopes far away but a much narrower peak.
+      </solution>
+    </sketch>
+
+    <calculate id="capacitor-voltage" skill="resonance-behaviour" answer="5 * Z0 / R" unit="V">
+      <let name="R" values="2, 5, 10" />
+      <let name="C" values="1n, 10n" />
+      <let name="Z0" value="sqrt(100u / C)" />
+      A series circuit has 100 µH, {C | F} and {R} Ω in total. A sine source of 5 V RMS is tuned exactly to resonance.
+      What RMS voltage is across the capacitor?
+      <hint>At resonance L and C cancel for the source. Find the current, then use the reactance of C.</hint>
+      <solution>
+        $Z_0 = \sqrt{L/C}$ = {Z0 | Ω}. $Q = Z_0/R$ = {Z0 / R | 1}.
+        $V_C = Q\,V_s$ = <b>{answer | V}</b> RMS, with a peak of {answer * sqrt(2) | V}.
+        The source gives only 5 V, but the capacitor must survive this peak.
+        The inductor has the same voltage with opposite sign.
+      </solution>
+    </calculate>
+
+    <choose id="parallel-current" skill="resonance-behaviour">
+      A coil and a capacitor are in parallel on a sine source, tuned exactly to their resonance.
+      The parts have little loss. What do you measure?
+      <circuit>
+        <part type="ac-source" label="f = f0" from="0,0" to="0,5" />
+        <wire path="0,0 8,0" />
+        <part type="inductor" label="L" from="4,0" to="4,5" />
+        <part type="capacitor" label="C" from="8,0" to="8,5" />
+        <wire path="8,5 0,5" />
+        <part type="junction" at="4,0" />
+        <part type="junction" at="4,5" />
+      </circuit>
+      <option correct>
+        A small source current, and large equal currents in L and C
+        <why>
+          The two currents are opposite at every instant, so they circle between L and C.
+          The source covers only the losses. The impedance seen by the source is at its maximum.
+        </why>
+      </option>
+      <option>
+        A very large source current, limited only by the losses
+        <why>This describes series resonance, where L and C cancel as voltages and only R is left.</why>
+      </option>
+      <option>
+        No current anywhere, because L and C cancel each other
+        <why>They cancel only for the source. Each part still has the full voltage, so each carries V/X.</why>
+      </option>
+      <option>
+        A source current that is the sum of both currents
+        <why>As phasors yes, but the angles are +90° and −90°. Adding sizes would be right for two resistors.</why>
+      </option>
+      <hint>Compare the directions of the currents in L and in C at one instant.</hint>
+    </choose>
+
+    <calculate id="q-from-the-plot" skill="q-bandwidth" answer="f0 / BW">
+      <let name="f0" values="100k, 200k, 455k" />
+      <let name="BW" values="5k, 10k, 20k" />
+      The current of a series circuit is highest at {f0 | Hz}.
+      It is 3 dB lower at {f0 - BW / 2 | Hz, 5 digits} and at {f0 + BW / 2 | Hz, 5 digits}.
+      What is the Q of the circuit?
+      <hint>How wide is the peak, measured between the two −3 dB points?</hint>
+      <solution>
+        $BW$ = {f0 + BW / 2 | Hz, 5 digits} − {f0 - BW / 2 | Hz, 5 digits} = {BW | Hz}.
+        $Q = f_0/BW$ = {f0 | Hz} / {BW | Hz} = <b>{answer}</b>. This is how you measure Q on the bench.
+        It includes every loss, also the resistance of your generator.
+      </solution>
+    </calculate>
+
+    <choose id="hot-plug" skill="stop-ringing">
+      A board has a 10 µF ceramic capacitor at its 24 V input.
+      When you plug in the live 24 V cable (1 m long), the regulator rated 36 V dies. The supply is a clean 24 V.
+      What is the best explanation and cure?
+      <option correct>
+        Cable and capacitor ring up to nearly 48 V: add damping
+        <why>
+          About 1 µH and 10 µF form an LC circuit with little loss, so a 24 V step can overshoot to almost twice the
+          value. A parallel electrolytic of about 47 to 100 µF with its own series resistance damps it.
+          A TVS diode, a part that conducts only above a set voltage, adds a limit.
+        </why>
+      </option>
+      <option>
+        The capacitor is too small to hold 24 V: use 100 µF ceramic
+        <why>
+          More low-loss capacitance does not damp the circuit.
+          It rings more slowly, but still to nearly twice the voltage, with a larger current.
+        </why>
+      </option>
+      <option>
+        The cable has too much resistance: use a thicker cable
+        <why>Resistance is what damps the ringing. A thicker cable has less of it and makes the overshoot worse.</why>
+      </option>
+      <option>
+        The regulator took too much start current: use a slower fuse
+        <why>It died from voltage, not current. A fuse does not react to a microsecond voltage peak.</why>
+      </option>
+      <hint>
+        What do a cable and a low-loss capacitor form together? How high can a step response with little damping go?
+      </hint>
+    </choose>
+
+    <circuit-task id="tame-the-plug-in" skill="stop-ringing" time="0 to 200u">
+      Cure the ringing. L1 and RC are the 1 m cable, C1 the ceramic capacitor, RL the load.
+      The regulator behind it survives 36 V, and you want some reserve.
+      Add damping with an electrolytic CD and its series resistance RD.
+      There is no room for more than 100 µF, and the contacts of the plug carry at most 95 A for a moment.
+      <circuit>
+        <part type="voltage-source" name="V1" value="24" from="0,0" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="resistor" name="RC" value="20m" from="0,0" to="3,0" />
+        <part type="inductor" name="L1" value="1u" from="3,0" to="6,0" />
+        <part type="capacitor" name="C1" value="10u" from="6,0" to="6,6" />
+        <wire path="6,0 12,0" />
+        <part type="resistor" name="RD" value="10" from="9,0" to="9,3" />
+        <part type="electrolytic" name="CD" value="10u" from="9,3" to="9,6" />
+        <part type="resistor" name="RL" value="24" from="12,0" to="12,6" />
+        <wire path="0,6 12,6" />
+        <part type="junction" at="6,0" />
+        <part type="junction" at="9,0" />
+        <part type="junction" at="6,6" />
+        <part type="junction" at="9,6" />
+      </circuit>
+      <probe at="12,0" name="Regulator input" />
+      <adjust part="RD" min="0.1" max="100" series="E12" solution="0.33" />
+      <adjust part="CD" min="10u" max="100u" series="E12" solution="100u" />
+      <goal voltage="12,0" take="highest" max="31">Highest voltage at the regulator, at most 31 V</goal>
+      <goal current="L1" take="highest" max="95">Highest current through the cable, at most 95 A</goal>
+      <hint>
+        $Z_0 = \sqrt{L/C}$ of the cable and C1 tells you the size of a useful RD. Try values below and above it.
+        CD must be several times C1.
+      </hint>
+    </circuit-task>
+
+    <build id="series-sim" skill="resonance-behaviour" simulator="res-series.txt">
+      Compare three identical series circuits (1 H, 15 µF, 10 Ω) that are driven at 35 Hz, 41.09 Hz and 45 Hz with 5 V
+      peak.
+      <step>Calculate the resonant frequency, Q and the bandwidth.</step>
+      <step>Predict the peak current of the middle circuit.</step>
+      <step>Watch the scopes from the start: which circuit still grows after the others stopped growing?</step>
+      <step>Read the peak capacitor voltage of the middle circuit when it is steady.</step>
+      <step>Change the resistor of the middle circuit to 50 Ω. Predict, then read again.</step>
+      <result min="25" max="26.5">
+        Calculated Q of the middle circuit?
+        <low>Check the root of L / C: 1 H divided by 15 µF, then the root, is 258 Ω.</low>
+        <high>About 258 is the reactance in ohms. Divide it by R.</high>
+      </result>
+      <result unit="V" min="122" max="133">
+        Peak capacitor voltage of the middle circuit when it is steady?
+        <low>
+          It still grows: a high Q needs about one second of simulated time. Raise the Simulation Speed and wait.
+        </low>
+        <high>Check that R is 10 Ω and the source 5 V peak.</high>
+      </result>
+      <result unit="V" min="24" max="28">
+        The same voltage with 50 Ω?
+        <low>Check that the source is still tuned to 41.09 Hz.</low>
+        <high>It may still fall from the old value. Wait, or press Reset.</high>
+      </result>
+      <solution>
+        f0 = 41.09 Hz, Q = 25.8, bandwidth 1.6 Hz.
+        Middle circuit: 5 V / 10 Ω = 0.5 A peak and about 129 V on the capacitor.
+        The others swing up and down first, then settle near 0.06 A (35 Hz) and 0.10 A (45 Hz), since they are far
+        outside the bandwidth.
+        The growth needs about one second of simulated time, because a high Q builds up slowly: raise the Simulation
+        Speed. With 50 Ω: 0.1 A and about 26 V.
+        If the middle one does not stand out, check that its frequency is still 41.09 Hz.
+      </solution>
+    </build>
+
+    <calculate id="tune-reader" skill="resonance-formula" answer="1 / ((2 * pi * f0)^2 * L)" unit="F">
+      <let name="L" values="345u, 1m, 2.38m" />
+      <let name="f0" values="125k, 134.2k" />
+      An RFID reader works at {f0 | Hz, 4 digits}. Its antenna coil has {L | H}. What total capacitance tunes it?
+      <hint>Solve the resonance formula for C. The frequency gets squared.</hint>
+      <solution>
+        $C = \dfrac{1}{(2\pi f_0)^2 L}$ = <b>{answer | F}</b>.
+        Use C0G ceramic or film parts, because an X7R capacitor moves the frequency with temperature.
+        A 5 % error in C moves $f_0$ by 2.5 %.
+      </solution>
+    </calculate>
+
+    <calculate id="stray-inductance" skill="resonance-formula" answer="1 / ((2 * pi * f)^2 * C)" unit="H">
+      <let name="f" values="10M, 15M, 25M" />
+      <let name="C" values="1n, 2.2n, 4.7n" />
+      After each switching edge a node rings at {f | Hz}. The capacitance at this node is {C | F}.
+      How large is the stray inductance of the wiring?
+      <hint>The ringing frequency is a resonant frequency, and you know C.</hint>
+      <solution>
+        $L = \dfrac{1}{(2\pi f)^2 C}$ = <b>{answer | H}</b>.
+        A wire has about 1 nH per millimetre, so look for a loop of about {answer * 1e6 | m} in total.
+        $Z_0 = \sqrt{L/C}$ = {1 / (2 * pi * f * C) | Ω} tells you which resistor can damp it.
+      </solution>
+    </calculate>
+
+    <circuit-task id="select-one-station" skill="q-bandwidth" frequencies="30k to 300k">
+      Tune this receiver filter to <b>100 kHz</b>.
+      The neighbours at 90 and 110 kHz must be at least 10 dB down, but the wanted signal may lose at most 1.6 dB.
+      RW is the wire resistance of the coil. C1 is a trimmer, adjustable in steps of 10 pF.
+      <circuit>
+        <part type="ac-source" name="V1" value="1" frequency="100k" from="0,0" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="resistor" name="RW" value="5" from="0,0" to="4,0" />
+        <part type="inductor" name="L1" value="1m" from="4,0" to="8,0" />
+        <part type="capacitor" name="C1" value="1n" from="8,0" to="12,0" />
+        <part type="resistor" name="R1" value="100" from="12,0" to="12,6" />
+        <wire path="0,6 12,6" />
+        <wire path="12,0 14,0" />
+        <part type="terminal" label="Vout" at="14,0" />
+        <part type="junction" at="12,0" />
+      </circuit>
+      <probe at="Vout" name="Vout" />
+      <adjust part="C1" min="1n" max="5n" step="10p" solution="2.53n" />
+      <adjust part="R1" min="1" max="1k" series="E12" solution="33" />
+      <goal voltage="Vout" take="gain" frequency="100k" min="-1.6">Gain at 100 kHz, −1.6 dB or higher</goal>
+      <goal voltage="Vout" take="gain" frequency="90k" max="-10">Gain at 90 kHz, −10 dB or lower</goal>
+      <goal voltage="Vout" take="gain" frequency="110k" max="-10">Gain at 110 kHz, −10 dB or lower</goal>
+      <hint>First find C1 from the resonance. Then R1 is a compromise: which limit asks for more, which for less?</hint>
+    </circuit-task>
+
+    <calculate id="maximum-resistance" skill="q-bandwidth" answer="2 * pi * L * BW" unit="Ω">
+      <let name="L" values="470u, 1m" />
+      <let name="f0" values="125k, 455k" />
+      <let name="BW" values="5k, 10k" />
+      Design decision: a series resonant filter at {f0 | Hz} uses {L | H}.
+      Its bandwidth must not be more than {BW | Hz}.
+      What is the largest total series resistance allowed (source, coil wire and capacitor losses together)?
+      <hint>Find Q from the bandwidth, then R from Q.</hint>
+      <solution>
+        $Q = f_0/BW$ = {f0 / BW | 1}. $X_L = 2\pi f_0L$ = {2 * pi * f0 * L | Ω}. $R = X_L/Q$ = <b>{answer | Ω}</b>.
+        The frequency cancels: $R = 2\pi L\,BW$.
+        A 50 Ω generator <if check="answer < 50">alone is already too much, so you need a driver with a lower output
+        resistance</if><if check="answer >= 50">leaves only {answer - 50 | Ω} for the coil</if>.
+        Check the AC resistance of the coil at {f0 | Hz}: it is higher than its DC value.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

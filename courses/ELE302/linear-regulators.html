@@ -1,0 +1,502 @@
+<lesson
+  title="Linear regulators and heat"
+  goal="After this you can decide if a linear regulator will hold its output and survive its own heat."
+>
+  <video id="iw4z07oJGq0" focus="What dropout voltage is and why it sets the lowest usable input voltage." />
+  <video
+    id="IXFh29x597E"
+    focus="The regulator turns the extra voltage into heat, so the package matters as much as the current rating."
+  />
+  <video
+    id="G9RU4uHwROw"
+    focus="Thermal resistances add in series, exactly like resistors, and that is how a heatsink is chosen."
+  />
+  <video
+    id="KkiySA1auvc"
+    focus="How to find dropout, noise and thermal numbers in a real regulator datasheet."
+    optional
+  />
+  <video
+    id="-9mHFbweOb8"
+    focus="How much input ripple a regulator removes, and why this gets worse at high frequency."
+    optional
+  />
+
+  <skill id="find-heat" can="find the heat in a regulator" />
+  <skill id="find-dropout" can="find where a regulator stops regulating" />
+  <skill id="battery-regulator" can="choose a regulator for a battery" />
+  <skill id="regulator-resistor" can="choose a resistor for a regulator" />
+  <skill id="zener-regulator" can="build and repair a Zener regulator" />
+  <skill id="chip-temperature" can="keep a chip below its temperature limit" />
+
+  <notes>
+    <b>A linear regulator is a transistor that acts as an automatic resistor: it drops the extra voltage and turns it
+    into heat.</b>
+
+    <circuit title="Pass transistor as a variable resistor between input and load">
+      <part type="voltage-source" label="Vin 5 V" from="0,0" to="0,4" />
+      <wire path="0,0 4,0" />
+      <part type="capacitor" label="Cin 10 µF" from="4,0" to="4,4" />
+      <part type="potentiometer" label="pass transistor" from="4,0" to="8,0" />
+      <part type="capacitor" label="Cout 22 µF" from="8,0" to="8,4" />
+      <wire path="8,0 12,0" />
+      <part type="resistor" label="load" from="12,0" to="12,4" />
+      <wire path="0,4 12,4" />
+      <part type="ground" at="0,4" />
+    </circuit>
+
+    $$P = (V_{in} - V_{out})\,I_{out} \qquad \eta \approx \frac{V_{out}}{V_{in}}$$
+
+    $P$ is heat in watts, $\eta$ is efficiency.
+    The regulator's own supply current (quiescent current, $I_Q$) adds $V_{in} I_Q$. It is usually small.
+
+    <b>Dropout voltage</b> is the smallest $V_{in} - V_{out}$ at which it still regulates.
+    Below it, the output just follows the input. An LDO is a <i>low-dropout</i> regulator.
+
+    <table>
+      <tr><th>Part</th><th>Dropout</th><th>Package, $\theta_{JA}$</th></tr>
+      <tr><td>LM7805</td><td>2 V typ at 1 A</td><td>TO-220, needs a heatsink</td></tr>
+      <tr><td>AMS1117-3.3</td><td>1.3 V max at 0.8 A</td><td>SOT-223, 90 °C/W</td></tr>
+      <tr><td>AP2112K-3.3</td><td>0.4 V max at 0.6 A</td><td>SOT-25, 184 °C/W</td></tr>
+    </table>
+
+    <b>Temperature</b> works like Ohm's law. Heat $P$ flows through a thermal resistance $\theta$ (°C/W):
+
+    $$T_J = T_A + P\,\theta_{JA}$$
+
+    $T_J$ is the chip (junction) temperature and $T_A$ the air temperature.
+    With a heatsink, $\theta_{JA} = \theta_{JC} + \theta_{CS} + \theta_{SA}$: junction to case, case to sink, sink to
+    air.
+
+    <b>Example.</b> AMS1117-3.3 from 5 V at 0.3 A: $P$ = 0.51 W. In 40 °C air, $T_J$ = 40 + 0.51 × 90 = 86 °C.
+    Fine, the limit is 125 °C.
+
+    <b>Common mistake:</b> reading "1 A" on the front page and stopping there.
+    The current you can really use is almost always set by heat.
+
+    Check the datasheet for the output capacitor too. Some LDOs oscillate with the wrong one.
+  </notes>
+
+  <practice>
+    <point-at id="tap-heat" skill="find-heat" answer="Q1">
+      This is the simplest linear regulator: a Zener diode holds the base of a transistor at 5.6 V, so the load gets
+      about 5 V. The input is 12 V and the load takes 0.5 A.
+      Click the part of the <b>regulator</b> that makes the most heat.
+      <circuit>
+        <part type="voltage-source" name="V1" value="12" from="0,0" to="0,7" />
+        <part type="ground" at="0,7" />
+        <wire path="0,0 2,0 7,0" />
+        <part type="junction" at="3,0" />
+        <part type="resistor" name="R1" value="470" from="3,0" to="3,3" />
+        <part type="junction" at="3,3" />
+        <wire path="3,3 6,3" />
+        <part type="zener" name="Z1" value="5.6" from="3,6" to="3,3" />
+        <part type="ground" at="3,6" />
+        <wire path="7,0 7,2" />
+        <part type="npn" name="Q1" value="100" label="Q1" at="6,3" />
+        <wire path="7,4 12,4" />
+        <part type="junction" at="10,4" />
+        <part type="terminal" label="Vout" at="12,4" />
+        <part type="resistor" value="10" label="load 10 Ω" from="10,4" to="10,7" />
+        <part type="ground" at="10,7" />
+      </circuit>
+      <feedback if="R1">R1 has 6.4 V across it, but only 14 mA flows there: 0.09 W.</feedback>
+      <feedback if="Z1">The Zener diode has 5.6 V across it, but only about 9 mA: 0.05 W.</feedback>
+      <feedback if="V1">V1 is the source. It delivers the power that the others turn into heat.</feedback>
+      <solution>
+        Q1 carries the whole load current and has 12 V − 5 V = 7 V across it: 3.5 W.
+        R1 and Z1 carry only some milliamperes, so each makes less than 0.1 W.
+      </solution>
+    </point-at>
+
+    <calculate id="regulator-heat" skill="find-heat" answer="(Vin - 3.3) * I" unit="W" repeat="3">
+      <let name="Vin" values="5, 7.4, 9, 12" />
+      <let name="I" values="0.1, 0.15, 0.25" />
+      An AMS1117-3.3 makes 3.3 V from {Vin | V}. The load takes {I | A}. Ignore the quiescent current.
+      How much power, in watts, becomes heat in the regulator?
+      <hint>The load current flows through the regulator. Which voltage is across the regulator itself?</hint>
+      <solution>
+        The regulator has {Vin | V} − 3.3 V = {Vin - 3.3 | V} across it.
+
+        $P = (V_{in} - V_{out}) I$ = {Vin - 3.3 | V} × {I | A} = <b>{answer | W}</b>.
+
+        The load itself only gets {3.3 * I | W}, so the efficiency is about {330 / Vin | 0} %.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="sketch-dropout"
+      skill="find-dropout"
+      answer="min(5, x - 2)"
+      handles="3, 5, 6, 7, 8, 10, 12"
+      tolerance="0.4"
+    >
+      An LM7805 makes 5 V and has a dropout of 2 V. You raise the input slowly from 3 V to 12 V.
+      Draw the <b>output voltage</b>.
+      <x label="Input voltage" min="3" max="12" unit="V" />
+      <y label="Output voltage" min="0" max="8" unit="V" />
+      <curve label="input" y="x <= 8 ? x : 0/0" />
+      <hint>At which input does it begin to regulate? What does the output do before that?</hint>
+      <solution>
+        Below 7 V the regulator is fully on and the output follows the input, 2 V lower.
+        From 7 V on it stays at 5 V, and every extra volt at the input becomes heat.
+      </solution>
+    </sketch>
+
+    <choose id="cell-sag" skill="battery-regulator">
+      An AMS1117-3.3 is fed from one lithium cell (4.2 V full, about 3.7 V in the middle, 3.0 V empty).
+      The load is 0.5 A. With a full cell the 3.3 V rail is already low, and it falls as the cell discharges.
+      What is wrong?
+      <option correct>
+        The regulator is in dropout: it needs roughly 1 V more at its input than at its output
+        <why>
+          The datasheet gives 1.1 V typical and 1.3 V maximum.
+          For 3.3 V out it wants about 4.4 V in, more than the cell ever has.
+        </why>
+      </option>
+      <option>
+        The regulator is too hot and is reducing its output voltage to protect the chip
+        <why>
+          It drops less than 1 V here, so it makes less than 0.5 W.
+          Thermal shutdown also turns the output off, it does not track the battery.
+        </why>
+      </option>
+      <option>
+        The cell cannot deliver 0.5 A, so the current limit of the battery pulls the rail down
+        <why>
+          A normal 18650 cell delivers several amperes. The input voltage would also collapse, not only the output.
+        </why>
+      </option>
+      <option>
+        The output capacitor is too small, so the average output voltage falls with the load
+        <why>
+          A small capacitor gives ripple or oscillation.
+          It does not lower the DC level together with the battery voltage.
+        </why>
+      </option>
+    </choose>
+
+    <circuit-task id="tune-pass-regulator" skill="regulator-resistor">
+      Choose R1 for this regulator.
+      The input may be anything from 9 V to 14 V, the load from nothing to 0.5 A (Q1 has a current gain of 100).
+      If R1 is too large, the base starves at 9 V. If it is too small, the Zener diode gets hot at 14 V.
+      <circuit>
+        <part type="voltage-source" name="V1" value="12" from="0,0" to="0,7" />
+        <part type="ground" at="0,7" />
+        <wire path="0,0 2,0 7,0" />
+        <part type="junction" at="3,0" />
+        <part type="resistor" name="R1" value="2.2k" from="3,0" to="3,3" />
+        <part type="junction" at="3,3" />
+        <wire path="3,3 6,3" />
+        <part type="zener" name="Z1" value="5.6" from="3,6" to="3,3" />
+        <part type="ground" at="3,6" />
+        <wire path="7,0 7,2" />
+        <part type="npn" name="Q1" value="100" label="Q1" at="6,3" />
+        <wire path="7,4 12,4" />
+        <part type="junction" at="10,4" />
+        <part type="terminal" label="Vout" at="12,4" />
+        <part type="resistor" name="RL" value="10" from="10,4" to="10,7" />
+        <part type="ground" at="10,7" />
+      </circuit>
+      <probe at="Vout" name="Vout" />
+      <probe at="3,3" name="base" />
+      <adjust part="R1" min="47" max="10k" series="E12" solution="560" />
+      <goal voltage="Vout" when="V1: 9, RL: 10" min="4.7">9 V in, 10 Ω load: at least 4.7 V</goal>
+      <goal voltage="Vout" when="V1: 14, RL: 10k" max="5.2">14 V in, almost no load: at most 5.2 V</goal>
+      <goal power="Z1" when="V1: 14, RL: 10k" max="0.1">14 V in, almost no load: at most 0.1 W in Z1</goal>
+      <hint>
+        At 9 V, R1 has 3.4 V across it and must deliver the base current for 0.5 A.
+        At 14 V, almost all its current goes into the Zener diode.
+      </hint>
+    </circuit-task>
+
+    <calculate id="ldo-minimum-input" skill="battery-regulator" answer="3.3 + dropout" unit="V" tolerance="0.5%">
+      <let name="loadCurrent" values="0.15, 0.2, 0.3, 0.45, 0.6" />
+      <let name="dropout" value="loadCurrent * 0.25 / 0.6" />
+      You replace it with an AP2112K-3.3. The datasheet gives a typical dropout of 250 mV at 600 mA.
+      In dropout its pass transistor is fully on and acts like a fixed resistor.
+      At a load of {loadCurrent | A}, what is the lowest input voltage, in volts, that still gives 3.3 V?
+      (Accuracy needed: 0.5 %.)
+      <hint>First find the resistance of the fully-on transistor from the datasheet point.</hint>
+      <solution>
+        On-resistance: 0.25 V ÷ 0.6 A = 0.417 Ω.
+
+        Dropout at {loadCurrent | A}: {loadCurrent | A} × 0.417 Ω = {dropout | V}.
+
+        $V_{in,min}$ = 3.3 V + {dropout | V} = <b>{answer | 3} V</b>.
+
+        The cell can now fall to about this voltage before the rail sags.
+        For a guarantee, use the maximum value (400 mV at 600 mA) instead of the typical one.
+      </solution>
+    </calculate>
+
+    <calculate id="sleeping-battery" skill="battery-regulator" answer="hours / 24" unit="days">
+      <let name="IQ" values="5m, 55u, 1.6u" />
+      <let name="capacity" values="1.2, 2.6" />
+      <let name="hours" value="capacity / (IQ + 20u)" />
+      A sensor sleeps almost all day and takes only 20 µA.
+      Its regulator needs a quiescent current of {IQ | A} for itself. The battery holds {capacity} Ah.
+      How many <b>days</b> does it last? Count only these two currents.
+      <hint>Add the two currents. Ampere-hours divided by amperes gives hours.</hint>
+      <solution>
+        Total: {IQ | A} + 20 µA = {IQ + 20u | A}.
+
+        {capacity} Ah / {IQ + 20u | A} = {hours | 3 digits} hours = <b>{answer | 3 digits} days</b>.
+
+        <if check="IQ > 1m">
+          An AMS1117 empties the battery almost alone. It is the wrong part for a device that sleeps.
+        </if>
+        <if check="IQ <= 1m and IQ > 20u">An AP2112K still takes more than the sensor itself.</if>
+        <if check="IQ <= 20u">
+          With an MCP1700 the regulator hardly matters.
+          In reality the battery loses charge by itself before this time is over.
+        </if>
+      </solution>
+    </calculate>
+
+    <draw-circuit id="draw-pass-regulator" skill="zener-regulator">
+      Draw the regulator with a Zener diode and an emitter follower from memory: about 5 V for the load, from any input
+      between 9 V and 14 V.
+      <circuit>
+        <part type="voltage-source" name="V1" value="12" from="0,0" to="0,7" />
+        <part type="ground" at="0,7" />
+        <wire path="0,0 2,0" />
+        <part type="terminal" label="Vin" at="2,0" />
+        <part type="terminal" label="Vout" at="12,4" />
+        <part type="resistor" name="RL" value="22" from="12,4" to="12,7" />
+        <part type="ground" at="12,7" />
+      </circuit>
+      <box>
+        <part type="npn" name="Q1" value="100" />
+        <part type="zener" name="Z1" value="5.6" />
+        <part type="resistor" name="R1" value="470" />
+      </box>
+      <probe at="Vin" name="Vin" />
+      <probe at="Vout" name="Vout" />
+      <goal voltage="Vout" min="4.6" max="5.1">12 V in: 4.6 V to 5.1 V out</goal>
+      <goal voltage="Vout" when="V1: 9" min="4.6" max="5.1">9 V in: the same</goal>
+      <goal voltage="Vout" when="V1: 14, RL: 1k" max="5.3">14 V in and a light load: at most 5.3 V</goal>
+      <hint>The base needs a steady 5.6 V. The load current must not pass through R1.</hint>
+      <solution>
+        <circuit>
+          <wire path="2,0 7,0" />
+          <part type="resistor" name="R1" value="470" from="3,0" to="3,3" />
+          <wire path="3,3 6,3" />
+          <part type="zener" name="Z1" value="5.6" from="3,6" to="3,3" />
+          <part type="ground" at="3,6" />
+          <wire path="7,0 7,2" />
+          <part type="npn" name="Q1" value="100" at="6,3" />
+          <wire path="7,4 12,4" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <lab-task id="thermal-lab" skill="chip-temperature" lab="power/thermal@1">
+      Find what matters most for the chip temperature: input voltage, current, air temperature or thermal resistance.
+      Then find two different ways to bring an overheated regulator back below its limit without changing the load.
+    </lab-task>
+
+    <find-fault id="fault-pass-regulator" skill="zener-regulator">
+      This regulator should give about 4.8 V from 12 V. With 12 V at the input the base should be at 5.6 V.
+      The board came back from a customer. Find the broken or wrong part. Parts without a number are good.
+      <circuit>
+        <part type="voltage-source" value="12" label="12 V" from="-1,0" to="-1,7" />
+        <part type="ground" at="-1,7" />
+        <part type="fuse" name="F1" value="0.2" label="F1" from="-1,0" to="2,0" />
+        <wire path="2,0 7,0" />
+        <part type="junction" at="3,0" />
+        <part type="resistor" value="470" label="470 Ω" from="3,0" to="3,3" />
+        <part type="junction" at="3,3" />
+        <wire path="3,3 6,3" />
+        <part type="zener" name="Z1" value="5.6" from="3,6" to="3,3" />
+        <part type="ground" at="3,6" />
+        <wire path="7,0 7,2" />
+        <part type="npn" name="Q1" value="100" label="Q1" at="6,3" />
+        <wire path="7,4 12,4" />
+        <part type="junction" at="10,4" />
+        <part type="terminal" label="Vout" at="12,4" />
+        <part type="resistor" value="22" label="load 22 Ω" from="10,4" to="10,7" />
+        <part type="ground" at="10,7" />
+      </circuit>
+      <fault part="F1" is="open">
+        There is 12 V before the fuse and nothing after it. Before you fit a new fuse, find out why it opened.
+      </fault>
+      <fault part="Z1" is="short">The base is at 0 V, so the transistor is off. R1 has the full 12 V across it.</fault>
+      <fault part="Z1" is="wrong" value="3.3">
+        The base is at 3.3 V and the output about 0.8 V lower.
+        Everything works, but somebody fitted a 3.3 V Zener diode.
+      </fault>
+      <fault part="Q1" is="open">
+        The base voltage is right, but the output is at 0 V. No current goes through the transistor.
+      </fault>
+      <fault part="Q1" is="short">
+        The output is at the full input voltage: collector and emitter are joined.
+        This is the dangerous failure of a linear regulator, because it can destroy the load.
+      </fault>
+      <hint>Go from left to right: after the fuse, at the base, at the output.</hint>
+    </find-fault>
+
+    <calculate id="set-lm317" skill="regulator-resistor" answer="R1 * (Vout - 1.25) / 1.25" unit="Ω" repeat="3">
+      <let name="Vout" values="3.3, 5, 9, 12" />
+      <let name="R1" values="120, 220, 240" />
+      An LM317 is an adjustable regulator. It keeps 1.25 V between its output and its adjust pin.
+      $R_1$ = {R1 | Ω} is connected there, and the same current flows on through $R_2$ to ground.
+      Which value of $R_2$ gives an output of {Vout | V}? Ignore the small current of the adjust pin.
+      <hint>You know the voltage across the first resistor. How much is left for the second one?</hint>
+      <solution>
+        Current: 1.25 V / {R1 | Ω} = {1.25 / R1 | A}.
+
+        $R_2$ has {Vout} V − 1.25 V = {Vout - 1.25 | V} across it.
+
+        $R_2$ = {Vout - 1.25 | V} / {1.25 / R1 | A} = <b>{answer | Ω}</b>.
+        Take the nearest standard value and calculate the real output again.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="sketch-usable-current"
+      skill="chip-temperature"
+      answer="min(0.8, 85 / 90 / (x - 3.3))"
+      handles="4.6, 5, 6, 7, 9, 12"
+      tolerance="50m"
+    >
+      An AMS1117-3.3 (0.8 A on the front page, $\theta_{JA}$ = 90 °C/W) works in air of 40 °C.
+      The junction may reach 125 °C. Draw the <b>largest load current</b> for input voltages from 4.6 V to 12 V.
+      <x label="Input voltage" min="4.6" max="12" unit="V" />
+      <y label="Load current" min="0" max="1" unit="A" />
+      <curve label="front page" y="0.8" />
+      <hint>First find the allowed power. It is the same for every input voltage.</hint>
+      <solution>
+        The allowed heat is 85 °C ÷ 90 °C/W = 0.94 W.
+        The current is this power divided by the voltage drop: 0.56 A at 5 V, but only 0.11 A at 12 V.
+        The 0.8 A of the front page is not possible anywhere on this curve: even at 4.6 V it is only 0.73 A.
+      </solution>
+    </sketch>
+
+    <calculate id="share-the-heat" skill="regulator-resistor" answer="(Vin - 7.5) / loadCurrent" unit="Ω">
+      <let name="Vin" values="12, 15, 18" />
+      <let name="loadCurrent" values="0.2, 0.5, 0.8" />
+      A resistor before an LM7805 takes over a part of the heat.
+      The input is {Vin | V}, the largest load current is {loadCurrent | A}, and the regulator itself must always keep
+      7.5 V at its input. What is the <b>largest resistor</b> you can use?
+      <hint>The worst case is the largest current. How many volts may the resistor take then?</hint>
+      <solution>
+        It may drop {Vin} V − 7.5 V = {Vin - 7.5 | V} at {loadCurrent | A}.
+
+        R = {Vin - 7.5 | V} / {loadCurrent | A} = <b>{answer | Ω}</b>.
+
+        At full load the resistor makes {(Vin - 7.5) * loadCurrent | W} and the regulator only {2.5 * loadCurrent | W}.
+        The total heat is the same: you only moved it to a part that stands it better.
+      </solution>
+    </calculate>
+
+    <calculate id="choose-heatsink" skill="chip-temperature" answer="70 / heat - 2.2" unit="°C/W">
+      <let name="Vin" values="9, 12, 15" />
+      <let name="loadCurrent" values="0.5, 0.8, 1" />
+      <let name="heat" value="(Vin - 5) * loadCurrent" />
+      An LM7805 in a TO-220 package makes 5 V from {Vin | V} at {loadCurrent | A}.
+      The air inside the box is at 40 °C and you want the junction at 110 °C or less.
+      $\theta_{JC}$ is 1.7 °C/W and the thermal pad adds 0.5 °C/W.
+      What is the largest heatsink-to-air thermal resistance $\theta_{SA}$ you can accept, in °C/W?
+      <hint>
+        The allowed rise is 70 °C.
+        Divide it by the power to get the total thermal resistance, then take away the parts you already have.
+      </hint>
+      <solution>
+        Heat: ({Vin} − 5) V × {loadCurrent} A = {heat | W}.
+
+        Total allowed: (110 − 40) °C ÷ {heat | W} = {70 / heat | 2} °C/W.
+
+        $\theta_{SA}$ = {70 / heat | 2} − 1.7 − 0.5 = <b>{answer | 1} °C/W</b>.
+
+        Buy a heatsink with this value or <i>lower</i>.
+        <if check="answer < 12">
+          That is a finned part several centimetres tall, a good moment to ask if a buck converter is the better answer.
+        </if>
+        <if check="answer >= 12">A small clip-on heatsink can do this.</if>
+      </solution>
+    </calculate>
+
+    <calculate id="real-current-limit" skill="chip-temperature" answer="min(0.6, allowedPower / (Vin - 3.3))" unit="A">
+      <let name="Vin" values="4.2, 5, 5.5" />
+      <let name="TA" values="40, 50, 60" />
+      <let name="allowedPower" value="(125 - TA) / 184" />
+      Design check.
+      An AP2112K-3.3 (SOT-25, $\theta_{JA}$ = 184 °C/W, "600 mA" on the front page) runs from {Vin | V} inside a box at
+      {TA} °C. Your rule is $T_J \le$ 125 °C. What is the largest continuous load current, in amperes?
+      <hint>
+        Work backwards: allowed temperature rise, then allowed power, then current.
+        Compare the result with the electrical rating.
+      </hint>
+      <solution>
+        Allowed power: (125 − {TA}) °C ÷ 184 °C/W = {allowedPower | W}.
+
+        Voltage across the regulator: {Vin} − 3.3 = {Vin - 3.3 | V}.
+
+        $I$ = {allowedPower | W} ÷ {Vin - 3.3 | V} = <b>{answer | A}</b>.
+
+        This is below the 600 mA rating, so heat is the real limit.
+        For more current, choose a package with lower $\theta_{JA}$, add copper, lower the input voltage, or use a buck
+        converter.
+      </solution>
+    </calculate>
+
+    <build id="measure-7805" skill="find-dropout">
+      Measure the dropout and the heat of an LM7805.
+      Use an adjustable bench supply with the current limit set to 300 mA.
+      <step>
+        Fit an LM7805 (TO-220) on the breadboard with 330 nF from input to ground and 100 nF from output to ground,
+        close to the pins.
+      </step>
+      <step>
+        Load the output with 47 Ω, 2 W or more. It takes about 106 mA and gets hot: keep fingers and plastic away.
+      </step>
+      <step>Set 9 V at the input. Note input voltage, output voltage and input current.</step>
+      <step>
+        Wait 5 minutes.
+        Measure the temperature of the metal tab with a thermocouple or infrared thermometer (stick matt tape on shiny
+        metal first).
+      </step>
+      <step>
+        Lower the input in 0.5 V steps from 9 V to 5.5 V and note the output each time. Plot output against input.
+      </step>
+      <step>Calculate the heat, then the thermal resistance from tab to air: temperature rise divided by watts.</step>
+      <result unit="V" min="4.75" max="5.25">
+        What is the output voltage at 9 V input?
+        <low>
+          At 0 V check the pin order: input, ground, output, seen from the printed side.
+          Between 0 V and 4.7 V, check if the supply is in its current limit.
+        </low>
+        <high>The ground pin of the regulator is probably not connected.</high>
+      </result>
+      <result unit="V" min="5.8" max="7.3">
+        At which input voltage does the output begin to fall?
+        <low>
+          Take the input at which the output is 0.1 V below its first value, not the input at which it is already far
+          too low.
+        </low>
+        <high>
+          Measure the input at the pin of the regulator, not at the supply.
+          Long thin wires and the breadboard drop a part of the voltage.
+        </high>
+      </result>
+      <result unit="°C/W" min="30" max="85">
+        Which thermal resistance did you get, from tab to air, in °C/W?
+        <low>
+          Wait the full 5 minutes. A shiny tab without matt tape also reads too cold on an infrared thermometer.
+        </low>
+        <high>
+          Use the heat of the regulator only: (input − output) × current.
+          The heat of the 47 Ω resistor does not count, and it must not warm the tab.
+        </high>
+      </result>
+      <solution>
+        At 9 V: output between 4.8 V and 5.2 V, input current about 110 mA (load plus about 5 mA for the chip), heat
+        about 0.45 W. The tab rises roughly 20 to 30 °C, which gives about 50 to 65 °C/W for a bare TO-220 in still air.
+        The output starts to fall when the input goes below about 6.5 to 7 V.
+        If the output is 0 V, check the pin order: input, ground, output, seen from the printed side.
+        If it is noisy, move the capacitors closer to the pins.
+      </solution>
+    </build>
+  </practice>
+</lesson>

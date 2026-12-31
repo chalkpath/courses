@@ -1,0 +1,361 @@
+<lesson
+  title="Inductors and magnetic energy"
+  goal="After this you can predict how current rises in an inductor, protect a switch from its voltage kick, and
+    choose a part that does not saturate."
+>
+  <video
+    id="qEd3DTe7HOE"
+    focus="Why a coil resists a change of current, where the energy goes, and why switching it off makes a voltage
+      spike."
+  />
+  <video id="NgwXkUt3XxQ" focus="A short demonstration of a coil blocking fast signals and passing slow ones." />
+  <video
+    id="ET4x6s9VBfI"
+    focus="The voltage spike of a switched coil and the diode that removes it, with a mechanical comparison."
+  />
+  <video id="ySx84Ca7BFQ" focus="The magnetism behind it, with Lenz's law and energy storage." optional />
+
+  <skill id="current-ramp" can="predict how coil current changes" />
+  <skill id="coil-energy" can="calculate with the energy in a coil" />
+  <skill id="safe-switch-off" can="give coil current a safe path" />
+  <skill id="avoid-saturation" can="keep a coil out of saturation" />
+  <skill id="steady-coil" can="treat a coil as a wire in steady DC" />
+
+  <notes>
+    An inductor is a coil that stores energy in a magnetic field. Its <b>current cannot jump</b>.
+    It is the mirror image of the capacitor.
+
+    $$v = L\,\frac{di}{dt} \qquad E = \tfrac{1}{2}LI^2 \qquad \Delta I = \frac{V\,\Delta t}{L}$$
+
+    $L$ is inductance in henries, $v$ voltage in volts, $di/dt$ the speed of current change in A/s, $E$ energy in
+    joules.
+
+    <ul>
+      <li>For steady DC an ideal inductor is a wire. A real one has the resistance of its copper, called DCR.</li>
+      <li>Series: $L = L_1 + L_2$. Parallel: like resistors. (Only if the fields do not touch.)</li>
+    </ul>
+
+    <b>Example.</b> 5 V on 10 µH for 2 µs: the current rises by 5 × 2 / 10 = 1 A.
+
+    <b>The kick.</b> Open a switch in series with a coil and the current must go somewhere.
+    The voltage rises until something conducts, often the switch itself.
+    Give the current a path: a <i>flyback diode</i> across the coil.
+    A diode conducts only from its anode to its cathode (the end with the bar).
+
+    <circuit title="Switched coil on 12 V with a flyback diode">
+      <part type="voltage-source" label="12 V" from="0,0" to="0,7" />
+      <wire path="0,0 8,0" />
+      <part type="inductor" label="coil" from="4,0" to="4,4" />
+      <part type="diode" label="flyback diode" from="8,4" to="8,0" />
+      <wire path="4,4 8,4" />
+      <part type="junction" at="4,0" />
+      <part type="junction" at="4,4" />
+      <part type="switch" label="switch" from="4,4" to="4,7" />
+      <wire path="4,7 0,7" />
+    </circuit>
+
+    <b>Saturation.</b> Above a certain current the core is magnetically full. $L$ collapses and the current shoots up.
+    The datasheet calls the limit $I_{sat}$; the heating limit is $I_{rms}$. Stay below both.
+
+    Common mistake: choosing an inductor only by its inductance. The peak current decides the size.
+  </notes>
+
+  <practice>
+    <calculate id="current-ramp" skill="current-ramp" answer="V * dt / L" unit="A" repeat="3">
+      <let name="V" values="5, 12" />
+      <let name="L" values="22u, 47u, 100u" />
+      <let name="dt" values="2u, 5u" />
+      An ideal {L | H} inductor carries no current. You connect {V} V to it for {dt | s}. What current flows at the end?
+      <hint>With constant voltage the current rises in a straight line.</hint>
+      <solution>
+        $\Delta I = V\,\Delta t/L$ = {V} V × {dt | s} / {L | H} = <b>{answer | A}</b>.
+        Twice the time gives twice the current. Nothing stops this ramp except resistance or an open switch.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="current-from-voltage"
+      skill="current-ramp"
+      answer="(min(x, 10u) * 10 - max(x - 20u, 0) * 5) / 100u"
+      handles="0, 5u, 10u, 15u, 20u, 30u, 40u"
+      tolerance="0.1"
+    >
+      An ideal 100 µH inductor starts without current.
+      It gets +10 V for 10 µs, then 0 V for 10 µs (its ends are joined by a wire), then −5 V for 20 µs.
+      Draw the <b>current</b>.
+      <x label="Time" min="0" max="40u" unit="s" />
+      <y label="Current" min="-0.6" max="1.6" unit="A" />
+      <hint>The voltage sets the slope of the current, not its value.</hint>
+      <solution>
+        The slope is $V/L$: +10 V gives 0.1 A per µs, so 1 A after 10 µs.
+        With 0 V the slope is zero and the current stays at 1 A.
+        With −5 V it falls at half the speed and is back at zero after 20 µs.
+        The areas 10 V × 10 µs and 5 V × 20 µs are equal: every switching converter works by this balance.
+      </solution>
+    </sketch>
+
+    <calculate id="coil-energy" skill="coil-energy" answer="0.5 * L * I * I" unit="J">
+      <let name="L" values="47u, 100u, 220u" />
+      <let name="I" values="0.5, 1, 3" />
+      A {L | H} inductor carries {I} A. How much energy is in its magnetic field?
+      <hint>Same shape as the capacitor formula, but with current.</hint>
+      <solution>
+        $E = \tfrac{1}{2}LI^2$ = 0.5 × {L | H} × ({I} A)² = <b>{answer | J}</b>.
+        If a converter moves this energy 100 000 times per second, it moves {answer * 1e5 | W}.
+      </solution>
+    </calculate>
+
+    <calculate id="kick-voltage" skill="coil-energy" answer="I * sqrt(L / C)" unit="V">
+      <let name="I" values="30m, 50m" />
+      <let name="L" values="0.1, 0.4" />
+      <let name="C" values="100p, 220p" />
+      A relay coil of {L | H} carries {I | A}. The switch opens and there is no diode.
+      All the energy goes into the {C | F} of stray capacitance across the switch.
+      Up to what voltage would it charge (upper limit, no losses)?
+      <hint>Set $\tfrac{1}{2}LI^2$ equal to $\tfrac{1}{2}CV^2$.</hint>
+      <solution>
+        $\tfrac{1}{2}LI^2 = \tfrac{1}{2}CV^2$, so $V = I\sqrt{L/C}$ = {I | A} × √({L | H} / {C | F}) =
+        <b>{answer | V}</b>. A real switch arcs, or a transistor breaks down, long before this. Losses also lower it.
+        But a 40 V transistor is dead either way.
+      </solution>
+    </calculate>
+
+    <point-at id="after-the-switch" skill="safe-switch-off" answer="L1, R1, D1">
+      S1 was closed and has just opened.
+      Tap every part that carries the <b>coil current</b> in the first moment after that.
+      R1 is the resistance of the coil wire.
+      <circuit>
+        <part type="voltage-source" name="V1" value="12" from="0,0" to="0,9" />
+        <wire path="0,0 12,0" />
+        <wire path="0,9 8,9" />
+        <part type="lamp" name="H1" value="100" from="4,0" to="4,9" />
+        <part type="inductor" name="L1" value="0.1" from="8,0" to="8,3" />
+        <part type="resistor" name="R1" value="240" from="8,3" to="8,6" />
+        <part type="switch" name="S1" from="8,6" to="8,9" />
+        <wire path="8,6 12,6" />
+        <part type="diode" name="D1" value="0.7" from="12,6" to="12,0" />
+        <part type="junction" at="4,0" />
+        <part type="junction" at="8,0" />
+        <part type="junction" at="8,6" />
+        <part type="junction" at="4,9" />
+      </circuit>
+      <hint>The current of L1 goes on in the same direction. Which closed loop can it use?</hint>
+      <feedback if="S1">S1 is open. Without the diode the current would try to jump across it as an arc.</feedback>
+      <feedback if="V1">The loop closes without the supply. V1 now feeds only the lamp.</feedback>
+      <feedback if="H1">
+        The lamp is on the supply all the time.
+        The path through D1 needs only 0.7 V, so the coil current takes that one.
+      </feedback>
+      <solution>
+        The current leaves L1 at the bottom, passes R1, goes up through D1 and returns to the top of L1.
+        It circles there until R1 and the diode have turned its energy into heat.
+      </solution>
+    </point-at>
+
+    <draw-circuit id="catch-the-kick" skill="safe-switch-off">
+      A relay is a switch that a coil moves by magnetism.
+      At the moment when S1 opens, the relay coil keeps pushing its 50 mA like a current source.
+      It is drawn as one here.
+      Add the diode D1 so that this current has a path, and nothing bad happens while S1 is closed.
+      X is the switched end of the coil.
+      <circuit>
+        <part type="voltage-source" name="V1" value="12" from="0,0" to="0,9" />
+        <part type="ground" at="0,9" />
+        <wire path="0,0 5,0" />
+        <part type="current-source" name="COIL" value="50m" from="5,0" to="5,4" />
+        <wire path="5,4 5,6" />
+        <wire path="5,5 9,5" />
+        <part type="terminal" label="X" at="9,5" />
+        <part type="switch" name="S1" closed from="5,6" to="5,9" />
+        <part type="ground" at="5,9" />
+      </circuit>
+      <box>
+        <part type="diode" name="D1" value="0.7" />
+      </box>
+      <probe at="X" name="X" />
+      <goal current="V1" when="S1: on" min="-55m">
+        S1 closed: the supply gives only the coil current, 50 mA (it counts negative)
+      </goal>
+      <goal voltage="X" when="S1: off" max="14">S1 open: X stays below 14 V</goal>
+      <goal current="V1" when="S1: off" min="-1m">
+        S1 open: the coil current circles on its own, so the supply gives at most 1 mA
+      </goal>
+      <hint>While S1 is closed the diode must block. Which of its ends then sees +12 V?</hint>
+      <solution>
+        <circuit>
+          <part type="diode" name="D1" value="0.7" from="9,4" to="9,1" />
+          <wire path="9,5 9,4" />
+          <wire path="9,1 9,0 5,0" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <choose id="bent-ramp" skill="avoid-saturation">
+      You watch inductor current on a scope. At 1 A peak it is a clean triangle.
+      At 3 A peak the rising part bends sharply upward near the top. The voltage is constant. What do you see?
+      <option correct>
+        The core saturates, so the inductance falls as the current rises
+        <why>
+          The slope is V/L. The voltage is constant, so a steeper slope means a smaller L.
+          Choose a part with a higher saturation current.
+        </why>
+      </option>
+      <option>
+        The copper gets hot, so its resistance rises with current
+        <why>More resistance takes voltage from the inductor and makes the curve flatter, not steeper.</why>
+      </option>
+      <option>
+        The capacitor inside the coil resonates at high current
+        <why>
+          Winding capacitance causes fast ringing at the switching edges. It does not depend on current like this.
+        </why>
+      </option>
+      <option>
+        The inductor stores more energy, so the current speeds up
+        <why>
+          In a healthy inductor more energy and a straight ramp go together. The slope does not depend on the energy.
+        </why>
+      </option>
+      <hint>The slope is $V/L$. Which of the two is changing?</hint>
+    </choose>
+
+    <build id="kick-sim" skill="steady-coil" simulator="inductkick.txt">
+      Make the kick visible in the simulator, then remove it.
+      The circuit has 5 V, a 1 H coil, 100 Ω and a tiny 500 pF capacitor across the switch.
+      <step>
+        The switch is closed when the circuit opens.
+        Calculate the steady current, then point at the coil and wait until its current is steady.
+      </step>
+      <step>Predict the peak voltage on the switch with the energy formula.</step>
+      <step>
+        Click the switch to open it.
+        Press RUN / Stop at once, and read the peak at the start of the ringing on the capacitor scope.
+      </step>
+      <step>Add a diode across the coil. Its bar (cathode) goes to the supply side.</step>
+      <step>Close, wait, open. Compare the peak voltage and the time the current needs to die out.</step>
+      <result unit="A" min="48m" max="50.5m">
+        Steady current in the coil before you open the switch, without sign?
+        <low>
+          The current still rises: the time constant is 10 ms of simulated time.
+          Wait longer, or raise the Simulation Speed.
+        </low>
+        <high>More than 50 mA means that the 100 Ω is bridged by a wire or was changed.</high>
+      </result>
+      <result unit="V" min="500" max="2.3k">
+        Highest voltage at the switch <b>without</b> the diode, without sign?
+        <low>
+          You stopped it too late, or the current was not steady yet.
+          Close the switch, wait for 50 mA, lower the Simulation Speed and try again.
+        </low>
+        <high>
+          The energy formula gives 2.2 kV as the upper limit. Check that the capacitor is still 500 pF and the coil 1 H.
+        </high>
+      </result>
+      <result unit="V" min="5.4" max="6.3">
+        Highest voltage at the switch <b>with</b> the diode?
+        <low>
+          You may have read the voltage across the coil or the diode.
+          Read the switch against the lower side of the source.
+        </low>
+        <high>
+          The diode does not carry the current: check that its ends touch the coil and that the bar is on the supply
+          side.
+        </high>
+      </result>
+      <solution>
+        Steady current 5 V / 100 Ω = 50 mA.
+        Peak without diode: the formula gives 0.05 A × √(1 H / 500 pF) = 2.2 kV from a 5 V source.
+        What counts is the size: hundreds of times the supply. The sign can be negative.
+        The ringing fades within about 0.1 s and the scope shows only the last moments, so a reading of some hundred
+        volts means that you stopped it late.
+        Close the switch, wait for 50 mA and try again with a lower Simulation Speed.
+        With the diode the switch sees only about 5.7 V.
+        The current fades in about 0.1 s with the diode across the coil alone, and in about 0.03 s across coil plus
+        resistor, because the resistor helps to use up the energy.
+        If the coil current rises very slowly after you close the switch, or the source current is huge, the diode is
+        the wrong way round.
+      </solution>
+    </build>
+
+    <calculate id="release-time" skill="current-ramp" answer="L * I / Vclamp" unit="s">
+      <let name="L" values="0.1, 0.2, 0.4" />
+      <let name="I" values="50m, 0.1" />
+      <let name="Vclamp" values="24, 36" />
+      A valve must close fast, so the current of its {L | H} coil has to stop quickly.
+      Instead of a plain diode, a clamp holds {Vclamp} V across the coil after switch-off, against the current.
+      The coil carries {I | A}. How long until the current is zero? Ignore the wire resistance.
+      <hint>A constant voltage gives a constant slope.</hint>
+      <solution>
+        $\Delta t = L\,\Delta I/V$ = {L | H} × {I | A} / {Vclamp} V = <b>{answer | s}</b>.
+        A plain diode has only 0.7 V, so mostly the wire resistance stops the current and it takes far longer.
+        The price: the switch must survive the supply <b>plus</b> {Vclamp} V.
+      </solution>
+    </calculate>
+
+    <find-fault id="choke-fault" skill="steady-coil">
+      A choke L1 (a coil that blocks fast changes of current) and a capacitor C1 keep noise away from a load (the 22 Ω
+      on the right). The load is dead or gets the wrong voltage. The supply is on and everything is steady.
+      Find the broken part.
+      <circuit>
+        <part type="voltage-source" value="12" label="12 V" from="0,0" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="fuse" name="F1" value="0.1" from="0,0" to="3,0" />
+        <part type="inductor" name="L1" value="100u" from="3,0" to="6,0" />
+        <part type="resistor" name="R1" value="2.2" from="6,0" to="9,0" />
+        <part type="capacitor" name="C1" value="10u" from="9,0" to="9,6" />
+        <wire path="9,0 12,0" />
+        <part type="resistor" value="22" label="22 Ω" from="12,0" to="12,6" />
+        <wire path="0,6 12,6" />
+      </circuit>
+      <fault part="F1" is="open">
+        12 V before the fuse and 0 V everywhere after it. Before you replace a fuse, look for the short that blew it.
+      </fault>
+      <fault part="L1" is="open">
+        12 V on one side of the coil and 0 V on the other.
+        A healthy coil has the same DC voltage on both sides, so its wire is broken.
+      </fault>
+      <fault part="R1" is="open">The 12 V pass the fuse and the coil and stop at R1.</fault>
+      <fault part="C1" is="short">
+        The output is at 0 V, but current flows: R1 has almost the full supply across it and the fuse drops some tenths
+        of a volt. C1 has become a wire, and R1 burns with more than 50 W until the fuse opens.
+      </fault>
+      <hint>For steady DC a healthy inductor is a wire. What must you measure on its two sides?</hint>
+    </find-fault>
+
+    <circuit-task id="choose-the-inductance" skill="avoid-saturation" time="0 to 10u">
+      In every cycle a switching converter (it changes one DC voltage into another) connects its coil L1 to the supply
+      for 10 µs. The plot shows this time only: the voltage across the 50 mΩ resistor RS follows the coil current.
+      Choose L1 for a supply between 9 V and 24 V.
+      The current must be large enough at the lowest supply, and the core must not saturate at the highest.
+      <circuit>
+        <part type="voltage-source" name="V1" value="12" from="0,0" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="inductor" name="L1" value="22u" from="0,0" to="6,0" />
+        <part type="resistor" name="RS" value="50m" from="6,0" to="6,6" />
+        <wire path="6,6 0,6" />
+      </circuit>
+      <probe at="6,0" name="RS" />
+      <adjust part="L1" min="1u" max="10m" series="E12" solution="180u" />
+      <goal current="L1" take="end" when="V1: 9" min="0.4">Current after 10 µs at 9 V, at least 0.4 A</goal>
+      <goal current="L1" take="end" when="V1: 24" max="1.8">Current after 10 µs at 24 V, at most 1.8 A</goal>
+      <hint>Calculate one limit for L from each end of the supply range.</hint>
+    </circuit-task>
+
+    <calculate id="saturation-choice" skill="avoid-saturation" answer="1.3 * (Iavg + V * 2u / L / 2)" unit="A">
+      <let name="Iavg" values="1, 2" />
+      <let name="L" values="22u, 47u" />
+      <let name="V" values="7, 9" />
+      <let name="Ipeak" value="Iavg + V * 1u / L" />
+      Design decision: an inductor of {L | H} carries an average of {Iavg} A.
+      In each cycle {V} V is across it for 2 µs, so the current swings up and down around the average.
+      You want the saturation current to be 30 % above the peak. What minimum saturation current do you look for?
+      <hint>Find the total swing. Only half of it is above the average.</hint>
+      <solution>
+        Swing: $\Delta I = V\,\Delta t/L$ = {V} V × 2 µs / {L | H} = {V * 2u / L | A}.
+        Peak = {Iavg} A + {V * 1u / L | A} = {Ipeak | A}. With 30 % margin: <b>{1.3 * Ipeak | A}</b>.
+        Check that the datasheet gives this value at your temperature, and that the heating current is above {Iavg} A
+        too.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

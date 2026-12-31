@@ -37,7 +37,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: src/content
+          path: courses
           persist-credentials: false
       - uses: ./.github/actions/setup
 
@@ -64,6 +64,6 @@ jobs:
           {
             echo "The weekly check found these. It replaces this list every week and closes the issue when nothing is left. [Last run]($RUN)."
             echo
-            sed -nE '/^[0-9]+ problems$/,$p' report.txt | grep '^- ' | head -c 60000
+            sed -nE '1,/^[0-9]+ problems$/d;s/^(.+)$/- \1/p' report.txt | head -c 60000
           } > body.md
           if [ -n "$issue" ]; then gh issue edit "$issue" --body-file body.md; else gh issue create --title "$title" --body-file body.md; fi

@@ -1,0 +1,80 @@
+<course
+  title="Sensors and signals"
+  why="A machine can only control what it can measure. This module takes you from a physical quantity to a number in
+    firmware that you can trust, with its error written next to it."
+  lessons="sensor-types, signal-conditioning, adc-dac, fourier, digital-filters, encoders-fusion"
+>
+  <project title="A kitchen scale with a known error">
+    Build a digital scale from a load cell, calibrate it, filter it, and measure how good it really is.
+    The scale is easy; the error report is the real work.
+
+    <needs>5 kg bar load cell (4 wires, about 1 to 2 mV/V)</needs>
+    <needs>HX711 load cell amplifier module (24-bit ADC)</needs>
+    <needs>NTC thermistor 10 kΩ at 25 °C, B = 3950 K, and a 10 kΩ 1 % resistor</needs>
+    <needs>Microcontroller board: STM32 Nucleo, ESP32 or Arduino Nano, powered from USB</needs>
+    <needs>16x2 or OLED display (or use the serial monitor)</needs>
+    <needs>Push button for tare</needs>
+    <needs>Two stiff plates (wood or 3D print) and screws; the cell must be fixed at one end only</needs>
+    <needs>
+      Reference weights: calibration weights, or bottles of water weighed on a trusted scale with 1 g resolution (a
+      measuring jug alone can be 20 g or more wrong)
+    </needs>
+
+    <step>
+      Calculate the full-load output of your cell at your supply voltage, and the weight of one HX711 step.
+      Write both down before you wire anything.
+    </step>
+    <step>
+      Mount the cell between the plates so that it bends freely. The arrow on its end shows the direction of the load.
+    </step>
+    <step>
+      Read raw values with nothing on the scale.
+      Record 200 samples and calculate the average and the peak-to-peak noise.
+    </step>
+    <step>Calibrate with two points: empty and about 2 kg of water. Store offset and slope.</step>
+    <step>Add an EMA filter. Choose alpha from the settling time you want, then measure the settling time.</step>
+    <step>Add tare, and the NTC so that every log line has weight and temperature.</step>
+    <step>Test at 0, 0.5, 1, 2 and 3 kg, going up and then down. Plot the error at each point.</step>
+    <step>
+      Log the empty scale for 30 minutes with a temperature change (sun, or a warm lamp nearby).
+      Plot drift against temperature.
+    </step>
+    <step>Write one page: range, resolution, repeatability, worst-case error, and what causes most of it.</step>
+
+    <done>Error at each of the five test loads is 3 g or less compared with your reference weights</done>
+    <done>Noise with a constant 1 kg load is below 1 g peak-to-peak after filtering</done>
+    <done>The display is within 1 g of its final value less than 2 s after a load is placed</done>
+    <done>Ten placements of the same object agree within 2 g</done>
+    <done>Your report states drift in g/°C from your own data and names the largest error source</done>
+  </project>
+
+  <resource
+    title="The Scientist and Engineer's Guide to Digital Signal Processing"
+    by="Steven W. Smith"
+    href="https://www.dspguide.com/"
+  >
+    Free book in plain language. Chapters 3, 8, 9, 14 and 15 match this module.
+  </resource>
+  <resource title="Think DSP" by="Allen B. Downey" href="https://greenteapress.com/wp/think-dsp/">
+    Free book that teaches spectra and filters with short Python programs.
+  </resource>
+  <resource
+    title="Biquad calculator"
+    by="Nigel Redmon, EarLevel Engineering"
+    href="https://www.earlevel.com/main/2021/09/02/biquad-calculator-v3/"
+  >
+    Choose a filter type, sampling rate and cutoff, see the curve and copy the coefficients.
+    Careful: here the a values belong to the inputs and the b values to the old outputs, the other way round from this
+    course.
+  </resource>
+  <resource title="NTCLE100 thermistor datasheet" by="Vishay" href="https://www.vishay.com/docs/29049/ntcle100.pdf">
+    Practise on a real NTC datasheet: find B, tolerance and dissipation factor.
+  </resource>
+  <resource
+    title="HX711 datasheet"
+    by="Avia Semiconductor"
+    href="https://cdn.sparkfun.com/datasheets/Sensors/ForceFlex/hx711_english.pdf"
+  >
+    Gain, data rate and timing for the project.
+  </resource>
+</course>

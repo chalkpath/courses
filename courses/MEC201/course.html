@@ -1,0 +1,79 @@
+<course
+  title="Mechanics"
+  why="Your circuits will sit in, move and measure mechanical things. This module gives you the mechanics to size
+    them, draw them, have them made, and speak with mechanical engineers as an equal."
+  lessons="statics, dynamics, materials-stress, gears-mechanisms, cad, manufacturing"
+>
+  <project title="A geared winch that lifts 1 kg">
+    Design, model, make and test a small hand-cranked winch with a 4:1 gear pair.
+    You predict every number first and then measure it. In the next module you can replace the crank with a motor.
+
+    <needs>FreeCAD or Onshape</needs>
+    <needs>Gears, module 1.5 mm: 18 and 72 teeth, 10 mm wide (print them, or have them cut from 6 mm acrylic)</needs>
+    <needs>Two side plates, 6 mm thick (print, plywood or acrylic)</needs>
+    <needs>8 mm steel rod, about 300 mm, cut into two shafts</needs>
+    <needs>Four 608-2RS ball bearings (8 × 22 × 7 mm)</needs>
+    <needs>Drum, 20 mm diameter, and a crank with a 50 mm arm</needs>
+    <needs>1 mm cord, M4 screws and nuts, four spacers</needs>
+    <needs>1 kg load (a 1 L water bottle), luggage or kitchen scale, caliper, clamp</needs>
+
+    <step>
+      Draw the free-body diagram of the drum shaft with the 1 kg load.
+      Calculate the torque on it and the forces on both bearings.
+    </step>
+    <step>Calculate the torque and the hand force at the crank for a gear efficiency of 0.9.</step>
+    <step>Calculate the shaft distance (67.5 mm) and the number of crank turns needed to lift 300 mm.</step>
+    <step>
+      Model the parts from named values: module, tooth numbers, plate thickness, bearing size.
+      Assemble them and check that nothing collides.
+    </step>
+    <step>
+      Check the thickness of the plate where it is clamped: bending stress with a safety factor of 4, and movement under
+      load.
+    </step>
+    <step>Print a small test piece first: one bearing seat and one shaft hole. Correct the clearances.</step>
+    <step>
+      Make the parts and assemble. Clamp the winch to a table edge. Keep hands and feet out from under the load.
+    </step>
+    <step>Measure crank turns, crank force and deflection, and compare them with your predictions.</step>
+    <step>Make a drawing of the side plate, with the tolerance of the bearing seats and of the shaft distance.</step>
+
+    <done>Four crank turns give exactly one drum turn, with no skipped tooth under load</done>
+    <done>
+      The winch lifts 1 kg by 300 mm; the number of crank turns is within 5 % of your calculation (about 18 with the 1
+      mm cord)
+    </done>
+    <done>Measured crank force at 50 mm is below 0.7 N plus the force needed without load</done>
+    <done>The loaded side plate moves less than 0.5 mm at the drum shaft</done>
+    <done>Changing the plate thickness from 6 to 8 mm in the model rebuilds everything without errors</done>
+    <done>A person who has not seen the part can list its critical dimensions from your drawing alone</done>
+  </project>
+
+  <resource
+    title="Engineering Statics: Open and Interactive"
+    by="Daniel Baker and William Haynes"
+    href="https://engineeringstatics.org/"
+  >
+    Free textbook with interactive diagrams for forces, moments and equilibrium.
+  </resource>
+  <resource title="Mechanics Map" by="Jacob Moore and contributors" href="https://mechanicsmap.org/">
+    Free text, short videos and worked problems for statics and dynamics.
+  </resource>
+  <resource title="Gears" by="Bartosz Ciechanowski" href="https://ciechanow.ski/gears/">
+    Interactive explanation of why gear teeth have their shape.
+  </resource>
+  <resource
+    title="How to design parts for CNC machining"
+    by="Hubs (Protolabs Network)"
+    href="https://www.hubs.com/knowledge-base/how-design-parts-cnc-machining/"
+  >
+    Design rules with numbers. The same site has guides for 3D printing and sheet metal.
+  </resource>
+  <resource
+    title="Elements of Mechanical Design (2.72)"
+    by="MIT OpenCourseWare"
+    href="https://ocw.mit.edu/courses/2-72-elements-of-mechanical-design-spring-2009/"
+  >
+    Lecture notes on shafts, bearings and screws when you want more depth.
+  </resource>
+</course>

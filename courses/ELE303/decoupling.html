@@ -1,0 +1,418 @@
+<lesson
+  title="Decoupling and power distribution"
+  goal="After this you can choose and place decoupling capacitors from loop inductance and charge, instead of from
+    folklore."
+>
+  <video
+    id="BcJ6UdDx1vg"
+    focus="What a bypass capacitor does, why each one has inductance, and measurements that test the whiteboard theory."
+  />
+  <video
+    id="SSpyE9CP97g"
+    focus="When the position of the capacitor matters and when it does not: it depends on the stack-up and the package."
+  />
+  <video
+    id="XumNc480qYo"
+    focus="How much a wide track and a good via position improve the connection of a capacitor."
+    optional
+  />
+  <video
+    id="ARwBwHZESOY"
+    focus="Eric Bogatin measures boards with and without capacitors, and explains how to estimate the value."
+    optional
+  />
+
+  <skill id="supply-impedance" can="keep the supply impedance low enough" />
+  <skill id="find-resonance" can="find where a capacitor becomes inductive" />
+  <skill id="loop-inductance" can="calculate the effect of loop inductance" />
+  <skill id="place-capacitor" can="place a decoupling capacitor well" />
+  <skill id="choose-values" can="choose capacitor values for a supply" />
+
+  <notes>
+    A chip takes its current in short pulses. The regulator is too slow and too far away to supply them.
+    A <b>decoupling capacitor</b> is a small local store that delivers the pulse through a short loop.
+
+    <circuit title="Decoupling capacitor with loop inductance beside a pulsing chip">
+      <part type="voltage-source" label="3.3 V" from="0,0" to="0,4" />
+      <part type="inductor" label="trace L" from="0,0" to="4,0" />
+      <wire path="4,0 10,0" />
+      <part type="junction" at="4,0" />
+      <part type="inductor" label="loop L" from="4,0" to="4,2" />
+      <part type="capacitor" label="100 nF" from="4,2" to="4,4" />
+      <part type="current-source" label="chip pulses" from="10,0" to="10,4" />
+      <wire path="0,4 10,4" />
+      <part type="junction" at="4,4" />
+      <part type="ground" at="4,4" />
+    </circuit>
+
+    The loop is: capacitor, trace, supply pin, chip, ground pin, trace, capacitor.
+    Its inductance $L$ in henry sets how fast it can deliver:
+
+    $$\Delta V = L\,\frac{\Delta I}{\Delta t}$$
+
+    Every real capacitor is a C in series with an L.
+    Below the <b>self-resonant frequency</b> $f_0 = 1/(2\pi\sqrt{LC})$ it acts as a capacitor.
+    Above it, it acts as an inductor, and its value in farad no longer matters.
+
+    <table>
+      <tr><th>Piece</th><th>Typical inductance</th></tr>
+      <tr><td>0402 or 0603 ceramic, body</td><td>0.3 to 0.6 nH</td></tr>
+      <tr><td>Trace far from a plane</td><td>0.8 nH per mm</td></tr>
+      <tr><td>Short via pair to a near plane</td><td>0.5 to 1 nH</td></tr>
+    </table>
+
+    <h3>Rules that follow</h3>
+    <ol>
+      <li>Make the loop small: short, wide connections, with vias at the capacitor pads.</li>
+      <li><b>Two layers, no planes:</b> place the capacitor right at the pin.</li>
+      <li><b>Planes that are close together:</b> the vias matter more than a few millimetres of distance.</li>
+      <li>
+        Use one 100 nF per supply pin, plus bulk capacitance (1 to 47 µF) for the slower part,
+        $C = I\,\Delta t/\Delta V$.
+      </li>
+    </ol>
+
+    <b>Folklore:</b> "add 10 nF and 1 nF for the high frequencies".
+    In the same package they have the same inductance, so they add little, and they can create a new resonance.
+  </notes>
+
+  <practice>
+    <calculate
+      id="target-impedance"
+      skill="supply-impedance"
+      answer="Vsupply * percent / 100 / dI"
+      unit="Ω"
+      tolerance="3%"
+      repeat="3"
+    >
+      <let name="Vsupply" values="1.2, 1.8, 3.3" />
+      <let name="percent" values="3, 5" />
+      <let name="dI" values="0.2, 0.5, 1, 2" />
+      A chip runs from {Vsupply | V} and its supply may move by {percent} %. Its current jumps by {dI | A}.
+      How low must the impedance of the supply be, as the chip sees it? This is called the <i>target impedance</i>.
+      <hint>It is Ohm's law: an allowed change of voltage, caused by a change of current.</hint>
+      <solution>
+        Allowed change: {percent} % of {Vsupply | V} = {Vsupply * percent / 100 | V}
+
+        $Z = \Delta V/\Delta I$ = {Vsupply * percent / 100 | V} / {dI | A} = <b>{answer | Ω}</b>
+
+        The supply must stay below this value at every frequency that the current contains.
+        The regulator does it at low frequency, the large capacitors in the middle, and the small ones with short loops
+        at the top.
+      </solution>
+    </calculate>
+
+    <point-at id="missing-cap" skill="place-capacitor" answer="U3">
+      Review this schematic. Each current source is the supply pin of a chip and takes short pulses.
+      The rule is one 100 nF <b>directly on the net</b> of each supply pin.
+      C1, C2 and C3 are 100 nF, C4 is 10 µF, and L1 is a filter in the supply of U3. Which chip breaks the rule?
+      <circuit>
+        <part type="terminal" label="3.3 V" at="0,0" />
+        <wire path="0,0 14,0" />
+        <part type="electrolytic" name="C4" label="C4" from="2,0" to="2,4" />
+        <part type="capacitor" name="C1" label="C1" from="5,0" to="5,4" />
+        <part type="current-source" name="U1" label="U1" from="8,0" to="8,4" />
+        <part type="capacitor" name="C2" label="C2" from="11,0" to="11,4" />
+        <part type="current-source" name="U2" label="U2" from="14,0" to="14,4" />
+        <wire path="14,0 17,0" />
+        <part type="capacitor" name="C3" label="C3" from="17,0" to="17,4" />
+        <part type="inductor" name="L1" label="L1" from="17,0" to="21,0" />
+        <part type="current-source" name="U3" label="U3" from="21,0" to="21,4" />
+        <wire path="2,4 21,4" />
+        <part type="ground" at="2,4" />
+        <part type="junction" at="2,0" />
+        <part type="junction" at="5,0" />
+        <part type="junction" at="5,4" />
+        <part type="junction" at="8,0" />
+        <part type="junction" at="8,4" />
+        <part type="junction" at="11,0" />
+        <part type="junction" at="11,4" />
+        <part type="junction" at="14,0" />
+        <part type="junction" at="14,4" />
+        <part type="junction" at="17,0" />
+        <part type="junction" at="17,4" />
+      </circuit>
+      <hint>There are three capacitors of 100 nF for three chips. Follow the net of each supply pin.</hint>
+      <feedback if="U1">C1 is on the same net as U1. The layout must still place it close.</feedback>
+      <feedback if="U2">C2 is on the same net as U2.</feedback>
+      <feedback if="L1">The inductor is not wrong. Ask what stands between it and the chip.</feedback>
+      <feedback if="C4">C4 is the bulk capacitor for the whole rail.</feedback>
+      <solution>
+        C3 stands near U3, but it is on the wrong side of L1.
+        A fast pulse of U3 must come through the inductor, and an inductor is made to stop exactly that.
+        U3 needs its own 100 nF between L1 and its pin. C3 may stay.
+      </solution>
+    </point-at>
+
+    <calculate
+      id="self-resonance"
+      skill="find-resonance"
+      answer="1 / (2 * pi * sqrt(L * C))"
+      unit="Hz"
+      tolerance="3%"
+      repeat="3"
+    >
+      <let name="C" values="100n, 220n, 1u, 4.7u, 10u" />
+      <let name="L" values="800p, 1n, 1.5n, 2n" />
+      A {C | F} ceramic capacitor is mounted with a total loop inductance of {L | H}.
+      At which frequency does it stop acting as a capacitor?
+      <hint>It is the ordinary LC resonance formula. Keep the powers of ten in order.</hint>
+      <solution>
+        $f_0 = \dfrac{1}{2\pi\sqrt{LC}}$, with $LC$ = {L | H} × {C | F} = {L * C | scientific, 3 digits} s²
+
+        The square root is {sqrt(L * C) | scientific, 3 digits} s, so $f_0$ = <b>{answer | Hz}</b>
+
+        This is the frequency of its lowest impedance.
+        The capacitor still helps above it, as long as $2\pi f L$ is small enough.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="impedance-sketch"
+      skill="find-resonance"
+      answer="20 * log10(hypot(0.02, 2 * pi * x * 1n - 1 / (2 * pi * x * 100n)))"
+      handles="100k, 1M, 15.9M, 100M, 1G"
+      tolerance="4"
+    >
+      A 100 nF capacitor is mounted with a loop of 1 nH. Its own resistance (ESR) is 20 mΩ.
+      Draw its impedance against frequency. The scale is in dB over 1 Ω: 0 dB is 1 Ω, −20 dB is 0.1 Ω, +20 dB is 10 Ω.
+      Its resonance is at 16 MHz.
+      <x label="Frequency" min="100k" max="1G" unit="Hz" log />
+      <y label="Impedance over 1 Ω" min="-45" max="35" unit="dB" />
+      <curve label="1 Ω" y="0" />
+      <hint>Calculate 1/(2πfC) at 1 MHz, the ESR at resonance, and 2πfL at 1 GHz. Then turn them into dB.</hint>
+      <solution>
+        On the left it is a capacitor: 16 Ω at 100 kHz, 1.6 Ω at 1 MHz, 20 dB less for each decade.
+        At 16 MHz both effects cancel and only the ESR of 20 mΩ is left, which is −34 dB.
+        On the right it is an inductor: 0.6 Ω at 100 MHz and 6 Ω at 1 GHz. More capacitance moves only the left side.
+        A shorter loop moves the right side.
+      </solution>
+    </sketch>
+
+    <calculate id="above-resonance" skill="loop-inductance" answer="2 * pi * f * L" unit="Ω" tolerance="3%">
+      <let name="L" values="1n, 2n" />
+      <let name="f" values="100M, 200M" />
+      Two capacitors, 100 nF and 1 µF, sit in the same package on the same pads, each with a loop of {L | H}.
+      What is the impedance (magnitude) of <b>either one</b> at {f | Hz}? Ignore its capacitance.
+      <hint>Far above resonance only one of the two parts of a real capacitor still counts.</hint>
+      <solution>
+        $|Z| = 2\pi f L$ = 6.283 × {f | Hz} × {L | H} = <b>{answer | Ω}</b>
+
+        The capacitive part of the 100 nF is only {1 / (2 * pi * f * 100n) | Ω} here, so the value makes almost no
+        difference. To get a lower impedance you need less inductance: a shorter loop, or more capacitors in parallel.
+      </solution>
+    </calculate>
+
+    <calculate id="trace-droop" skill="loop-inductance" answer="L * dI / 2n" unit="V" tolerance="3%">
+      <let name="traceMm" values="2, 5, 15" />
+      <let name="dI" values="50m, 0.1" />
+      <let name="L" value="500p + 800p * traceMm" />
+      On a two-layer board without planes, the capacitor body has 0.5 nH, and the traces between capacitor and chip add
+      {traceMm} mm of loop at 0.8 nH per mm. The chip changes its current by {dI | A} in 2 ns.
+      How far does the voltage at the chip dip because of this loop?
+      <hint>Add the inductance of the body and of the whole trace loop, then use V = L ΔI/Δt.</hint>
+      <solution>
+        $L$ = 0.5 nH + {traceMm} × 0.8 nH = {L | H}
+
+        $\Delta V = L\,\Delta I/\Delta t$ = {L | H} × {dI | A} / 2 ns = <b>{answer | V}</b>
+
+        <if check="answer > 0.165">
+          That is more than 5 % of 3.3 V, so the chip can fail with a "correct" 100 nF on the schematic.
+        </if>
+        <if check="answer <= 0.165">That is less than 5 % of 3.3 V, so this placement is good enough.</if>
+        The value of the capacitor never appeared in the calculation.
+      </solution>
+    </calculate>
+
+    <lab-task id="decoupling-lab" skill="place-capacitor" lab="pcb/decoupling@1">
+      Place up to four capacitors around a chip and keep its supply below 100 mΩ.
+      Discover which end of the frequency range the value of a capacitor changes, which end the distance changes, and
+      where a peak appears between two capacitors that do not fit together.
+    </lab-task>
+
+    <choose id="which-placement" skill="place-capacitor">
+      Four-layer board. Ground and 3.3 V planes lie close together, right below the chip.
+      All pins connect to the planes through vias. Which capacitor position is best?
+      <option correct>
+        5 mm from the pin, with the vias directly beside its own pads
+        <why>
+          The planes connect the capacitor to the chip with very little inductance.
+          The dangerous part is thin trace, and here there is almost none.
+        </why>
+      </option>
+      <option>
+        1 mm from the pin, joined to its vias by 6 mm of thin trace
+        <why>
+          It looks close on the screen, but the thin trace adds about 5 nH. The short distance does not repair that.
+        </why>
+      </option>
+      <option>
+        20 mm from the pin, but with ten times more capacitance
+        <why>
+          More farads do not lower the inductance. The current must also spread through a longer piece of the planes.
+        </why>
+      </option>
+      <option>
+        2 mm from the pin, sharing one ground via with two others
+        <why>
+          The shared via carries the pulses of all three parts, so each one lifts the ground of the others.
+          Give each pad its own via.
+        </why>
+      </option>
+      <hint>Compare the length of thin copper in each loop, not the distance on the ruler.</hint>
+    </choose>
+
+    <circuit-task id="loop-and-value" skill="supply-impedance" frequencies="100k to 1G">
+      The source V1 sends a small alternating current of 1 mA through R1 into the supply pin.
+      So <b>1 mV at the pin means an impedance of 1 Ω</b>.
+      C1 is the decoupling capacitor, L1 is the inductance of its loop and R2 is its ESR.
+      Reach the target at both frequencies. In this package, 1 µF is the largest value you can buy.
+      <circuit>
+        <part type="ac-source" name="V1" value="1" frequency="1M" from="0,0" to="0,9" />
+        <part type="resistor" name="R1" value="1k" from="0,0" to="4,0" />
+        <wire path="4,0 10,0" />
+        <part type="terminal" label="supply pin" at="10,0" />
+        <part type="inductor" name="L1" value="5n" from="6,0" to="6,3" />
+        <part type="junction" at="6,0" />
+        <part type="capacitor" name="C1" value="100n" from="6,3" to="6,6" />
+        <part type="resistor" name="R2" value="20m" from="6,6" to="6,9" />
+        <wire path="0,9 6,9" />
+        <part type="ground" at="6,9" />
+      </circuit>
+      <probe at="supply pin" name="pin" />
+      <adjust part="C1" min="10n" max="1u" series="E12" solution="1u" />
+      <adjust part="L1" min="500p" max="10n" step="100p" solution="1n" />
+      <goal voltage="supply pin" take="amplitude" frequency="1M" max="200u">At 1 MHz: at most 0.2 mV, so 0.2 Ω</goal>
+      <goal voltage="supply pin" take="amplitude" frequency="50M" max="400u">At 50 MHz: at most 0.4 mV, so 0.4 Ω</goal>
+      <hint>One of the two parts decides below the resonance, and the other one above it.</hint>
+    </circuit-task>
+
+    <choose id="three-values" skill="choose-values">
+      An old application note puts 100 nF, 10 nF and 1 nF in parallel at each pin, all in 0603.
+      Your colleague asks for three 100 nF instead. Who is right for a modern board?
+      <option correct>
+        The colleague: equal parts share the inductance without new peaks
+        <why>
+          Three equal parts give a third of the inductance and three times the charge.
+          With different values, one part is already inductive while the next is still capacitive, and between their
+          resonances the impedance can rise to a peak.
+        </why>
+      </option>
+      <option>
+        The note: the 1 nF is faster, because it holds less charge to move
+        <why>Speed comes from the loop inductance. In the same package it is about equal for all three.</why>
+      </option>
+      <option>
+        The note: each value removes the noise at one exact frequency
+        <why>
+          A supply current pulse contains a wide range of frequencies.
+          You want a low impedance over the whole range, without peaks between narrow dips.
+        </why>
+      </option>
+      <option>
+        Neither: one 300 nF part does the same job with fewer vias
+        <why>
+          The charge would be equal, but one part has one loop, so the inductance is about three times that of three
+          separate parts.
+        </why>
+      </option>
+    </choose>
+
+    <calculate id="how-many" skill="supply-impedance" answer="ceil(Zcap / Zmax)" tolerance="0">
+      <let name="f" values="50M, 100M" />
+      <let name="L" values="1n, 1.5n" />
+      <let name="Zmax" values="0.1, 0.2, 0.3" />
+      <let name="Zcap" value="2 * pi * f * L" />
+      The supply of a processor must stay below {Zmax | Ω} at {f | Hz}.
+      Each 100 nF capacitor, with its vias, has {L | H}. All of them sit on close planes, so they work in parallel.
+      How many do you need, at least? Ignore their capacitance.
+      <hint>Find the impedance of one capacitor first. Equal inductors in parallel divide their inductance.</hint>
+      <solution>
+        One capacitor: $2\pi f L$ = {Zcap | Ω}
+
+        Number: {Zcap | Ω} / {Zmax | Ω} = {Zcap / Zmax | 2}, so <b>{answer} capacitors</b>.
+
+        If the vias of each one were shorter, fewer would be enough.
+        This is why large chips have a whole field of equal capacitors, and why their data gives a number and a
+        position, not only a total in farad.
+      </solution>
+    </calculate>
+
+    <calculate id="bulk-choice" skill="choose-values" answer="I * dt / dV / keptPart" unit="F" tolerance="3%">
+      <let name="I" values="0.2, 0.5" />
+      <let name="dt" values="10u, 20u" />
+      <let name="dV" values="50m, 0.1" />
+      <let name="keptPart" values="0.4, 0.6" />
+      A radio module takes a step of {I | A}. The regulator needs {dt | s} to react. The rail may dip by {dV | V}.
+      At the rail voltage, your ceramic capacitors keep only {keptPart * 100} % of the printed value.
+      How much <b>printed</b> capacitance do you put on the BOM, at least?
+      <hint>
+        First find the charge the load takes while the regulator is still asleep.
+        Then allow for the capacitance lost at DC voltage.
+      </hint>
+      <solution>
+        Charge needed: $Q = I\,\Delta t$ = {I | A} × {dt | s} = {I * dt | C}
+
+        Real capacitance: $C = Q/\Delta V$ = {I * dt | C} / {dV | V} = {I * dt / dV | F}
+
+        Printed value: {I * dt / dV | F} / {keptPart} = <b>{answer | F}</b>
+
+        Round up to standard parts.
+        Check the maximum output capacitance of the regulator too, because too much can make it unstable or trip it at
+        start-up.
+      </solution>
+    </calculate>
+
+    <build id="simsurfing" skill="find-resonance">
+      See the two facts of this lesson on real parts, with the free SimSurfing tool from Murata (link in the resources).
+      <step>Open SimSurfing and choose multilayer ceramic capacitors.</step>
+      <step>
+        Plot the impedance |Z| of a 100 nF X7R 0402 and a 1 µF X7R 0603 on the same axes.
+        Note the frequency of each minimum.
+      </step>
+      <step>Compare the two curves at 200 MHz.</step>
+      <step>
+        Take a 10 µF, 6.3 V, X5R part in 0603 and plot its capacitance against DC bias. Read it at 0 V, 3.3 V and 5 V.
+      </step>
+      <step>Do the same for a 10 µF, 16 V or 25 V part in 1206.</step>
+      <step>Write the real capacitance of each bulk capacitor on your own schematic.</step>
+      <result unit="Hz" min="15M" max="50M">
+        At which frequency is the impedance of the 100 nF, 0402 part lowest?
+        <low>This is where a 1 µF or 10 µF part has its minimum. Check the value of the part.</low>
+        <high>This looks like a part of 10 nF or less. Check the value.</high>
+      </result>
+      <result unit="Hz" min="5M" max="18M">
+        At which frequency is the impedance of the 1 µF, 0603 part lowest?
+        <low>This is where a 10 µF part has its minimum. Check the value.</low>
+        <high>This is where a 100 nF part has its minimum. Did you read the other curve?</high>
+      </result>
+      <result unit="F" min="1u" max="6u">
+        How much capacitance is left in the small 10 µF, 6.3 V part at 5 V?
+        <low>Check that the axis shows µF and not the change in percent, and that the part is a 10 µF one.</low>
+        <high>Check that you read at 5 V DC, and that the part is the 0603 one with 6.3 V.</high>
+      </result>
+      <result>
+        What do the curves of the 100 nF and the 1 µF part do at 200 MHz?
+        <option correct>
+          They are close together
+          <why>Only the inductance is left, and both bodies have about the same.</why>
+        </option>
+        <option>
+          The 1 µF curve is ten times lower
+          <why>This is true at 1 MHz. At 200 MHz the value no longer counts. Read the right end of the plot.</why>
+        </option>
+        <option>
+          The 100 nF curve is ten times lower
+          <why>A smaller value does not make a capacitor much faster. Check that both curves use the same axis.</why>
+        </option>
+      </result>
+      <solution>
+        The 100 nF part has its minimum somewhere around 20 to 40 MHz and the 1 µF part around 7 to 15 MHz.
+        At 200 MHz the curves are close together, although the values differ by ten times: only inductance is left.
+        The small 10 µF part commonly keeps less than half of its value at 5 V, and the large one keeps clearly more.
+        If your minimum is ten times lower than this, check that you did not choose a 10 µF part.
+        The tool shows the part alone, so your board always adds its own loop inductance.
+      </solution>
+    </build>
+  </practice>
+</lesson>

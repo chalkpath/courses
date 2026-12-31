@@ -1,0 +1,534 @@
+<lesson
+  title="The ideal op-amp and negative feedback"
+  goal="After this you can find the gain of an op-amp circuit with two rules, and choose resistors for the gain you
+    want."
+>
+  <video id="K03Rom3Cs28" focus="A method for understanding most op-amp circuits from a few simple rules." />
+  <video
+    id="7FYHt5XviKc"
+    focus="The full story from the bare amplifier to feedback. Watch until you can explain why feedback makes the two
+      inputs equal."
+  />
+  <video id="idJEMYhrIfs" focus="More worked examples of inverting and non-inverting amplifiers." optional />
+
+  <skill id="connect-feedback" can="connect negative feedback correctly" />
+  <skill id="find-output" can="find the output voltage" />
+  <skill id="choose-resistors" can="choose resistors for a gain" />
+  <skill id="source-resistance" can="allow for the source resistance" />
+  <skill id="output-limits" can="stay inside the output limits" />
+  <skill id="check-amplifier" can="check an amplifier by measuring" />
+
+  <notes>
+    An op-amp multiplies the <i>difference</i> between its two inputs by a huge number, often 100 000 or more.
+    Alone, it only slams its output to one supply or the other.
+    With <b>negative feedback</b> (a path from the output to the − input) it becomes precise: the output moves until the
+    two inputs are almost equal.
+
+    <b>Two rules, valid with negative feedback and an output inside its limits</b>
+
+    <ol>
+      <li>No current flows into the inputs.</li>
+      <li>The two inputs are at the same voltage.</li>
+    </ol>
+
+    <b>Non-inverting amplifier.</b> The signal goes to the + input.
+    $R_f$ runs from output to −, $R_g$ from − to ground (both in Ω):
+
+    $$V_{out} = V_{in}\left(1 + \frac{R_f}{R_g}\right)$$
+
+    <circuit title="Non-inverting amplifier with 10 kΩ and 100 kΩ feedback resistors">
+      <part type="terminal" label="Vin" at="3,4" />
+      <wire path="3,4 5,4" />
+      <part type="opamp" at="8,3" />
+      <wire path="4,2 5,2" />
+      <part type="junction" at="4,2" />
+      <part type="resistor" label="Rg 10 kΩ" from="1,2" to="4,2" />
+      <part type="ground" at="1,2" />
+      <wire path="4,0 4,2" />
+      <part type="resistor" label="Rf 100 kΩ" from="4,0" to="8,0" />
+      <wire path="8,0 8,3" />
+      <part type="junction" at="8,3" />
+      <wire path="8,3 11,3" />
+      <part type="terminal" label="Vout" at="11,3" />
+    </circuit>
+
+    It draws almost no current from the source. With $R_f$ = 0 and no $R_g$ it is a <b>follower</b>, gain 1.
+
+    <b>Inverting amplifier.</b> The + input is grounded, so the − input also sits at 0 V.
+    This is called a <i>virtual ground</i>:
+
+    $$V_{out} = -V_{in}\,\frac{R_f}{R_{in}}$$
+
+    The source has to supply $V_{in}/R_{in}$. Any source resistance adds to $R_{in}$ and lowers the gain.
+
+    <b>Example:</b> 10 kΩ and 100 kΩ give a gain of 11 non-inverting, but −10 inverting.
+
+    <b>Use resistors from about 1 kΩ to 100 kΩ.</b> Lower values load the output. Higher values add noise and errors.
+
+    <b>Common mistakes:</b> swapping the two inputs, and expecting an output beyond the supply.
+    The output always stays between the supply rails: a larger wave gets flat tops. It <i>clips</i>.
+  </notes>
+
+  <practice>
+    <point-at id="tap-feedback" skill="connect-feedback" answer="R2">
+      Click the part that gives this op-amp its <b>negative feedback</b>.
+      <circuit>
+        <part type="voltage-source" label="Vin" from="0,2" to="0,6" />
+        <part type="resistor" name="R1" value="10k" from="0,2" to="4,2" />
+        <part type="junction" at="4,2" />
+        <wire path="4,2 5,2" />
+        <part type="opamp" name="U1" label="U1" at="8,3" />
+        <wire path="5,4 5,6" />
+        <wire path="0,6 12,6" />
+        <part type="ground" at="5,6" />
+        <wire path="4,0 4,2" />
+        <part type="resistor" name="R2" value="47k" from="4,0" to="8,0" />
+        <wire path="8,0 8,3" />
+        <part type="junction" at="8,3" />
+        <wire path="8,3 12,3" />
+        <part type="resistor" name="R3" value="10k" from="12,3" to="12,6" />
+      </circuit>
+      <feedback if="R1">R1 brings the signal to the − input. It does not touch the output.</feedback>
+      <feedback if="R3">R3 is the load. It goes from the output to ground, not back to an input.</feedback>
+      <feedback if="U1">
+        The op-amp only amplifies the difference of its inputs. The feedback has to be added outside.
+      </feedback>
+      <solution>
+        R2 is the only path from the output back to the − input.
+        When the output goes too high, R2 lifts the − input, and that brings the output down again.
+      </solution>
+    </point-at>
+
+    <calculate id="non-inverting-output" skill="find-output" answer="Vin * gain" unit="V" repeat="3">
+      <let name="Vin" values="0.1, 0.2, 0.3" />
+      <let name="Rf" values="22k, 47k, 82k, 100k" />
+      <let name="gain" value="1 + Rf / 10k" />
+      <let name="VRf" value="Vin * Rf / 10k" />
+      A non-inverting amplifier has $R_g$ = 10 kΩ and $R_f$ = {Rf | Ω}. It runs from 5 V and its input is {Vin | V}.
+      What is the <b>output voltage</b>?
+      <hint>The − input copies the + input. So you know the voltage across the 10 kΩ, and then its current.</hint>
+      <solution>
+        The − input sits at {Vin | V}, so the 10 kΩ carries {Vin / 10k | A}.
+        The same current flows through the feedback resistor.
+
+        The feedback resistor drops {Vin / 10k | A} × {Rf | Ω} = {VRf | V}.
+
+        Output: {Vin | V} + {VRf | V} = <b>{answer | V}</b>, a gain of {gain | 3 digits}.
+      </solution>
+    </calculate>
+
+    <draw-circuit id="draw-follower" skill="connect-feedback">
+      A sensor gives 1.5 V, but it has 100 kΩ inside. Connected directly to the 1 kΩ load, almost nothing would be left.
+      Add the op-amp as a <b>follower</b>, so that the load gets the full 1.5 V.
+      The op-amp runs from 5 V; its supply pins are not drawn.
+      <circuit>
+        <part type="voltage-source" name="V1" value="1.5" from="0,3" to="0,7" />
+        <part type="ground" at="0,7" />
+        <part type="resistor" value="100k" label="100 kΩ" from="0,3" to="4,3" />
+        <part type="terminal" label="sensor" at="4,3" />
+        <part type="terminal" label="Vout" at="12,3" />
+        <part type="resistor" name="RL" value="1k" from="12,3" to="12,7" />
+        <part type="ground" at="12,7" />
+      </circuit>
+      <box>
+        <part type="opamp" name="U1" rails="0.025, 4.975" />
+      </box>
+      <probe at="sensor" name="sensor" />
+      <probe at="Vout" name="Vout" />
+      <goal voltage="Vout" min="1.49" max="1.51">The load gets 1.5 V (within 10 mV)</goal>
+      <goal voltage="sensor" min="1.49" max="1.51">The sensor is not pulled down</goal>
+      <goal voltage="Vout" when="V1: 3" min="2.99" max="3.01">It also follows when the sensor gives 3 V</goal>
+      <hint>
+        Which input draws no current from the sensor?
+        What must the other input see, so that both are equal at 1.5 V out?
+      </hint>
+      <solution>
+        <circuit>
+          <part type="opamp" name="U1" rails="0.025, 4.975" flip at="9,4" />
+          <wire path="4,3 6,3" />
+          <wire path="9,4 9,3 12,3" />
+          <wire path="9,4 9,6 6,6 6,5" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <calculate id="inverting-output" skill="find-output" answer="-Vin * Rf / Rin" unit="V" repeat="3">
+      <let name="Vin" values="-0.5, -0.2, 0.1, 0.4" />
+      <let name="Rin" values="4.7k, 10k, 22k" />
+      <let name="Rf" values="47k, 100k" />
+      An inverting amplifier on ±12 V has $R_{in}$ = {Rin | Ω} and $R_f$ = {Rf | Ω}. The input is {Vin | V}.
+      What is the <b>output voltage</b>? Mind the sign.
+      <hint>The − input stays at 0 V. Find the current through the input resistor, then where it flows on.</hint>
+      <solution>
+        Current through $R_{in}$: {Vin | V} / {Rin | Ω} = {Vin / Rin | A}.
+
+        It flows on through $R_f$.
+        The output is that far on the other side of 0 V: −({Vin / Rin | A}) × {Rf | Ω} = <b>{answer | V}</b>.
+      </solution>
+    </calculate>
+
+    <circuit-task id="tune-gain" skill="choose-resistors">
+      A battery device amplifies a 0.4 V sensor signal. The next stage needs 2.2 V to 2.35 V.
+      The feedback resistors waste battery current, so this current has a limit too. Choose both resistors.
+      The op-amp runs from 5 V.
+      <circuit>
+        <part type="voltage-source" name="V1" value="0.4" from="0,4" to="0,7" />
+        <part type="ground" at="0,7" />
+        <wire path="0,4 5,4" />
+        <part type="resistor" name="Rg" value="1k" from="4,2" to="1,2" />
+        <part type="ground" at="1,2" />
+        <part type="junction" at="4,2" />
+        <wire path="4,2 5,2" />
+        <wire path="4,0 4,2" />
+        <part type="resistor" name="Rf" value="1k" from="4,0" to="8,0" />
+        <wire path="8,0 8,3" />
+        <part type="opamp" name="U1" label="MCP6002" rails="0.025, 4.975" at="8,3" />
+        <part type="junction" at="8,3" />
+        <wire path="8,3 11,3" />
+        <part type="terminal" label="Vout" at="11,3" />
+      </circuit>
+      <probe at="4,2" name="− input" />
+      <probe at="Vout" name="Vout" />
+      <adjust part="Rg" min="100" max="100k" series="E12" solution="10k" />
+      <adjust part="Rf" min="100" max="100k" series="E12" solution="47k" />
+      <goal voltage="Vout" min="2.2" max="2.35">Output between 2.2 V and 2.35 V</goal>
+      <goal current="Rg" max="50u">At most 50 µA in the feedback resistors</goal>
+      <hint>Rule 2 fixes the voltage across Rg. So the current limit alone tells you the smallest Rg.</hint>
+    </circuit-task>
+
+    <calculate id="source-resistance" skill="source-resistance" answer="-0.5 * 100k / (10k + Rs)" unit="V">
+      <let name="Rs" values="1k, 4.7k, 10k" />
+      <let name="Iin" value="0.5 / (10k + Rs)" />
+      An inverting amplifier has $R_{in}$ = 10 kΩ and $R_f$ = 100 kΩ, on ±12 V supplies.
+      The source gives 0.5 V but has an internal resistance of {Rs | Ω}. What is the <b>output voltage</b>?
+      Mind the sign.
+      <circuit>
+        <part type="voltage-source" label="0.5 V" from="0,2" to="0,6" />
+        <part type="resistor" label="Rs {Rs | Ω}" from="0,2" to="4,2" />
+        <part type="resistor" label="Rin 10 kΩ" from="4,2" to="8,2" />
+        <part type="junction" at="8,2" />
+        <wire path="8,2 9,2" />
+        <part type="opamp" at="12,3" />
+        <wire path="9,4 9,6" />
+        <wire path="0,6 9,6" />
+        <part type="ground" at="9,6" />
+        <wire path="8,0 8,2" />
+        <part type="resistor" label="Rf 100 kΩ" from="8,0" to="12,0" />
+        <wire path="12,0 12,3" />
+        <part type="junction" at="12,3" />
+        <wire path="12,3 14,3" />
+        <part type="terminal" label="Vout" at="14,3" />
+      </circuit>
+      <hint>The − input is at 0 V. Which resistances lie between the 0.5 V inside the source and that point?</hint>
+      <solution>
+        The − input is a virtual ground at 0 V. The input current is 0.5 V / ({Rs | Ω} + 10 kΩ) = {Iin | A}.
+
+        This current flows on through 100 kΩ, away from the − input.
+        Output: −{Iin | A} × 100 kΩ = <b>{-50k / (10k + Rs) | V}</b>.
+
+        Without source resistance you would get −5 V. A non-inverting input would not have this error.
+      </solution>
+    </calculate>
+
+    <calculate id="resistor-for-gain" skill="choose-resistors" answer="(gain - 1) * Rg" unit="Ω" repeat="3">
+      <let name="gain" values="3, 11, 21, 48" />
+      <let name="Rg" values="1k, 2.2k, 4.7k, 10k" />
+      A <b>non-inverting</b> amplifier must have a gain of {gain}. $R_g$ is {Rg | Ω}.
+      Which <b>feedback resistor</b> do you calculate?
+      <hint>Part of the gain is there even without any current in the resistors.</hint>
+      <solution>
+        Gain = 1 + $R_f/R_g$, so $R_f$ = ({gain} − 1) × {Rg | Ω} = <b>{answer | Ω}</b>.
+
+        An inverting amplifier would need {gain} × {Rg | Ω} for the same size of gain.
+      </solution>
+    </calculate>
+
+    <draw-circuit id="draw-non-inverting" skill="connect-feedback">
+      Draw a <b>non-inverting amplifier with a gain of 11</b> from memory.
+      You have one op-amp on ±12 V and two resistors. Set their values too.
+      <circuit>
+        <part type="voltage-source" name="V1" value="0.2" from="0,4" to="0,7" />
+        <part type="ground" at="0,7" />
+        <wire path="0,4 2,4" />
+        <part type="terminal" label="Vin" at="2,4" />
+        <part type="terminal" label="Vout" at="12,4" />
+      </circuit>
+      <box>
+        <part type="opamp" name="U1" rails="-10.5, 10.5" />
+        <part type="resistor" name="R1" />
+        <part type="resistor" name="R2" />
+      </box>
+      <probe at="Vin" name="Vin" />
+      <probe at="Vout" name="Vout" />
+      <goal voltage="Vout" min="2.156" max="2.244">0.2 V in gives 2.2 V out (within 2 %)</goal>
+      <goal voltage="Vout" when="V1: -0.5" min="-5.61" max="-5.39">−0.5 V in gives −5.5 V out (within 2 %)</goal>
+      <goal current="V1" min="-1u" max="1u">The source delivers less than 1 µA</goal>
+      <hint>
+        The third goal tells you which input the signal goes to.
+        The two resistors divide the output for the other input.
+      </hint>
+      <solution>
+        <circuit>
+          <part type="opamp" name="U1" rails="-10.5, 10.5" at="9,3" />
+          <wire path="2,4 6,4" />
+          <part type="resistor" name="R1" value="10k" from="5,2" to="2,2" />
+          <part type="ground" at="2,2" />
+          <wire path="5,2 6,2" />
+          <wire path="5,0 5,2" />
+          <part type="resistor" name="R2" value="100k" from="5,0" to="9,0" />
+          <wire path="9,0 9,3 12,3 12,4" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <choose id="stuck-output" skill="check-amplifier">
+      You build a non-inverting amplifier with a gain of 11 on a 5 V supply.
+      With 0.2 V at the input, the output stays near 5 V.
+      You measure 0.2 V on one input pin and about 0.45 V on the other. What is the most likely fault?
+      <option correct>
+        The + and − input pins are swapped
+        <why>
+          The divider brings back 5 V / 11 = 0.45 V.
+          If this goes to the + input, a higher output pushes itself even higher: positive feedback.
+        </why>
+      </option>
+      <option>
+        The feedback resistor is not connected
+        <why>Then the − input would sit at 0 V through the 10 kΩ. You would not measure 0.45 V there.</why>
+      </option>
+      <option>
+        The op-amp has no supply voltage
+        <why>Without a supply the output could not stay near 5 V. The output is clearly being driven high.</why>
+      </option>
+      <option>
+        The input voltage is too large for this gain
+        <why>0.2 V × 11 = 2.2 V, well inside a 5 V supply. This amplifier should not be at its limit.</why>
+      </option>
+      <hint>Rule 2 is broken: the inputs are not equal. Where does the 0.45 V come from?</hint>
+    </choose>
+
+    <find-fault id="fault-amplifier" skill="check-amplifier">
+      The divider R1 makes about 0.22 V, and the amplifier should turn it into 2.4 V. The op-amp runs from 5 V.
+      The board does not work. Measure, use the two rules, and name the broken part. Parts without a number are good.
+      <circuit>
+        <part type="supply" value="5" label="5 V" at="0,1" />
+        <part type="resistor" name="R1" value="220k" from="0,1" to="0,4" />
+        <part type="resistor" value="10k" label="10 kΩ" from="0,4" to="0,7" />
+        <part type="ground" at="0,7" />
+        <part type="junction" at="0,4" />
+        <wire path="0,4 7,4" />
+        <part type="resistor" value="10k" label="10 kΩ" from="6,2" to="3,2" />
+        <part type="ground" at="3,2" />
+        <part type="junction" at="6,2" />
+        <wire path="6,2 7,2" />
+        <wire path="6,0 6,2" />
+        <part type="resistor" name="R2" value="100k" from="6,0" to="10,0" />
+        <wire path="10,0 10,3" />
+        <part type="opamp" name="U1" label="MCP6002" rails="0.025, 4.975" at="10,3" />
+        <part type="junction" at="10,3" />
+        <wire path="10,3 13,3" />
+        <part type="terminal" label="Vout" at="13,3" />
+        <part type="resistor" value="10k" label="load 10 kΩ" from="13,3" to="13,6" />
+        <part type="ground" at="13,6" />
+      </circuit>
+      <fault part="R1" is="open">
+        The + input is at 0 V, so nothing arrives there.
+        The amplifier itself follows its rules: both inputs are equal and the output is near 0 V.
+      </fault>
+      <fault part="R2" is="open">
+        The + input is right, but the − input sits at 0 V: nothing comes back from the output.
+        Without feedback the small difference drives the output to the supply.
+      </fault>
+      <fault part="R2" is="short">
+        The output is equal to the input. With the feedback resistor bridged, the amplifier is a follower.
+      </fault>
+      <fault part="U1" is="open">
+        The input is right, but the output is at 0 V and the inputs differ.
+        A working op-amp with this difference would drive its output to the supply.
+      </fault>
+      <hint>Start at the + input. Then compare it with the − input: are they equal?</hint>
+    </find-fault>
+
+    <calculate id="input-limit" skill="output-limits" answer="4.975 / gain" unit="V">
+      <let name="Rf" values="100k, 220k, 470k" />
+      <let name="gain" value="1 + Rf / 10k" />
+      An MCP6002 runs from a single 5 V supply. Its output reaches to within 25 mV of each supply rail (light load).
+      The non-inverting amplifier uses $R_g$ = 10 kΩ and $R_f$ = {Rf | Ω}.
+      What is the <b>largest input voltage</b> before the output clips?
+      <hint>Find the highest possible output. Then go backwards through the gain.</hint>
+      <solution>
+        Highest output: 5 V − 25 mV = 4.975 V.
+
+        Gain: 1 + {Rf | Ω} / 10 kΩ = {gain | 3 digits}.
+
+        Largest input: 4.975 V / {gain | 3 digits} = <b>{answer | V}</b>.
+        Above this, rule 2 no longer holds: the inputs move apart.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="sketch-clipping"
+      skill="output-limits"
+      answer="-max(-7.5, min(7.5, 10 * sin(2k * pi * x)))"
+      handles="0, 100u, 250u, 400u, 500u, 600u, 750u, 900u, 1m"
+      tolerance="1.2"
+    >
+      An inverting amplifier has a gain of −10. Its output can reach from −7.5 V to +7.5 V.
+      The input is a 1 V peak sine (dashed). Draw the <b>output</b>.
+      <x label="Time" min="0" max="1m" unit="s" />
+      <y label="Voltage" min="-12" max="12" unit="V" />
+      <curve label="input" y="sin(2k * pi * x)" />
+      <hint>First the sign, then the size, and last the limits.</hint>
+      <solution>
+        The output is the input upside down and ten times larger, so it wants to reach 10 V.
+        It stops at 7.5 V and stays there until the wanted value comes back inside the limits: flat tops.
+      </solution>
+    </sketch>
+
+    <lab-task id="gain-lab" skill="output-limits" lab="electronics/opamp@1">
+      Set the same two resistors as an inverting and as a non-inverting amplifier and compare the gains.
+      Then raise the input until the output clips, and find how far from the supply it stops with and without a
+      rail-to-rail output (one that reaches almost to the supply). Finish with an amplifier for a small supply.
+    </lab-task>
+
+    <build id="build-gain-11" skill="check-amplifier">
+      Build a gain of 11 with an MCP6002 on 5 V, and check both rules with a multimeter.
+      <step>Power the MCP6002 from 5 V: pin 8 to plus, pin 4 to ground, 100 nF directly between them.</step>
+      <step>Connect 10 kΩ from pin 2 (− input) to ground and 100 kΩ from pin 1 (output) to pin 2.</step>
+      <step>
+        Make a small input voltage: 47 kΩ from 5 V, then a 10 kΩ potentiometer to ground.
+        The wiper goes to pin 3 (+ input).
+      </step>
+      <step>For inputs of 0.1 V, 0.2 V, 0.4 V and 0.6 V, measure pins 1, 2 and 3.</step>
+      <step>
+        Calculate the gain each time. Then replace the 100 kΩ with a wire and remove the 10 kΩ. Measure again.
+      </step>
+      <step>
+        Tie the unused half: connect pin 6 to pin 7, and pin 5 to the middle of two 10 kΩ resistors between 5 V and
+        ground.
+      </step>
+      <result min="10" max="12.1">
+        Input at about 0.4 V: what is pin 1 divided by pin 3?
+        <low>
+          If it is near 1, the 10 kΩ from pin 2 to ground is missing.
+          If it is a little low, check the supply: the output cannot pass 5 V.
+        </low>
+        <high>
+          The feedback resistor is larger than 100 kΩ, or the 10 kΩ is really a smaller value.
+          If pin 1 is near 5 V, the inputs are swapped.
+        </high>
+      </result>
+      <result unit="V" min="0.4" max="0.51">
+        Input at about 0.6 V: what voltage is on pin 2?
+        <low>Pin 2 should be the output divided by 11. Near 0 V means that no feedback arrives: check the 100 kΩ.</low>
+        <high>
+          If pin 2 still equals pin 3, the output is not at its limit. Check that the supply is 5 V and not more.
+        </high>
+      </result>
+      <result>
+        With the wire in place of the 100 kΩ and without the 10 kΩ, what does the output do?
+        <option correct>
+          It is equal to the input
+          <why>The whole output comes back to the − input, so both must be equal.</why>
+        </option>
+        <option>It is still 11 times the input <why>The gain came from the two resistors. They are gone.</why></option>
+        <option>
+          It stays near 5 V
+          <why>Then the feedback is open or on the wrong input. Check the wire from pin 1 to pin 2.</why>
+        </option>
+      </result>
+      <solution>
+        Outputs near 1.1 V, 2.2 V and 4.4 V, with pins 2 and 3 equal to within about 5 mV.
+        At 0.6 V the output stops just below 5 V and pin 2 stays at about 0.45 V: feedback has lost control.
+
+        At small inputs the gain may look wrong. An offset of up to 4.5 mV is multiplied too: up to 50 mV at the output.
+        With the wire you get a follower: output equals input.
+
+        If the output is always near 5 V, check pins 2 and 3 for a swap.
+      </solution>
+    </build>
+
+    <calculate id="output-current" skill="output-limits" answer="loadCurrent + Vin / 10k" unit="A">
+      <let name="Vin" values="0.5, 1, 1.5" />
+      <let name="RL" values="100, 220, 1k" />
+      <let name="loadCurrent" value="2 * Vin / RL" />
+      A non-inverting amplifier uses two 10 kΩ resistors (gain 2) and gets {Vin | V}.
+      It drives a load of {RL | Ω} to ground. What <b>current</b> must the op-amp output deliver in total?
+      <hint>Two paths leave the output: the load and the feedback resistors.</hint>
+      <solution>
+        Output: 2 × {Vin | V} = {2 * Vin | V}.
+
+        Load: {2 * Vin | V} / {RL | Ω} = {loadCurrent | A}. Feedback: {Vin | V} / 10 kΩ = {Vin / 10k | A}.
+
+        Total: <b>{answer | A}</b>.
+        <if check="loadCurrent > 0.015">
+          That is close to or beyond what an MCP6002 can give (about 23 mA into a short).
+          Add a transistor or choose a stronger op-amp.
+        </if>
+        <if check="loadCurrent <= 0.015">
+          An MCP6002 can do this, but the output no longer comes as close to the supply as without a load.
+        </if>
+      </solution>
+    </calculate>
+
+    <circuit-task id="two-ranges" skill="choose-resistors">
+      Design a meter input with two ranges. With S1 open the gain is 2. With S1 closed it is 10 to 11.
+      The feedback resistor is 47 kΩ and the input is 0.4 V. The op-amp runs from 5 V. Choose R1 and R2.
+      <circuit>
+        <part type="resistor" name="R2" value="10k" from="2,2" to="2,5" />
+        <part type="switch" name="S1" from="2,5" to="2,8" />
+        <part type="ground" at="2,8" />
+        <wire path="2,2 9,2" />
+        <part type="junction" at="5,2" />
+        <part type="resistor" name="R1" value="10k" from="5,2" to="5,5" />
+        <part type="ground" at="5,5" />
+        <part type="junction" at="8,2" />
+        <wire path="8,0 8,2" />
+        <part type="resistor" name="Rf" value="47k" from="8,0" to="12,0" />
+        <wire path="12,0 12,3" />
+        <part type="voltage-source" name="V1" value="0.4" from="9,4" to="9,7" />
+        <part type="ground" at="9,7" />
+        <part type="opamp" name="U1" label="U1" rails="0.025, 4.975" at="12,3" />
+        <part type="junction" at="12,3" />
+        <wire path="12,3 14,3" />
+        <part type="terminal" label="Vout" at="14,3" />
+      </circuit>
+      <probe at="Vout" name="Vout" />
+      <adjust part="R1" min="1k" max="1M" series="E12" solution="47k" />
+      <adjust part="R2" min="1k" max="1M" series="E12" solution="5.6k" />
+      <goal voltage="Vout" when="S1: off" min="0.784" max="0.816">S1 open: gain 2, so 0.8 V (within 2 %)</goal>
+      <goal voltage="Vout" when="S1: on" min="4" max="4.4">S1 closed: gain 10 to 11, so 4.0 V to 4.4 V</goal>
+      <hint>Solve the range with S1 open first: only R1 counts there. With S1 closed, R1 and R2 are in parallel.</hint>
+    </circuit-task>
+
+    <choose id="choose-topology" skill="source-resistance">
+      A sensor gives 0 to 0.3 V and has 100 kΩ of internal resistance. You need about 0 to 3 V, on a 5 V MCP6002.
+      Which circuit do you choose?
+      <option correct>
+        Non-inverting, 91 kΩ and 10 kΩ
+        <why>Gain 10.1, and the + input draws almost no current. The 100 kΩ of the sensor makes no difference.</why>
+      </option>
+      <option>
+        Inverting, 100 kΩ and 10 kΩ
+        <why>
+          The sensor resistance adds to the 10 kΩ, so the gain falls to about 0.9.
+          The output would also have to go negative.
+        </why>
+      </option>
+      <option>
+        Non-inverting, 91 Ω and 10 Ω
+        <why>
+          At 3 V the feedback path takes 30 mA. The MCP6002 output gives at most about 23 mA, even into a short.
+        </why>
+      </option>
+      <option>
+        Non-inverting, 91 MΩ and 10 MΩ
+        <why>
+          The gain is right on paper.
+          But noise is high, and a few picofarads of stray capacitance at the − input make it slow or unstable.
+        </why>
+      </option>
+      <hint>First decide which input the sensor may load. Then check the current in the feedback resistors.</hint>
+    </choose>
+  </practice>
+</lesson>

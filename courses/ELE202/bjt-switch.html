@@ -1,0 +1,611 @@
+<lesson
+  title="The BJT as a switch"
+  goal="After this you can switch a relay, lamp or LED from a logic pin with a transistor that saturates in the worst
+    case."
+>
+  <video
+    id="DXvAlwMAxiA"
+    focus="What happens inside a bipolar transistor when a small base current lets a large collector current through."
+  />
+  <video
+    id="8DMZSxS-xVc"
+    focus="Follow a complete design: a small signal source that controls a load through one transistor."
+  />
+  <video
+    id="c6I7Ycbv8B8"
+    focus="Why a relay coil makes a voltage spike when it switches off, and how a diode around the coil stops it."
+  />
+  <video id="XgSKLsWAWGs" focus="Measuring how fast a bipolar transistor switches on and off." optional />
+
+  <skill id="size-base-drive" can="choose a base resistor that saturates" />
+  <skill id="on-or-off" can="tell whether a transistor is on" />
+  <skill id="spot-half-on" can="tell saturated from half-on" />
+  <skill id="transistor-heat" can="find when a transistor gets hottest" />
+  <skill id="flyback-diode" can="protect a transistor from a coil" />
+  <skill id="choose-transistor" can="choose a transistor within its limits" />
+
+  <notes>
+    A bipolar transistor (BJT) lets a small <b>base current</b> control a large <b>collector current</b>.
+    In an NPN, current enters at base and collector and leaves at the emitter.
+    The base-emitter path is a diode: about 0.7 V when it conducts.
+    A <b>PNP</b> is the mirror image: its emitter sits at the plus, and the base current flows <i>out</i> of the base.
+    Use it to switch the plus side of a load.
+
+    <b>Two ways to be on</b>
+
+    <ul>
+      <li>
+        <i>Active region:</i> $I_C = h_{FE}\,I_B$. The current gain $h_{FE}$ (no unit) varies greatly between samples.
+      </li>
+      <li>
+        <i>Saturation:</i> the load limits the current, not the transistor. $V_{CE}$ falls to 0.1 to 0.3 V.
+        This is what a switch needs.
+      </li>
+    </ul>
+
+    <b>Design with a forced gain.</b> Do not trust $h_{FE}$. Datasheets specify saturation at $I_C/I_B$ = 10 or 20.
+    So choose $I_B = I_C/10$, and
+
+    $$R_B = \frac{V_{drive} - V_{BE}}{I_B}$$
+
+    Use $V_{BE}$ = 0.8 V here, because a saturated transistor needs a little more.
+
+    Example: 40 mA load, 5 V drive. $I_B$ = 4 mA, $R_B$ = 4.2 V / 4 mA = 1.05 kΩ. Take 1 kΩ.
+
+    <table>
+      <tr><th>Part</th><th>$V_{CE}$ max</th><th>$I_C$ max</th><th>Saturation given at</th></tr>
+      <tr><td>BC547</td><td>45 V</td><td>100 mA</td><td>100 mA with 5 mA</td></tr>
+      <tr><td>2N3904</td><td>40 V</td><td>200 mA</td><td>50 mA with 5 mA</td></tr>
+      <tr><td>P2N2222A</td><td>40 V</td><td>600 mA</td><td>150 mA with 15 mA</td></tr>
+    </table>
+
+    <b>Coils need a flyback diode.</b> The coil current cannot stop at once. The diode gives it a path.
+    Its cathode goes to the positive supply.
+
+    <circuit title="NPN transistor switching a relay coil with flyback diode">
+      <part type="supply" label="12 V" at="6,0" />
+      <part type="inductor" label="relay coil" from="6,0" to="6,3" />
+      <wire path="6,0 10,0" />
+      <part type="diode" label="1N4148" from="10,3" to="10,0" />
+      <wire path="6,3 10,3" />
+      <part type="junction" at="6,3" />
+      <wire path="6,3 6,4" />
+      <part type="npn" label="2N3904" at="5,5" />
+      <part type="resistor" label="RB" from="1,5" to="4,5" />
+      <wire path="4,5 5,5" />
+      <part type="terminal" label="GPIO" at="1,5" />
+      <part type="ground" at="6,6" />
+    </circuit>
+
+    <b>Common mistake:</b> a 100 kΩ base resistor "because $h_{FE}$ is 200".
+    The transistor then works half-on and gets hot.
+  </notes>
+
+  <practice>
+    <calculate id="base-resistor" skill="size-base-drive" answer="(Vdrive - 0.8) / (IC / 10)" unit="Ω" repeat="3">
+      <let name="Vdrive" values="3.3, 5" />
+      <let name="IC" values="5m, 10m, 20m, 30m, 50m, 0.1" />
+      A 2N3904 must switch a {IC | A} load. The logic pin gives {Vdrive | V}.
+      Use a forced gain of 10 and $V_{BE}$ = 0.8 V. What <b>base resistor</b> do you calculate?
+      <hint>Work backwards from the load: collector current, base current, then the voltage across the resistor.</hint>
+      <solution>
+        Base current: {IC | A} / 10 = {IC / 10 | A}.
+
+        Voltage across the resistor: {Vdrive | V} − 0.8 V = {Vdrive - 0.8 | V}.
+
+        R = {Vdrive - 0.8 | V} / {IC / 10 | A} = <b>{answer | Ω}</b>.
+        Take a standard value close to it, and check that the pin may deliver {IC / 10 | A}.
+      </solution>
+    </calculate>
+
+    <point-at id="which-are-on" skill="on-or-off" answer="Q1, Q3">
+      Four transistors, one 5 V supply. Q1 and Q2 are NPN, Q3 and Q4 are PNP. Tap every transistor that is <b>on</b>.
+      <circuit>
+        <part type="supply" label="5 V" at="1,0" />
+        <wire path="1,0 19,0" />
+        <wire path="4,9 19,9" />
+        <part type="ground" at="4,9" />
+        <part type="resistor" from="1,0" to="1,4" />
+        <wire path="1,4 3,4" />
+        <part type="npn" name="Q1" label="Q1" at="3,4" />
+        <part type="resistor" from="4,0" to="4,3" />
+        <wire path="4,5 4,9" />
+        <part type="resistor" from="6,5" to="6,9" />
+        <wire path="6,4 6,5" />
+        <wire path="6,4 8,4" />
+        <part type="npn" name="Q2" label="Q2" at="8,4" />
+        <part type="resistor" from="9,0" to="9,3" />
+        <wire path="9,5 9,9" />
+        <part type="resistor" from="11,5" to="11,9" />
+        <wire path="11,4 11,5" />
+        <wire path="11,4 13,4" />
+        <part type="pnp" name="Q3" label="Q3" at="13,4" />
+        <wire path="14,0 14,3" />
+        <part type="resistor" from="14,5" to="14,9" />
+        <part type="resistor" from="16,0" to="16,4" />
+        <wire path="16,4 18,4" />
+        <part type="pnp" name="Q4" label="Q4" at="18,4" />
+        <wire path="19,0 19,3" />
+        <part type="resistor" from="19,5" to="19,9" />
+      </circuit>
+      <hint>
+        Look only at the base-emitter diode. Can current flow through it, in the direction of the emitter arrow?
+      </hint>
+      <feedback if="Q2">
+        Its base goes to ground, where its emitter is too. No voltage from base to emitter, no base current.
+      </feedback>
+      <feedback if="Q4">
+        Its base goes to 5 V, where its emitter is too. A PNP needs its base about 0.7 V below its emitter.
+      </feedback>
+      <solution>
+        Q1: current flows from 5 V into the base and out of the emitter.
+        Q3: current flows from the emitter at 5 V out of the base to ground.
+        In Q2 and Q4 base and emitter are at the same voltage, so they are off.
+        For an NPN "high" means on, for a PNP with its emitter at the supply "low" means on.
+      </solution>
+    </point-at>
+
+    <calculate id="half-on" skill="spot-half-on" answer="12 - hFE * (4.35 / 100k) * 1000" unit="V">
+      <let name="hFE" values="100, 150, 220" />
+      Someone used a 100 kΩ base resistor from a 5 V pin. The collector resistor is 1 kΩ to 12 V.
+      This sample has $h_{FE}$ = {hFE}. Take $V_{BE}$ = 0.65 V. What is the <b>collector-emitter voltage</b>?
+      <circuit>
+        <part type="supply" label="12 V" at="6,0" />
+        <part type="resistor" label="1 kΩ" from="6,0" to="6,3" />
+        <wire path="6,3 6,4" />
+        <part type="npn" at="5,5" />
+        <part type="resistor" label="100 kΩ" from="1,5" to="4,5" />
+        <wire path="4,5 5,5" />
+        <part type="terminal" label="5 V" at="1,5" />
+        <part type="ground" at="6,6" />
+      </circuit>
+      <hint>
+        Find the base current, then the collector current. Is it less than the resistor would allow?
+        Then the transistor is not saturated.
+      </hint>
+      <solution>
+        Base current: (5 V − 0.65 V) / 100 kΩ = 43.5 µA.
+
+        Collector current: {hFE} × 43.5 µA = {hFE * 43.5u | A}.
+        The resistor alone would allow 12 mA, so the transistor is in the active region.
+
+        $V_{CE}$ = 12 V − {hFE * 43.5u | A} × 1 kΩ = <b>{12 - hFE * 0.0435 | V}</b>.
+        That is no switch: the result depends on the sample, and the transistor heats up.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="from-active-to-saturated"
+      skill="spot-half-on"
+      answer="max(0.15, 12 - 200 * x * 1000)"
+      handles="0, 15u, 30u, 45u, 60u, 90u, 120u"
+      tolerance="0.7"
+    >
+      A transistor with $h_{FE}$ = 200 has 1 kΩ from its collector to 12 V. Its emitter is at ground.
+      Draw $V_{CE}$ while the base current rises from 0 to 120 µA.
+      <x label="Base current" min="0" max="120u" unit="A" />
+      <y label="VCE" min="0" max="14" unit="V" />
+      <hint>Calculate the point at 30 µA. Then ask at which base current the resistor has taken all 12 V.</hint>
+      <solution>
+        At first every microampere of base current gives 0.2 mA in the collector and takes 0.2 V.
+        At 60 µA the resistor has almost all 12 V and the transistor has nothing left to give: it is saturated.
+        More base current changes almost nothing.
+        A switch must work far to the right of this corner, an amplifier in the middle of the slope.
+      </solution>
+    </sketch>
+
+    <choose id="impossible-current" skill="spot-half-on">
+      A transistor with $h_{FE}$ = 100 gets 0.43 mA of base current.
+      Its collector goes through 1 kΩ to 12 V, its emitter to ground. What is $V_{CE}$?
+      <option correct>
+        About 0.1 to 0.2 V
+        <why>
+          The transistor could carry 43 mA, but the resistor allows only about 12 mA.
+          It saturates, and almost all 12 V fall across the resistor.
+        </why>
+      </option>
+      <option>
+        About −31 V
+        <why>
+          This is 12 V − 43 mA × 1 kΩ. The formula with the current gain is not valid in saturation.
+          No part here can make a negative voltage.
+        </why>
+      </option>
+      <option>
+        About 6 V
+        <why>Half the supply is a goal when you bias an amplifier. Nothing in this circuit forces it.</why>
+      </option>
+      <option>
+        About 12 V
+        <why>That would mean no collector current. But the base gets plenty of current, so the transistor is on.</why>
+      </option>
+      <hint>Compare what the transistor wants to carry with the largest current the resistor can pass.</hint>
+    </choose>
+
+    <lab-task id="saturation-lab" skill="transistor-heat" lab="electronics/bjt-switch@1">
+      Lower the base resistor step by step and watch $V_{CE}$ and the transistor power.
+      Find where the transistor gets hottest: off, half-on, or saturated?
+      Find the point where more base current no longer changes the collector current.
+      Then choose a base resistor that also works for a sample with a low current gain (the lab calls it β, the same as
+      $h_{FE}$).
+    </lab-task>
+
+    <circuit-task id="saturate-the-lamp" skill="size-base-drive">
+      A 5 V pin switches a 12 V lamp of 120 Ω. The transistors in your box have a current gain from 40 to 300.
+      The pin may give at most 10 mA. Choose RB. Tap Q1 to see its power while you move the slider.
+      <circuit>
+        <part type="voltage-source" name="VG" value="5" label="pin 5 V" from="0,5" to="0,9" />
+        <part type="resistor" name="RB" value="33k" from="0,5" to="5,5" />
+        <part type="npn" name="Q1" value="150" at="5,5" />
+        <wire path="6,6 6,9" />
+        <wire path="0,9 6,9" />
+        <part type="ground" at="6,9" />
+        <part type="lamp" name="LA1" value="120" from="6,0" to="6,4" />
+        <part type="supply" value="12" at="6,0" />
+        <part type="junction" at="6,4" />
+        <wire path="6,4 10,4" />
+        <part type="terminal" label="VCE" at="10,4" />
+      </circuit>
+      <probe at="9,4" name="collector" />
+      <adjust part="RB" min="100" max="100k" series="E12" solution="560" />
+      <goal voltage="VCE" when="Q1: 40" max="0.2">
+        Weakest transistor, gain 40: the collector falls to 0.2 V or less
+      </goal>
+      <goal power="Q1" when="Q1: 40" max="30m">Weakest transistor: at most 30 mW of heat</goal>
+      <goal current="RB" min="5m" max="10m">The pin gives 5 to 10 mA, so the forced gain is 20 or less</goal>
+      <hint>Start with the lamp current. Then give the base a tenth to a twentieth of it.</hint>
+    </circuit-task>
+
+    <calculate id="largest-load" skill="size-base-drive" answer="IB * forcedGain" unit="A" repeat="2">
+      <let name="Vdrive" values="3.3, 5" />
+      <let name="RB" values="330, 470, 1k, 2.2k, 4.7k" />
+      <let name="forcedGain" values="10, 20" />
+      <let name="IB" value="(Vdrive - 0.8) / RB" />
+      You find a finished board: a {Vdrive} V pin, a base resistor of {RB | Ω} and an NPN transistor.
+      With a forced gain of {forcedGain} and $V_{BE}$ = 0.8 V, what is the largest <b>load current</b> it can switch
+      safely?
+      <hint>This is the base resistor calculation backwards. Begin at the pin.</hint>
+      <solution>
+        Base current: ({Vdrive} V − 0.8 V) / {RB | Ω} = {IB | A}.
+
+        Load: {forcedGain} × {IB | A} = <b>{answer | A}</b>.
+        The current limit of the transistor in its datasheet still applies.
+      </solution>
+    </calculate>
+
+    <build id="measure-saturation" skill="spot-half-on">
+      Build an LED switch and measure the difference between saturated and half-on.
+      <step>
+        Connect 5 V, a 330 Ω resistor, a red LED and the collector of a BC547B (or 2N3904) in series.
+        The emitter goes to ground. Check the pin order in the datasheet: the two types are not the same.
+      </step>
+      <step>Drive the base from 5 V through 4.7 kΩ.</step>
+      <step>
+        Measure the base-emitter voltage, the collector-emitter voltage, and the voltage across the 330 Ω resistor.
+      </step>
+      <step>Calculate the collector current and the forced gain.</step>
+      <step>Replace the 4.7 kΩ with 1 MΩ and measure again. Calculate the real current gain of your sample.</step>
+      <step>Warm the transistor with your fingers and watch the collector-emitter voltage.</step>
+      <result unit="V" min="20m" max="0.3">
+        Collector-emitter voltage with 4.7 kΩ at the base
+        <low>Exactly 0 V: is the supply on? Or both probes are on the same row.</low>
+        <high>
+          Between 0.3 and 2 V: collector and emitter are probably swapped, so the gain is very small.
+          Near 3 to 5 V: the base gets no current.
+        </high>
+      </result>
+      <result unit="V" min="2.4" max="3.4">
+        Voltage across the 330 Ω resistor with 4.7 kΩ at the base
+        <low>
+          A blue or white LED needs about 3 V and leaves less for the resistor.
+          0 V means no current: the LED is backwards or the transistor is off.
+        </low>
+        <high>About 5 V: the LED is shorted or bypassed by a wire.</high>
+      </result>
+      <result min="70" max="700">
+        Current gain of your sample, from the readings with 1 MΩ
+        <low>
+          Calculate the collector current from the 330 Ω resistor, the base current from 4.3 V / 1 MΩ.
+          If the gain is still below 50, collector and emitter are swapped.
+        </low>
+        <high>
+          Did you use the real base current of about 4.3 µA? Touching the wires also adds hum and base current.
+        </high>
+      </result>
+      <result>
+        With 1 MΩ, what did the collector-emitter voltage do when you warmed the transistor?
+        <option correct>
+          It fell a little
+          <why>
+            The gain rises with temperature.
+            More collector current flows, so the resistor and the LED take more of the supply.
+          </why>
+        </option>
+        <option>
+          It rose a little
+          <why>
+            That would mean less collector current. The gain of a silicon transistor rises when it gets warm.
+            Measure again and keep your fingers off the metal legs.
+          </why>
+        </option>
+        <option>
+          It fell to 0 V at once
+          <why>Your skin made a connection between supply and base. Touch only the plastic case.</why>
+        </option>
+      </result>
+      <solution>
+        With 4.7 kΩ: about 0.7 V at the base, 0.05 to 0.2 V from collector to emitter, about 9 mA in the LED and 0.9 mA
+        in the base. Forced gain about 10.
+
+        With 1 MΩ the base gets about 4.3 µA.
+        A BC547B gives 0.9 to 2 mA, a 2N3904 often a little less, so the LED is dim and more than 2 V remain across the
+        transistor. With warm fingers the current rises and this voltage falls.
+      </solution>
+    </build>
+
+    <find-fault id="dead-switch" skill="on-or-off">
+      The pin gives 5 V, so the base should be near 0.7 V and the collector near 0.1 V.
+      RL is the load, R2 keeps the transistor off while the pin floats. Something is broken.
+      Measure the base and the collector first.
+      <circuit>
+        <part type="voltage-source" value="5" label="pin 5 V" from="0,5" to="0,9" />
+        <part type="resistor" name="RB" value="1k" from="0,5" to="4,5" />
+        <part type="junction" at="4,5" />
+        <wire path="4,5 7,5" />
+        <part type="resistor" value="10k" label="R2 10 kΩ" from="4,5" to="4,9" />
+        <part type="npn" name="Q1" value="200" label="Q1" at="7,5" />
+        <wire path="8,6 8,9" />
+        <wire path="0,9 8,9" />
+        <part type="ground" at="4,9" />
+        <part type="resistor" name="RL" value="470" from="8,0" to="8,4" />
+        <part type="supply" value="12" at="8,0" />
+      </circuit>
+      <fault part="RB" is="open">
+        The pin side of RB has 5 V, the base has 0 V.
+        The transistor gets no base current, so it is off and the collector stays at 12 V.
+      </fault>
+      <fault part="Q1" is="open">
+        The base is at about 4.5 V.
+        A healthy base-emitter diode never allows more than about 0.8 V, so the transistor is dead inside.
+        It cannot pull the collector down.
+      </fault>
+      <fault part="Q1" is="short">
+        The collector is at exactly 0 V, but the base is at about 4.5 V instead of 0.7 V.
+        The transistor has burned through from collector to emitter. The load would stay on even with the pin at 0 V.
+      </fault>
+      <fault part="RB" is="wrong" value="47k">
+        The base is close to its normal voltage, but the collector is stuck far above 0 V.
+        The transistor is only half-on and makes many times more heat than a saturated one: far too little base current
+        arrives. Somebody fitted 47 kΩ instead of 1 kΩ.
+      </fault>
+      <hint>A base at 0.7 V is healthy. Zero, or several volts, tells you on which side to search.</hint>
+    </find-fault>
+
+    <calculate id="hottest-point" skill="transistor-heat" answer="Vsupply^2 / (4 * RL)" unit="W">
+      <let name="Vsupply" values="5, 12, 24" />
+      <let name="RL" values="47, 100, 220, 470" />
+      A transistor switches a {RL} Ω load on {Vsupply} V.
+      While it goes from off to on it passes through all voltages in between.
+      What is the <b>highest power</b> in the transistor on the way?
+      <hint>
+        You know this from maximum power transfer.
+        At which transistor voltage do voltage and current give the largest product?
+      </hint>
+      <solution>
+        The power is largest when the transistor and the load share the supply equally: {Vsupply / 2} V each.
+
+        Current there: {Vsupply / 2} V / {RL} Ω = {Vsupply / 2 / RL | A}.
+        P = {Vsupply / 2} V × {Vsupply / 2 / RL | A} = <b>{answer | W}</b>.
+
+        Saturated at 0.2 V it is only about {0.2 * (Vsupply - 0.2) / RL | W}.
+        So go through the middle quickly, and never stay there.
+      </solution>
+    </calculate>
+
+    <point-at id="where-does-it-go" skill="flyback-diode" answer="D1">
+      The relay was on. The pin has just gone to 0 V and the transistor has switched off.
+      The current in the coil K1 cannot stop at once. Tap the part that it flows through now.
+      <circuit>
+        <part type="supply" label="12 V" at="7,0" />
+        <part type="inductor" name="K1" label="K1 coil" from="7,0" to="7,4" />
+        <wire path="7,0 12,0" />
+        <part type="diode" name="D1" label="D1" from="12,4" to="12,0" />
+        <wire path="7,4 12,4" />
+        <part type="junction" at="7,4" />
+        <part type="npn" name="Q1" label="Q1" at="6,5" />
+        <part type="resistor" name="RB" label="RB" from="0,5" to="4,5" />
+        <part type="junction" at="4,5" />
+        <wire path="4,5 6,5" />
+        <part type="resistor" name="R2" label="R2" from="4,5" to="4,9" />
+        <wire path="4,9 7,9" />
+        <wire path="7,6 7,9" />
+        <part type="terminal" label="pin" at="0,5" />
+        <part type="ground" at="7,9" />
+      </circuit>
+      <hint>
+        The coil keeps pushing its current downwards. Which way leads from its lower end back to its upper end?
+      </hint>
+      <feedback if="Q1">
+        Q1 is off.
+        Without another path the coil would force its current through it anyway, with a spike of hundreds of volts, and
+        destroy it.
+      </feedback>
+      <feedback if="K1">
+        Of course it still flows in the coil. But a current needs a closed loop. Where does it go after the coil?
+      </feedback>
+      <feedback if="RB">RB only carries the small base current. It has no connection to the collector.</feedback>
+      <feedback if="R2">R2 only pulls the base to 0 V. It has no connection to the coil.</feedback>
+      <solution>
+        The coil pushes its lower end above 12 V until D1 conducts, at about 12.7 V.
+        The current circles through coil and diode and fades within some milliseconds.
+        While the relay is on, D1 is reverse biased and does nothing.
+      </solution>
+    </point-at>
+
+    <choose id="relay-diode" skill="flyback-diode">
+      A new relay board has this fault: when the pin goes high, the relay does not click and the transistor becomes very
+      hot at once. The relay coil alone works on 12 V. What is wrong?
+      <option correct>
+        The flyback diode is fitted backwards
+        <why>
+          It then conducts from 12 V straight to the collector.
+          The coil gets only about 0.8 V and the transistor gets a near short-circuit.
+        </why>
+      </option>
+      <option>
+        The flyback diode is missing on this board
+        <why>
+          Without the diode the relay still clicks. The damage comes at switch-off, from the voltage spike of the coil.
+        </why>
+      </option>
+      <option>
+        The base resistor is ten times too large
+        <why>
+          The transistor would be half-on at most and warm slowly.
+          The relay might not click, but the current stays small.
+        </why>
+      </option>
+      <option>
+        The emitter is not connected to ground
+        <why>Then no current could flow. The relay would not click, but the transistor would stay cold.</why>
+      </option>
+      <hint>Very hot at once means a large current. Which path from 12 V avoids the coil?</hint>
+    </choose>
+
+    <draw-circuit id="relay-driver" skill="flyback-diode" time="0 to 30m">
+      Draw a relay driver from memory. The test generator moves the pin from 0 V to 5 V and back, 100 times per second.
+      The relay coil (0.2 H, 270 Ω) is already on the 12 V supply. Choose RB too.
+      The scope shows the lower end of the coil.
+      <circuit>
+        <part type="ac-source" name="VS" value="2.5" label="±2.5 V" frequency="100" from="0,4" to="0,7" />
+        <part type="voltage-source" name="VO" value="2.5" label="2.5 V" from="0,7" to="0,10" />
+        <part type="resistor" name="RP" value="25" label="inside the pin 25 Ω" from="0,4" to="4,4" />
+        <part type="terminal" label="pin" at="4,4" />
+        <part type="supply" value="12" at="8,0" />
+        <part type="inductor" name="K1" value="0.2" label="coil" from="8,0" to="8,3" />
+        <part type="resistor" name="RK" value="270" from="8,3" to="8,6" />
+        <part type="terminal" label="coil −" at="8,6" />
+        <wire path="0,10 8,10" />
+        <part type="ground" at="4,10" />
+      </circuit>
+      <box>
+        <part type="npn" name="Q1" value="100" />
+        <part type="resistor" name="RB" />
+        <part type="diode" name="D1" value="0.7" />
+      </box>
+      <probe at="coil −" name="coil −" />
+      <goal current="K1" take="highest" when="Q1: 40" min="38m">
+        Weak transistor, gain 40: the coil still gets at least 38 mA at some moment
+      </goal>
+      <goal voltage="coil −" take="lowest" max="0.3">The transistor pulls the coil down to 0.3 V or less</goal>
+      <goal voltage="coil −" take="highest" max="13.5">The switch-off spike stays below 13.5 V</goal>
+      <goal current="RP" take="highest" max="10m">The pin gives at most 10 mA</goal>
+      <hint>
+        The transistor goes between the lower end of the coil and ground.
+        The diode goes across the whole coil, coil resistance included, and must not conduct while the relay is on.
+      </hint>
+      <solution>
+        <circuit>
+          <part type="npn" name="Q1" value="100" at="7,7" />
+          <wire path="8,8 8,10" />
+          <part type="resistor" name="RB" value="1k" from="4,4" to="4,7" />
+          <wire path="4,7 7,7" />
+          <part type="diode" name="D1" value="0.7" from="12,6" to="12,0" />
+          <wire path="8,6 12,6" />
+          <wire path="8,0 12,0" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <circuit-task id="switch-the-plus" skill="size-base-drive">
+      Sometimes the load must stay connected to ground, and you switch the plus.
+      A 3.3 V pin cannot drive the PNP Q2 on 12 V directly, so the small NPN Q1 pulls its base down through R2.
+      R3 keeps Q2 off. Choose R1 and R2.
+      <circuit>
+        <part type="voltage-source" name="VG" value="3.3" label="pin 3.3 V" from="0,8" to="0,12" />
+        <part type="resistor" name="R1" value="47k" from="0,8" to="4,8" />
+        <part type="npn" name="Q1" value="200" at="4,8" />
+        <wire path="5,9 5,12" />
+        <wire path="5,7 5,4" />
+        <part type="resistor" name="R2" value="47k" from="5,4" to="9,4" />
+        <wire path="9,4 12,4" />
+        <part type="junction" at="9,4" />
+        <part type="resistor" name="R3" value="10k" from="9,0" to="9,4" />
+        <wire path="9,0 13,0" />
+        <part type="supply" value="12" at="13,0" />
+        <wire path="13,0 13,3" />
+        <part type="pnp" name="Q2" value="150" at="12,4" />
+        <wire path="13,5 13,8" />
+        <part type="resistor" name="RL" value="120" from="13,8" to="13,12" />
+        <part type="junction" at="13,7" />
+        <wire path="13,7 16,7" />
+        <part type="terminal" label="load" at="16,7" />
+        <wire path="0,12 13,12" />
+        <part type="ground" at="5,12" />
+      </circuit>
+      <probe at="15,7" name="load" />
+      <probe at="5,5" name="Q1" />
+      <adjust part="R1" min="330" max="100k" series="E12" solution="4.7k" />
+      <adjust part="R2" min="100" max="100k" series="E12" solution="1.5k" />
+      <goal voltage="load" when="Q1: 100, Q2: 40" min="11.7">
+        Pin high, weak transistors (Q1 gain 100, Q2 gain 40): at least 11.7 V at the load
+      </goal>
+      <goal voltage="load" when="VG: 0" max="50m">Pin low: the load gets less than 50 mV</goal>
+      <goal current="R1" min="300u" max="1m">
+        The pin gives 0.3 to 1 mA: enough to saturate Q1 safely, not too much for the pin
+      </goal>
+      <goal power="R2" max="0.125">At most 125 mW in R2, half of the rating of a normal resistor</goal>
+      <hint>
+        Start at the load and work backwards: load current, base current of Q2, then R2.
+        The collector current of Q1 is the current in R2.
+      </hint>
+    </circuit-task>
+
+    <order id="design-order" skill="choose-transistor">
+      Put the design of a transistor switch in a sensible order.
+      <item>Find the load current, and the voltage that the transistor must block</item>
+      <item>Choose a transistor whose current and voltage limits are above both, with margin</item>
+      <item>Divide the load current by a forced gain of 10 to 20 to get the base current</item>
+      <item>Check that the pin may deliver this base current, before you calculate a resistor for it</item>
+      <item>Calculate the base resistor from pin voltage, 0.8 V and base current</item>
+      <item>Take the nearest standard value and check saturation and heat again with it</item>
+      <solution>
+        The load decides everything, so you start there.
+        The transistor must be known before the base current, because its datasheet says which forced gain is
+        guaranteed. If the pin cannot deliver the current, you go back and take another transistor or a MOSFET.
+        A resistor calculated first would only be a guess.
+      </solution>
+    </order>
+
+    <choose id="choose-relay-driver" skill="choose-transistor">
+      A 3.3 V pin may deliver at most 8 mA. It must switch a 12 V relay that draws 120 mA.
+      A diode across the coil is already there. Which transistor and base resistor do you choose?
+      <option correct>
+        P2N2222A with 330 Ω
+        <why>
+          About 7 mA of base current, inside the pin limit.
+          The datasheet promises a gain of 50 even at 150 mA and 1 V, so a forced gain of 16 saturates it.
+        </why>
+      </option>
+      <option>
+        BC547B with 330 Ω
+        <why>
+          The base current is fine, but this part is limited to 100 mA of collector current. The relay needs 120 mA.
+        </why>
+      </option>
+      <option>
+        2N3904 with 100 Ω
+        <why>
+          The pin would have to give about 24 mA, three times its limit. The transistor may work, the pin will not.
+        </why>
+      </option>
+      <option>
+        P2N2222A with 10 kΩ
+        <why>Only 0.25 mA reaches the base. At a gain of 100 that is 25 mA. The relay will not pull in.</why>
+      </option>
+      <hint>
+        Check three limits for each option: collector current, pin current, and whether the transistor saturates.
+      </hint>
+    </choose>
+  </practice>
+</lesson>

@@ -1,0 +1,435 @@
+<lesson
+  title="Materials, stress and beams"
+  goal="After this you can check whether a bracket or arm will break or bend too much, and choose its thickness."
+>
+  <video id="aQf6Q8t1FQE" focus="What stress and strain are and how the stress-strain curve of a material is read." />
+  <video
+    id="WSRqJdT2COE"
+    focus="Strength, ductility and toughness are three different properties; know which one your part needs."
+  />
+  <video
+    id="f08Y39UiC-o"
+    focus="Where stress is highest in a bent beam, and why material in the middle does little work."
+  />
+  <video id="7s06qpjaUJA" focus="The factor of safety with a worked example." optional />
+  <video id="MvBqCeZllpQ" focus="Methods to find how far a beam bends." optional />
+
+  <skill id="check-strength" can="check if a part is strong enough" />
+  <skill id="find-movement" can="find how far a part moves" />
+  <skill id="effect-of-size" can="predict how size changes bending" />
+  <skill id="use-material-well" can="put material where it works most" />
+  <skill id="explain-failure" can="find out why a part failed" />
+
+  <notes>
+    <b>Stress decides if a part breaks. Stiffness decides how much it moves.</b>
+    They are different questions with different answers.
+
+    <ul>
+      <li><b>Stress</b> $\sigma = F/A$, in pascal. 1 MPa = 1 N/mm². $A$ is the area that carries the force.</li>
+      <li>
+        <b>Strain</b> $\varepsilon = \Delta L/L$, no unit.
+        Below the yield point $\sigma = E\varepsilon$, where $E$ is <b>Young's modulus</b> (Pa).
+        It is Ohm's law for materials.
+      </li>
+      <li><b>Yield strength</b> $\sigma_y$: above it the part stays bent.</li>
+    </ul>
+
+    <table>
+      <tr><th>Material</th><th>$E$</th><th>$\sigma_y$</th></tr>
+      <tr><td>Structural steel S235</td><td>200 to 210 GPa</td><td>235 MPa</td></tr>
+      <tr><td>Aluminium 6061-T6</td><td>69 GPa</td><td>276 MPa</td></tr>
+      <tr><td>PLA, printed flat</td><td>about 3 GPa</td><td>about 40 to 50 MPa</td></tr>
+    </table>
+
+    <h3>Beam fixed at one end, force $F$ at the free end</h3>
+    For a rectangle of width $b$ and height $h$ (measured in the direction of the force) and length $L$:
+
+    $$\sigma_{max} = \frac{6FL}{bh^2} \qquad \delta = \frac{FL^3}{3EI} \qquad I = \frac{bh^3}{12}$$
+
+    $\delta$ is the movement of the end (m), $I$ the <b>second moment of area</b> (m⁴).
+    The highest stress is at the fixed end, on the top and bottom surfaces.
+
+    Resting on both ends with $F$ in the middle: $\sigma_{max} = \frac{3FL}{2bh^2}$ and $\delta = \frac{FL^3}{48EI}$.
+
+    Twice the height: 4 times stronger and 8 times stiffer. Twice the length: 8 times more bending.
+
+    <h3>Safety factor</h3>
+    $SF = \sigma_y/\sigma_{max}$. Use about 2 for known static loads, 3 to 4 for shocks or printed plastic.
+    Repeated loading causes <b>fatigue</b>: failure far below $\sigma_y$, usually at a sharp inner corner. Round it.
+
+    <b>Common mistake:</b> choosing a stronger alloy to stop a part from flexing.
+    Alloys of one metal have almost the same $E$.
+  </notes>
+
+  <practice>
+    <calculate id="bolt-stress" skill="check-strength" answer="F / (A * 1u)" unit="Pa">
+      <let name="F" values="2k, 5k, 8k" />
+      <let name="A" values="14.2, 20.1, 36.6" />
+      <let name="SF" value="640 / (F / A)" />
+      A bolt with a stress area of {A} mm² carries a pull of {F | N}. What is the stress in it? (You can answer in MPa.)
+      <hint>One newton per square millimetre is one megapascal.</hint>
+      <solution>
+        {F} N / {A} mm² = <b>{F / A | 0} MPa</b>.
+
+        A class 8.8 bolt yields at about 640 MPa, so the safety factor is {SF | 1}.
+        <if check="SF < 2">That is too small for most machines: use a larger bolt or more bolts.</if>
+        <if check="SF >= 2">That is acceptable for a steady load.</if>
+      </solution>
+    </calculate>
+
+    <sketch
+      id="sketch-stress-strain"
+      skill="explain-failure"
+      answer="min(235, 2.1k * x)"
+      handles="0, 0.05, 0.112, 0.2, 0.35, 0.5"
+      tolerance="25"
+    >
+      You pull a bar of S235 steel ($E$ = 210 GPa, yield strength 235 MPa) slowly longer.
+      Draw the stress against the strain. Ignore that steel gets a little stronger later.
+      <x label="Strain (%)" min="0" max="0.5" />
+      <y label="Stress (MPa)" min="0" max="400" />
+      <hint>At which strain does the straight line $\sigma = E\varepsilon$ reach the yield strength?</hint>
+      <solution>
+        The line rises to 235 MPa at only 0.11 % strain: a 1 m bar has grown by 1.1 mm.
+        Then the steel gives way at almost constant stress. Up to the corner it springs back completely.
+        Beyond it, the part stays longer.
+      </solution>
+    </sketch>
+
+    <calculate id="rod-stretch" skill="find-movement" answer="F * L / (50u * E)" unit="m">
+      <let name="F" values="2k, 5k, 10k" />
+      <let name="L" values="0.5, 1, 2" />
+      <let name="E" values="69G, 210G" />
+      A tie rod with a section of 50 mm² is {L} m long and made of <if check="E == 69G">aluminium ($E$ = 69
+      GPa)</if><if check="E != 69G">steel ($E$ = 210 GPa)</if>. It is pulled with {F | N}. How much longer does it get?
+      <hint>Stress first, then strain, then the change of length.</hint>
+      <solution>
+        Stress: {F} N / 50 mm² = {F / 50} MPa.
+
+        Strain: {F / 50} MPa / {E / 1e6} MPa = {F / 50 / (E / 1e6) * 100 | 4} %.
+
+        Stretch: strain × {L} m = <b>{answer | m}</b>.
+        It disappears again when the load is removed, because the stress is below the yield strength.
+      </solution>
+    </calculate>
+
+    <match id="what-failed" skill="explain-failure">
+      Five parts came back from the customer. Match what happened to the property that was too low.
+      <pair>The arm stayed bent after one overload <with>Yield strength</with></pair>
+      <pair>The arm springs back, but the camera picture shakes <with>Stiffness</with></pair>
+      <pair>The bracket cracked after two months next to a compressor <with>Fatigue strength</with></pair>
+      <pair>The housing shattered when it fell on a cold floor <with>Toughness</with></pair>
+      <pair>The printed hook slowly sagged in a hot car, with a constant load <with>Creep resistance</with></pair>
+      <solution>
+        Each failure needs another cure. Stiffness comes from the shape and from $E$.
+        Fatigue is cured by round corners and lower stress, not by a harder metal.
+        <b>Creep</b> is slow movement under a constant load. Plastics do it, and PLA badly so above about 50 °C.
+      </solution>
+    </match>
+
+    <lab-task id="lab-beam" skill="effect-of-size" lab="mechanics/beam@1">
+      Change the length, width, height and material of the beam one at a time.
+      Find which two dimensions have the strongest effect on bending, and in which direction each one acts.
+      Then find a change that affects bending but leaves the stress the same.
+    </lab-task>
+
+    <calculate id="arm-stress" skill="check-strength" answer="6 * F * L / (0.02 * h^2)" unit="Pa">
+      <let name="F" values="20, 50" />
+      <let name="L" values="0.1, 0.15, 0.2" />
+      <let name="h" values="4m, 6m" />
+      <let name="Lmm" value="L * 1000" />
+      <let name="hmm" value="h * 1000" />
+      <let name="sigma" value="6 * F * Lmm / (20 * hmm * hmm)" />
+      An aluminium bracket is fixed at one end.
+      It is {L | m} long, 20 mm wide and {h | m} thick, with {F} N pressing down on the free end.
+      What is the highest bending stress?
+      <hint>Work in N and mm to get MPa directly.</hint>
+      <solution>
+        $\sigma = 6FL/(bh^2)$ = 6 × {F} × {Lmm} / (20 × {hmm}²) = <b>{sigma | 1} MPa</b>.
+
+        Against 276 MPa for 6061-T6 the safety factor is {276 / sigma | 1}.
+        <if check="276 / sigma < 2">Too low: make it thicker.</if>
+        <if check="276 / sigma >= 2">Strong enough. Now check how much it bends.</if>
+      </solution>
+    </calculate>
+
+    <sketch
+      id="sketch-stress-height"
+      skill="use-material-well"
+      answer="24 * x"
+      handles="-5, -2.5, 0, 2.5, 5"
+      tolerance="14"
+    >
+      An arm is 10 mm high and bent downwards at its free end. At the fixed end the highest stress is 120 MPa.
+      Draw the stress through the height of the arm, from the bottom surface (−5 mm) to the top surface (+5 mm).
+      Pull is positive, pressure is negative.
+      <x label="Height above the middle (mm)" min="-5" max="5" />
+      <y label="Stress (MPa)" min="-150" max="150" />
+      <hint>
+        Which surface gets longer when the free end goes down?
+        What happens between a side that is stretched and a side that is squeezed?
+      </hint>
+      <solution>
+        The top is stretched, the bottom is squeezed, and the middle feels nothing.
+        The material near the middle does almost no work.
+        That is why beams are tubes, I-shapes and folded sheets: they put the material on the outside.
+      </solution>
+    </sketch>
+
+    <calculate id="arm-deflection" skill="find-movement" answer="F * L^3 / (3 * E * (0.02 * 0.006^3 / 12))" unit="m">
+      <let name="F" values="5, 10" />
+      <let name="L" values="0.1, 0.15" />
+      <let name="E" values="3G, 69G, 200G" />
+      A camera arm is fixed at one end: {L | m} long, 20 mm wide, 6 mm thick, with $E$ = {E / 1e9} GPa.
+      The camera pulls down with {F} N at the free end. How far does the end move?
+      <hint>Calculate I first, in m⁴ or mm⁴, and keep all the units in the same system.</hint>
+      <solution>
+        $I = bh^3/12$ = 20 × 6³ / 12 = 360 mm⁴.
+
+        $E$ = {E / 1e6} N/mm².
+
+        $\delta = FL^3/(3EI)$ = {F} × {L * 1000}³ / (3 × {E / 1e6} × 360) = <b>{answer | m}</b>.
+
+        <if check="E < 1e10">
+          Plastic is about 20 times less stiff than aluminium. Printed arms need ribs or much more height.
+        </if>
+        <if check="E >= 1e10">Metal keeps this small. The bolted joint may move more than the arm itself.</if>
+      </solution>
+    </calculate>
+
+    <build id="build-ruler" skill="find-movement">
+      Measure the stiffness of steel with a ruler. You need no special tool.
+      <step>
+        Measure the width and thickness of a thin steel ruler, if possible with a caliper. Example: 25 mm × 1.0 mm.
+      </step>
+      <step>Clamp it to a table so that 200 mm hangs free. Note the height of its tip.</step>
+      <step>
+        Hang 100 g (100 mL of water in a light bag, and count the bag) at the tip. Measure how far the tip goes down.
+        If it is more than 15 mm, your ruler is thin: use 20 g instead of 100 g and 40 g instead of 200 g everywhere.
+      </step>
+      <step>Repeat with 200 g, then with 250 mm hanging free and 100 g.</step>
+      <step>Calculate E from δ = F L³ / (3 E I).</step>
+      <result min="1.85" max="2.15">
+        Movement with 200 g divided by movement with 100 g, both at 200 mm
+        <low>Did you measure from the height without any load both times? The bag counts as load.</low>
+        <high>The clamp is slipping, or the ruler is not held flat to the edge of the table.</high>
+      </result>
+      <result min="1.75" max="2.15">
+        Movement at 250 mm divided by movement at 200 mm, both with 100 g
+        <low>Check the free length: from the edge of the table to the thread, not to the end of the ruler.</low>
+        <high>
+          Check the free length: from the edge of the table to the thread, not to the end of the ruler.
+          The clamp may also be slipping.
+        </high>
+      </result>
+      <result unit="Pa" min="150G" max="250G">
+        Your value of E (you can type it like 200 GPa)
+        <low>
+          Thickness enters with the third power.
+          If the ruler is really 0.9 mm and you used 1.0 mm, E comes out 27 % too low.
+          Also check that the clamp does not give way.
+        </low>
+        <high>
+          Thickness enters with the third power: measure it again with a caliper.
+          If the result is 1000 times too large, a unit is wrong.
+        </high>
+      </result>
+      <solution>
+        For 25 × 1.0 mm: 6.3 mm with 100 g, 12.6 mm with 200 g, and 12.3 mm at 250 mm with 100 g.
+        E should come out near 200 GPa.
+        Double load gives double movement, and 25 % more length gives almost double movement as well.
+        With a real thickness of 0.9 mm instead of 1.0 mm the tip moves 37 % further.
+      </solution>
+    </build>
+
+    <choose id="arm-flexes" skill="effect-of-size">
+      A 6061 aluminium arm never bends permanently, but its end moves 0.8 mm under load. You may allow 0.2 mm.
+      Which change is enough?
+      <option correct>
+        Make the arm twice as high in the direction of the load
+        <why>Bending falls with the cube of the height: 0.8 / 8 = 0.1 mm. It costs only twice the material.</why>
+      </option>
+      <option>
+        Use 7075 aluminium, which has about twice the yield strength
+        <why>
+          Yield strength decides when it stays bent.
+          The stiffness E is about 71 GPa instead of 69 GPa, so the end still moves almost 0.8 mm.
+        </why>
+      </option>
+      <option>
+        Make the arm twice as wide, at 90° to the load direction
+        <why>Width acts only linearly: 0.8 / 2 = 0.4 mm. Still too much, for the same extra material.</why>
+      </option>
+      <option>
+        Make the same shape in steel, which is a much stiffer metal
+        <why>
+          Steel is about 2.9 times stiffer: 0.8 / 2.9 = 0.28 mm. Not enough, and the arm is almost three times heavier.
+        </why>
+      </option>
+    </choose>
+
+    <sketch
+      id="sketch-thickness"
+      skill="effect-of-size"
+      answer="(8 / x)^3"
+      handles="4, 5, 6, 8, 10, 12"
+      tolerance="0.5"
+    >
+      An arm that is 8 mm high moves 1 mm at its end under load. Draw the movement for heights from 4 to 12 mm.
+      Everything else stays the same.
+      <x label="Height (mm)" min="4" max="12" />
+      <y label="Movement of the end (mm)" min="0" max="10" />
+      <hint>Start with half the height. By which factor does the stiffness change?</hint>
+      <solution>
+        Movement goes with 1/h³: 8 mm at half the height, but only 0.3 mm at 12 mm.
+        Below the working point the curve explodes.
+        So a small saving in height can ruin a stiff design, and one more millimetre often costs almost nothing.
+      </solution>
+    </sketch>
+
+    <calculate id="tube-stiffness" skill="use-material-well" answer="100 * stiffnessLeft" unit="%">
+      <let name="outerSide" values="20, 25, 30, 40" />
+      <let name="wall" values="1.5, 2, 3" />
+      <let name="sideRatio" value="(outerSide - 2 * wall) / outerSide" />
+      <let name="stiffnessLeft" value="1 - sideRatio^4" />
+      <let name="massLeft" value="1 - sideRatio^2" />
+      You replace a solid square bar of {outerSide} × {outerSide} mm by a square tube with the same outside size and a
+      wall of {wall} mm. For a tube, $I$ is the value of the outer square minus the value of the inner square.
+      What percentage of the bending stiffness is left?
+      <hint>For a square, $I$ grows with the fourth power of the side. How wide is the hole inside the tube?</hint>
+      <solution>
+        Inner side: {outerSide} − 2 × {wall} = {outerSide - 2 * wall} mm, which is {sideRatio | 3} of the outer side.
+
+        Stiffness left: 1 − {sideRatio | 3}⁴ = <b>{answer | 1} %</b>.
+
+        Mass left: 1 − {sideRatio | 3}² = {100 * massLeft | 1} %.
+        For its weight, the tube is {stiffnessLeft / massLeft | 2} times as stiff as the bar.
+      </solution>
+    </calculate>
+
+    <choose id="cracked-corner" skill="explain-failure">
+      A milled aluminium motor bracket was calculated with a safety factor of 3 against yield.
+      After 400 hours on a vibrating machine it cracks at a sharp inner corner. What is the best change?
+      <option correct>
+        Give the inner corner a radius of several millimetres
+        <why>
+          A sharp corner multiplies the local stress by 3 or more, and repeated loading starts a crack there.
+          A radius spreads the stress, and it is also easier to mill.
+        </why>
+      </option>
+      <option>
+        Change to an alloy with twice the yield strength
+        <why>
+          The corner still multiplies the stress, and strong alloys do not gain the same amount in fatigue strength.
+          The crack comes later but it comes.
+        </why>
+      </option>
+      <option>
+        Polish the large flat faces of the bracket
+        <why>
+          A smooth surface does help against fatigue, but only where the stress is high.
+          The crack started in the corner.
+        </why>
+      </option>
+      <option>
+        Calculate again with a safety factor of 1.5 on fatigue
+        <why>
+          A smaller safety factor on paper does not change the part.
+          The formula for a plain beam knows nothing about the corner.
+        </why>
+      </option>
+    </choose>
+
+    <build id="build-fold" skill="use-material-well">
+      Make a sheet of paper ten times stronger without adding material.
+      <step>Cut two strips of 6 cm × 21 cm from normal printer paper.</step>
+      <step>
+        Lay strip 1 flat across a gap of 15 cm between two books. Put coins on the middle, one by one, until it falls.
+        Count the coins it held.
+      </step>
+      <step>
+        Fold strip 2 along its length into a U: 2 cm base and two sides of 2 cm, pointing up.
+        Lay it across the same gap and load it in the same way.
+      </step>
+      <step>Watch how the U fails: look at the upper edges of its sides.</step>
+      <step>Divide the two results. If the flat strip does not hold even one coin, count it as one.</step>
+      <result min="5" max="500">
+        Coins on the U divided by coins on the flat strip
+        <low>
+          Fold sharp, straight edges and keep the sides upright.
+          Put the coins on the base in the middle, not on one side.
+        </low>
+        <high>Enter the ratio, not the mass.</high>
+      </result>
+      <result>
+        How does the U fail?
+        <option correct>
+          The upper edges of its sides bend outwards and fold
+          <why>
+            The top is squeezed, and a thin wall under pressure escapes to the side. This is called buckling.
+            Real sheet-metal parts get a small extra fold at the edge against it.
+          </why>
+        </option>
+        <option>
+          The paper tears apart along the bottom of the base
+          <why>The bottom is stretched, but paper is quite strong in tension. It almost never gets that far.</why>
+        </option>
+        <option>
+          The paper slowly gets longer until it touches the table
+          <why>Paper stretches very little. What you see on the flat strip is bending, not stretching.</why>
+        </option>
+      </result>
+      <solution>
+        The flat strip holds one or two coins at most, the U often 20 or more. The material is the same.
+        The fold moved it away from the middle, and $I$ grew many times.
+        Chassis, brackets and heat sinks use the same trick: before you choose a thicker sheet, add a fold.
+      </solution>
+    </build>
+
+    <calculate id="rail-sag" skill="find-movement" answer="F * L^3 / (48 * 69G * I * 10n)" unit="m" repeat="3">
+      <let name="F" values="50, 100, 200" />
+      <let name="L" values="0.5, 0.8, 1" />
+      <let name="I" values="0.7, 1.5" />
+      An aluminium profile ($E$ = 69 GPa) lies on two supports, {L} m apart.
+      A carriage in the middle presses with {F} N. The catalogue gives $I$ = {I} cm⁴.
+      How far does the profile sag in the middle?
+      <hint>
+        Which formula belongs to a beam that rests on both ends?
+        One centimetre is 0.01 m, and that goes to the fourth power.
+      </hint>
+      <solution>
+        $I$ = {I} cm⁴ = {I} × 10⁻⁸ m⁴.
+
+        $\delta = FL^3/(48EI)$ = {F} × {L}³ / (48 × 69 × 10⁹ × {I} × 10⁻⁸) = <b>{answer | m}</b>.
+
+        A 3D printer needs less than about 0.05 mm. Shorten the span first: half the length gives one eighth of the sag.
+      </solution>
+    </calculate>
+
+    <calculate id="bracket-thickness" skill="check-strength" answer="sqrt(6 * F * L * SF / (0.025 * sigmaY))" unit="m">
+      <let name="F" values="30, 60, 100" />
+      <let name="L" values="60m, 0.1" />
+      <let name="sigmaY" values="50M, 276M" />
+      <let name="SF" value="sigmaY == 50M ? 4 : 2" />
+      <let name="allowedStress" value="sigmaY / 1e6 / SF" />
+      Design decision. A 25 mm wide bracket carries {F} N at {L | m} from its fixed end.
+      It is made of <if check="sigmaY == 50M">printed PLA (yield 50 MPa), safety factor
+      4</if><if check="sigmaY != 50M">6061-T6 aluminium (yield 276 MPa), safety factor 2</if>.
+      What is the smallest thickness that is strong enough?
+      <hint>Find the stress you may use. Then rearrange the bending formula for h.</hint>
+      <solution>
+        Allowed stress: {sigmaY / 1e6} / {SF} = {allowedStress} MPa.
+
+        $h = \sqrt{6FL/(b\,\sigma)}$ = √(6 × {F} × {L * 1000} / (25 × {allowedStress})) = <b>{answer | m}</b>.
+
+        <if check="sigmaY == 50M">
+          Round up to a whole millimetre and print it lying flat, so the load does not pull the layers apart.
+        </if>
+        <if check="sigmaY != 50M">
+          Round up to a sheet you can buy: 2, 3, 4 or 5 mm.
+          A thin sheet may be strong enough and still bend too much, so check the deflection as well.
+        </if>
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

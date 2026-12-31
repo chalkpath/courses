@@ -1,0 +1,630 @@
+<lesson
+  title="Reading datasheets and choosing parts"
+  goal="After this you can find the numbers that decide a design in a datasheet, and tell a guaranteed value from an
+    advertisement."
+>
+  <video
+    id="1EXXqWweTkI"
+    focus="A tour of the sections of a datasheet, and which ones matter for hardware and for firmware."
+  />
+  <video
+    id="of_cS6MF45g"
+    focus="Recommended against maximum values, block diagrams, pin tables and derating curves on a real datasheet."
+  />
+  <video
+    id="qkJ4MS54Jl8"
+    focus="Why the large current on the first page of a MOSFET datasheet is one of its most misleading numbers."
+  />
+  <video id="noVu5bgYTTA" focus="How to read the safe operating area graph of a MOSFET." optional />
+  <video id="v2d5H5k_SAc" focus="A gentler first look at datasheets, if the others go too fast." optional />
+
+  <skill id="find-value" can="find the right information in a datasheet" />
+  <skill id="respect-limits" can="keep a part inside its limits" />
+  <skill id="guaranteed-values" can="design with guaranteed values, not typical ones" />
+  <skill id="check-heat" can="calculate how heat limits the current" />
+  <skill id="check-voltage-levels" can="check if a voltage is high enough" />
+  <skill id="use-formulas" can="turn a datasheet formula into a design" />
+
+  <notes>
+    A datasheet is a contract.
+    Only values in the columns <b>MIN</b> and <b>MAX</b>, under the stated <b>test conditions</b>, are promised.
+    <b>TYP</b> describes an average part at 25 °C.
+
+    <h3>Order of reading</h3>
+    <ol>
+      <li><b>First page:</b> is it the right kind of part? Do not believe the numbers yet.</li>
+      <li><b>Absolute maximum ratings:</b> above these it may be damaged. They are not operating values.</li>
+      <li><b>Recommended operating conditions:</b> design inside these.</li>
+      <li><b>Electrical characteristics:</b> MIN and MAX, with conditions.</li>
+      <li>
+        <b>Thermal table:</b> $R_{\theta JA}$, junction to air, in °C/W.
+        It is valid only for the test board described there.
+      </li>
+      <li><b>Pins, application circuit, layout example.</b></li>
+      <li><b>Package drawing,</b> and the <b>errata</b> document for a microcontroller.</li>
+    </ol>
+
+    Junction temperature: $T_J = T_A + P\,R_{\theta JA}$, with air temperature $T_A$ and lost power $P$.
+
+    <h3>Example: DRV8871 motor driver</h3>
+    <table>
+      <tr><th>Value</th><th>Datasheet</th></tr>
+      <tr><td>Supply, recommended</td><td>6.5 to 45 V</td></tr>
+      <tr><td>Supply, absolute maximum</td><td>50 V</td></tr>
+      <tr><td>Resistance, both switches</td><td>565 mΩ typ, 680 mΩ max</td></tr>
+      <tr><td>Current limit</td><td>$I = V_{ILIM}/R_{ILIM}$, $V_{ILIM}$ = 59 to 69 kV</td></tr>
+      <tr><td>$R_{\theta JA}$</td><td>41.1 °C/W</td></tr>
+    </table>
+
+    The title says "3.6 A". That is a <i>peak</i>. The heat decides what you can use all day.
+
+    The exercises quote real datasheets, read in December 2026.
+    A new revision can change a number, so open the document of your part.
+
+    <b>Common mistake:</b> designing with TYP. Half of all parts can be worse.
+  </notes>
+
+  <practice>
+    <match id="where-to-look" skill="find-value">
+      Match each design question to the section that answers it.
+      <pair>Can it run all day from my 24 V supply? <with>Recommended operating conditions</with></pair>
+      <pair>Does it survive a 48 V spike? <with>Absolute maximum ratings</with></pair>
+      <pair>What is the worst offset voltage I must accept? <with>Electrical characteristics, MAX column</with></pair>
+      <pair>How hot will it get with my losses? <with>Thermal information</with></pair>
+      <pair>Why does the UART lose a byte on this chip revision? <with>Errata document</with></pair>
+      <solution>
+        The absolute maximum table tells you about survival, not about working correctly.
+        Errata are published separately, so many beginners never see them.
+      </solution>
+    </match>
+
+    <point-at id="threshold-trap" skill="check-voltage-levels" answer="Q1">
+      A 3.3 V microcontroller switches a 12 V, 2 A motor. The motor turns weakly, and one part gets very hot.
+      The datasheet of Q1 (IRFZ44N, Infineon) says:
+
+      <table>
+        <tr><th>Parameter</th><th>Condition</th><th>MIN</th><th>MAX</th></tr>
+        <tr><td>$V_{GS(th)}$</td><td>$I_D$ = 250 µA</td><td>2.0 V</td><td>4.0 V</td></tr>
+        <tr><td>$R_{DS(on)}$</td><td>$V_{GS}$ = 10 V, $I_D$ = 25 A</td><td></td><td>17.5 mΩ</td></tr>
+      </table>
+
+      Which part was a wrong choice?
+      <circuit>
+        <part type="terminal" label="MCU 3.3 V" at="0,5" />
+        <wire path="0,5 2,5" />
+        <part type="resistor" name="RG" value="100" from="2,5" to="5,5" />
+        <wire path="5,5 9,5" />
+        <part type="resistor" name="RPD" label="RPD 100 kΩ" from="7,5" to="7,8" />
+        <part type="junction" at="7,5" />
+        <part type="ground" at="7,8" />
+        <part type="nmos" name="Q1" label="Q1" at="9,5" />
+        <part type="ground" at="10,6" />
+        <part type="supply" label="12 V" at="10,0" />
+        <part type="motor" name="M1" label="M1" from="10,0" to="10,3" />
+        <wire path="10,3 10,4" />
+        <wire path="10,0 14,0" />
+        <wire path="10,3 14,3" />
+        <part type="diode" name="D1" label="D1" from="14,3" to="14,0" />
+        <part type="junction" at="10,0" />
+        <part type="junction" at="10,3" />
+      </circuit>
+      <hint>How much gate voltage is there, and at which gate voltage is the low resistance promised?</hint>
+      <feedback if="RG">
+        100 Ω only limits the short charging current of the gate. It does not lower the final gate voltage.
+      </feedback>
+      <feedback if="RPD">100 kΩ keeps the gate low during reset. It takes 33 µA and changes almost nothing.</feedback>
+      <feedback if="M1">The motor is the given load. The other parts must be chosen for it.</feedback>
+      <feedback if="D1">The flyback diode carries current only after switch-off.</feedback>
+      <solution>
+        The threshold is where the transistor only <i>begins</i> to conduct, with 250 µA.
+        A part with 4 V never starts with a 3.3 V gate, and one with 2 V conducts only partly and becomes a heater.
+        The 17.5 mΩ are promised at 10 V. Look for a MOSFET whose table has a row for $R_{DS(on)}$ at 2.5 V.
+      </solution>
+    </point-at>
+
+    <calculate id="logic-fet" skill="guaranteed-values" answer="I^2 * Rmax" unit="W" repeat="3">
+      <let name="VGS" values="3.3, 5" />
+      <let name="I" values="1, 1.5, 2, 2.5, 3, 3.5" />
+      <let name="Rmax" value="VGS >= 4.5 ? 0.032 : 0.048" />
+      The AO3400A datasheet (Alpha & Omega) gives the on-resistance at 25 °C:
+
+      <table>
+        <tr><th>$V_{GS}$</th><th>TYP</th><th>MAX</th></tr>
+        <tr><td>10 V</td><td>18 mΩ</td><td>26.5 mΩ</td></tr>
+        <tr><td>4.5 V</td><td>19 mΩ</td><td>32 mΩ</td></tr>
+        <tr><td>2.5 V</td><td>24 mΩ</td><td>48 mΩ</td></tr>
+      </table>
+
+      A {VGS | V} logic pin drives the gate. The load takes {I | A}, always on.
+      Which power must you design for, with the resistance that the datasheet guarantees?
+      <hint>
+        Which row of the table is still guaranteed when your gate voltage lies between two rows? Go down, never up.
+      </hint>
+      <solution>
+        {VGS | V} is more than {VGS >= 4.5 ? '4.5' : '2.5'} V and less than {VGS >= 4.5 ? '10' : '4.5'} V.
+        Only the row of {VGS >= 4.5 ? '4.5' : '2.5'} V is guaranteed: {Rmax * 1000} mΩ max.
+
+        $P = I^2 R$ = ({I} A)² × {Rmax * 1000} mΩ = <b>{answer | W}</b>
+
+        With at most 125 °C/W (steady state, on the test board) this is a rise of {answer * 125 | 0} °C.
+        A hot chip has more resistance: the 10 V row grows from 26.5 to 38 mΩ at 125 °C, which is 1.4 times.
+      </solution>
+    </calculate>
+
+    <choose id="abs-max" skill="respect-limits">
+      You want to run the DRV8871 from a 48 V supply with ±2 % tolerance. The absolute maximum is 50 V.
+      Is the design acceptable?
+      <option correct>
+        No: 48 V is above the recommended 45 V, and a motor adds spikes
+        <why>
+          Between 45 V and 50 V nothing is promised except that it should survive.
+          A braking motor pumps energy back and lifts the supply, so 50 V will be passed.
+        </why>
+      </option>
+      <option>
+        Yes: 48.96 V is the worst case, and this stays below 50 V
+        <why>
+          The arithmetic is right and the table is wrong.
+          Absolute maximum values are damage limits, not a working range.
+        </why>
+      </option>
+      <option>
+        Yes, but only if the motor current stays below 1 A
+        <why>A lower current reduces heat. It does not change how much voltage the silicon can take.</why>
+      </option>
+      <option>
+        No: a supply must always be half of the absolute maximum
+        <why>
+          Derating rules exist, but a fixed half is not general. The recommended range is the first limit to respect.
+        </why>
+      </option>
+    </choose>
+
+    <choose id="logic-level" skill="check-voltage-levels">
+      A 3.3 V microcontroller drives a CMOS chip that runs from 5 V. Its datasheet says $V_{IH}$ min = 0.7 × VDD.
+      The prototype works on your desk. What do you conclude?
+      <option correct>
+        It is not guaranteed: the chip asks for 3.5 V, so change the design
+        <why>
+          0.7 × 5 V = 3.5 V, which is more than the 3.3 V available.
+          A typical chip switches near 2.5 V, so your sample works. Another batch or temperature may not.
+          Use a part with TTL-level inputs (HCT) or a level shifter.
+        </why>
+      </option>
+      <option>
+        It is fine: the test proves that this chip accepts 3.3 V as high
+        <why>
+          You tested one part, at one temperature. The datasheet speaks for all parts under all allowed conditions.
+        </why>
+      </option>
+      <option>
+        It is fine: 3.3 V is more than half of 5 V, so it counts as high
+        <why>
+          Half of the supply is roughly the <i>typical</i> threshold. The guaranteed threshold is the one in the table.
+        </why>
+      </option>
+      <option>
+        It is dangerous: 3.3 V on a 5 V input will destroy the chip
+        <why>A voltage inside the supply range does no damage. The risk is a wrong logic level.</why>
+      </option>
+    </choose>
+
+    <circuit-task id="opamp-headroom" skill="respect-limits">
+      An LM358 runs from 5 V.
+      Its datasheet (TI) says that with a 5 V supply the output may stay as much as <b>1.5 V below the positive
+      rail</b>, so only 0 to 3.5 V is guaranteed. The sensor VIN gives 0 to 0.25 V.
+      Choose R2 so that the ADC gets as much signal as possible while the amplifier still works correctly at full scale.
+      <circuit>
+        <part type="voltage-source" name="VIN" value="0.25" from="0,3" to="0,6" />
+        <part type="ground" at="0,6" />
+        <wire path="0,3 5,3" />
+        <part type="opamp" name="U1" rails="0, 3.5" flip at="8,4" />
+        <wire path="8,4 13,4" />
+        <part type="terminal" label="ADC" at="13,4" />
+        <part type="resistor" name="R2" value="22k" from="11,4" to="11,7" />
+        <part type="junction" at="11,4" />
+        <wire path="5,5 5,7 11,7" />
+        <part type="resistor" name="R1" value="1k" from="8,7" to="8,10" />
+        <part type="junction" at="8,7" />
+        <part type="ground" at="8,10" />
+      </circuit>
+      <probe at="ADC" name="ADC" />
+      <adjust part="R2" min="1k" max="100k" series="E12" solution="12k" />
+      <goal voltage="ADC" min="2.9" max="3.4">Output at 0.25 V in, 2.9 to 3.4 V</goal>
+      <goal voltage="ADC" when="VIN: 50m" min="0.58" max="0.68">
+        Output at 0.05 V in, 0.58 to 0.68 V: the same gain
+      </goal>
+      <hint>The gain is 1 + R2/R1. Divide the highest output you can trust by the highest input.</hint>
+    </circuit-task>
+
+    <choose id="opamp-choice" skill="check-voltage-levels">
+      Another board has the same 5 V supply, but its output must reach <b>4.8 V</b> into a 10 kΩ load.
+      You compare two datasheets:
+
+      <table>
+        <tr><th></th><th>LM358 (TI)</th><th>MCP6002 (Microchip)</th></tr>
+        <tr><td>Supply, recommended</td><td>3 to 30 V</td><td>1.8 to 6.0 V</td></tr>
+        <tr><td>Highest output at 5 V</td><td>supply − 1.5 V</td><td>supply − 25 mV</td></tr>
+        <tr><td>Offset voltage, max at 25 °C</td><td>7 mV</td><td>4.5 mV</td></tr>
+      </table>
+
+      Which part do you take?
+      <option correct>
+        The MCP6002: its output reaches the rail, and 5 V is in its range
+        <why>
+          It is guaranteed to come within 25 mV of the rail (tested at 5.5 V).
+          Note the other side: its supply may never pass 6 V in use, so it is not a part for a 12 V board.
+        </why>
+      </option>
+      <option>
+        The LM358: it accepts 30 V, so 5 V gives it a comfortable margin
+        <why>The supply range is fine. But its output is only guaranteed up to 3.5 V, and you need 4.8 V.</why>
+      </option>
+      <option>
+        The LM358, with a higher gain, so that the output is pushed to 4.8 V
+        <why>More gain cannot lift the output over its limit. The signal is only cut off earlier.</why>
+      </option>
+      <option>
+        Either one, because both are sold as single-supply op-amps
+        <why>
+          "Single supply" says that inputs and output work down to the <i>negative</i> rail.
+          It promises nothing about the positive one.
+        </why>
+      </option>
+    </choose>
+
+    <calculate id="junction" skill="check-heat" answer="TA + I^2 * 0.68 * 41.1" unit="°C">
+      <let name="I" values="1, 1.5, 2" />
+      <let name="TA" values="25, 40" />
+      A DRV8871 carries {I | A} continuously.
+      Take the maximum total resistance of 680 mΩ, $R_{\theta JA}$ = 41.1 °C/W and air at {TA} °C.
+      Ignore switching losses. What junction temperature do you expect, in °C?
+      <hint>Use the maximum resistance, not the typical one. The current passes through two switches in series.</hint>
+      <solution>
+        $P = I^2 R$ = ({I} A)² × 0.68 Ω = {I^2 * 0.68 | W}
+
+        $T_J = T_A + P\,R_{\theta JA}$ = {TA} + {I^2 * 0.68 | 3} × 41.1 = <b>{answer | 1} °C</b>
+
+        <if check="answer > 150">This is above the usual limit of 150 °C, so the chip would enter thermal shutdown.</if>
+        <if check="answer <= 150 and answer > 125">It is under the usual limit of 150 °C, but with little margin.</if>
+        <if check="answer <= 125">This leaves a good margin to the usual limit of 150 °C.</if>
+        The resistance also rises when the chip is hot, and your board may cool less well than the test board.
+        The "3.6 A" driver is really a part for 1 to 2 A.
+      </solution>
+    </calculate>
+
+    <choose id="typ-trap" skill="guaranteed-values">
+      A battery device must sleep for two years. It uses the STM32G030 in Stop 1 mode at 3 V.
+      The datasheet (ST) says: 3.6 µA TYP at 25 °C, 28 µA TYP at 85 °C, and 140 µA MAX at 85 °C.
+      The product lives in a car. Which value goes into the battery calculation?
+      <option correct>
+        A worst case from the MAX column, weighted by the time it is hot
+        <why>
+          Leakage rises steeply with temperature, here about eight times from 25 to 85 °C, so the hot hours decide.
+          Use the MAX for them, a smaller value for the cool hours, and write the assumption down.
+          ST adds that these MAX values come from characterization and are not tested on every part.
+        </why>
+      </option>
+      <option>
+        3.6 µA, since TYP describes what most of the parts will do
+        <why>
+          Most parts at 25 °C.
+          A parked car in the sun is far above that, and part of the production is above TYP even at 25 °C.
+        </why>
+      </option>
+      <option>
+        72 µA, because the average of TYP and MAX is a fair estimate
+        <why>The two numbers belong to different temperatures. Their average describes no real situation.</why>
+      </option>
+      <option>
+        3.6 µA with 20 % added, which is the usual engineering margin
+        <why>A margin must cover the real spread. Here the hot maximum is almost forty times higher.</why>
+      </option>
+    </choose>
+
+    <point-at id="pin-current" skill="respect-limits" answer="R3">
+      Three LEDs (2 V each) hang on three pins of an STM32G030 at 3.3 V. The datasheet has these lines for one pin:
+
+      <table>
+        <tr><th>Line</th><th>Value</th></tr>
+        <tr><td>Output current, absolute maximum</td><td>15 mA</td></tr>
+        <tr><td>$V_{OH}$ ≥ supply − 0.4 V, guaranteed up to</td><td>6 mA</td></tr>
+      </table>
+
+      Tap the resistor that puts its pin over the <b>absolute maximum</b>.
+      <circuit>
+        <part type="terminal" label="PA0" at="2,0" />
+        <part type="resistor" name="R1" value="1k" from="2,0" to="2,3" />
+        <part type="led" label="D1" from="2,3" to="2,6" />
+        <part type="ground" at="2,6" />
+        <part type="terminal" label="PA1" at="7,0" />
+        <part type="resistor" name="R2" value="150" from="7,0" to="7,3" />
+        <part type="led" label="D2" from="7,3" to="7,6" />
+        <part type="ground" at="7,6" />
+        <part type="terminal" label="PA2" at="12,0" />
+        <part type="resistor" name="R3" value="47" from="12,0" to="12,3" />
+        <part type="led" label="D3" from="12,3" to="12,6" />
+        <part type="ground" at="12,6" />
+      </circuit>
+      <hint>Each resistor has about 3.3 V − 2 V across it.</hint>
+      <feedback if="R1">1.3 V / 1 kΩ = 1.3 mA. No problem at all.</feedback>
+      <feedback if="R2">
+        1.3 V / 150 Ω = 8.7 mA.
+        That is above the 6 mA where the output voltage is guaranteed, so the pin may drop more than 0.4 V.
+        But it is below the absolute maximum.
+      </feedback>
+      <solution>
+        1.3 V / 47 Ω = 28 mA, almost twice the 15 mA.
+        In reality the pin voltage drops and the current is a little lower, but nobody promises that the pin survives.
+        For more light, use a transistor.
+      </solution>
+    </point-at>
+
+    <calculate id="ctr-resistor" skill="guaranteed-values" answer="(Vcc - 0.4) / ICmin" unit="Ω">
+      <let name="CTR" values="50, 80, 130, 200" />
+      <let name="Vcc" values="3.3, 5, 12" />
+      <let name="ICmin" value="CTR / 100 * 5m" />
+      An optocoupler LTV-817 (Lite-On) gets 5 mA in its LED.
+      Its current transfer ratio (collector current divided by LED current) is at least <b>{CTR} %</b> for the rank you
+      buy. A pull-up resistor goes from the output to {Vcc | V}, and the output must fall to 0.4 V or less.
+      What is the smallest pull-up that works with the weakest part?
+      <hint>
+        Which end of the current transfer ratio gives the least collector current? The resistor must be happy with that.
+      </hint>
+      <solution>
+        Weakest collector current: {CTR} % × 5 mA = {ICmin | A}
+
+        At 0.4 V the resistor has {Vcc - 0.4 | 1} V across it: $R \ge$ {Vcc - 0.4 | 1} V / {ICmin | A} =
+        <b>{answer | Ω}</b>
+
+        Take two to three times more: the ratio falls when the LED gets old and when it is hot.
+        Do not go much higher than you need, because a large resistor makes the edge slow.
+        The part without a rank has 50 to 600 %. If you design with a typical value, some boards will not switch.
+      </solution>
+    </calculate>
+
+    <find-fault id="driver-fault" skill="check-voltage-levels">
+      This time the motor switch uses an AO3400A, which is right for a 3.3 V gate.
+      PIN is the output of the microcontroller, set high. The motor does not run on one board.
+      A good AO3400A with 3.3 V at the gate has only a few millivolts from drain to source. Find the fault.
+      <circuit>
+        <part type="voltage-source" name="PIN" value="3.3" from="0,6" to="0,9" />
+        <part type="ground" at="0,9" />
+        <wire path="0,6 2,6" />
+        <part type="resistor" name="RG" value="100" from="2,6" to="5,6" />
+        <wire path="5,6 9,6" />
+        <part type="resistor" value="100k" label="RPD 100 kΩ" from="6,6" to="6,9" />
+        <part type="junction" at="6,6" />
+        <part type="ground" at="6,9" />
+        <part type="nmos" name="Q1" value="1.05" k="30" at="9,6" />
+        <part type="ground" at="10,7" />
+        <part type="supply" name="V12" value="12" at="10,2" />
+        <part type="motor" value="24" label="M1 24 Ω" from="10,2" to="10,5" />
+        <wire path="10,2 14,2" />
+        <wire path="10,5 14,5" />
+        <part type="diode" value="0.7" label="D1" from="14,5" to="14,2" />
+      </circuit>
+      <fault part="RG" is="open">
+        The pin has 3.3 V and the gate has 0 V.
+        RPD holds the gate low, as it should, so Q1 is off and the drain sits at 12 V.
+      </fault>
+      <fault part="Q1" is="open">
+        The gate has 3.3 V, more than twice the maximum threshold of 1.45 V, and still the drain is at 12 V.
+        Q1 does not conduct, or it is not soldered.
+      </fault>
+      <fault part="PIN" is="open">
+        There is no voltage at the pin itself. The firmware never made it an output, or the pin is not soldered.
+      </fault>
+      <fault part="V12" is="open">
+        The control side is perfect. But there is no 12 V at the motor, so nothing can flow.
+      </fault>
+      <hint>Divide the circuit in two halves. Is the gate voltage right? Then the fault is on the motor side.</hint>
+    </find-fault>
+
+    <calculate id="current-limit-resistor" skill="guaranteed-values" answer="69k / Imax" unit="Ω">
+      <let name="Imax" values="1.5, 2, 2.5" />
+      The motor and its connector must <b>never</b> see more than {Imax | A}.
+      The DRV8871 limits at $I = V_{ILIM}/R_{ILIM}$, where $V_{ILIM}$ is 59 kV min, 64 kV typ, 69 kV max.
+      What is the smallest $R_{ILIM}$ you may choose? (Treat the resistor as exact.)
+      <hint>Which end of the 59 to 69 kV range gives the highest current for the same resistor?</hint>
+      <solution>
+        The worst case is the part with the <i>highest</i> constant, 69 kV:
+
+        $R_{ILIM} \ge$ 69 kV / {Imax | A} = <b>{answer | Ω}</b>
+
+        Round <b>up</b> to a standard 1 % value.
+        Then check the other end: with the weakest part, 59 kV / {answer | Ω} = {59k / answer | A}.
+        The motor must still start with that current.
+        With the typical value you would have chosen {64k / Imax | Ω}, and some boards would exceed the limit.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="dropout-sketch"
+      skill="check-voltage-levels"
+      answer="min(3.3, x - 0.125)"
+      handles="2.5, 3, 3.4, 4, 5.5"
+      tolerance="80m"
+    >
+      The AP2112K-3.3 (Diodes Inc.) is a linear regulator for 3.3 V.
+      Its datasheet gives a <i>dropout voltage</i> of 125 mV typical at 300 mA: the least difference between input and
+      output that it needs. A battery feeds it and falls slowly from 5.5 V to 2.5 V. Draw the output voltage at 300 mA.
+      The dashed line is the input.
+      <x label="Input voltage" min="2.5" max="5.5" unit="V" />
+      <y label="Output voltage" min="2" max="4" unit="V" />
+      <curve label="Input" y="x <= 4 ? x : 0/0" />
+      <hint>A linear regulator can only take voltage away. How much does it need at least?</hint>
+      <solution>
+        Above about 3.43 V the output is flat at 3.3 V.
+        Below that the regulator is fully on and the output follows the input, 125 mV lower.
+        For the design take the MAX of 200 mV: the battery is useful down to 3.5 V.
+        A cell of 3.0 to 4.2 V cannot be used completely with this rail.
+      </solution>
+    </sketch>
+
+    <calculate id="ldo-real-current" skill="check-heat" answer="Pmax / (Vin - 3.3)" unit="A" tolerance="3%" repeat="3">
+      <let name="Vin" values="4.5, 5, 5.5" />
+      <let name="TA" values="25, 40, 50, 60" />
+      <let name="Pmax" value="(125 - TA) / 184" />
+      The first page of the AP2112K says "600 mA".
+      Its thermal table says 184 °C/W for the SOT-23-5 package without a heatsink.
+      You make 3.3 V from {Vin | V} in a box at {TA} °C, and your rule is a junction of at most 125 °C.
+      Which continuous current may you really take?
+      <hint>
+        How much power may the package lose until the chip reaches 125 °C? Then ask which current makes this power.
+      </hint>
+      <solution>
+        Allowed power: $P = (T_J - T_A)/R_{\theta JA}$ = (125 − {TA}) / 184 = {Pmax | W}
+
+        Voltage across the regulator: {Vin} − 3.3 = {Vin - 3.3 | 1} V
+
+        $I$ = {Pmax | W} / {Vin - 3.3 | 1} V = <b>{answer | A}</b>
+
+        The 600 mA are true for a short time or for a small voltage difference. The heat decides again.
+        More copper at the pins, or a buck converter, gives you more.
+      </solution>
+    </calculate>
+
+    <calculate id="ipropi-resistor" skill="use-formulas" answer="Vref / (Ilimit * 450u)" unit="Ω">
+      <let name="Ilimit" values="1.5, 2, 2.5, 3" />
+      <let name="Vref" values="2.5, 3, 3.3" />
+      The DRV8874 (TI) sends a current out of its IPROPI pin: 450 µA for each ampere in the motor.
+      A resistor to ground turns it into a voltage. When this voltage reaches VREF, the driver limits the motor current.
+      You set VREF = {Vref | V} and want a limit of {Ilimit | A}. Which resistor do you calculate?
+      <hint>At the limit, the sense current through the resistor makes exactly the reference voltage.</hint>
+      <solution>
+        Current out of IPROPI at the limit: {Ilimit | A} × 450 µA/A = {Ilimit * 450u | A, 4 digits}
+
+        $R$ = {Vref | V} / {Ilimit * 450u | A, 4 digits} = <b>{answer | Ω}</b>
+
+        The datasheet allows an error of ±{Ilimit >= 2 ? '5.5' : '6'} % for the factor at this current, so the real
+        limit lies between {Ilimit / (Ilimit >= 2 ? 1.055 : 1.06) | A} and {Ilimit / (Ilimit >= 2 ? 0.945 : 0.94) | A}.
+        Check the motor, the connector and the supply with the higher one.
+      </solution>
+    </calculate>
+
+    <code-task id="sht31-temperature" skill="use-formulas">
+      A datasheet also tells you how to write the firmware.
+      The SHT31 sensor (Sensirion) sends the temperature as two bytes, the high byte first. The formula is
+
+      $$T = -45 + 175\cdot\dfrac{S}{2^{16}-1}$$
+
+      with the 16-bit number S and T in °C.
+      Return the temperature in <b>hundredths of a degree</b>, so 2500 means 25.00 °C. Use only integers.
+      The starter has the right formula, but it gives nonsense for most values. Repair it.
+      <start>
+        int centi_degrees(uint8_t msb, uint8_t lsb) {
+          int s = msb << 8 | lsb;
+          return -4500 + 17500 * s / 65535;
+        }
+      </start>
+      <test call="centi_degrees(0x00, 0x00)" expect="-4.5k">S = 0 is the lowest value, −45 °C.</test>
+      <test call="centi_degrees(0x66, 0x66)" expect="2.5k">S = 0x6666 is 25 °C.</test>
+      <test call="centi_degrees(0x80, 0x00)" expect="4250">S = 0x8000 is 42.50 °C.</test>
+      <test call="centi_degrees(0xFF, 0xFF)" expect="13k">S = 0xFFFF is the highest value, 130 °C.</test>
+      <hint>
+        An <code>int</code> has 16 bits here. Which values can <code>s</code> have, and how large is 17500 × 65535?
+      </hint>
+      <solution>
+        <pre>
+          int centi_degrees(uint8_t msb, uint8_t lsb) {
+            uint16_t s = (uint16_t)msb << 8 | lsb;
+            return -4500 + (int32_t)17500 * s / 65535;
+          }
+        </pre>
+        S goes up to 65535, which does not fit in a signed 16-bit <code>int</code>.
+        The product goes up to 1.15 × 10⁹, which needs 32 bits.
+        Multiply first and divide last, or the integer division throws the result away.
+      </solution>
+    </code-task>
+
+    <code-task id="sht31-crc" skill="use-formulas">
+      After each two data bytes the SHT31 sends a checksum. Its datasheet describes it in five lines:
+
+      <table>
+        <tr><th>Property</th><th>Value</th></tr>
+        <tr><td>Name</td><td>CRC-8</td></tr>
+        <tr><td>Polynomial</td><td>0x31 ($x^8 + x^5 + x^4 + 1$)</td></tr>
+        <tr><td>Start value</td><td>0xFF</td></tr>
+        <tr><td>Reflect input and output, final XOR</td><td>no, 0x00</td></tr>
+        <tr><td>Example</td><td>CRC(0xBEEF) = 0x92</td></tr>
+      </table>
+
+      Finish the function.
+      For each byte: XOR it into the checksum, then do 8 times: if the top bit is 1, shift left by one and XOR with the
+      polynomial, else only shift left.
+      <start>
+        uint8_t crc8(const uint8_t *data, uint8_t n) {
+          uint8_t crc = 0;
+          for (uint8_t i = 0; i < n; i++) {
+            crc ^= data[i];
+            // 8 times: look at the top bit, then shift
+          }
+          return crc;
+        }
+      </start>
+      <test before="uint8_t d[2] = {0xBE, 0xEF};" call="crc8(d, 2)" expect="0x92">The example of the datasheet.</test>
+      <test before="uint8_t d[2] = {0, 0};" call="crc8(d, 2)" expect="0x81">Two zero bytes do not give zero.</test>
+      <test before="uint8_t d[1] = {0};" call="crc8(d, 0)" expect="0xFF">Without data you get the start value.</test>
+      <hint>The start value is in the table. The top bit of a byte is <code>crc & 0x80</code>.</hint>
+      <solution>
+        <pre>
+          uint8_t crc8(const uint8_t *data, uint8_t n) {
+            uint8_t crc = 0xFF;
+            for (uint8_t i = 0; i < n; i++) {
+              crc ^= data[i];
+              for (uint8_t bit = 0; bit < 8; bit++) {
+                crc = crc & 0x80 ? crc << 1 ^ 0x31 : crc << 1;
+              }
+            }
+            return crc;
+          }
+        </pre>
+        The example in the datasheet is the most useful line: it is a ready test.
+        With the start value 0xFF, a dead bus that reads only zeros is found, because the checksum of two zero bytes is
+        0x81 and not 0.
+      </solution>
+    </code-task>
+
+    <build id="one-page" skill="find-value">
+      Write a one-page summary of a real datasheet, the way engineers do before a design review.
+      Use the DRV8874 from Texas Instruments: it is the motor driver of the capstone project.
+      <step>Download the datasheet from ti.com. Write down its document number and revision.</step>
+      <step>
+        Fill in: recommended supply range, absolute maximum supply, peak current, total resistance of high side + low
+        side.
+      </step>
+      <step>Find the IPROPI current-sense output: its scale in µA per A, and the formula for the current limit.</step>
+      <step>Copy the thermal resistance and the description of the test board.</step>
+      <step>List the external parts that the application section requires, with their values.</step>
+      <step>
+        Calculate the junction temperature for 2 A at 40 °C, with 0.2 Ω. Mark which numbers are TYP and which are MAX.
+      </step>
+      <result unit="V" min="36.9" max="37.1">
+        What is the highest <b>recommended</b> supply voltage?
+        <low>Look in the table "Recommended Operating Conditions", line VM, column MAX.</low>
+        <high>40 V is the absolute maximum. Look in the table of recommended conditions.</high>
+      </result>
+      <result unit="Ω" min="0.235" max="0.245">
+        What is the MAX total resistance, high side plus low side, at 25 °C?
+        <low>This is probably the TYP value, or one transistor only. Add the two MAX values.</low>
+        <high>
+          You may be reading a hot value from the curves, or another part of the family.
+          Take the two MAX values at 25 °C.
+        </high>
+      </result>
+      <result unit="°C" min="67" max="71">
+        What junction temperature did you calculate for 2 A at 40 °C, with 0.2 Ω?
+        <low>The power is I² × R, so 4 × 0.2 W. Then add the 40 °C of the air.</low>
+        <high>Did you use the thermal resistance to the ambient, 36 °C/W, and square only the current?</high>
+      </result>
+      <solution>
+        You should find: 4.5 to 37 V recommended supply, 6 A peak, about 200 mΩ in total (typical), a current-sense
+        scale of about 450 µA per A, and $R_{\theta JA}$ of about 36 °C/W.
+        At 2 A the loss is 4 × 0.2 = 0.8 W, so the junction is near 40 + 0.8 × 36 = 69 °C.
+        With the hot MAX resistance it is higher, and that is the number for the review.
+        If you found 700 mΩ, you read the line of the DRV8876, which shares the datasheet family.
+      </solution>
+    </build>
+  </practice>
+</lesson>

@@ -1,0 +1,990 @@
+<lesson
+  title="C for microcontrollers"
+  goal="After this you can read and write small C programs with variables, conditions, loops, functions, arrays and
+    simple pointers."
+>
+  <video
+    id="KJgsSFOSQv0"
+    focus="C from zero. Type along with every example, over several days. You need variables, data types, arithmetic,
+      arrays, functions, if, switch, structs, loops, memory addresses and pointers; skip the Mad Libs game and the
+      chapters on files."
+  />
+  <video id="2ybLD6_2gKM" focus="A second look at pointers, the part of C most beginners find hardest." />
+  <video id="KQBBWvY-s0o" focus="What is different when C runs on a microcontroller instead of a PC." optional />
+
+  <skill id="variables-functions" can="use variables and write simple functions" />
+  <skill id="conditions" can="make decisions with conditions" />
+  <skill id="loops-arrays" can="use loops and arrays" />
+  <skill id="integer-range" can="prevent overflow in integer types" />
+  <skill id="integer-division" can="calculate correctly with integer division" />
+  <skill id="pointers" can="read and change values through pointers" />
+
+  <notes>
+    A C program is a list of instructions that run in order.
+    A <b>variable</b> is a named place in memory with a fixed type.
+
+    <pre>
+      #include <stdint.h>
+
+      int16_t limit = 80;              // a variable with a first value
+
+      int16_t clamp(int16_t x) {       // a function: one input, one result
+        if (x > limit) return limit;   // = stores, == compares
+        return x;
+      }
+
+      for (int i = 0; i < 4; i++) { }  // runs with i = 0, 1, 2, 3
+      while (busy) { }                 // repeats while busy is not 0
+    </pre>
+
+    Join conditions with <code>&&</code> (and) and <code>||</code> (or). <code>!</code> in front means "not".
+
+    <h3>Integer types</h3>
+    <code>int</code> has 16 bits on an Arduino Uno and 32 bits on an STM32, so firmware uses types with a fixed size:
+
+    <table>
+      <tr><th>Type</th><th>Range</th></tr>
+      <tr><td><code>uint8_t</code></td><td>0 to 255</td></tr>
+      <tr><td><code>int8_t</code></td><td>−128 to 127</td></tr>
+      <tr><td><code>int16_t</code></td><td>−32 768 to 32 767</td></tr>
+      <tr><td><code>uint16_t</code></td><td>0 to 65 535</td></tr>
+      <tr><td><code>uint32_t</code></td><td>0 to 4 294 967 295</td></tr>
+      <tr><td><code>int32_t</code></td><td>−2 147 483 648 to 2 147 483 647</td></tr>
+    </table>
+
+    <h3>Pointers</h3>
+    <code>&x</code> is the address of <code>x</code>.
+    <code>int *p = &amp;x;</code> stores that address, and <code>*p</code> is the value at that address.
+    A function receives <b>copies</b> of its arguments, so it needs a pointer to change your variable.
+
+    <h3>Mistakes everybody makes</h3>
+    <ul>
+      <li><code>if (x = 5)</code> stores 5. You want <code>==</code>.</li>
+      <li><code>7 / 2</code> is 3. Integer division drops the fraction, so multiply before you divide.</li>
+      <li>A product can overflow before you divide it. Force a wider type: <code>raw * 5000UL / 1023</code>.</li>
+      <li>
+        An array of 4 has the indexes 0 to 3.
+        C does not stop you from writing to index 4, and that damages another variable.
+      </li>
+    </ul>
+  </notes>
+
+  <practice>
+    <code-task id="first-variable" skill="variables-functions">
+      Your first C.
+      Above the function, declare an <code>int</code> (a whole number) with the name <code>brightness</code> and the
+      first value 40. Then make <code>brighter()</code> add 10 to it.
+      The lines between <code>{</code> and <code>}</code> run each time somebody calls the function; here the tests call
+      it. <code>void</code> in front of the name means that the function gives nothing back.
+      Text behind <code>//</code> is a note for people, and C ignores it.
+      <start>
+        // declare the variable here
+
+        void brighter(void) {
+          // add 10 here
+        }
+      </start>
+      <test call="brightness" expect="40">It starts at 40.</test>
+      <test before="brighter();" call="brightness" expect="50">One call adds 10.</test>
+      <test before="brighter(); brighter(); brighter();" call="brightness" expect="70">Three calls add 30.</test>
+      <hint>
+        A declaration is: type, name, <code>=</code>, first value, semicolon.
+        Inside the function you use the name without the type.
+      </hint>
+      <solution>
+        <pre>
+          int brightness = 40;
+
+          void brighter(void) {
+            brightness = brightness + 10;
+          }
+        </pre>
+        <code>brightness = brightness + 10</code> reads the old value, adds 10 and stores the result.
+        <code>brightness += 10</code> is a shorter way to write the same.
+        With <code>int</code> in front, the line inside the function would make a second, new variable and the outer one
+        would never change.
+      </solution>
+    </code-task>
+
+    <code-task id="power-function" skill="variables-functions">
+      Write the body of <code>power_mw</code>.
+      It gets a voltage in volts and a current in milliamperes, and returns the power in milliwatts.
+      <start>
+        int power_mw(int volts, int ma) {
+          return 0;
+        }
+      </start>
+      <test call="power_mw(5, 20)" expect="100">5 V and 20 mA.</test>
+      <test call="power_mw(12, 250)" expect="3k">12 V and 250 mA.</test>
+      <test call="power_mw(5, 10) + power_mw(3, 10)" expect="80">The result can be used in a calculation.</test>
+      <hint>P = V · I. Which unit comes out when I is in milliamperes?</hint>
+      <solution>
+        <pre>
+          int power_mw(int volts, int ma) {
+            return volts * ma;
+          }
+        </pre>
+        The names in the brackets are variables that get their values from the caller.
+        <code>return</code> ends the function and hands one value back.
+        Volts times milliamperes is milliwatts, so no factor is needed. Put the unit in the name: it prevents many bugs.
+      </solution>
+    </code-task>
+
+    <calculate id="integer-average" skill="integer-division" answer="thirdA + thirdB + thirdC" tolerance="0">
+      <let name="a" values="20, 23" />
+      <let name="b" values="21, 25" />
+      <let name="c" values="22, 24" />
+      <let name="thirdA" value="floor(a / 3)" />
+      <let name="thirdB" value="floor(b / 3)" />
+      <let name="thirdC" value="floor(c / 3)" />
+      <let name="sum" value="a + b + c" />
+      <let name="realAverage" value="sum / 3" />
+      A function averages three temperatures. What does it return for <code live>average3({a}, {b}, {c})</code>?
+
+      <pre>
+        int average3(int a, int b, int c) {
+          return a / 3 + b / 3 + c / 3;
+        }
+      </pre>
+      <hint>There are three divisions, and each one drops its own fraction.</hint>
+      <solution>
+        {a}/3, {b}/3 and {c}/3 become {thirdA}, {thirdB}, {thirdC}. The sum is <b>{answer}</b>.
+        The real average is {realAverage | 4 digits}. Adding first loses less: {sum}/3 gives {floor(realAverage)}.
+      </solution>
+    </calculate>
+
+    <code-task id="heater-control" skill="conditions">
+      The heater must be on below 20 degrees and off from 20 degrees up. This version leaves it on for ever.
+      The functions <code>heater_on()</code> and <code>heater_off()</code> exist. Find the bug and repair it.
+      <hidden>
+        int heater;
+        void heater_on(void) { heater = 1; }
+        void heater_off(void) { heater = 0; }
+      </hidden>
+      <start>
+        void control(int temperature) {
+          int cold = 0;
+          if (temperature < 20) cold = 1;
+          if (cold = 1) heater_on();
+          else          heater_off();
+        }
+      </start>
+      <test before="control(15);" call="heater" expect="1">15 degrees: on.</test>
+      <test before="heater = 1; control(25);" call="heater" expect="0">25 degrees: off.</test>
+      <test before="heater = 1; control(20);" call="heater" expect="0">Exactly 20 degrees: off.</test>
+      <hint>Follow the value of <code>cold</code> line by line for 25 degrees.</hint>
+      <solution>
+        <pre>
+          void control(int temperature) {
+            if (temperature < 20) heater_on();
+            else                  heater_off();
+          }
+        </pre>
+        <code>cold = 1</code> stores 1, and the value of that expression is 1, which counts as true.
+        A comparison is <code>==</code>.
+        The extra variable is not needed at all: the comparison can stand directly in the <code>if</code>.
+        The compiler option <code>-Wall</code> warns about this mistake.
+      </solution>
+    </code-task>
+
+    <code-task id="battery-bars" skill="conditions">
+      A battery symbol shows 0 to 3 bars: 3 bars from 3900 mV, 2 bars from 3700 mV, 1 bar from 3500 mV, otherwise 0.
+      A full battery shows only 1 bar. Repair the function.
+      <start>
+        int bars(int mv) {
+          if (mv >= 3500)      return 1;
+          else if (mv >= 3700) return 2;
+          else if (mv >= 3900) return 3;
+          else                 return 0;
+        }
+      </start>
+      <test call="bars(4150)" expect="3">Full battery.</test>
+      <test call="bars(3900)" expect="3">Exactly on the highest limit.</test>
+      <test call="bars(3700)" expect="2">Exactly on the middle limit.</test>
+      <test call="bars(3699)" expect="1">Just below the middle limit.</test>
+      <test call="bars(3500)" expect="1">Exactly on the lowest limit.</test>
+      <test call="bars(3300)" expect="0">Empty.</test>
+      <hint>Which line answers first for 4150?</hint>
+      <solution>
+        <pre>
+          int bars(int mv) {
+            if (mv >= 3900) return 3;
+            if (mv >= 3700) return 2;
+            if (mv >= 3500) return 1;
+            return 0;
+          }
+        </pre>
+        The conditions are tested from top to bottom and the first true one wins.
+        4150 is also above 3500, so the first line caught everything. Test the strictest condition first.
+        After a <code>return</code> the function has ended, so <code>else</code> is not needed.
+      </solution>
+    </code-task>
+
+    <code-task id="supply-in-range" skill="conditions">
+      A 5 V supply is good from 4750 mV to 5250 mV, both limits included. Write <code>supply_ok</code>.
+      Its result has the type <code>bool</code>, which knows only two values: <code>true</code> (1) and
+      <code>false</code> (0). Two conditions are joined with <code>&&</code>, which means "and".
+      <start>
+        bool supply_ok(int mv) {
+          return true;
+        }
+      </start>
+      <test call="supply_ok(5000)" expect="1">A good supply.</test>
+      <test call="supply_ok(4750)" expect="1">Exactly on the lower limit.</test>
+      <test call="supply_ok(5250)" expect="1">Exactly on the upper limit.</test>
+      <test call="supply_ok(4749)" expect="0">Too low.</test>
+      <test call="supply_ok(5251)" expect="0">Too high.</test>
+      <hint>
+        Say it in words first: at least the lower limit, and at most the upper limit.
+        Each half is a complete comparison with <code>mv</code> in it.
+      </hint>
+      <solution>
+        <pre>
+          bool supply_ok(int mv) {
+            return mv >= 4750 && mv <= 5250;
+          }
+        </pre>
+        A comparison has a value itself, true or false, so it can stand directly behind <code>return</code>.
+        The short form <code>4750 <= mv <= 5250</code> compiles but is wrong: C compares first <code>4750 <= mv</code>,
+        gets 0 or 1, and that is always below 5250.
+        Outside this page and Arduino, <code>bool</code> often needs <code>#include <stdbool.h></code>.
+      </solution>
+    </code-task>
+
+    <calculate id="trace-loop" skill="loops-arrays" answer="floor(log2(x))" tolerance="0">
+      <let name="x" values="37, 100, 200, 1000" />
+      Run this code on paper. What is <code>n</code> at the end?
+
+      <pre live>
+        int x = {x};
+        int n = 0;
+        while (x > 1) \{
+          x = x / 2;
+          n = n + 1;
+        \}
+      </pre>
+      <hint>
+        Make a table with a column for <code>x</code> and one for <code>n</code>. The division drops the fraction.
+      </hint>
+      <solution>
+        x goes {x} → {floor(x / 2)} → {floor(x / 4)} → {floor(x / 8)} → {floor(x / 16)} →
+        <if check="answer > 5">{floor(x / 32)} →</if>
+        <if check="answer > 6">{floor(x / 64)} →</if>
+        <if check="answer > 7">{floor(x / 128)} →</if>
+        <if check="answer > 8">{floor(x / 256)} →</if>
+        1. That is <b>{answer}</b> steps, so n = {answer}.
+        The loop finds the position of the highest bit that is 1.
+      </solution>
+    </calculate>
+
+    <code-task id="blink-times" skill="loops-arrays">
+      Many devices report an error by blinking a number.
+      Write <code>blink(times)</code>: each blink is LED on, wait 200 ms, LED off, wait 300 ms.
+      You can call <code>led_on()</code>, <code>led_off()</code> and <code>wait_ms(n)</code>.
+      <hidden>
+        int led, blinks, elapsed, lit;
+        void led_on(void) { if (!led) blinks++; led = 1; }
+        void led_off(void) { led = 0; }
+        void wait_ms(int n) { elapsed += n; if (led) lit += n; }
+      </hidden>
+      <start>
+        void blink(int times) {
+          led_on();
+          wait_ms(200);
+        }
+      </start>
+      <test before="blink(3);" call="blinks" expect="3">Three blinks.</test>
+      <test before="blink(3);" call="elapsed" expect="1.5k">Three blinks take 1500 ms.</test>
+      <test before="blink(3);" call="lit" expect="600">In this time the LED is lit for 3 × 200 ms.</test>
+      <test before="blink(2);" call="led" expect="0">The LED is off at the end.</test>
+      <test before="blink(0);" call="elapsed" expect="0">Zero blinks do nothing.</test>
+      <hint>The four lines of one blink belong inside the braces of a <code>for</code> loop.</hint>
+      <solution>
+        <pre>
+          void blink(int times) {
+            for (int i = 0; i < times; i++) {
+              led_on();
+              wait_ms(200);
+              led_off();
+              wait_ms(300);
+            }
+          }
+        </pre>
+        With <code>i = 0</code> and <code>i < times</code> the body runs exactly <code>times</code> times, and not at
+        all for 0. With <code>i <= times</code> it would run once too often.
+      </solution>
+    </code-task>
+
+    <calculate id="byte-wrap" skill="integer-range" answer="mod(level + step, 256)" tolerance="0" repeat="3">
+      <let name="level" values="180, 200, 230, 250" />
+      <let name="step" values="77, 90, 100, 120" />
+      What value does <code>level</code> hold after these lines?
+
+      <pre live>
+        uint8_t level = {level};
+        level = level + {step};
+      </pre>
+      <hint>How many different values fit in 8 bits?</hint>
+      <solution>
+        The sum is {level + step}, but a <code>uint8_t</code> keeps only the lowest 8 bits: {level + step} − 256 =
+        <b>{level + step - 256}</b>. A motor at high speed would suddenly slow down.
+        Check before you add: <code live>if (level > 255 - {step}) level = 255;</code>.
+      </solution>
+    </calculate>
+
+    <code-task id="saturating-add" skill="integer-range">
+      A volume knob must stop at 255. Instead, the sound jumps from loud to silent.
+      Repair <code>louder</code>, and keep the types of the parameters.
+      <start>
+        uint8_t louder(uint8_t level, uint8_t step) {
+          level = level + step;
+          if (level > 255) level = 255;
+          return level;
+        }
+      </start>
+      <test call="louder(200, 20)" expect="220">Normal step.</test>
+      <test call="louder(250, 5)" expect="255">It just fits.</test>
+      <test call="louder(250, 10)" expect="255">It stops at the top.</test>
+      <test call="louder(255, 255)" expect="255">The largest step.</test>
+      <hint>Can a <code>uint8_t</code> ever be larger than 255? Then when must you check?</hint>
+      <solution>
+        <pre>
+          uint8_t louder(uint8_t level, uint8_t step) {
+            if (level > 255 - step) return 255;
+            return level + step;
+          }
+        </pre>
+        After the line <code>level = level + step</code> the high bits are gone, so the check comes too late and is
+        never true. Check before you store, or add in a wider variable: <code>uint16_t sum = level + step;</code>.
+      </solution>
+    </code-task>
+
+    <code-task id="percent" skill="integer-division">
+      A battery reading goes from 0 (empty) to 1023 (full).
+      <code>percent</code> must return 0 to 100, without the fraction. It returns 0 for almost every reading.
+      Repair it, and test it up to the top of the range.
+      <start>
+        uint8_t percent(uint16_t raw) {
+          return raw / 1023 * 100;
+        }
+      </start>
+      <test call="percent(512)" expect="50">Half.</test>
+      <test call="percent(256)" expect="25">A quarter.</test>
+      <test call="percent(768)" expect="75">Three quarters.</test>
+      <test call="percent(1023)" expect="100">Full.</test>
+      <hint>There are two traps, one behind the other: the order of the operations, and the largest product.</hint>
+      <solution>
+        <pre>
+          uint8_t percent(uint16_t raw) {
+            return raw * 100UL / 1023;
+          }
+        </pre>
+        <code>raw / 1023</code> is 0 until the battery is full, so multiply first.
+        But 768 × 100 = 76 800 does not fit in 16 bits.
+        <code>100UL</code> is an unsigned 32-bit number, and that makes the whole product 32 bits wide.
+      </solution>
+    </code-task>
+
+    <code-task id="minutes-to-ms" skill="integer-range">
+      This function works on an STM32, where <code>int</code> has 32 bits.
+      On an Arduino Uno, where <code>int</code> has 16 bits, a wait of one minute lasts for seven weeks.
+      This page counts like the Uno. Repair it so that it works on both.
+      <start>
+        uint32_t to_ms(uint8_t minutes) {
+          uint32_t ms = minutes * 60 * 1000;
+          return ms;
+        }
+      </start>
+      <test call="to_ms(1)" expect="60k">One minute.</test>
+      <test call="to_ms(5)" expect="300k">Five minutes.</test>
+      <test call="to_ms(255)" expect="15.3M">The longest time.</test>
+      <hint>In which type is the multiplication done? The type of <code>ms</code> does not matter for that.</hint>
+      <solution>
+        <pre>
+          uint32_t to_ms(uint8_t minutes) {
+            return minutes * 60UL * 1000;
+          }
+        </pre>
+        The product is calculated as <code>int</code> and stored afterwards.
+        Here 60 000 became −5536, and as a <code>uint32_t</code> that is more than 4 billion.
+        A larger variable on the left does not repair a result that is already wrong.
+        One operand of 32 bits is enough, if it comes early in the chain: <code>minutes * 60UL</code> is 32 bits wide,
+        and so is everything after it.
+      </solution>
+    </code-task>
+
+    <match id="smallest-type" skill="integer-range">
+      Memory is small. Match each quantity with the <b>smallest</b> type that always holds it.
+      <pair>Duty cycle, 0 to 100 % <with><code>uint8_t</code></with></pair>
+      <pair>Outdoor temperature in whole degrees, −40 to 60 <with><code>int8_t</code></with></pair>
+      <pair>Reading of a 12-bit converter, 0 to 4095 <with><code>uint16_t</code></with></pair>
+      <pair>Position of a slide, −20 000 to 20 000 steps <with><code>int16_t</code></with></pair>
+      <pair>Milliseconds since the start, for some weeks <with><code>uint32_t</code></with></pair>
+      <pair>Position of a long axis, −2 000 000 to 2 000 000 steps <with><code>int32_t</code></with></pair>
+      <solution>
+        First ask if it can be negative, then look at the largest value.
+        8 bits hold 0 to 255 or −128 to 127, 16 bits hold 0 to 65 535 or −32 768 to 32 767.
+        A day has 86.4 million milliseconds, so 16 bits are full after 65 seconds.
+      </solution>
+    </match>
+
+    <code-task id="add-currents" skill="loops-arrays">
+      An <b>array</b> is a row of variables with one name and one type.
+      <code>int current[4]</code> makes four of them: the first is <code>current[0]</code>, the last is
+      <code>current[3]</code>. Here each one is the current of one output in milliamperes.
+      Write <code>total_ma</code>: it adds all four with a loop.
+      <start>
+        int current[4] = {120, 45, 300, 80};
+
+        int total_ma(void) {
+          int sum = 0;
+          // go through the array and add each element to sum
+          return sum;
+        }
+      </start>
+      <test call="total_ma()" expect="545">The four start values.</test>
+      <test
+        before="current[0] = 1; current[1] = 20; current[2] = 300; current[3] = 4000;"
+        call="total_ma()"
+        expect="4321"
+      >
+        Every element counts.
+      </test>
+      <test before="total_ma();" call="total_ma()" expect="545">A second call gives the same result.</test>
+      <hint>
+        The number in the brackets may be a variable: <code>current[i]</code>.
+        Which values must <code>i</code> have, one after the other?
+      </hint>
+      <solution>
+        <pre>
+          int current[4] = {120, 45, 300, 80};
+
+          int total_ma(void) {
+            int sum = 0;
+            for (int i = 0; i < 4; i++) {
+              sum = sum + current[i];
+            }
+            return sum;
+          }
+        </pre>
+        <code>i</code> runs through 0, 1, 2 and 3, and <code>current[i]</code> is another element each time.
+        With <code>i <= 4</code> the loop would read a fifth element that does not exist.
+        For 100 outputs only the size and the limit of the loop change.
+      </solution>
+    </code-task>
+
+    <code-task id="hottest" skill="loops-arrays">
+      <code>hottest</code> gets an array of <code>n</code> temperatures and must return the highest one.
+      <code>const int16_t *t</code> is how a function receives an array that it only reads; you use it as
+      <code>t[i]</code>. There are two bugs.
+      <start>
+        int16_t hottest(const int16_t *t, int n) {
+          int16_t max = 0;
+          for (int i = 0; i <= n; i++) {
+            if (t[i] > max) max = t[i];
+          }
+          return max;
+        }
+      </start>
+      <test before="int16_t t[4] = {12, 31, 8, 19};" call="hottest(t, 4)" expect="31">
+        The highest is in the middle.
+      </test>
+      <test before="int16_t t[3] = {5, 6, 40};" call="hottest(t, 3)" expect="40">The highest is the last one.</test>
+      <test before="int16_t t[3] = {-22, -18, -25};" call="hottest(t, 3)" expect="-18">A freezer: all below zero.</test>
+      <test before="int16_t t[1] = {-7};" call="hottest(t, 1)" expect="-7">Only one reading.</test>
+      <hint>
+        What is the last index of an array with 4 elements?
+        And where does the first value of <code>max</code> come from?
+      </hint>
+      <solution>
+        <pre>
+          int16_t hottest(const int16_t *t, int n) {
+            int16_t max = t[0];
+            for (int i = 1; i < n; i++) {
+              if (t[i] > max) max = t[i];
+            }
+            return max;
+          }
+        </pre>
+        The last index is <code>n - 1</code>.
+        A real chip would read whatever is stored behind the array, without any message.
+        And <code>max = 0</code> is a temperature that nobody measured. Start with the first element.
+      </solution>
+    </code-task>
+
+    <code-task id="history-push" skill="loops-arrays">
+      The array <code>history</code> keeps the last 4 readings, the newest at index 0.
+      <code>push</code> must move the old ones one place up and store the new one.
+      Now the places 1, 2 and 3 all get the same value. Repair it.
+      <start>
+        int16_t history[4];
+
+        void push(int16_t value) {
+          for (int i = 1; i < 4; i++) {
+            history[i] = history[i - 1];
+          }
+          history[0] = value;
+        }
+      </start>
+      <test before="push(10); push(20); push(30);" call="history[0]" expect="30">The newest is at 0.</test>
+      <test before="push(10); push(20); push(30);" call="history[1]" expect="20">The one before is at 1.</test>
+      <test before="push(10); push(20); push(30);" call="history[2]" expect="10">The first one has moved to 2.</test>
+      <test before="push(10); push(20); push(30); push(40); push(50);" call="history[3]" expect="20">
+        After five readings the oldest is dropped.
+      </test>
+      <hint>Do the loop on paper with 1, 2, 3, 4 in the array. Which value is overwritten before it was copied?</hint>
+      <solution>
+        <pre>
+          int16_t history[4];
+
+          void push(int16_t value) {
+            for (int i = 3; i > 0; i--) {
+              history[i] = history[i - 1];
+            }
+            history[0] = value;
+          }
+        </pre>
+        Going up, index 1 is overwritten first and then copied again and again.
+        Going down, each value moves before its old place is needed. This decides many loops that copy inside one array.
+      </solution>
+    </code-task>
+
+    <calculate id="pointer-trace" skill="pointers" answer="a + 3 * b" tolerance="0">
+      <let name="a" values="3, 5, 8, 12" />
+      <let name="b" values="4, 7, 10" />
+      Follow the pointer. What is <code>a + b</code> after these lines?
+
+      <pre live>
+        int a = {a};
+        int b = {b};
+        int *p = &amp;a;
+        *p = *p + b;
+        p = &amp;b;
+        *p = *p * 2;
+      </pre>
+      <hint>
+        Draw two boxes for <code>a</code> and <code>b</code>, and an arrow for <code>p</code>.
+        Only one line moves the arrow after it is made.
+      </hint>
+      <solution>
+        <code>p</code> points to <code>a</code>, so <code>*p = *p + b</code> makes a = {a} + {b} = {a + b}.
+        Then <code>p = &b</code> moves the arrow and changes no value. <code>*p = *p * 2</code> makes b = {2 * b}.
+        The sum is {a + b} + {2 * b} = <b>{answer}</b>.
+      </solution>
+    </calculate>
+
+    <code-task id="swap-by-address" skill="pointers">
+      After <code>swap(x, y)</code> both variables still have their old values.
+      Change the function so that the call <code>swap(&x, &y)</code> really exchanges them.
+      <start>
+        void swap(int a, int b) {
+          int t = a;
+          a = b;
+          b = t;
+        }
+      </start>
+      <test before="int x = 3, y = 8; swap(&x, &y);" call="x" expect="8">
+        <code>x</code> gets the value of <code>y</code>.
+      </test>
+      <test before="int x = 3, y = 8; swap(&x, &y);" call="y" expect="3">
+        <code>y</code> gets the value of <code>x</code>.
+      </test>
+      <test before="int x = 3, y = 8; swap(&x, &y); swap(&x, &y);" call="x" expect="3">Two swaps change nothing.</test>
+      <hint>The function now gets two addresses. How do you write "the value at this address"?</hint>
+      <solution>
+        <pre>
+          void swap(int *a, int *b) {
+            int t = *a;
+            *a = *b;
+            *b = t;
+          }
+        </pre>
+        A function works on copies of its arguments.
+        Copies of two addresses are fine, because they still lead to the original variables.
+        Without the stars you would exchange the two addresses, and again only the copies.
+      </solution>
+    </code-task>
+
+    <code-task id="split-time" skill="pointers">
+      A function returns only one value, but it can write more through pointers.
+      Write <code>split_time</code>: it turns seconds into minutes and seconds for a display with 4 digits.
+      Return <code>true</code>. For more than 99 min 59 s, return <code>false</code> and write nothing.
+      The rest of a division is <code>%</code>.
+      <start>
+        bool split_time(uint16_t total, uint8_t *min, uint8_t *sec) {
+          return true;
+        }
+      </start>
+      <test before="uint8_t m = 0, s = 0; split_time(125, &m, &s);" call="m" expect="2">125 s: minutes.</test>
+      <test before="uint8_t m = 0, s = 0; split_time(125, &m, &s);" call="s" expect="5">125 s: seconds.</test>
+      <test before="uint8_t m = 0, s = 0;" call="split_time(5999, &m, &s)" expect="1">The largest time that fits.</test>
+      <test before="uint8_t m = 7, s = 7;" call="split_time(6000, &m, &s)" expect="0">One second more is refused.</test>
+      <test before="uint8_t m = 7, s = 7; split_time(6000, &m, &s);" call="m == 7 && s == 7" expect="1">
+        After a refusal both old values are still there.
+      </test>
+      <hint>Check first, then write. <code>125 / 60</code> and <code>125 % 60</code> give the two parts.</hint>
+      <solution>
+        <pre>
+          bool split_time(uint16_t total, uint8_t *min, uint8_t *sec) {
+            if (total > 5999) return false;
+            *min = total / 60;
+            *sec = total % 60;
+            return true;
+          }
+        </pre>
+        Firmware does this everywhere: the return value says if it worked, and the results go through pointers.
+        The caller can then write <code>if (!split_time(...)) show_error();</code>.
+      </solution>
+    </code-task>
+
+    <code-task id="min-max-struct" skill="pointers">
+      A <code>struct</code> keeps values together that belong together.
+      For a struct <code>r</code> you write <code>r.min</code>; for a pointer <code>r</code> to a struct you write
+      <code>r->min</code>. Write <code>range_add</code>: it makes the range wider when <code>x</code> lies outside.
+      <start>
+        typedef struct {
+          int16_t min;
+          int16_t max;
+        } Range;
+
+        void range_add(Range *r, int16_t x) {
+        }
+      </start>
+      <test before="Range r = {20, 24}; range_add(&r, 31);" call="r.max" expect="31">A new maximum.</test>
+      <test before="Range r = {20, 24}; range_add(&r, 31);" call="r.min" expect="20">The minimum did not move.</test>
+      <test before="Range r = {20, 24}; range_add(&r, -5);" call="r.min" expect="-5">A new minimum below zero.</test>
+      <test before="Range r = {20, 24}; range_add(&r, 22);" call="r.max - r.min" expect="4">
+        A value inside changes nothing.
+      </test>
+      <hint>Two separate <code>if</code> lines are enough. Write through the pointer with <code>-></code>.</hint>
+      <solution>
+        <pre>
+          typedef struct {
+            int16_t min;
+            int16_t max;
+          } Range;
+
+          void range_add(Range *r, int16_t x) {
+            if (x < r->min) r->min = x;
+            if (x > r->max) r->max = x;
+          }
+        </pre>
+        <code>r->min</code> is short for <code>(*r).min</code>.
+        The function changes the struct of the caller, because it got its address.
+        You will see the same arrow in all STM32 code: <code>GPIOA->ODR</code> is a struct placed on the hardware
+        registers.
+      </solution>
+    </code-task>
+
+    <code-task id="missing-break" skill="conditions">
+      A <code>switch</code> jumps to the <code>case</code> with the right value.
+      An <code>enum</code> gives names to the numbers 0, 1, 2.
+      This function should return the duty cycle of a fan: 0 for STOP, 40 for SLOW, 100 for FAST.
+      For every other value the fan must run at 100, because that is safe. Now it always runs at full speed. Repair it.
+      <start>
+        enum { STOP, SLOW, FAST };
+
+        uint8_t fan_duty(uint8_t mode) {
+          uint8_t duty;
+          switch (mode) {
+            case STOP: duty = 0;
+            case SLOW: duty = 40;
+            case FAST: duty = 100;
+          }
+          return duty;
+        }
+      </start>
+      <test call="fan_duty(STOP)" expect="0">STOP.</test>
+      <test call="fan_duty(SLOW)" expect="40">SLOW.</test>
+      <test call="fan_duty(FAST)" expect="100">FAST.</test>
+      <test call="fan_duty(7)" expect="100">A value that does not exist.</test>
+      <hint>
+        A <code>case</code> is only a place to jump to. What stops the program from running on into the next one?
+        And where does it go for 7?
+      </hint>
+      <solution>
+        <pre>
+          enum { STOP, SLOW, FAST };
+
+          uint8_t fan_duty(uint8_t mode) {
+            switch (mode) {
+              case STOP: return 0;
+              case SLOW: return 40;
+              default:   return 100;
+            }
+          }
+        </pre>
+        Without <code>break</code> (or <code>return</code>) the program falls through into the next case, so the last
+        line always won.
+        <code>default</code> catches all other values; without it, <code>duty</code> would hold a random number.
+        You will write most state machines in C with <code>switch</code> and <code>enum</code>.
+      </solution>
+    </code-task>
+
+    <code-task id="every-fourth" skill="variables-functions">
+      A task runs every 25 ms, but its display should be updated only every 100 ms.
+      Write <code>time_for_display()</code>: it returns <code>true</code> on every fourth call, so on calls 4, 8, 12.
+      A local variable with <code>static</code> in front keeps its value between the calls.
+      <start>
+        bool time_for_display(void) {
+          int calls = 0;
+          calls++;
+          return calls == 4;
+        }
+      </start>
+      <test before="time_for_display(); time_for_display();" call="time_for_display()" expect="0">
+        The third call: no.
+      </test>
+      <test before="for (int i = 0; i < 3; i++) time_for_display();" call="time_for_display()" expect="1">
+        The fourth call: yes.
+      </test>
+      <test before="int n = 0; for (int i = 0; i < 100; i++) if (time_for_display()) n++;" call="n" expect="25">
+        100 calls give 25 updates.
+      </test>
+      <hint>
+        When does an ordinary local variable get its first value?
+        And what must happen to the counter after the fourth call?
+      </hint>
+      <solution>
+        <pre>
+          bool time_for_display(void) {
+            static uint8_t calls = 0;
+            calls++;
+            if (calls < 4) return false;
+            calls = 0;
+            return true;
+          }
+        </pre>
+        An ordinary local variable is made new in every call, so it was always 1.
+        The first value of a <code>static</code> variable is set only once, before the program starts.
+        It is like a global variable that only this function can see.
+      </solution>
+    </code-task>
+
+    <code-task id="never-low" skill="integer-range">
+      This check should stop a drill before its battery is damaged. It never reports a low battery.
+      The logic looks right. Find out why it fails, and repair it.
+      <start>
+        bool too_low(uint16_t battery_mv, uint16_t limit_mv) {
+          return battery_mv - limit_mv < 0;
+        }
+      </start>
+      <test call="too_low(3800, 3200)" expect="0">Good battery.</test>
+      <test call="too_low(3100, 3200)" expect="1">Low battery.</test>
+      <test call="too_low(3200, 3200)" expect="0">Exactly at the limit is still allowed.</test>
+      <test call="too_low(36000, 40000)" expect="1">A large battery pack.</test>
+      <test call="too_low(58000, 20000)" expect="0">A full pack, far above its limit.</test>
+      <hint>What is 3100 − 3200 when the result has no sign?</hint>
+      <solution>
+        <pre>
+          bool too_low(uint16_t battery_mv, uint16_t limit_mv) {
+            return battery_mv < limit_mv;
+          }
+        </pre>
+        On this chip the difference of two <code>uint16_t</code> is unsigned: 3100 − 3200 becomes 65 436, and an
+        unsigned number is never below 0. Compare the two values directly.
+        On an STM32 the same line works, because there they become a 32-bit <code>int</code> first.
+        This is why code must be tested on its target.
+      </solution>
+    </code-task>
+
+    <calculate id="samples-that-fit" skill="integer-range" answer="floor(exactCount)" tolerance="0">
+      <let name="bits" values="8, 10, 12" />
+      <let name="sumMax" values="32767, 65535, 4294967295" />
+      <let name="exactCount" value="sumMax / (2^bits - 1)" />
+      To get a quiet reading you add many readings of a {bits}-bit converter (0 to {2^bits - 1}) and divide once at the
+      end.
+      The sum is kept in <if check="sumMax == 32767">an <code>int16_t</code></if><if check="sumMax == 65535">a
+      <code>uint16_t</code></if><if check="sumMax != 32767 and sumMax != 65535">a <code>uint32_t</code></if>.
+      How many readings can you add without any risk of overflow?
+      <hint>Assume that every reading is the largest possible one.</hint>
+      <solution>
+        The largest value of the sum is {sumMax}.
+        {sumMax} / {2^bits - 1} = {round(exactCount * 100) / 100}, so <b>{answer}</b> readings always fit.
+        The fault would not show on your bench if the voltage there is low.
+        It shows at the customer, when the voltage is high.
+      </solution>
+    </calculate>
+
+    <choose id="only-first-value" skill="pointers">
+      On an Arduino Uno this sum contains only the first of the 10 readings. The array is filled correctly. Why?
+
+      <pre>
+        int16_t sum(const int16_t *x) {
+          int16_t s = 0;
+          for (int i = 0; i < sizeof(x) / sizeof(x[0]); i++) s += x[i];
+          return s;
+        }
+      </pre>
+      <option correct>
+        <code>x</code> is a pointer of 2 bytes, so the loop runs only once
+        <why>
+          A function does not receive the array, only the address of its first element.
+          <code>sizeof(x)</code> is the size of an address: 2 / 2 = 1. Give the length as a second parameter.
+        </why>
+      </option>
+      <option>
+        <code>const</code> protects the array, so the loop may not read it
+        <why>
+          <code>const</code> forbids writing. Reading is allowed, and the first element was read without a problem.
+        </why>
+      </option>
+      <option>
+        <code>s += x[i]</code> overwrites the sum, so only one value stays
+        <why><code>+=</code> adds. If the sum were overwritten, you would see the last value and not the first.</why>
+      </option>
+      <option>
+        <code>sizeof(x)</code> counts elements, so the division is too much
+        <why>
+          <code>sizeof</code> always counts bytes.
+          For a real array the division is exactly right, for example in the function where the array was declared.
+        </why>
+      </option>
+      <hint><code>sizeof</code> gives a size in bytes. What exactly is <code>x</code> inside the function?</hint>
+    </choose>
+
+    <code-task id="read-number" skill="loops-arrays">
+      Text is an array of <code>char</code>. Each letter is stored as a number, and a 0 byte marks the end.
+      The digits '0' to '9' have the codes 48 to 57, so <code>s[i] - '0'</code> is the value of a digit.
+      Write <code>read_number</code>: it turns the digits at the start of the text into a number and stops at the first
+      character that is not a digit.
+      <start>
+        uint16_t read_number(const char *s) {
+          uint16_t n = 0;
+          return n;
+        }
+      </start>
+      <test call='read_number("7")' expect="7">One digit.</test>
+      <test call='read_number("150")' expect="150">Three digits.</test>
+      <test call='read_number("42x17")' expect="42">It stops at a letter, also when more digits follow.</test>
+      <test call='read_number("0090")' expect="90">Zeros in front.</test>
+      <test call='read_number("")' expect="0">Empty text.</test>
+      <hint>After "15" you have 15. A 0 follows. What do you do with the 15 so that 150 comes out?</hint>
+      <solution>
+        <pre>
+          uint16_t read_number(const char *s) {
+            uint16_t n = 0;
+            for (int i = 0; s[i] >= '0' && s[i] <= '9'; i++) {
+              n = n * 10 + (s[i] - '0');
+            }
+            return n;
+          }
+        </pre>
+        Each new digit moves the old ones one place to the left, which is a multiplication by 10.
+        The 0 byte at the end is not a digit, so the same condition also stops at the end of the text.
+        In a product, a number that is too large must be refused as well.
+      </solution>
+    </code-task>
+
+    <build id="three-functions" skill="integer-division">
+      Write three small functions of the kind you find in all firmware.
+      Use <a href="https://www.onlinegdb.com/">OnlineGDB</a> with the language set to C, or a compiler on your computer.
+      <step>
+        Write <code>uint16_t to_mv(uint16_t raw)</code>.
+        It converts a reading from 0 to 1023 into 0 to 3300 millivolts, with integers only.
+      </step>
+      <step>
+        Write <code>int16_t average(const int16_t *x, int n)</code>.
+        It adds <code>n</code> array elements in an <code>int32_t</code> and divides once at the end.
+      </step>
+      <step>
+        Write <code>int count_ones(uint8_t b)</code>.
+        It counts the bits that are 1, using a loop, <code>& 1</code> (is the lowest bit 1?) and <code>>> 1</code> (move
+        all bits one place to the right).
+      </step>
+      <step>
+        In <code>main</code>, print the results with <code>printf</code> for the inputs given in the answer below, but
+        calculate them by hand first: raw 0, 512 and 1023; the array 10, 20, −3, 4; the byte <code>0xA5</code>.
+      </step>
+      <step>
+        Now make the product 16 bits wide on purpose: <code>(uint16_t)(raw * 3300) / 1023</code>. Run it again.
+      </step>
+      <result min="1650.5" max="1651.5">
+        What does <code>to_mv(512)</code> give in the correct version?
+        <low>
+          If you got 0, you divided before you multiplied. If you got 50, the product is still 16 bits wide.
+          If you got 1650, you divided by 1024 and not by 1023.
+        </low>
+        <high>
+          If you got 1652, you rounded up: an integer division drops the fraction.
+          Otherwise check the numbers 3300 and 1023.
+        </high>
+      </result>
+      <result min="6.5" max="7.5">
+        What does <code>average</code> give for 10, 20, −3, 4?
+        <low>
+          You left out an element, or you divided by a number larger than 4. The loop must run for i = 0, 1, 2 and 3.
+        </low>
+        <high>If you got 8, you divided each element before you added it. If you got 9, the −3 was added as 3.</high>
+      </result>
+      <result min="3.5" max="4.5">
+        What does <code>count_ones(0xA5)</code> give?
+        <low>The loop stops too early. It must look at all 8 bits, or run until the byte is 0.</low>
+        <high>If you got 8, you counted every pass of the loop and not only the bits that are 1.</high>
+      </result>
+      <result min="49.5" max="50.5">
+        What does <code>to_mv(512)</code> give after you made the product 16 bits wide?
+        <low>The cast must be around the product: <code>(uint16_t)(raw * 3300) / 1023</code>.</low>
+        <high>
+          If you still get 1651, the cast has no effect: put the brackets around <code>raw * 3300</code>, before the
+          division.
+        </high>
+      </result>
+      <solution>
+        <code>to_mv</code> gives 0, 1651 and 3300. <code>average</code> gives 7 (31 / 4 without the fraction).
+        <code>count_ones(0xA5)</code> gives 4.
+        With the 16-bit product you get 50 and 32 instead of 1651 and 3300: this is what happens on a small
+        microcontroller when you forget the wide type.
+        If <code>to_mv</code> always gives 0, you divided before you multiplied.
+      </solution>
+    </build>
+
+    <code-task id="ntc-table" skill="integer-division">
+      Real work: a temperature sensor whose curve is not straight. Its reading falls when it gets warmer.
+      The table holds the reading at 0, 20, 40, 60 and 80 degrees.
+
+      Write <code>temperature</code>. It returns <b>tenths of a degree</b>, so 25.3 degrees is 253.
+      Between two points of the table, take a straight line.
+      Above the first reading return 0, below the last one return 800. Use integers only.
+      <start>
+        const uint16_t table[5] = {789, 569, 354, 204, 115};
+
+        int16_t temperature(uint16_t raw) {
+          // 1. outside the table?
+          // 2. between which two points does raw lie?
+          // 3. how far is it from the first of the two?
+          return 0;
+        }
+      </start>
+      <test call="temperature(354)" expect="400">Exactly on a point of the table.</test>
+      <test call="temperature(679)" expect="100">Halfway between 0 and 20 degrees.</test>
+      <test call="temperature(570)" expect="199">Just before 20 degrees.</test>
+      <test call="temperature(159)" expect="701">In the last part.</test>
+      <test call="temperature(115)" expect="800">The last point.</test>
+      <test call="temperature(40)" expect="800">Hotter than the table.</test>
+      <test call="temperature(1000)" expect="0">Colder than the table.</test>
+      <hint>
+        Between two points the temperature rises by 200.
+        The share of that is (upper reading − raw) / (upper reading − lower reading). Watch the size of the product.
+      </hint>
+      <solution>
+        <pre>
+          const uint16_t table[5] = {789, 569, 354, 204, 115};
+
+          int16_t temperature(uint16_t raw) {
+            if (raw >= table[0]) return 0;
+            if (raw <= table[4]) return 800;
+            int i = 0;
+            while (raw < table[i + 1]) i++;
+            uint32_t part = table[i] - raw;
+            return i * 200 + part * 200 / (table[i] - table[i + 1]);
+          }
+        </pre>
+        A table with straight lines needs no logarithm and only a few bytes, so small controllers read most temperature
+        sensors of this kind (NTC resistors) this way.
+        The product reaches 200 × 219 = 43 800, which is too large for an <code>int</code> on this chip.
+        The checks at the start also keep the index inside the table.
+      </solution>
+    </code-task>
+  </practice>
+</lesson>

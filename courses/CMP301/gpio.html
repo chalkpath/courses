@@ -1,0 +1,648 @@
+<lesson
+  title="GPIO: driving LEDs, reading buttons"
+  goal="After this you can connect LEDs and buttons to a microcontroller safely and read a button without false
+    presses."
+>
+  <video id="FKekzzj5844" focus="Your first circuit and program: wire an LED, upload the code, then change it." />
+  <video
+    id="AgQW81zzR18"
+    focus="Why a button needs a pull-up or pull-down resistor, and what the pin reads in each case."
+  />
+  <video id="DfKAwrBievM" focus="What contact bounce looks like and how a few lines of code remove it." />
+
+  <skill id="ohms-law" can="calculate a resistor or its current" />
+  <skill id="pull-resistor" can="give an input pin a clear level" />
+  <skill id="transistor-switch" can="switch a load through a transistor" />
+  <skill id="detect-press" can="count each button press once" />
+  <skill id="debounce" can="remove the bounce of a button" />
+
+  <notes>
+    <b>GPIO</b> means general-purpose input/output: pins that your program controls.
+
+    An Arduino program has two functions: <code>setup()</code> runs once, <code>loop()</code> runs again and again.
+
+    <h3>Output</h3>
+    <code>pinMode(8, OUTPUT); digitalWrite(8, HIGH);</code> connects the pin to the supply through an internal
+    transistor.
+    The pin is a weak source: plan for 10 mA or less, and read the absolute maximum ratings (40 mA per pin on the
+    ATmega328P, less on most 3.3 V chips). For motors, relays and lamps use a transistor.
+
+    $$R = \frac{V_{CC} - V_F}{I}$$
+
+    $V_F$ is the LED forward voltage in volts, $I$ the current in amperes.
+
+    <h3>Input</h3>
+    An input pin only measures; it does not set a level.
+    With nothing connected it <b>floats</b> and reads random values.
+    The usual circuit is a pull-up resistor and a button to ground:
+
+    <circuit title="LED on pin 8, button with pull-up on pin 2">
+      <part type="terminal" label="Pin 8" at="0,0" />
+      <part type="resistor" label="330 Ω" from="0,0" to="4,0" />
+      <part type="led" label="LED" from="4,0" to="4,3" />
+      <part type="ground" at="4,3" />
+      <part type="supply" label="5 V" at="10,-2" />
+      <part type="resistor" label="10 kΩ" from="10,-2" to="10,1" />
+      <part type="switch" label="Button" from="10,1" to="10,4" />
+      <part type="ground" at="10,4" />
+      <part type="junction" at="10,1" />
+      <wire path="10,1 13,1" />
+      <part type="terminal" label="Pin 2" at="13,1" />
+    </circuit>
+
+    <table>
+      <tr><th>Button</th><th>Pin reads</th></tr>
+      <tr><td>open</td><td>HIGH</td></tr>
+      <tr><td>pressed</td><td>LOW</td></tr>
+    </table>
+
+    <code>pinMode(2, INPUT_PULLUP)</code> uses a resistor inside the chip, about 20 to 50 kΩ on the ATmega328P.
+
+    <h3>Bounce</h3>
+    Contacts bounce for about 1 to 20 ms, so one press gives many edges.
+    <b>Debounce</b>: accept a new level only after it has stayed the same for, say, 20 ms.
+    <code>millis()</code> gives the time since start in milliseconds.
+    Its type is <code>unsigned long</code>, on this chip the same as <code>uint32_t</code>.
+
+    <h3>Common mistake</h3>
+    Using the level as the event. "Is it pressed?" is true in thousands of loops.
+    "Did it change from open to pressed?" is true once.
+  </notes>
+
+  <practice>
+    <calculate id="led-resistor" skill="ohms-law" answer="(VCC - VF) / I" unit="Ω" repeat="3">
+      <let name="VCC" values="3.3, 5" />
+      <let name="VF" values="1.8, 2.1" />
+      <let name="I" values="4m, 6m, 8m" />
+      A pin at {VCC} V drives an LED to ground. The LED drops {VF} V and you want {I | A}.
+      Ignore the small drop inside the chip. What series resistor do you need?
+      <circuit>
+        <part type="terminal" label="{VCC | V}" at="0,0" />
+        <part type="resistor" label="R = ?" from="0,0" to="4,0" />
+        <part type="led" label="{VF | V}" from="4,0" to="4,3" />
+        <part type="ground" at="4,3" />
+      </circuit>
+      <hint>The resistor gets the voltage that the LED does not use.</hint>
+      <solution>
+        $R$ = ({VCC} − {VF}) V / {I | A} = {VCC - VF | V} / {I | A} = <b>{answer | Ω}</b>.
+        Take the next higher standard value.
+      </solution>
+    </calculate>
+
+    <code-task id="pressed-means-on" skill="pull-resistor">
+      A button connects pin 2 to ground, with no other parts.
+      The LED on pin 8 is on when the button is <b>released</b>, and it should be the other way round.
+      Make the smallest correct change. The wiring stays as it is.
+      <hidden>
+        #define LOW 0
+        #define HIGH 1
+        #define INPUT 0
+        #define OUTPUT 1
+        #define INPUT_PULLUP 2
+        uint8_t pin_mode[20];
+        uint8_t pin_level[20] = {[2] = HIGH};
+        unsigned long now_ms;
+        void pinMode(uint8_t pin, uint8_t mode) { pin_mode[pin] = mode; }
+        void digitalWrite(uint8_t pin, uint8_t v) { pin_level[pin] = v ? 1 : 0; }
+        int digitalRead(uint8_t pin) { return pin_level[pin]; }
+        unsigned long millis(void) { return now_ms; }
+      </hidden>
+      <start>
+        void setup(void) {
+          pinMode(2, INPUT_PULLUP);
+          pinMode(8, OUTPUT);
+        }
+
+        void loop(void) {
+          digitalWrite(8, digitalRead(2));
+        }
+      </start>
+      <test before="setup(); pin_level[2] = LOW; loop();" call="pin_level[8]" expect="1">
+        Pressed (the pin reads LOW): the LED is on.
+      </test>
+      <test before="setup(); pin_level[2] = HIGH; loop();" call="pin_level[8]" expect="0">
+        Released: the LED is off.
+      </test>
+      <test before="setup();" call="pin_mode[2] == INPUT_PULLUP && pin_mode[8] == OUTPUT" expect="1">
+        Pin 2 still has its pull-up, and pin 8 is still an output.
+      </test>
+      <hint>What does the pin read while the button connects it to ground?</hint>
+      <solution>
+        <pre>
+          void setup(void) {
+            pinMode(2, INPUT_PULLUP);
+            pinMode(8, OUTPUT);
+          }
+
+          void loop(void) {
+            digitalWrite(8, !digitalRead(2));
+          }
+        </pre>
+        With a pull-up, pressed reads LOW.
+        The <code>!</code> turns it round in one place, and the hardware is right as it is.
+        With the mode <code>INPUT</code> nothing would hold the open pin, and the LED would flicker.
+      </solution>
+    </code-task>
+
+    <draw-circuit id="draw-the-button" skill="pull-resistor">
+      Draw the usual button circuit for pin 2: HIGH when the button S1 is open, LOW when it is pressed.
+      RL stands for dirt and moisture on the board: it leaks a little current to ground.
+      Choose the resistor so that the pin still reads a clear HIGH and a pressed button wastes little current.
+      <circuit>
+        <part type="supply" name="VDD" value="5" at="5,0" />
+        <part type="ground" at="5,6" />
+        <part type="terminal" label="Pin 2" at="8,3" />
+        <wire path="8,3 11,3" />
+        <part type="resistor" name="RL" value="1M" from="11,3" to="11,6" />
+        <part type="ground" at="11,6" />
+      </circuit>
+      <box>
+        <part type="resistor" name="R1" />
+        <part type="switch" name="S1" />
+      </box>
+      <probe at="Pin 2" name="Pin 2" />
+      <goal voltage="Pin 2" when="S1: off" min="4.5">Button open: pin 2 at least 4.5 V</goal>
+      <goal voltage="Pin 2" when="S1: on" max="0.1">Button pressed: pin 2 at most 0.1 V</goal>
+      <goal power="R1" when="S1: on" max="6m">Button pressed: R1 wastes at most 6 mW (1.2 mA from 5 V)</goal>
+      <hint>One part holds the pin at the supply, gently. The other one connects it to ground, firmly.</hint>
+      <solution>
+        <circuit>
+          <part type="resistor" name="R1" value="10k" from="5,0" to="5,3" />
+          <part type="switch" name="S1" from="5,3" to="5,6" />
+          <wire path="5,3 8,3" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <choose id="ghost-presses" skill="pull-resistor">
+      A button connects pin 4 to 5 V when it is pressed. The code uses <code>pinMode(4, INPUT)</code>.
+      Sometimes the machine reacts when nobody touches the button, mostly when a motor nearby starts. What is missing?
+      <option correct>
+        A 10 kΩ resistor from pin 4 to ground
+        <why>
+          With the button open the pin is connected to nothing and picks up noise from the motor.
+          The pull-down gives it a definite 0 V. Pressed still reads HIGH.
+        </why>
+      </option>
+      <option>
+        A 10 kΩ resistor in series with the button
+        <why>It limits current but does not hold a level: with the button open the pin still floats.</why>
+      </option>
+      <option>
+        A debounce delay of 20 ms in the code
+        <why>
+          Debouncing removes the edges of a real press. A floating pin can stay at a wrong level for much longer.
+        </why>
+      </option>
+      <option>
+        The setting <code>INPUT_PULLUP</code> for pin 4
+        <why>
+          The pin would then read HIGH with the button open and HIGH with it pressed, because this button goes to 5 V.
+        </why>
+      </option>
+      <hint>Which part holds the pin at a level while the button is open?</hint>
+    </choose>
+
+    <point-at id="tap-the-pull" skill="pull-resistor" answer="R1">
+      Read the drawing. Which part decides what pin 4 reads while the button S1 is <b>open</b>?
+      <circuit>
+        <part type="supply" label="5 V" at="0,0" />
+        <part type="switch" name="S1" from="0,0" to="0,3" />
+        <part type="resistor" name="R1" value="10k" from="0,3" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="resistor" name="R2" value="1k" from="0,3" to="4,3" />
+        <part type="terminal" label="Pin 4" at="4,3" />
+        <part type="junction" at="0,3" />
+        <part type="terminal" label="Pin 8" at="9,0" />
+        <part type="resistor" name="R3" value="330" from="9,0" to="9,3" />
+        <part type="led" name="D1" value="2" from="9,3" to="9,6" />
+        <part type="ground" at="9,6" />
+      </circuit>
+      <feedback if="S1">An open switch is not connected to anything, so it cannot set a level.</feedback>
+      <feedback if="R2">
+        R2 is in the path, but it only joins the pin to the node at the button.
+        Something else gives that node its voltage.
+      </feedback>
+      <feedback if="R3">R3 belongs to the LED on pin 8.</feedback>
+      <feedback if="D1">The LED belongs to pin 8.</feedback>
+      <solution>
+        With S1 open, the only path from the pin leads through R2 and R1 to ground.
+        An input takes almost no current, so nothing drops and the pin reads 0 V. R1 is the pull-down.
+        R2 only protects the pin, for example when somebody sets it as an output by mistake.
+      </solution>
+    </point-at>
+
+    <find-fault id="led-stays-dark" skill="transistor-switch">
+      Pin 8 (V1) is written HIGH and should switch on a bright LED through a transistor. The LED stays dark.
+      Measure, starting at the pin, and find the broken part.
+      <circuit>
+        <part type="voltage-source" name="V1" value="5" from="0,6" to="0,9" />
+        <part type="ground" at="0,9" />
+        <part type="resistor" name="R1" value="1k" from="0,6" to="4,6" />
+        <wire path="4,6 7,6" />
+        <part type="npn" name="Q1" value="200" at="7,6" />
+        <wire path="8,7 8,9" />
+        <part type="ground" at="8,9" />
+        <part type="supply" value="5" label="5 V" at="8,-1" />
+        <part type="resistor" name="R2" value="150" from="8,-1" to="8,2" />
+        <part type="led" name="D1" value="2" from="8,2" to="8,5" />
+      </circuit>
+      <fault part="V1" is="open">
+        The pin itself has no voltage.
+        In practice nothing is burnt: <code>pinMode(8, OUTPUT)</code> is missing, or the wire sits in the next hole.
+      </fault>
+      <fault part="R1" is="open">The pin is at 5 V but the base is at 0 V, so nothing passes R1.</fault>
+      <fault part="Q1" is="open">
+        The base is far above 0.7 V.
+        A healthy base-emitter junction would hold it there, so the transistor is broken inside.
+      </fault>
+      <fault part="D1" is="open">
+        The full 5 V stands before the LED and nothing behind it.
+        The transistor pulls down, but no current comes through D1.
+      </fault>
+      <fault part="R2" is="open">
+        The supply is there, but the anode of the LED has no voltage: R2 does not conduct.
+      </fault>
+      <hint>Is the base at about 0.7 V? That tells you on which side of the transistor to search.</hint>
+    </find-fault>
+
+    <code-task id="count-one-press" skill="detect-press">
+      This program counts the presses of a button with a pull-up on pin 2.
+      This button is perfect and does not bounce, but one press still counts as 2.
+      Make it count each press once, at the moment of pressing.
+      <hidden>
+        #define LOW 0
+        #define HIGH 1
+        #define INPUT 0
+        #define OUTPUT 1
+        #define INPUT_PULLUP 2
+        uint8_t pin_mode[20];
+        uint8_t pin_level[20] = {[2] = HIGH};
+        unsigned long now_ms;
+        void pinMode(uint8_t pin, uint8_t mode) { pin_mode[pin] = mode; }
+        void digitalWrite(uint8_t pin, uint8_t v) { pin_level[pin] = v ? 1 : 0; }
+        int digitalRead(uint8_t pin) { return pin_level[pin]; }
+        unsigned long millis(void) { return now_ms; }
+
+        void loop(void);
+        void press(void) { pin_level[2] = LOW; loop(); loop(); loop(); pin_level[2] = HIGH; loop(); loop(); loop(); }
+      </hidden>
+      <start>
+        bool last = HIGH;
+        int count = 0;
+
+        void loop(void) {
+          bool now = digitalRead(2);
+          if (now != last) {
+            count++;
+            last = now;
+          }
+        }
+      </start>
+      <test before="pin_level[2] = HIGH; loop(); loop();" call="count" expect="0">Nobody touches the button.</test>
+      <test before="press();" call="count" expect="1">One press and release.</test>
+      <test before="pin_level[2] = LOW; loop(); loop(); loop();" call="count" expect="1">
+        It counts while the button is still down.
+      </test>
+      <test before="for (int i = 0; i < 10; i++) press();" call="count" expect="10">Ten presses.</test>
+      <hint>How many changes does one press and release make? Which of them do you want?</hint>
+      <solution>
+        <pre>
+          bool last = HIGH;
+          int count = 0;
+
+          void loop(void) {
+            bool now = digitalRead(2);
+            if (now == LOW && last == HIGH) count++;
+            last = now;
+          }
+        </pre>
+        A press is the change from HIGH to LOW. The release is a change too, and the first version counted both.
+        Without <code>last</code> the program would count on every pass while the button is down, which is thousands of
+        times.
+      </solution>
+    </code-task>
+
+    <calculate id="pull-up-current" skill="ohms-law" answer="VCC / Rpullup" unit="A">
+      <let name="VCC" values="3.3, 5" />
+      <let name="Rpullup" values="20k, 40k, 50k" />
+      A door switch to ground uses the internal pull-up of a chip that runs at {VCC} V. The pull-up is {Rpullup | Ω}.
+      The door is closed almost all day, and then the switch is closed too.
+      What current flows through the pull-up all that time?
+      <hint>One end of the resistor is at the supply, the other at ground.</hint>
+      <solution>
+        $I$ = {VCC} V / {Rpullup | Ω} = <b>{answer | A}</b>.
+        This is nothing for a mains supply, but a sleeping battery device may use only 5 µA in total.
+        There you would use a switch that is open most of the time, or a pull-up of 1 MΩ with a small capacitor.
+      </solution>
+    </calculate>
+
+    <signals id="three-equal-readings" skill="debounce" look="timing">
+      The program reads a bouncing button (with pull-up) every 5 ms; each column is one reading.
+      STABLE takes a new level in the column where the <b>third equal reading in a row</b> arrives. It starts at 1.
+      PRESS is 1 only in the column where STABLE goes from 1 to 0. Draw both.
+      <row label="PIN" given="1101000001011111" />
+      <row label="STABLE" answer="1111110000000111" />
+      <row label="PRESS" answer="0000001000000000" />
+      <hint>Count equal readings from left to right. Every change of PIN starts the count again at one.</hint>
+      <solution>
+        The single 0 in column 3 and the single 1 in column 10 are bounce, and they never reach a count of three.
+        The price is a delay of two readings, here 10 ms.
+        PRESS is the event: it exists for one reading only, so one press starts one action.
+      </solution>
+    </signals>
+
+    <sketch
+      id="rc-debounce"
+      skill="debounce"
+      answer="5 * (1 - exp(-x / 1m))"
+      handles="0, 500u, 1m, 2m, 3m, 5m"
+      tolerance="0.3"
+    >
+      You can also remove bounce with parts.
+      A button to ground has a pull-up of 10 kΩ to 5 V, and a capacitor of 100 nF is connected across the button.
+      At t = 0 the button is released. Draw the voltage at the pin.
+      <x label="Time" min="0" max="5m" unit="s" />
+      <y label="Pin voltage" min="0" max="6" unit="V" />
+      <curve label="reads HIGH above this" y="3" />
+      <hint>Calculate the time constant first. Where is the voltage after one of them?</hint>
+      <solution>
+        τ = 10 kΩ × 100 nF = 1 ms, so the pin is at 63 % (3.2 V) after 1 ms and full after 5 ms.
+        Each bounce empties the capacitor again, so the pin stays LOW until the contact is quiet for about 1 ms.
+        Many switches bounce for longer than that, so take a larger capacitor or do the rest in software.
+        The input should have a Schmitt trigger, because the edge is slow.
+      </solution>
+    </sketch>
+
+    <code-task id="debounce-in-code" skill="debounce">
+      A real button now: it bounces for up to 10 ms at every press and release.
+      Change the counter so that a new level counts only after it has stayed the same for <b>20 ms</b>.
+      <code>loop()</code> runs once per millisecond, and <code>millis()</code> gives the time.
+      <hidden>
+        #define LOW 0
+        #define HIGH 1
+        #define INPUT 0
+        #define OUTPUT 1
+        #define INPUT_PULLUP 2
+        uint8_t pin_mode[20];
+        uint8_t pin_level[20] = {[2] = HIGH};
+        unsigned long now_ms;
+        void pinMode(uint8_t pin, uint8_t mode) { pin_mode[pin] = mode; }
+        void digitalWrite(uint8_t pin, uint8_t v) { pin_level[pin] = v ? 1 : 0; }
+        int digitalRead(uint8_t pin) { return pin_level[pin]; }
+        unsigned long millis(void) { return now_ms; }
+
+        void loop(void);
+        void hold(uint8_t level, int ms) { pin_level[2] = level; while (ms--) { now_ms++; loop(); } }
+        void bounce(void) { for (int i = 0; i < 5; i++) { hold(LOW, 1); hold(HIGH, 1); } }
+        void real_press(void) { bounce(); hold(LOW, 100); bounce(); hold(HIGH, 100); }
+      </hidden>
+      <start>
+        bool last = HIGH;
+        int count = 0;
+
+        void loop(void) {
+          bool now = digitalRead(2);
+          if (now == LOW && last == HIGH) count++;
+          last = now;
+        }
+      </start>
+      <test before="real_press();" call="count" expect="1">One real press.</test>
+      <test before="for (int i = 0; i < 10; i++) real_press();" call="count" expect="10">Ten real presses.</test>
+      <test before="hold(HIGH, 50); hold(LOW, 15); hold(HIGH, 50);" call="count" expect="0">
+        A spike of 15 ms is not a press.
+      </test>
+      <test before="hold(HIGH, 50); hold(LOW, 25);" call="count" expect="1">
+        After 25 ms it has counted, while the button is still down.
+      </test>
+      <hint>Remember three things: the last reading, the time when it changed, and the level that you accepted.</hint>
+      <solution>
+        <pre>
+          bool last = HIGH, stable = HIGH;
+          unsigned long changed = 0;
+          int count = 0;
+
+          void loop(void) {
+            bool now = digitalRead(2);
+            if (now != last) {
+              last = now;
+              changed = millis();
+            }
+            if (now != stable && millis() - changed >= 20) {
+              stable = now;
+              if (stable == LOW) count++;
+            }
+          }
+        </pre>
+        Every change of the pin starts the 20 ms again, so bounce never gets through.
+        Only a level that differs from the accepted one and has been quiet for 20 ms is taken over, and only the change
+        to LOW counts. The program never waits, so it can do other work.
+      </solution>
+    </code-task>
+
+    <circuit-task id="relay-from-pin" skill="transistor-switch">
+      A pin of a 3.3 V chip must switch a 5 V relay (coil 70 Ω).
+      The pin may give at most 10 mA, so a transistor does the work.
+      Its gain differs from sample to sample, so give the base at least 3 mA. Choose <code>RB</code>.
+      <circuit>
+        <part type="voltage-source" name="PIN" value="3.3" from="0,4" to="0,7" />
+        <part type="ground" at="0,7" />
+        <part type="resistor" name="RB" value="47k" from="0,4" to="4,4" />
+        <wire path="4,4 7,4" />
+        <part type="npn" name="Q1" value="100" at="7,4" />
+        <wire path="8,5 8,7" />
+        <part type="ground" at="8,7" />
+        <part type="supply" value="5" label="5 V" at="8,0" />
+        <part type="resistor" name="K1" value="70" label="K1 coil 70 Ω" from="8,0" to="8,3" />
+        <wire path="8,0 12,0" />
+        <wire path="8,3 12,3" />
+        <part type="diode" name="D1" value="0.7" from="12,3" to="12,0" />
+      </circuit>
+      <probe at="8,3" name="Collector" />
+      <adjust part="RB" min="100" max="100k" series="E12" solution="560" />
+      <goal current="K1" when="PIN: 3.3" min="65m">Coil current with the pin high, at least 65 mA</goal>
+      <goal current="RB" when="PIN: 3.3" min="3m">Base current, at least 3 mA</goal>
+      <goal current="RB" when="PIN: 3.3" max="10m">Current from the pin, at most 10 mA</goal>
+      <goal current="K1" when="PIN: 0" max="10u">Coil current with the pin low, at most 10 µA</goal>
+      <hint>The base sits near 0.7 V. The rest of the 3.3 V drops across RB.</hint>
+    </circuit-task>
+
+    <build id="debounced-toggle" skill="debounce">
+      Make a button that toggles an LED: one press on, next press off.
+      Use a real Arduino Uno or a <a href="https://wokwi.com/projects/new/arduino-uno">new Uno project in Wokwi</a>, a
+      free simulator. Its push button simulates bounce.
+
+      A complete debounce looks like this. Read it before you type it:
+
+      <pre>
+        const uint8_t BUTTON = 2, LED = 8;
+        bool stable = HIGH, last = HIGH;
+        unsigned long changed = 0;
+
+        void setup() {
+          pinMode(BUTTON, INPUT_PULLUP);
+          pinMode(LED, OUTPUT);
+        }
+
+        void loop() {
+          bool now = digitalRead(BUTTON);
+          if (now != last) { last = now; changed = millis(); }
+          if (now != stable && millis() - changed >= 20) {
+            stable = now;
+            if (stable == LOW) digitalWrite(LED, !digitalRead(LED));
+          }
+        }
+      </pre>
+      <step>Wire the button from pin 2 to ground, and the LED with 330 Ω from pin 8 to ground.</step>
+      <step>
+        First write the simple version without debounce: toggle on every change from HIGH to LOW.
+        Press 20 times and note how often the LED ends in the wrong state.
+      </step>
+      <step>Now use the version above. Press 20 times again.</step>
+      <step>
+        Explain in your own words what <code>last</code>, <code>stable</code> and <code>changed</code> each remember.
+      </step>
+      <step>Print the number of presses with <code>Serial.println</code> and compare it with your own count.</step>
+      <result min="19.5" max="20.5">
+        You pressed the button 20 times with the debounced version. How many presses did the program print?
+        <low>
+          Some presses were too short: hold each one for more than 20 ms.
+          In Wokwi, click and hold the button for a moment.
+        </low>
+        <high>
+          Bounce still gets through, or you count the release too.
+          Check that <code>count</code> goes up only inside the <code>if (stable == LOW)</code>.
+        </high>
+      </result>
+      <result>
+        With the debounced version, when does the LED change?
+        <option correct>
+          When I press the button
+          <why>The stable level goes to LOW about 20 ms after the last bounce. You do not notice this delay.</why>
+        </option>
+        <option>
+          When I release the button
+          <why>Then your code acts when <code>stable</code> becomes HIGH. Compare with LOW.</why>
+        </option>
+        <option>
+          Both when I press and when I release
+          <why>
+            Then the toggle stands outside the <code>if (stable == LOW)</code>, and it runs at every accepted change.
+          </why>
+        </option>
+      </result>
+      <solution>
+        The simple version goes wrong in some of the 20 presses.
+        The debounced version counts exactly 20 and the LED ends in the state where it started.
+        If it reacts on release, you compare with HIGH.
+        If nothing happens, print <code>digitalRead(2)</code>: it must be 1 when released and 0 when pressed.
+      </solution>
+    </build>
+
+    <calculate id="debounce-samples" skill="debounce" answer="gaps + 1" tolerance="0">
+      <let name="bounceTime" values="5, 10, 20" />
+      <let name="samplePeriod" values="1, 2, 4" />
+      <let name="gaps" value="ceil(bounceTime / samplePeriod)" />
+      Design decision. The datasheet of a switch says: bounce {bounceTime} ms maximum.
+      Your program reads the pin every {samplePeriod} ms and accepts a new level after $n$ equal readings in a row.
+      What is the smallest $n$ for which the readings cover at least the full bounce time?
+      <hint>Count the gaps between readings, not only the readings.</hint>
+      <solution>
+        $n$ readings have $n - 1$ gaps of {samplePeriod} ms.
+        You need {bounceTime} / {samplePeriod} = {bounceTime / samplePeriod}, so {gaps} gaps, and $n$ = {gaps} + 1 =
+        <b>{answer}</b>.
+        The user waits {gaps * samplePeriod} ms, which nobody notices: people feel a delay from about 100 ms.
+      </solution>
+    </calculate>
+
+    <code-task id="short-or-long" skill="detect-press">
+      One button, two functions, as in many products.
+      A press shorter than 800 ms counts as <b>short</b>, at the moment of release.
+      A press that reaches 800 ms counts as <b>long</b> at that moment, while the button is still down, and its release
+      then does nothing. <code>loop()</code> runs once per millisecond.
+      The button on pin 2 has a pull-up and is already debounced.
+      <hidden>
+        #define LOW 0
+        #define HIGH 1
+        #define INPUT 0
+        #define OUTPUT 1
+        #define INPUT_PULLUP 2
+        uint8_t pin_mode[20];
+        uint8_t pin_level[20] = {[2] = HIGH};
+        unsigned long now_ms;
+        void pinMode(uint8_t pin, uint8_t mode) { pin_mode[pin] = mode; }
+        void digitalWrite(uint8_t pin, uint8_t v) { pin_level[pin] = v ? 1 : 0; }
+        int digitalRead(uint8_t pin) { return pin_level[pin]; }
+        unsigned long millis(void) { return now_ms; }
+
+        void loop(void);
+        void hold(uint8_t level, int ms) { pin_level[2] = level; while (ms--) { now_ms++; loop(); } }
+      </hidden>
+      <start>
+        int short_presses = 0;
+        int long_presses = 0;
+        bool last = HIGH;
+        unsigned long pressed_at = 0;
+
+        void loop(void) {
+          bool now = digitalRead(2);
+          if (now == LOW && last == HIGH) pressed_at = millis();
+          if (now == HIGH && last == LOW) {
+            if (millis() - pressed_at < 800) short_presses++;
+            else                             long_presses++;
+          }
+          last = now;
+        }
+      </start>
+      <test before="hold(HIGH, 10); hold(LOW, 100); hold(HIGH, 10);" call="short_presses" expect="1">
+        A tap of 100 ms is short.
+      </test>
+      <test before="hold(HIGH, 10); hold(LOW, 790);" call="short_presses + long_presses" expect="0">
+        Nothing is counted before 800 ms.
+      </test>
+      <test before="hold(HIGH, 10); hold(LOW, 820);" call="long_presses" expect="1">
+        After 820 ms, still held: long.
+      </test>
+      <test before="hold(HIGH, 10); hold(LOW, 5000); hold(HIGH, 10);" call="long_presses" expect="1">
+        Held for 5 s: only one long press.
+      </test>
+      <test before="hold(HIGH, 10); hold(LOW, 2000); hold(HIGH, 10);" call="short_presses" expect="0">
+        The release of a long press is not a short press.
+      </test>
+      <test
+        before="hold(HIGH, 10); hold(LOW, 2000); hold(HIGH, 10); hold(LOW, 100); hold(HIGH, 10);"
+        call="short_presses"
+        expect="1"
+      >
+        A tap after a long press works.
+      </test>
+      <hint>You need one more fact: whether this press has already been used.</hint>
+      <solution>
+        <pre>
+          int short_presses = 0;
+          int long_presses = 0;
+          bool last = HIGH;
+          bool done = false;
+          unsigned long pressed_at = 0;
+
+          void loop(void) {
+            bool now = digitalRead(2);
+            if (now == LOW && last == HIGH) {
+              pressed_at = millis();
+              done = false;
+            }
+            if (now == LOW && !done && millis() - pressed_at >= 800) {
+              long_presses++;
+              done = true;
+            }
+            if (now == HIGH && last == LOW && !done) short_presses++;
+            last = now;
+          }
+        </pre>
+        The user gets an answer after 800 ms and does not have to guess how long to hold.
+        The variable <code>done</code> remembers that this press is used up.
+        Without it, the long press would count again on every pass, and its release would count as a short one.
+      </solution>
+    </code-task>
+  </practice>
+</lesson>

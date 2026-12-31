@@ -1,0 +1,557 @@
+<lesson
+  title="BJT biasing and amplifiers"
+  goal="After this you can bias a transistor so that its working point does not depend on the sample, and set the gain
+    of a one-transistor amplifier."
+>
+  <video
+    id="MNp-WxkF5h4"
+    focus="Work out the DC currents and voltages of a transistor biased with a voltage divider."
+  />
+  <video id="VWY2WQcKJgk" focus="Practical shortcuts for choosing the parts of a common emitter amplifier." />
+  <video id="9pNBQLj9Ecg" focus="Why a stage with a gain of only 1 is useful: it works as a buffer." />
+  <video id="8f-nhjQ1jMk" focus="The emitter follower in more depth." optional />
+  <video id="3J3r7o39aCM" focus="A university lecture on the common emitter stage with an emitter resistor." optional />
+
+  <skill id="working-point" can="calculate the resting current and voltages" />
+  <skill id="stable-bias" can="make the bias independent of current gain" />
+  <skill id="find-faults" can="find a broken part from its symptoms" />
+  <skill id="set-gain" can="calculate and set the voltage gain" />
+  <skill id="drive-load" can="drive a heavy load with a follower" />
+
+  <notes>
+    An amplifier needs the transistor <b>half-on</b>, so that the signal can move it both up and down.
+    Setting this resting point is called <b>biasing</b>.
+
+    <b>Divider bias.</b> Two resistors fix the base voltage $V_B$. The emitter follows 0.65 V below it.
+    The emitter resistor turns this into a current that hardly depends on $h_{FE}$:
+
+    <circuit title="Common emitter amplifier with divider bias on 12 V">
+      <part type="supply" label="12 V" at="3,0" />
+      <wire path="3,0 7,0" />
+      <part type="resistor" label="R1 47 kΩ" from="3,0" to="3,4" />
+      <part type="resistor" label="R2 10 kΩ" from="3,4" to="3,8" />
+      <part type="capacitor" label="1 µF" from="0,4" to="3,4" />
+      <part type="terminal" label="in" at="0,4" />
+      <part type="junction" at="3,4" />
+      <wire path="3,4 6,4" />
+      <part type="npn" at="6,4" />
+      <part type="resistor" label="RC 4.7 kΩ" from="7,0" to="7,3" />
+      <part type="junction" at="7,3" />
+      <wire path="7,3 10,3" />
+      <part type="terminal" label="out" at="10,3" />
+      <part type="resistor" label="RE 1 kΩ" from="7,5" to="7,8" />
+      <wire path="3,8 7,8" />
+      <part type="ground" at="7,8" />
+    </circuit>
+
+    $$I_C \approx I_E = \frac{V_B - 0.65}{R_E}$$
+
+    Rules of thumb: at least 1 V across $R_E$; divider current about 10 times the base current; collector near the
+    middle of its free range.
+
+    <b>Gain.</b> Seen from the signal, the emitter has a small internal resistance
+
+    $$r_e = \frac{25\text{ mV}}{I_C}$$
+
+    (25 Ω at 1 mA). The voltage gain of the common emitter stage is
+
+    $$A = -\frac{R_C}{r_e + R_{E1}}$$
+
+    $R_C$ is the collector resistor and $R_{E1}$ the part of the emitter resistance that has <i>no</i> bypass capacitor
+    (a capacitor in parallel that carries the signal around a resistor). All in Ω.
+    The minus sign means the output is upside down.
+
+    <ul>
+      <li>All of $R_E$ unbypassed: low gain, but predictable.</li>
+      <li>All of $R_E$ bypassed: high gain, but it changes with the current, so large signals are distorted.</li>
+    </ul>
+
+    <b>Emitter follower.</b> Take the output from the emitter.
+    Gain is almost 1, input resistance is high, output resistance is low.
+    The source gives only $1/(h_{FE}+1)$ of the load current. Use it to drive a heavy load.
+
+    <b>Common mistake:</b> forgetting the load.
+    A load $R_L$ on the collector is in parallel with $R_C$ and lowers the gain.
+  </notes>
+
+  <practice>
+    <calculate id="bias-current" skill="working-point" answer="(VB - 0.65) / RE" unit="A" tolerance="3%" repeat="3">
+      <let name="R2" values="10k, 12k" />
+      <let name="RE" values="1k, 1.2k, 1.5k, 1.8k, 2.2k, 2.7k" />
+      <let name="VB" value="12 * R2 / (47k + R2)" />
+      The base divider is 47 kΩ from 12 V and {R2 | Ω} to ground. The emitter resistor is {RE | Ω}.
+      Ignore the base current and take $V_{BE}$ = 0.65 V. What is the <b>collector current</b>?
+      <hint>Base voltage first, from the divider. Then step down to the emitter.</hint>
+      <solution>
+        Base: 12 V × {R2 | Ω} / (47 kΩ + {R2 | Ω}) = {VB | V}.
+
+        Emitter: {VB | V} − 0.65 V = {VB - 0.65 | V}.
+
+        Current: {VB - 0.65 | V} / {RE | Ω} = <b>{answer | A}</b>. Notice that the current gain never appeared.
+      </solution>
+    </calculate>
+
+    <calculate id="collector-emitter" skill="working-point" answer="12 - IC * (RC + 1000)" unit="V">
+      <let name="IC" values="1m, 1.2m, 1.5m" />
+      <let name="RC" values="3.3k, 4.7k" />
+      An amplifier runs from 12 V with {RC | Ω} at the collector and 1 kΩ at the emitter.
+      The collector current is {IC | A}. What is the resting <b>collector-emitter voltage</b>?
+      <hint>The same current flows through both resistors. Subtract both drops from the supply.</hint>
+      <solution>
+        Collector resistor: {IC | A} × {RC | Ω} = {IC * RC | V}. Emitter resistor: {IC | A} × 1 kΩ = {IC * 1000 | V}.
+
+        $V_{CE}$ = 12 V − {IC * RC | V} − {IC * 1000 | V} = <b>{answer | V}</b>.
+        The output can fall by about this much, minus 0.2 V, before the transistor saturates.
+      </solution>
+    </calculate>
+
+    <choose id="one-resistor-bias" skill="stable-bias">
+      A simple amplifier has no emitter resistor. Its base gets current through one 1 MΩ resistor from 12 V.
+      It works with one BC547B. With another BC547B from the same bag, the output is stuck near 0 V. Why?
+      <option correct>
+        The second sample has more current gain and saturates
+        <why>
+          The base current is fixed, so the collector current follows the gain. A BC547B may have 200 to 450.
+          The high one uses up all the voltage on the collector resistor.
+        </why>
+      </option>
+      <option>
+        The second sample has less current gain and is cut off
+        <why>Less gain gives less collector current. The output would rest higher, closer to 12 V, not at 0 V.</why>
+      </option>
+      <option>
+        The second sample has a higher base-emitter voltage
+        <why>
+          The 1 MΩ resistor sees more than 11 V.
+          A few hundredths of a volt at the base change its current by less than 1 %.
+        </why>
+      </option>
+      <option>
+        The second sample is broken between base and emitter
+        <why>A broken junction means no base current. The transistor would be off and the output at 12 V.</why>
+      </option>
+      <hint>What is fixed in this circuit: the base current or the collector current?</hint>
+    </choose>
+
+    <circuit-task id="bias-point" skill="stable-bias">
+      Bias this stage at about 1 mA with the collector between 6 V and 8 V.
+      It must also work with the weakest ($h_{FE}$ = 100) and the strongest ($h_{FE}$ = 400) transistor from the bag.
+      RC stays at 4.7 kΩ.
+      <circuit>
+        <part type="supply" value="12" at="4,0" />
+        <wire path="4,0 9,0" />
+        <part type="resistor" name="R1" value="1M" from="4,0" to="4,4" />
+        <part type="resistor" name="R2" value="1M" from="4,4" to="4,8" />
+        <part type="junction" at="4,4" />
+        <wire path="4,4 8,4" />
+        <part type="npn" name="Q1" value="200" at="8,4" />
+        <part type="resistor" name="RC" value="4.7k" from="9,0" to="9,3" />
+        <part type="junction" at="9,3" />
+        <wire path="9,3 13,3" />
+        <part type="terminal" label="collector" at="13,3" />
+        <part type="resistor" name="RE" value="1k" from="9,5" to="9,8" />
+        <wire path="4,8 9,8" />
+        <part type="ground" at="9,8" />
+      </circuit>
+      <probe at="6,4" name="base" />
+      <probe at="12,3" name="collector" />
+      <adjust part="R1" min="4.7k" max="1M" series="E12" solution="47k" />
+      <adjust part="R2" min="1k" max="1M" series="E12" solution="12k" />
+      <adjust part="RE" min="100" max="10k" series="E12" solution="1.8k" />
+      <goal voltage="collector" min="6" max="8">Normal transistor: collector between 6 V and 8 V</goal>
+      <goal current="Q1" when="Q1: 100" min="850u">Weak transistor, gain 100: collector current at least 0.85 mA</goal>
+      <goal current="Q1" when="Q1: 400" max="1.15m">
+        Strong transistor, gain 400: collector current at most 1.15 mA
+      </goal>
+      <goal voltage="9,5" min="1">At least 1 V across RE, so that temperature matters little</goal>
+      <goal voltage="collector" to="9,5" min="3">At least 3 V from collector to emitter, as room for the signal</goal>
+      <goal current="R1" max="300u">The divider takes at most 0.3 mA</goal>
+      <hint>
+        Choose the emitter voltage first, between 1 V and 2 V. RE follows from 1 mA.
+        Then make the divider: its current should be 10 to 30 times the base current.
+      </hint>
+    </circuit-task>
+
+    <lab-task id="load-line-lab" skill="working-point" lab="electronics/load-line@1">
+      The load line shows every pair of voltage and current that the collector resistor allows.
+      The curves show what the transistor allows. The working point Q is where both agree.
+      Move Q and watch where the output is cut off: at the top because the transistor is off, or at the bottom because
+      it is saturated. Find the place that leaves the most room.
+      The base currents in this lab stay fixed, there is no emitter resistor.
+    </lab-task>
+
+    <find-fault id="amp-faults" skill="find-faults">
+      This amplifier has no sound. You remove the input signal and measure the resting voltages.
+      Healthy values are about: base 2.0 V, emitter 1.4 V, collector 5.5 V. What is broken?
+      <circuit>
+        <part type="supply" value="12" at="4,0" />
+        <wire path="4,0 9,0" />
+        <part type="resistor" name="R1" value="47k" from="4,0" to="4,4" />
+        <part type="resistor" value="10k" label="R2 10 kΩ" from="4,4" to="4,8" />
+        <part type="junction" at="4,4" />
+        <wire path="4,4 8,4" />
+        <part type="npn" name="Q1" value="200" label="Q1" at="8,4" />
+        <part type="resistor" name="RC" value="4.7k" from="9,0" to="9,3" />
+        <part type="resistor" name="RE" value="1k" from="9,5" to="9,8" />
+        <wire path="4,8 9,8" />
+        <part type="ground" at="9,8" />
+      </circuit>
+      <fault part="R1" is="open">
+        The base is at 0 V, because nothing pulls it up.
+        The transistor is off: no current in RE, and the collector rises to 12 V.
+      </fault>
+      <fault part="RE" is="open">
+        The emitter floats up to just below the base, less than the normal 0.65 V, and the collector is at 12 V.
+        The base is fine, but the current has no way to ground.
+      </fault>
+      <fault part="Q1" is="open">
+        The base is at 2.1 V and the emitter at 0 V.
+        A healthy junction never has 2.1 V across it in the forward direction. The transistor is dead inside.
+      </fault>
+      <fault part="Q1" is="short">
+        Collector and emitter have the same voltage, but the base is still at its normal value.
+        RC and RE now form a simple divider through the burned transistor.
+      </fault>
+      <fault part="RC" is="open">
+        The collector is not pulled up any more and falls to the emitter voltage.
+        The base is also far too low: RE now takes all its current from the base, and this loads the divider.
+      </fault>
+      <hint>
+        Compare three things with the healthy circuit: the base, the step from base to emitter, and the collector.
+      </hint>
+    </find-fault>
+
+    <calculate id="bypassed-gain" skill="set-gain" answer="RC / (0.025 / IC)" repeat="3">
+      <let name="IC" values="500u, 1m, 2m" />
+      <let name="RC" values="2.2k, 3.3k, 4.7k, 6.8k" />
+      A common emitter stage on 24 V runs at {IC | A} with a {RC | Ω} collector resistor.
+      The emitter resistor is <b>fully bypassed</b>. There is no load. What is the <b>size</b> of the voltage gain?
+      Enter it without the minus sign.
+      <hint>Only the small resistance inside the transistor is left in the emitter.</hint>
+      <solution>
+        $r_e$ = 25 mV / {IC | A} = {0.025 / IC | Ω}.
+
+        |A| = {RC | Ω} / {0.025 / IC | Ω} = <b>{answer | 3 digits}</b>, and the output is upside down.
+        This is a large gain, but it follows the current: when the signal itself moves the current, the gain changes
+        within each wave.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="clipped-output"
+      skill="working-point"
+      answer="min(12, max(1.5, 8 - 6 * sin(x * pi / 180)))"
+      handles="0, 45, 90, 135, 180, 225, 270, 315, 360"
+      tolerance="0.7"
+    >
+      A stage on 12 V rests with its collector at 8 V. Its gain is −20. The input is a sine wave of 0.3 V peak.
+      The collector cannot go above 12 V or below 1.5 V. Draw the <b>collector voltage</b> for one period of the input.
+      <x label="Angle of the input" min="0" max="360" unit="°" />
+      <y label="Collector voltage" min="0" max="14" unit="V" />
+      <curve label="resting voltage" y="8" />
+      <hint>First find the peak of the output swing. Which way does the output go when the input rises?</hint>
+      <solution>
+        The swing is 20 × 0.3 V = 6 V around the 8 V.
+        The first half goes down, because the stage inverts: to 2 V, still above 1.5 V.
+        The second half should reach 14 V, but at 12 V the transistor is off and cannot pull less. The top is flat.
+        With the resting voltage near 6.75 V, both sides would have almost the same room.
+      </solution>
+    </sketch>
+
+    <calculate id="set-the-gain" skill="set-gain" answer="4.7k / gain - 25" unit="Ω">
+      <let name="gain" values="10, 20, 30" />
+      A stage runs at 1 mA with a 4.7 kΩ collector resistor. You need a voltage gain of size {gain}.
+      How large must the <b>unbypassed emitter resistance</b> $R_{E1}$ be?
+      <hint>
+        First find the total resistance the emitter must show to the signal.
+        The transistor itself already brings a part of it.
+      </hint>
+      <solution>
+        Total emitter resistance for the signal: 4.7 kΩ / {gain} = {4.7k / gain | Ω}.
+
+        The transistor gives 25 mV / 1 mA = 25 Ω of it.
+
+        $R_{E1}$ = {4.7k / gain | Ω} − 25 Ω = <b>{answer | Ω}</b>.
+        The rest of the DC emitter resistance is bypassed with a capacitor.
+      </solution>
+    </calculate>
+
+    <match id="what-if" skill="find-faults">
+      In the amplifier of the notes, a bypass capacitor is added across RE. Match each fault to what you would see.
+      <pair>
+        The bypass capacitor loses its capacitance
+        <with>Gain falls to about 5, all resting voltages stay the same</with>
+      </pair>
+      <pair>
+        The input capacitor is shorted, and the source has 0 V at rest
+        <with>Base at 0 V, collector at 12 V, no output</with>
+      </pair>
+      <pair>The bypass capacitor is shorted <with>Emitter at 0 V, transistor saturated, no output</with></pair>
+      <pair>The input capacitor is open <with>All resting voltages are right, but there is no output</with></pair>
+      <solution>
+        Capacitors block direct current. An open capacitor therefore changes only the signal, never a resting voltage.
+        A shorted capacitor changes the resting voltages, and you find it with a voltmeter.
+        For the first case you need a signal and an oscilloscope.
+      </solution>
+    </match>
+
+    <calculate id="loaded-gain" skill="set-gain" answer="parallel / (25 + RE1)">
+      <let name="RL" values="1k, 2.2k, 4.7k, 10k" />
+      <let name="RE1" values="100, 220" />
+      <let name="parallel" value="4.7k * RL / (4.7k + RL)" />
+      A stage runs at 1 mA with a 4.7 kΩ collector resistor and {RE1} Ω of unbypassed emitter resistance.
+      A coupling capacitor connects a {RL | Ω} load to the collector.
+      What is the <b>size</b> of the gain with this load?
+      <hint>For the signal, the supply is as good as ground. So where is the upper end of the collector resistor?</hint>
+      <solution>
+        For the signal, 4.7 kΩ and {RL | Ω} are in parallel: {parallel | Ω}.
+
+        Emitter side: 25 Ω + {RE1} Ω = {25 + RE1} Ω.
+
+        |A| = {parallel | Ω} / {25 + RE1} Ω = <b>{answer | 3 digits}</b>.
+        Without the load it would be {4.7k / (25 + RE1) | 3 digits}.
+      </solution>
+    </calculate>
+
+    <circuit-task id="gain-and-bass" skill="set-gain" frequencies="10 to 100k">
+      This microphone stage needs a gain of 20, which is 26 dB, at 1 kHz.
+      At 50 Hz it may lose at most about 3 dB, but at 10 Hz the gain must be low, because there is only rumble from
+      handling the microphone. RE1 sets the gain. CE decides down to which frequency RE2 is bypassed. Choose both.
+      <circuit>
+        <part type="supply" value="12" at="6,0" />
+        <wire path="6,0 11,0" />
+        <part type="resistor" value="47k" label="47 kΩ" from="6,0" to="6,4" />
+        <part type="resistor" value="10k" label="10 kΩ" from="6,4" to="6,8" />
+        <wire path="6,8 6,12" />
+        <part type="junction" at="6,4" />
+        <wire path="6,4 10,4" />
+        <part type="ac-source" name="VIN" value="10m" label="10 mV" frequency="1k" from="1,4" to="1,8" />
+        <wire path="1,8 1,12" />
+        <part type="electrolytic" value="10u" label="10 µF" from="6,4" to="1,4" />
+        <part type="npn" name="Q1" value="200" at="10,4" />
+        <part type="resistor" name="RC" value="4.7k" from="11,0" to="11,3" />
+        <part type="junction" at="11,3" />
+        <wire path="11,3 15,3" />
+        <part type="terminal" label="out" at="15,3" />
+        <part type="resistor" name="RE1" value="1k" from="11,5" to="11,8" />
+        <part type="junction" at="11,8" />
+        <part type="resistor" name="RE2" value="820" from="11,8" to="11,12" />
+        <wire path="11,8 15,8" />
+        <part type="electrolytic" name="CE" value="1u" from="15,8" to="15,12" />
+        <wire path="1,12 15,12" />
+        <part type="ground" at="11,12" />
+      </circuit>
+      <probe at="14,3" name="output" />
+      <adjust part="RE1" min="10" max="1k" series="E12" solution="220" />
+      <adjust part="CE" min="1u" max="1m" series="E12" solution="22u" />
+      <goal voltage="out" take="gain" frequency="1k" min="25.5" max="26.5">
+        Gain at 1 kHz between 25.5 dB and 26.5 dB
+      </goal>
+      <goal voltage="out" take="gain" frequency="50" min="23">Gain at 50 Hz at least 23 dB</goal>
+      <goal voltage="out" take="gain" frequency="10" max="18">Gain at 10 Hz at most 18 dB</goal>
+      <hint>
+        The stage runs at a little more than 1 mA.
+        For CE, compare its reactance at 50 Hz with the resistance that the emitter shows to the signal.
+      </hint>
+    </circuit-task>
+
+    <build id="simulate-stage" skill="working-point" simulator="ceamp.txt">
+      This simulated stage has 20 V, 110 kΩ and 10 kΩ at the base, 10 kΩ at the collector and 1 kΩ at the emitter.
+      Predict its behaviour, then check it.
+      <step>
+        Calculate the base voltage, the collector current, the collector voltage and the gain. Write them down.
+      </step>
+      <step>
+        Double-click the input source and set its voltage to 0, so that only the resting values remain.
+        Hover over the wires and compare. Hover over the transistor for its currents.
+      </step>
+      <step>Set the input back to 0.5 V. Compare the size and direction of the input and output waves.</step>
+      <step>
+        Set the input to 0 again. Predict the collector voltage with 500 Ω at the emitter.
+        Then double-click the 1 kΩ emitter resistor, make it 500 Ω and read it.
+        Set the input back to 0.5 V and look at the output wave.
+      </step>
+      <step>Set the resistor back to 1 kΩ. Raise the input to 1.5 V and look at both ends of the output wave.</step>
+      <step>
+        Set the input to 0. Double-click the transistor and change its current gain (Beta/hFE) from 100 to 300.
+        See how little the collector voltage moves.
+      </step>
+      <result unit="V" min="9.8" max="10.6">
+        Collector voltage at rest (input 0)
+        <low>About 2.4 V: the emitter resistor is still 500 Ω. About 9.6 V: the current gain is still 300.</low>
+        <high>Is the input source really at 0 V? About 20 V: the transistor is off.</high>
+      </result>
+      <result min="8.5" max="10.5">
+        Size of the gain: output peak divided by input peak, with 0.5 V input
+        <low>
+          Measure the output as a swing around its resting value, and take the peak on both sides, not peak to peak on
+          one side only.
+        </low>
+        <high>
+          Did you divide peak to peak by peak? Then your result is twice too large.
+          If you calculated 400, the 1 kΩ is not bypassed.
+        </high>
+      </result>
+      <result unit="V" min="1.7" max="3">
+        Collector voltage with 500 Ω at the emitter and no input
+        <low>Below 1.5 V the transistor would be saturated. Check that the emitter resistor is 500 Ω, not 50 Ω.</low>
+        <high>About 10 V: the value was not accepted. Double-click the resistor again and press OK.</high>
+      </result>
+      <result unit="V" min="9.2" max="9.95">
+        Collector voltage with a current gain of 300, 1 kΩ and no input
+        <low>Below 2 V: the emitter resistor is still 500 Ω. Set it back to 1 kΩ.</low>
+        <high>About 10.3 V: the current gain is still 100.</high>
+      </result>
+      <result>
+        What happened to the output with 1.5 V of input?
+        <option correct>
+          Top and bottom were cut off
+          <why>At the top the transistor is off and the collector sits at 20 V. At the bottom it is saturated.</why>
+        </option>
+        <option>
+          Only the bottom was cut off
+          <why>
+            This is what you see with 500 Ω and 0.5 V. Set the emitter resistor back to 1 kΩ and look at both ends.
+          </why>
+        </option>
+        <option>
+          It grew to about 15 V peak
+          <why>
+            A gain of 10 would ask for this, but the output cannot leave the range between saturation and the 20 V
+            supply.
+          </why>
+        </option>
+      </result>
+      <solution>
+        Your estimate: base 1.67 V, current about 1 mA, collector about 10 V, gain about −9.7.
+        The simulator shows the base a little lower (about 1.58 V), because it includes the base current, and the
+        collector near 10.3 V. The output wave is upside down and almost 10 times larger.
+
+        With 500 Ω and no input the current nearly doubles, to about 1.8 mA, and the collector falls to about 2.4 V.
+        With the 0.5 V input the bottom of the wave is cut off, because the collector cannot go below about 1 V.
+        With 1.5 V of input, both ends are cut off. This is called clipping.
+        With a current gain of 300 the collector moves only from 10.3 V to 9.6 V.
+      </solution>
+    </build>
+
+    <calculate id="follower-drive" skill="drive-load" answer="VE / RL / (hFE + 1)" unit="A">
+      <let name="VE" values="2, 5" />
+      <let name="RL" values="47, 100, 220" />
+      <let name="hFE" values="100, 200" />
+      An emitter follower holds {VE} V across a {RL} Ω load. Its transistor has $h_{FE}$ = {hFE}.
+      How much current must the signal source give into the <b>base</b>?
+      <hint>The emitter current is the base current plus the collector current.</hint>
+      <solution>
+        Load current: {VE} V / {RL} Ω = {VE / RL | A}.
+
+        The emitter current is $(h_{FE} + 1)\,I_B$. So $I_B$ = {VE / RL | A} / {hFE + 1} = <b>{answer | A}</b>.
+
+        The source sees the load as if it were about {hFE} times larger. This is why a follower is called a buffer.
+      </solution>
+    </calculate>
+
+    <draw-circuit id="draw-a-follower" skill="drive-load">
+      A sensor gives 5 V, but it has 1 kΩ inside. Connected directly to the 100 Ω load it would fall below 0.5 V.
+      Add the transistor so that the load gets almost the full signal and the sensor gives less than 0.5 mA.
+      <circuit>
+        <part type="voltage-source" name="VS" value="5" label="sensor 5 V" from="0,3" to="0,9" />
+        <part type="resistor" name="RS" value="1k" from="0,3" to="5,3" />
+        <part type="terminal" label="signal" at="5,3" />
+        <part type="supply" value="12" at="10,0" />
+        <part type="resistor" name="RL" value="100" from="10,6" to="10,9" />
+        <part type="terminal" label="load" at="10,6" />
+        <wire path="0,9 10,9" />
+        <part type="ground" at="5,9" />
+      </circuit>
+      <box>
+        <part type="npn" name="Q1" value="200" />
+      </box>
+      <probe at="signal" name="signal" />
+      <probe at="load" name="load" />
+      <goal voltage="load" min="3.8">At least 3.8 V at the load</goal>
+      <goal current="RS" max="500u">The sensor gives at most 0.5 mA</goal>
+      <hint>
+        Which pin of the transistor follows the base, 0.7 V lower? The load belongs there.
+        The big current must come from the 12 V supply.
+      </hint>
+      <solution>
+        <circuit>
+          <part type="npn" name="Q1" value="200" at="9,3" />
+          <wire path="5,3 9,3" />
+          <wire path="10,0 10,2" />
+          <wire path="10,4 10,6" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <draw-circuit id="draw-the-bias" skill="stable-bias">
+      Now everything together. Draw a complete bias network for one transistor on 12 V and choose all four resistors.
+      The working point must hold for $h_{FE}$ from 100 to 400.
+      <circuit>
+        <part type="supply" value="12" at="9,0" />
+        <part type="ground" at="9,9" />
+        <part type="terminal" label="collector" at="13,3" />
+      </circuit>
+      <box>
+        <part type="npn" name="Q1" value="200" />
+        <part type="resistor" name="R1" />
+        <part type="resistor" name="R2" />
+        <part type="resistor" name="RC" />
+        <part type="resistor" name="RE" />
+      </box>
+      <probe at="collector" name="collector" />
+      <goal current="Q1" min="1.8m" max="2.2m">Normal transistor: collector current 1.8 to 2.2 mA</goal>
+      <goal voltage="collector" min="6" max="8">Normal transistor: collector between 6 V and 8 V</goal>
+      <goal power="Q1" min="6m">Heat in the transistor: at least 6 mW. At 2 mA this means at least 3 V across it</goal>
+      <goal current="Q1" when="Q1: 100" min="1.6m">Gain 100: at least 1.6 mA</goal>
+      <goal current="Q1" when="Q1: 400" max="2.4m">Gain 400: at most 2.4 mA</goal>
+      <hint>
+        Use the same order as before: emitter voltage, RE, base voltage, divider, and RC last.
+        The current is twice as large as in the first design.
+      </hint>
+      <solution>
+        <circuit>
+          <part type="resistor" name="R1" value="22k" from="4,0" to="4,4" />
+          <part type="resistor" name="R2" value="5.6k" from="4,4" to="4,9" />
+          <wire path="4,0 9,0" />
+          <wire path="4,9 9,9" />
+          <wire path="4,4 8,4" />
+          <part type="npn" name="Q1" value="200" at="8,4" />
+          <part type="resistor" name="RC" value="2.7k" from="9,0" to="9,3" />
+          <part type="resistor" name="RE" value="820" from="9,5" to="9,9" />
+          <wire path="9,3 13,3" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <choose id="drive-heavy-load" skill="drive-load">
+      Your stage has a 4.7 kΩ collector resistor and a gain of 20.
+      When you connect a 1 kΩ load through a coupling capacitor, the gain falls to 3.5. The gain must stay close to 20.
+      What do you add or change?
+      <option correct>
+        An emitter follower between the stage and the load
+        <why>
+          Its input resistance is high, so the collector is hardly loaded.
+          Its low output resistance drives the 1 kΩ easily.
+        </why>
+      </option>
+      <option>
+        A transistor with a much higher current gain
+        <why>
+          The gain is set by resistors. The load is still in parallel with the 4.7 kΩ, so the loss stays the same.
+        </why>
+      </option>
+      <option>
+        A larger coupling capacitor towards the load
+        <why>
+          This helps only at low frequencies. In the middle of the band the capacitor is already almost a short.
+        </why>
+      </option>
+      <option>
+        A larger collector resistor in the first stage
+        <why>The load of 1 kΩ then dominates even more. The resting voltage of the collector also falls.</why>
+      </option>
+      <hint>Calculate 4.7 kΩ in parallel with 1 kΩ. Which circuit block has gain 1 and still helps here?</hint>
+    </choose>
+  </practice>
+</lesson>

@@ -1,0 +1,479 @@
+<lesson
+  title="Choosing sensors: range, resolution, accuracy"
+  goal="After this you can read a sensor datasheet, turn its output into a physical value, and say whether it is good
+    enough for the job."
+>
+  <video
+    id="hRAFPdDppzs"
+    focus="The difference between accuracy (close to the truth) and precision (close to each other)."
+  />
+  <video
+    id="QINcUi-A7dU"
+    focus="A complete NTC thermometer: divider, ADC reading, then the conversion to temperature in code."
+  />
+  <video
+    id="wpAA3qeOYiI"
+    focus="How a magnetic field pushes charges sideways in a conductor and gives a voltage you can measure."
+  />
+  <video id="nXmkkyw8v5A" focus="More on the two kinds of thermistor, NTC and PTC, and where each is used." optional />
+
+  <skill id="read-datasheet" can="compare sensors by their datasheet values" />
+  <skill id="convert-output" can="turn a sensor output into a value" />
+  <skill id="ntc-divider" can="design a divider with an NTC" />
+  <skill id="correct-errors" can="correct sensor errors by calibration" />
+  <skill id="detect-sensor-fault" can="notice a broken or shorted sensor" />
+
+  <notes>
+    A <b>sensor</b> turns a physical quantity (temperature, force, current) into an electrical one.
+    You choose it by its errors, not by its name.
+
+    <table>
+      <tr><th>Word</th><th>Question it answers</th></tr>
+      <tr><td>Range</td><td>Smallest and largest value it can measure</td></tr>
+      <tr><td>Resolution</td><td>Smallest change it can show</td></tr>
+      <tr><td>Accuracy</td><td>How far the reading can be from the truth</td></tr>
+      <tr><td>Repeatability (precision)</td><td>How much repeated readings differ</td></tr>
+      <tr><td>Sensitivity</td><td>Output change per unit of input, e.g. mV/A</td></tr>
+    </table>
+
+    <h3>NTC thermistor</h3>
+    A resistor whose resistance falls when it gets hot:
+
+    $$R = R_{25}\, e^{\,B\left(\frac{1}{T}-\frac{1}{298.15}\right)} \qquad \frac{1}{T}=\frac{1}{298.15}+\frac{1}{B}\ln\frac{R}{R_{25}}$$
+
+    $R_{25}$ is the resistance at 25 °C in Ω, $B$ is a constant from the datasheet in kelvin, and $T$ is in
+    <b>kelvin</b> (°C + 273.15). Put it in a divider and measure the middle.
+
+    <circuit title="NTC and 10 kΩ resistor as a divider on 3.3 V">
+      <part type="supply" label="3.3 V" at="0,0" />
+      <part type="resistor" label="R1 10 kΩ" from="0,0" to="0,3" />
+      <part type="resistor" label="NTC 10 kΩ at 25 °C" from="0,3" to="0,6" />
+      <part type="junction" at="0,3" />
+      <wire path="0,3 4,3" />
+      <part type="terminal" label="to ADC" at="4,3" />
+      <part type="ground" at="0,6" />
+    </circuit>
+
+    The current heats the NTC itself.
+    The error in kelvin is $P/\delta$, where $P$ is the power in it (W) and $\delta$ is the dissipation constant (W/K).
+
+    <h3>Hall sensor</h3>
+    Its output voltage follows the magnetic field.
+    Around a current-carrying conductor it measures current without touching the circuit:
+
+    $$I = \frac{V_{out}-V_{0}}{S}$$
+
+    $V_0$ is the output at zero current (V) and $S$ the sensitivity (V/A).
+
+    <b>Common mistake:</b> believing the last digit on a display.
+    A sensor with 0.01 °C resolution can still be 0.5 °C wrong.
+  </notes>
+
+  <practice>
+    <match id="spec-words" skill="read-datasheet">
+      Each line comes from a real situation with a temperature sensor. Match it to the property it describes.
+      <pair>It works from -40 °C to 125 °C <with>Range</with></pair>
+      <pair>Its output moves in steps of 0.0625 °C <with>Resolution</with></pair>
+      <pair>It may read up to 0.5 °C away from the true value <with>Accuracy</with></pair>
+      <pair>Ten readings of the same bath differ by 0.1 °C <with>Repeatability</with></pair>
+      <pair>It gives 10 mV for every degree <with>Sensitivity</with></pair>
+      <pair>It needs 8 s to follow a sudden change <with>Response time</with></pair>
+      <solution>
+        Resolution, repeatability and accuracy are separate.
+        A constant offset spoils accuracy but not repeatability, and you can remove it by calibration.
+        Poor repeatability cannot be calibrated away.
+      </solution>
+    </match>
+
+    <point-at id="tap-ntc-side" skill="ntc-divider" answer="R1, RT">
+      RT is an NTC. The output of this divider must <b>rise when it gets warmer</b>, but as drawn it falls.
+      You may swap two parts. Tap both of them.
+      <circuit>
+        <part type="voltage-source" name="V1" value="3.3" from="0,0" to="0,6" />
+        <wire path="0,0 4,0" />
+        <part type="resistor" name="R1" value="10k" from="4,0" to="4,3" />
+        <part type="resistor" name="RT" value="10k" label="RT NTC" from="4,3" to="4,6" />
+        <wire path="4,6 0,6" />
+        <part type="ground" at="0,6" />
+        <part type="resistor" name="RF" value="1k" from="4,3" to="8,3" />
+        <part type="capacitor" name="CF" value="100n" from="8,3" to="8,6" />
+        <part type="ground" at="8,6" />
+        <wire path="8,3 11,3" />
+        <part type="terminal" label="to ADC" at="11,3" />
+      </circuit>
+      <hint>
+        What does heat do to the resistance of an NTC?
+        On which side of the output does a smaller resistance pull the output up?
+      </hint>
+      <feedback if="RF">
+        RF carries almost no dc current. It is part of the noise filter and does not decide the direction.
+      </feedback>
+      <feedback if="CF">CF is part of the noise filter. At dc no current flows in it.</feedback>
+      <feedback if="V1">A reversed supply gives a negative voltage, which can damage the ADC.</feedback>
+      <solution>
+        With the NTC on top, heat lowers the resistance between the output and 3.3 V, so the output is pulled up.
+        RF and CF only remove noise, and swapping the supply would not change the direction in a useful way.
+      </solution>
+    </point-at>
+
+    <calculate id="ntc-resistance" skill="convert-output" answer="10k * exp(exponent)" unit="Ω" tolerance="3%">
+      <let name="B" values="3435, 3950" />
+      <let name="tempC" values="0, 40, 60, 85" />
+      <let name="invTDiff" value="1 / (tempC + 273.15) - 1 / 298.15" />
+      <let name="exponent" value="B * invTDiff" />
+      An NTC has $R_{25}$ = 10 kΩ and $B$ = {B} K. What is its resistance at {tempC} °C?
+      <hint>Work in kelvin. Before you calculate, decide whether the answer must be above or below 10 kΩ.</hint>
+      <solution>
+        T = {tempC} + 273.15 = {tempC + 273.15 | 2} K.
+
+        1/T − 1/298.15 = {invTDiff * 1e3 | 5} × 10⁻³ per kelvin. Times $B$: {exponent | 4}.
+
+        $R = R_{25}\,e^{x}$ = 10 kΩ × {exp(exponent) | 4} = <b>{answer | Ω}</b>.
+        <if check="tempC < 25">Colder than 25 °C, so it is above 10 kΩ.</if>
+        <if check="tempC >= 25">Hotter than 25 °C, so it is below 10 kΩ.</if>
+      </solution>
+    </calculate>
+
+    <sketch
+      id="sketch-ntc-curve"
+      skill="ntc-divider"
+      answer="3.3 / (1 + exp(3950 * (1 / 298.15 - 1 / (x + 273.15))))"
+      handles="-40, -10, 25, 50, 80, 120"
+      tolerance="0.2"
+    >
+      An NTC (10 kΩ at 25 °C, $B$ = 3950 K) sits between the output and ground. A 10 kΩ resistor goes to 3.3 V.
+      Draw the output voltage from −40 °C to 120 °C.
+      <x label="Temperature (°C)" min="-40" max="120" />
+      <y label="Output" min="0" max="3.6" unit="V" />
+      <curve label="3.3 V supply" y="3.3" />
+      <hint>One point is easy: where are the two resistances equal? Then think of a very cold and a very hot NTC.</hint>
+      <solution>
+        At 25 °C both resistances are equal, so the output is 1.65 V.
+        Far below, the NTC is huge and the output comes close to 3.3 V.
+        Far above, it is small and the output comes close to 0 V.
+        The curve is steepest near the temperature where NTC and resistor are equal, and that is where one degree gives
+        the most volts.
+      </solution>
+    </sketch>
+
+    <calculate id="ntc-temperature" skill="convert-output" answer="kelvin - 273.15" unit="°C">
+      <let name="Vout" values="0.8, 1, 1.2" />
+      <let name="B" values="3435, 3950" />
+      <let name="ratio" value="Vout / (3.3 - Vout)" />
+      <let name="invT" value="1 / 298.15 + ln(ratio) / B" />
+      <let name="kelvin" value="1 / invT" />
+      The NTC below has $R_{25}$ = 10 kΩ and $B$ = {B} K. The ADC measures {Vout} V at the middle.
+      What is the temperature in °C?
+      <circuit>
+        <part type="supply" label="3.3 V" at="0,0" />
+        <part type="resistor" label="R1 10 kΩ" from="0,0" to="0,3" />
+        <part type="resistor" label="NTC" from="0,3" to="0,6" />
+        <part type="junction" at="0,3" />
+        <wire path="0,3 4,3" />
+        <part type="terminal" label="to ADC" at="4,3" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <hint>First find the NTC resistance from the divider. Then use the second formula in the notes.</hint>
+      <solution>
+        Current through R1: (3.3 − {Vout}) / 10 kΩ = {(3.3 - Vout) / 10k | A}.
+
+        NTC: {Vout} V divided by that current = {ratio * 10k | Ω, 4 digits}.
+
+        1/T = 1/298.15 + ln({ratio | 4}) / {B} = {invT * 1e3 | 4} × 10⁻³, so T = {kelvin | 2} K.
+
+        Subtract 273.15: <b>{answer | 1} °C</b>.
+      </solution>
+    </calculate>
+
+    <build id="build-ntc" skill="ntc-divider">
+      Build the NTC divider and check it at two temperatures you know without buying a reference.
+      <step>Build the divider from the notes with a 10 kΩ NTC (B = 3950 K) and a 10 kΩ 1 % resistor, from 3.3 V.</step>
+      <step>Predict the output voltage at 0 °C and at 36 °C (held firmly between two fingers) before you measure.</step>
+      <step>
+        Put the NTC in a thin plastic bag, push it into crushed ice with a little water, stir and wait 3 minutes.
+        Measure the output voltage.
+      </step>
+      <step>Hold it between two fingers for 2 minutes and measure again.</step>
+      <step>Convert both voltages to temperature and write down the errors.</step>
+      <result unit="V" min="2.45" max="2.62">
+        Output voltage in the ice bath
+        <low>
+          The NTC seems too warm.
+          Stir the ice and wait longer, and check that no water got into the bag: water is a resistance in parallel.
+          An NTC with a smaller B also reads lower.
+        </low>
+        <high>
+          Measure the supply first: this circuit needs 3.3 V, not 5 V.
+          If the supply is right, check that R1 is really 10 kΩ and that no wire of the NTC is loose.
+        </high>
+      </result>
+      <result unit="V" min="1.2" max="1.52">
+        Output voltage between your fingers
+        <low>
+          That would be warmer than your body.
+          Damp fingers across the bare legs add a resistance in parallel: keep the bag on. Also check that R1 is 10 kΩ.
+        </low>
+        <high>
+          The NTC is not yet at finger temperature. Hold it more firmly and for longer.
+          If the voltage goes up when you warm it, the NTC and the resistor are swapped.
+        </high>
+      </result>
+      <result>
+        You repeat the ice test with a supply of 3.2 V instead of 3.3 V, but the code still divides by 3.3 V.
+        What happens to the temperature it shows?
+        <option correct>
+          It is too high, because the lower voltage looks like a smaller NTC
+          <why>
+            The divider output follows its supply.
+            If the ADC uses the same supply as its reference, this error cancels: such a measurement is called
+            ratiometric.
+          </why>
+        </option>
+        <option>
+          It is too low, because the NTC gets less power
+          <why>
+            A little less self-heating changes the temperature by far less than this error, and it would be a real
+            change, not a wrong display.
+          </why>
+        </option>
+        <option>
+          It does not change, because the NTC is still at 0 °C
+          <why>
+            The resistance is the same, but the code does not measure resistance.
+            It measures a voltage, and that fell by 3 %.
+          </why>
+        </option>
+      </result>
+      <solution>
+        Ice bath: NTC about 33.6 kΩ, output about 2.54 V. At 36 °C: about 6.2 kΩ and 1.27 V.
+        Fingers are often cooler (30 to 34 °C), which gives a slightly higher voltage.
+        If your ice reading is off by a constant amount, store it as an offset in the code: that is a one-point
+        calibration.
+      </solution>
+    </build>
+
+    <calculate id="fs-error" skill="read-datasheet" answer="accuracy * fullScale / I" unit="%" repeat="3">
+      <let name="fullScale" values="5, 20, 30" />
+      <let name="I" values="1, 2, 4" />
+      <let name="accuracy" values="1, 1.5" />
+      <let name="errorAmps" value="accuracy / 100 * fullScale" />
+      A current sensor with a range of {fullScale} A has an accuracy of ±{accuracy} % <b>of full scale</b>.
+      You measure {I} A. How large can the error be, in percent of the reading?
+      <hint>First find the error in amperes. It is the same at every current.</hint>
+      <solution>
+        Error in amperes: {accuracy} % of {fullScale} A = {errorAmps | A}.
+
+        Compared with the reading: {errorAmps | A} / {I} A = <b>{round(answer * 100) / 100} %</b>.
+
+        Choose a sensor whose range is only a little larger than your largest value.
+      </solution>
+    </calculate>
+
+    <calculate id="hall-current" skill="convert-output" answer="(Vout - 2.5) / S" unit="A" repeat="3">
+      <let name="Vout" values="2.87, 3.05, 2.2, 3.4" />
+      <let name="S" values="0.185, 0.1, 0.066" />
+      A Hall current sensor runs from 5 V. At 0 A it gives 2.5 V and its sensitivity is {S | V/A}.
+      It now gives {Vout} V. What is the current? (Use a minus sign if it flows in the reverse direction.)
+      <hint>Only the distance from the zero-current voltage carries information.</hint>
+      <solution>
+        Change from zero: {Vout} − 2.5 = {Vout - 2.5 | 2} V.
+
+        Divide by the sensitivity: {Vout - 2.5 | 2} V / {S} V/A = <b>{answer | A}</b>.
+        <if check="Vout < 2.5">The output is below 2.5 V, so the current is reversed.</if>
+        <if check="Vout >= 2.5"></if>
+      </solution>
+    </calculate>
+
+    <calculate id="hall-step" skill="read-datasheet" answer="Vref / 2^bits / S" unit="A" repeat="3">
+      <let name="S" values="0.185, 0.1, 0.066" />
+      <let name="Vref" values="3.3, 5" />
+      <let name="bits" values="10, 12" />
+      A Hall current sensor gives {S | V/A}.
+      It is read by an ADC (a circuit that turns a voltage into a whole number) that divides 0 to {Vref} V into {2^bits}
+      equal steps. What change of current is one step?
+      <hint>How many volts is one step? The sensitivity tells you how many amperes that is.</hint>
+      <solution>
+        One step: {Vref} V / {2^bits} = {Vref / 2^bits | V}.
+
+        In amperes: {Vref / 2^bits | V} / {S | V/A} = <b>{answer | A}</b>.
+
+        This is the resolution. The noise and the offset of the sensor are usually larger, so the accuracy is worse.
+      </solution>
+    </calculate>
+
+    <find-fault id="ntc-fault" skill="detect-sensor-fault">
+      A thermometer shows a wrong temperature. The room is at 25 °C, so RT should be 10 kΩ.
+      RS and CS keep noise from the supply away. Measure, then name the broken part.
+      <circuit>
+        <part type="voltage-source" name="V1" value="3.3" from="0,0" to="0,6" />
+        <part type="resistor" name="RS" value="470" from="0,0" to="4,0" />
+        <part type="capacitor" value="1u" label="CS 1 µF" from="4,0" to="4,6" />
+        <wire path="4,0 8,0" />
+        <part type="resistor" name="R1" value="10k" from="8,0" to="8,3" />
+        <part type="resistor" name="RT" value="10k" from="8,3" to="8,6" />
+        <wire path="0,6 8,6" />
+        <part type="ground" at="0,6" />
+        <wire path="8,3 11,3" />
+        <part type="terminal" label="to ADC" at="11,3" />
+      </circuit>
+      <fault part="RT" is="open">
+        A broken sensor wire. No current flows, so there is no drop across RS or R1 and the ADC sees the full 3.3 V.
+        The firmware would report an extremely cold place.
+      </fault>
+      <fault part="RT" is="short">
+        The two sensor wires touch. The output is 0 V, but current still flows: RS drops about twice its normal voltage.
+        The firmware would report an extremely hot place.
+      </fault>
+      <fault part="R1" is="open">
+        The output is 0 V, as with a shorted sensor.
+        But RS has no drop, so no current flows: the break is above the output.
+      </fault>
+      <fault part="RS" is="open">Everything after RS is at 0 V, although the supply is fine.</fault>
+      <hint>Compare the voltage after RS with the 3.3 V. The drop across RS tells you how much current flows.</hint>
+    </find-fault>
+
+    <calculate
+      id="two-point-calibration"
+      skill="correct-errors"
+      answer="(raw - rawLow) / (rawHigh - rawLow) * span"
+      unit="°C"
+      repeat="3"
+    >
+      <let name="rawLow" values="212, 260" />
+      <let name="rawHigh" values="3480, 3616" />
+      <let name="raw" values="900, 1650, 2.7k" />
+      <let name="span" values="80, 100" />
+      <let name="countsPerDegree" value="(rawHigh - rawLow) / span" />
+      You calibrate a temperature sensor at two points. The raw value is {rawLow} at 0 °C and {rawHigh} at {span} °C.
+      The output is a straight line. What temperature is a raw value of {raw}, in °C?
+      <hint>How many counts belong to one degree? Where does the line start?</hint>
+      <solution>
+        Counts per degree: ({rawHigh} − {rawLow}) / {span} = {countsPerDegree | 2}.
+
+        Counts above zero: {raw} − {rawLow} = {raw - rawLow}.
+
+        Temperature: {raw - rawLow} / {countsPerDegree | 2} = <b>{answer | 1} °C</b>.
+
+        Two points remove the offset and the slope error. They do not remove a bend of the curve between them.
+      </solution>
+    </calculate>
+
+    <choose id="two-thermometers" skill="correct-errors">
+      In a stirred ice bath (0.0 °C), sensor A reads 1.52, 1.51, 1.52, 1.53 °C. Sensor B reads -0.4, 0.5, 0.1, -0.3 °C.
+      You have time for one calibration and must read single samples. Which one do you build in?
+      <option correct>
+        Sensor A, after subtracting its offset of 1.52 °C
+        <why>
+          Its readings stay within 0.02 °C of each other.
+          The offset is constant, so one subtraction removes it at this temperature.
+          Check a second temperature to find any gain error.
+        </why>
+      </option>
+      <option>
+        Sensor B, because its average is close to zero
+        <why>
+          The average is good, but each single reading can be 0.5 °C wrong, and calibration cannot remove random
+          scatter.
+        </why>
+      </option>
+      <option>
+        Sensor A as it is, because it shows more digits
+        <why>More digits means finer resolution. Without the correction every reading is still 1.5 °C wrong.</why>
+      </option>
+      <option>
+        Sensor B, after subtracting its largest error of 0.5 °C
+        <why>The error changes sign from reading to reading. Subtracting a fixed 0.5 °C only moves the scatter.</why>
+      </option>
+    </choose>
+
+    <match id="pick-sensor" skill="read-datasheet">
+      Match each job to a sensor.
+      A <b>thermocouple</b> is a joint of two metals that gives some µV per degree and survives great heat.
+      A <b>Pt100</b> is a platinum resistor, 100 Ω at 0 °C, accurate and stable for years.
+      A <b>PIR</b> sensor sees moving warm bodies.
+      <pair>Inside a kiln at 1000 °C <with>Thermocouple</with></pair>
+      <pair>A food process that must be right within 0.2 °C for years <with>Pt100</with></pair>
+      <pair>Protect a cheap battery pack from heat <with>NTC thermistor</with></pair>
+      <pair>Motor current of 20 A without touching the power circuit <with>Hall sensor</with></pair>
+      <pair>Switch on a light when a person walks in <with>PIR sensor</with></pair>
+      <solution>
+        Start with what kills the wrong candidates: the range, then the accuracy over years, then isolation, then the
+        price. An NTC is cheap and sensitive but not made for 1000 °C. A Pt100 costs more and needs a good amplifier.
+      </solution>
+    </match>
+
+    <code-task id="ntc-code" skill="detect-sensor-fault">
+      Write <code>celsius(adc)</code>. The ADC gives 0 to 1023 for 0 to 3.3 V (1024 steps).
+      A 10 kΩ resistor goes to 3.3 V and the NTC (10 kΩ at 25 °C, B = 3950 K) to ground.
+      A broken or shorted sensor must be noticed: return -999 when <code>adc</code> is below 10 or above 1013.
+      <code>log()</code> is the natural logarithm.
+      <start>
+        float celsius(int adc) {
+          float ratio = adc / (1024 - adc);
+          return 1 / (1 / 298.15 + log(ratio) / 3950) - 273.15;
+        }
+      </start>
+      <test call="celsius(512)" expect="25" tolerance="0.1">Half of the supply is 25 °C.</test>
+      <test call="celsius(789)" expect="0.02" tolerance="0.2">A cold sensor.</test>
+      <test call="celsius(200)" expect="60.7" tolerance="0.2">A hot sensor.</test>
+      <test call="celsius(1023)" expect="-999">A broken wire is an error, not an arctic night.</test>
+      <test call="celsius(2)" expect="-999">A short circuit is an error too.</test>
+      <hint>The NTC divided by the resistor is adc / (1024 − adc). Which type does C use for that division?</hint>
+      <solution>
+        <pre>
+          float celsius(int adc) {
+            if (adc < 10 || adc > 1013) return -999;
+            float ratio = adc / (1024.0 - adc);
+            return 1 / (1 / 298.15 + log(ratio) / 3950) - 273.15;
+          }
+        </pre>
+        With two integers, 200 / 824 is 0, and the logarithm of 0 is useless. One float in the division is enough.
+        The limits matter just as much: a heater controlled by a broken NTC sees "very cold" and heats without end.
+      </solution>
+    </code-task>
+
+    <circuit-task id="ntc-divider-tune" skill="ntc-divider">
+      Design decision. A heat sink works between 60 °C and 100 °C. There the NTC RT falls from 2.49 kΩ to 697 Ω.
+      With 10 kΩ for R1 this range gives only 0.44 V of change. Choose R1 so that it gives much more.
+      <circuit>
+        <part type="voltage-source" name="V1" value="3.3" from="0,0" to="0,6" />
+        <wire path="0,0 4,0" />
+        <part type="resistor" name="R1" value="10k" from="4,0" to="4,3" />
+        <part type="resistor" name="RT" value="2486" from="4,3" to="4,6" />
+        <wire path="4,6 0,6" />
+        <part type="ground" at="0,6" />
+        <wire path="4,3 7,3" />
+        <part type="terminal" label="to ADC" at="7,3" />
+      </circuit>
+      <probe at="to ADC" name="ADC" />
+      <adjust part="R1" min="100" max="100k" series="E12" solution="1.2k" />
+      <goal voltage="to ADC" when="RT: 2486" min="2.1">At 60 °C the ADC sees at least 2.1 V</goal>
+      <goal voltage="to ADC" when="RT: 697" max="1.3">At 100 °C it sees at most 1.3 V</goal>
+      <goal power="RT" when="RT: 697" max="3m">Heat in the NTC at 100 °C, at most 3 mW</goal>
+      <hint>
+        Where is the curve of a divider steepest: when the two resistances are very different, or when they are close?
+        RT passes through a middle value.
+      </hint>
+    </circuit-task>
+
+    <calculate id="self-heating" skill="ntc-divider" answer="(Vcc / 2)^2 / P" unit="Ω">
+      <let name="Vcc" values="3.3, 5" />
+      <let name="delta" values="2m, 5m" />
+      <let name="maxError" values="0.1, 0.2" />
+      <let name="P" value="delta * maxError" />
+      Design decision. An NTC sits in a divider with an equal resistor, supplied from {Vcc} V all the time.
+      Its dissipation constant is {delta | W/K}. Self-heating may add at most {maxError} K.
+      What is the smallest NTC resistance you can accept?
+      <hint>How much power may the NTC turn into heat? With two equal resistors, what voltage is across it?</hint>
+      <solution>
+        Allowed power: {delta | W/K} × {maxError} K = {P | W}.
+
+        Equal resistors, so the NTC has {Vcc / 2} V across it.
+        $R = V^2/P$ = {(Vcc / 2)^2 | 3} / {P | W} = <b>{answer | Ω}</b>.
+
+        Common NTC values are 10, 22, 47 and 100 kΩ, so choose {nextUp(answer, 10k, 22k, 47k, 100k) | Ω}.
+        The other way out is to power the divider from a GPIO pin only while you measure.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

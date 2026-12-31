@@ -1,0 +1,310 @@
+<lesson
+  title="Trigonometry and the sine wave"
+  goal="After this you can describe a sine wave by its amplitude, frequency and phase, and calculate its value at any
+    moment."
+>
+  <video id="WFH_7n7hpHo" focus="Sine, cosine and tangent as ratios of the sides of a right-angled triangle." />
+  <video
+    id="2zoiW4PdVKo"
+    focus="Follow a point around a circle of radius 1 and plot its height: the sine wave appears."
+  />
+  <video id="YbkE937rsbw" focus="Peak, peak-to-peak, periodic time and frequency, read from a sine wave of voltage." />
+  <video
+    id="uu2nJEbap80"
+    focus="Slower explanation of how sine and cosine move from triangles to the circle."
+    optional
+  />
+  <video id="opQhR1vX1U4" focus="Why engineers measure angles in radians." optional />
+
+  <skill id="sine-value" can="calculate the value of a sine wave" />
+  <skill id="frequency-period" can="connect frequency, period and number of waves" />
+  <skill id="peak-offset" can="work with peak value and offset" />
+  <skill id="time-angle" can="convert between time and angle" />
+  <skill id="compare-phase" can="compare waves with different phases" />
+
+  <notes>
+    <b>A sine wave is the height of a point that goes around a circle at constant speed.</b>
+    Mains voltage, radio signals and pure tones all have this shape.
+
+    In a right-angled triangle, $\sin\theta$ = opposite ÷ hypotenuse (the longest side).
+    On a circle, height = radius × $\sin\theta$. The angle is $\theta$ (theta).
+
+    $$v(t) = V_p \sin(360^\circ \cdot f\, t + \varphi)$$
+
+    <table>
+      <tr><th>Symbol</th><th>Name</th><th>Unit</th></tr>
+      <tr><td>$V_p$</td><td>peak value (amplitude)</td><td>V</td></tr>
+      <tr><td>$f$</td><td>frequency, cycles per second</td><td>Hz</td></tr>
+      <tr><td>$T = 1/f$</td><td>period, time of one cycle</td><td>s</td></tr>
+      <tr><td>$\varphi$ (phi)</td><td>phase, the starting angle</td><td>° or rad</td></tr>
+    </table>
+
+    <b>Peak-to-peak</b> is from bottom to top: $V_{pp} = 2 V_p$.
+    <b>Offset</b> is a constant voltage added to the wave: it moves the whole wave up or down.
+
+    <b>Radians:</b> a full turn is 360° or $2\pi$ rad (1 rad ≈ 57.3°).
+    With radians the formula is $V_p \sin(2\pi f t + \varphi)$.
+
+    <b>Useful values:</b> sin 0° = 0, sin 30° = 0.5, sin 45° = 0.707, sin 90° = 1.
+
+    <b>Delay and phase:</b> a delay of $\Delta t$ is $360^\circ \times \Delta t / T$.
+
+    <b>Example.</b> 60 Hz: $T$ = 16.7 ms. A quarter of a period (4.17 ms) after zero, the wave is at its peak.
+
+    <b>Common mistake:</b> a calculator in the wrong angle mode. Test it: sin 30 must give 0.5 in degree mode.
+  </notes>
+
+  <practice>
+    <calculate id="height-on-circle" skill="sine-value" answer="Vp * sinTheta" unit="V">
+      <let name="Vp" values="5, 10, 12" />
+      <let name="theta" values="30, 50, 75, 210" />
+      <let name="sinTheta" value="sin(theta * pi / 180)" />
+      An arm of length {Vp} turns around its centre.
+      The length stands for a peak voltage of {Vp} V, and the height of the tip is the voltage now.
+      The arm started pointing right and has turned {theta}° anticlockwise. What is the <b>voltage</b>?
+      <hint>
+        The arm is the hypotenuse of a triangle and you want the opposite side. Below the centre the height is negative.
+      </hint>
+      <solution>
+        $v = V_p \sin\theta$ = {Vp} V × sin {theta}° = {Vp} × {sinTheta | 4} =
+        <b>{answer | V}</b>.{theta > 180 ? ' Between 180° and 360° the tip is below the centre, so the value is negative.' : ''}
+      </solution>
+    </calculate>
+
+    <sketch
+      id="circle-to-wave"
+      skill="sine-value"
+      answer="10 * sin(x * pi / 180)"
+      handles="0, 30, 90, 150, 180, 210, 270, 330, 360"
+      tolerance="1"
+    >
+      The same arm, now with a length of <b>10</b> for a peak of 10 V.
+      It starts pointing right and makes one full turn anticlockwise.
+      Draw the <b>height</b> of its tip against the angle.
+      <x label="Angle" min="0" max="360" unit="°" />
+      <y label="Height" min="-12" max="12" unit="V" />
+      <hint>
+        Find the four easy points first: right, top, left, bottom. For 30° look at the useful values in the notes.
+      </hint>
+      <solution>
+        0, 5, 10, 5, 0, −5, −10, −5, 0.
+        At 30° the tip already has half of its full height: a sine is steep near zero and flat near its peaks.
+      </solution>
+    </sketch>
+
+    <calculate id="read-the-screen" skill="frequency-period" answer="waves / totalTime" unit="Hz" repeat="3">
+      <let name="waves" values="2, 4, 5, 8" />
+      <let name="totalTime" values="800u, 2m, 10m" />
+      A screen shows voltage against time. Exactly {waves} full waves fit in {totalTime | s}.
+      What is the <b>frequency</b>?
+      <hint>How long is one wave? How many of those fit in one second?</hint>
+      <solution>
+        $T$ = {totalTime | s} ÷ {waves} = {totalTime / waves | s}.
+
+        $f = 1/T$ = <b>{answer | Hz}</b>.
+      </solution>
+    </calculate>
+
+    <lab-task id="shape-the-wave" skill="frequency-period" lab="maths/sine@1">
+      Change amplitude, frequency and phase one at a time.
+      Find out: which one makes the wave taller, which one puts more waves on the screen, and which one only moves it
+      sideways? What happens to the period when you double the frequency?
+    </lab-task>
+
+    <calculate id="middle-and-height" skill="peak-offset" answer="askOffset ? offset : Vp" unit="V" repeat="3">
+      <let name="Vmax" values="2.9, 3.1, 4.2" />
+      <let name="Vmin" values="-0.5, 0.3, 1" />
+      <let name="askOffset" values="0, 1" />
+      <let name="offset" value="(Vmax + Vmin) / 2" />
+      <let name="Vp" value="(Vmax - Vmin) / 2" />
+      A sine wave with an offset goes from {Vmin} V at its lowest to {Vmax} V at its highest point.
+      What is its <b><if check="askOffset">offset (the middle line)</if><if check="not askOffset">peak value
+      (amplitude), measured from the middle line</if></b>?
+      <hint>Draw the two limits and the line exactly between them.</hint>
+      <solution>
+        <if check="askOffset">The middle is the average of both limits: ({Vmax} +
+        <if check="Vmin < 0">({Vmin})</if><if check="Vmin >= 0">{Vmin}</if>) ÷ 2 = <b>{offset | V}</b>.</if>
+        <if check="not askOffset">Peak-to-peak: {Vmax} − <if check="Vmin < 0">({Vmin})</if>
+        <if check="Vmin >= 0">{Vmin}</if>
+        = {Vmax - Vmin | V}. The peak value is half of it: <b>{Vp | V}</b>.</if>
+      </solution>
+    </calculate>
+
+    <sketch
+      id="draw-from-numbers"
+      skill="peak-offset"
+      answer="1.65 + 1.2 * sin(360k * x * pi / 180)"
+      handles="0, 125u, 250u, 500u, 750u, 875u, 1m"
+      tolerance="0.15"
+    >
+      A sensor sends $v(t) = 1.65\text{ V} + 1.2\text{ V} \cdot \sin(360^\circ \cdot 1000\text{ Hz} \cdot t)$.
+      Draw the first millisecond.
+      <x label="Time" min="0" max="1m" unit="s" />
+      <y label="Voltage" min="0" max="3.3" unit="V" />
+      <hint>How long is one period? The wave swings around its offset, not around zero.</hint>
+      <solution>
+        One period is 1 ms.
+        The wave starts at 1.65 V, has its top of 2.85 V after a quarter, and its bottom of 0.45 V after three quarters.
+        After an eighth of the period (45°) it is 1.65 + 1.2 × 0.707 = 2.5 V.
+      </solution>
+    </sketch>
+
+    <calculate id="value-now" skill="sine-value" answer="Vp * sin(360 * f * t * pi / 180)" unit="V" repeat="3">
+      <let name="Vp" values="5, 10, 17" />
+      <let name="f" values="50, 60" />
+      <let name="t" values="1m, 3m, 7m" />
+      <let name="sinTheta" value="sin(round(360 * f * t * 1k) / 1k * pi / 180)" />
+      $v(t) = V_p \sin(360^\circ f t)$ with $V_p$ = {Vp} V and $f$ = {f} Hz.
+      What is the <b>voltage</b> at $t$ = {t | s}?
+      <hint>First find the angle in degrees: what part of a full turn has passed?</hint>
+      <solution>
+        Angle: 360° × {f} Hz × {t} s = {360 * f * t}°.
+
+        $v$ = {Vp} V × sin {360 * f * t}° = {Vp} × {sinTheta | 4} = <b>{Vp * sinTheta | V}</b>.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="quarter-late"
+      skill="compare-phase"
+      answer="3 * sin((36k * x - 90) * pi / 180)"
+      handles="0, 1.25m, 2.5m, 3.75m, 5m, 6.25m, 7.5m, 8.75m, 10m"
+      tolerance="0.4"
+    >
+      The dashed voltage is a sine of 5 V peak and 100 Hz.
+      Draw a second one with a peak of <b>3 V</b> that comes <b>90° later</b> (it lags).
+      In a later module this is what a coil does to its current.
+      <x label="Time" min="0" max="10m" unit="s" />
+      <y label="Voltage" min="-6" max="6" unit="V" />
+      <curve label="First wave" y="5 * sin(36k * x * pi / 180)" />
+      <hint>90° is a quarter of 10 ms. Where is the first peak of the late wave?</hint>
+      <solution>
+        Later means further right. The dashed peak is at 2.5 ms, so yours is at 5 ms.
+        At t = 0 the late wave is still at its bottom, −3 V.
+      </solution>
+    </sketch>
+
+    <signals id="shifted-clock" skill="compare-phase" look="timing">
+      Phase works for every repeating signal, not only for sines.
+      Signal A is on (1) or off (0), and one period is 8 columns.
+      Draw B, which <b>lags A by 90°</b>, and C, which <b>leads A by 90°</b> (it comes earlier).
+      All three repeat for ever, also before the start of the picture.
+      <row label="A" given="1111000011110000" />
+      <row label="B" answer="0011110000111100" />
+      <row label="C" answer="1100001111000011" />
+      <hint>How many columns are 90°, if 360° are 8 columns?</hint>
+      <solution>
+        90° is a quarter of 8 columns, so 2 columns. B is A moved 2 to the right, C is A moved 2 to the left.
+        A rotation sensor on a motor sends two such signals: which one comes first tells the direction.
+      </solution>
+    </signals>
+
+    <calculate id="delay-to-phase" skill="time-angle" answer="360 * turnFraction" unit="°" repeat="3">
+      <let name="f" values="60, 400, 1k, 2.5k" />
+      <let name="turnFraction" values="0.05, 0.125, 0.2" />
+      Two sine waves have the same frequency, {f | Hz}.
+      The second one reaches its peak {turnFraction / f | s} after the first. How many <b>degrees</b> is it behind?
+      <hint>Compare the delay with one full period, which is 360°.</hint>
+      <solution>
+        $T = 1/f$ = {1 / f | s}.
+
+        {turnFraction / f | s} ÷ {1 / f | s} × 360° = <b>{answer}°</b>. The wave that comes later is said to <i>lag</i>.
+      </solution>
+    </calculate>
+
+    <calculate id="first-reach" skill="time-angle" answer="turnFraction / f" unit="s">
+      <let name="Vp" values="12, 17, 24" />
+      <let name="Vtarget" values="3, 5, 10" />
+      <let name="f" values="50, 60" />
+      <let name="theta" value="asin(Vtarget / Vp) * 180 / pi" />
+      <let name="turnFraction" value="theta / 360" />
+      A dimmer circuit waits until a sine wave reaches a certain voltage.
+      The wave has a peak of {Vp} V at {f} Hz and starts at 0 V, rising.
+      After how much <b>time</b> does it reach {Vtarget} V for the first time?
+      <hint>Find the angle first. The key $\sin^{-1}$ on your calculator turns a sine value back into an angle.</hint>
+      <solution>
+        $\sin\theta$ = {Vtarget} ÷ {Vp} = {Vtarget / Vp | 4}, so $\theta$ = {theta | 2}°.
+
+        This is {turnFraction | 4} of a full turn, and a turn takes {1 / f | s}.
+
+        $t$ = {turnFraction | 4} × {1 / f | s} = <b>{answer | s}</b>.
+      </solution>
+    </calculate>
+
+    <build id="plot-two-waves" skill="compare-phase">
+      Plot sine waves in Desmos (desmos.com/calculator) and add them. Desmos uses radians, so a full turn is 2π.
+      <step>
+        Type <code>y = a sin(2 pi f x + p)</code> and create the sliders. Set a = 5, f = 1 and p = 0.
+        The horizontal axis is time in seconds.
+      </step>
+      <step>Read the time of the first peak and the period.</step>
+      <step>Set f = 2. How many waves are there now between 0 and 1?</step>
+      <step>
+        Go back to f = 1. Add <code>y = 5 sin(2 pi x)</code> and set p to −1.571 (minus a quarter turn).
+        Which wave comes first?
+      </step>
+      <step>
+        Add a third line with the sum: <code>y = 5 sin(2 pi x) + a sin(2 pi f x + p)</code>.
+        Read its highest value, then set p = 3.142 and read again.
+      </step>
+      <result unit="s" min="0.24" max="0.26">
+        Time of the first peak, with a = 5, f = 1 and p = 0
+        <low>Is f still 1? With f = 2 the peak comes at 0.125 s.</low>
+        <high>If the line is almost flat, Desmos is in degree mode. Change it in the settings (wrench icon).</high>
+      </result>
+      <result unit="V" min="6.9" max="7.2">
+        Highest value of the sum with p = −1.571
+        <low>About 5 is one wave alone: read the third line. Is a still 5?</low>
+        <high>Near 10 both waves are in step. Set p to −1.571, a quarter turn.</high>
+      </result>
+      <result>
+        What is the sum with p = 3.142?
+        <option correct>
+          Zero everywhere
+          <why>
+            Half a turn later one wave is always the opposite of the other. Noise-cancelling headphones use this.
+          </why>
+        </option>
+        <option>A sine of 10 V peak <why>That happens with p = 0, when both waves are in step.</why></option>
+        <option>A sine of 5 V peak <why>That is one wave alone. Look at the line that adds both.</why></option>
+      </result>
+      <solution>
+        First peak at 0.25 s, period 1 s. With f = 2 there are two waves. With p = −1.571 your wave comes 0.25 s later.
+        The sum of the two is again a sine wave with peak 7.07, not 10, because the peaks do not happen together.
+        With p = 3.142 the two cancel and the sum is zero.
+        If you see almost a flat line, Desmos is in degree mode: change it in the settings (wrench icon).
+      </solution>
+    </build>
+
+    <choose id="fit-the-converter" skill="peak-offset">
+      A microphone gives a sine wave of 20 mV <b>peak</b>.
+      An amplifier multiplies it, and the result is centred at 1.65 V. A converter reads only 0 V to 3.3 V.
+      Which multiplication uses the range best without cutting the wave?
+      <option correct>
+        × 75
+        <why>
+          20 mV × 75 = 1.5 V peak. Around 1.65 V the wave goes from 0.15 V to 3.15 V: inside, with a small margin.
+        </why>
+      </option>
+      <option>
+        × 165
+        <why>
+          This gives 3.3 V peak, but 3.3 V is the space for the <i>peak-to-peak</i> value.
+          The wave would need −1.65 V to 4.95 V, and top and bottom are cut off.
+        </why>
+      </option>
+      <option>
+        × 90
+        <why>This gives 1.8 V peak, a little more than the 1.65 V on each side. The tips of the wave are cut.</why>
+      </option>
+      <option>
+        × 10
+        <why>
+          This gives only 0.2 V peak.
+          The wave is complete, but it uses 0.4 V of the 3.3 V range, so small details are lost.
+        </why>
+      </option>
+      <hint>How far may the wave go up from its centre before it leaves the range?</hint>
+    </choose>
+  </practice>
+</lesson>

@@ -1,0 +1,288 @@
+<lesson
+  title="AC, RMS and power factor"
+  goal="After this you can convert between peak and RMS values, calculate the true current of an AC load, and correct
+    a poor power factor on paper."
+>
+  <video
+    id="3Et8xqC-764"
+    focus="Why the RMS value gives the same heat as DC, and where the square root of 2 comes from."
+  />
+  <video
+    id="r97cKTLoS74"
+    focus="Active, reactive and apparent power, the power triangle, and how a capacitor corrects the power factor."
+  />
+  <video id="PHixK2d_uZU" focus="Why cheap meters read non-sine waves wrongly." />
+  <video id="7S-XXNJ5pXg" focus="A university treatment with worked examples and power drawn over time." optional />
+
+  <skill id="convert-peak-rms" can="convert between peak and RMS values" />
+  <skill id="rms-any-shape" can="find the RMS value of other waveforms" />
+  <skill id="true-current" can="tell real power from reactive power" />
+  <skill id="correct-power-factor" can="correct a poor power factor" />
+
+  <notes>
+    AC voltage changes direction all the time.
+    The <b>RMS</b> value is the DC voltage that would heat a resistor equally.
+
+    $$V_{rms} = \frac{V_{peak}}{\sqrt{2}} = \frac{V_{pp}}{2\sqrt{2}} \quad\text{(sine only)}$$
+
+    "127 V" and "220 V" are RMS values: the peaks are 180 V and 311 V.
+    For a pulse that is $V$ for a fraction $D$ of the time and 0 V for the rest: $V_{rms} = V\sqrt{D}$.
+
+    <b>Three kinds of power</b>, with $\varphi$ the angle between voltage and current:
+
+    <table>
+      <tr><th>Name</th><th>Formula</th><th>Unit</th></tr>
+      <tr><td>Active $P$ (does work)</td><td>$VI\cos\varphi$</td><td>W</td></tr>
+      <tr><td>Reactive $Q$ (moves back and forth)</td><td>$VI\sin\varphi$</td><td>var</td></tr>
+      <tr><td>Apparent $S$ (what the wire carries)</td><td>$VI$</td><td>VA</td></tr>
+    </table>
+
+    $S^2 = P^2 + Q^2$. The <b>power factor</b> is $P/S$; for sine waves it equals $\cos\varphi$.
+    A capacitor $C$ across the line supplies $Q_C = 2\pi f C V^2$ and so cancels the reactive power of a motor.
+    Brazil uses 0.92 as the reference for large consumers.
+
+    <b>Example.</b> 750 W, 220 V, power factor 0.75: $I$ = 750 / (220 × 0.75) = 4.5 A, not 3.4 A.
+
+    Common mistakes: choosing a part by RMS voltage when the <i>peak</i> destroys it; using a meter that is not true RMS
+    on pulses or distorted waves. All mains numbers here are for paper only.
+  </notes>
+
+  <practice>
+    <calculate id="peak-voltage" skill="convert-peak-rms" answer="Vrms * sqrt(2)" unit="V">
+      <let name="Vrms" values="12, 24, 127, 220" />
+      A sine voltage is given as {Vrms} V RMS. What is its peak voltage?
+      <hint>The peak is larger than the RMS value.</hint>
+      <solution>
+        $V_{peak} = \sqrt{2}\,V_{rms}$ = 1.414 × {Vrms} V = <b>{answer | V}</b>.
+        Peak to peak it is {2 * Vrms * sqrt(2) | V}.
+        Insulation, capacitors and semiconductors must survive the peak, plus tolerance and spikes.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="power-sketch"
+      skill="true-current"
+      answer="10 * sin(2 * pi * 60 * x)^2"
+      handles="0, 1/480, 2/480, 6.25m, 4/480, 5/480, 12.5m, 7/480, 1/60"
+      tolerance="1"
+    >
+      A sine voltage of 10 V <b>peak</b>, 60 Hz, is across a 10 Ω resistor.
+      Draw the power in the resistor at each instant, over one full period.
+      <x label="Time" min="0" max="1/60" unit="s" />
+      <y label="Power" min="-6" max="14" unit="W" />
+      <hint>What is the power when the voltage is −10 V?</hint>
+      <solution>
+        Power is voltage squared divided by R, so it is never negative: the resistor also gets hot in the negative half.
+        It has two peaks of 10 W in each period. The average is exactly half, 5 W, and 7.07 V of DC gives the same 5 W.
+        That is the RMS value.
+      </solution>
+    </sketch>
+
+    <lab-task id="rms-lab" skill="rms-any-shape" lab="electronics/rms@1">
+      Two equal resistors: one on a waveform, one on DC.
+      Find the DC voltage that gives the same heat for a sine, a triangle and a pulse signal.
+      Discover why the factor is different for each shape, and when a cheap meter reads wrong.
+    </lab-task>
+
+    <calculate id="speaker-power" skill="convert-peak-rms" answer="Vpp * Vpp / 8 / R" unit="W">
+      <let name="Vpp" values="4, 10, 20" />
+      <let name="R" values="4, 8" />
+      Your scope shows a sine wave of {Vpp} V peak to peak across {R == 4 ? 'a' : 'an'} {R} Ω test resistor.
+      What average power does the resistor turn into heat?
+      <hint>Convert to RMS before you use the power formula.</hint>
+      <solution>
+        $V_{rms} = V_{pp}/(2\sqrt{2})$ = {Vpp} V / 2.828 = {Vpp / 2 / sqrt(2) | V}.
+        $P = V_{rms}^2/R$ = <b>{answer | W}</b>. With the peak-to-peak value you would get 8 times too much.
+        Some advertisements do this.
+      </solution>
+    </calculate>
+
+    <calculate id="pwm-rms" skill="rms-any-shape" answer="V * sqrt(D)" unit="V">
+      <let name="V" values="5, 12, 24" />
+      <let name="D" values="0.1, 0.25, 0.5" />
+      A heater is switched fast between 0 V and {V} V. It is on for {D * 100} % of the time. What is the RMS voltage?
+      <hint>Square first, then average, then take the root.</hint>
+      <solution>
+        Mean of the square: {D} × ({V} V)² = {D * V * V | 3 digits} V².
+        Root: $V\sqrt{D}$ = {V} V × {sqrt(D) | 3} = <b>{answer | V}</b>. The average voltage is only {V * D | V}.
+        Heat follows RMS: the heater gets {D * 100} % of full power.
+      </solution>
+    </calculate>
+
+    <calculate id="dc-plus-ac" skill="rms-any-shape" answer="sqrt(Vdc * Vdc + Vp * Vp / 2)" unit="V" tolerance="1%">
+      <let name="Vdc" values="1.65, 2.5, 5" />
+      <let name="Vp" values="1, 1.5, 2" />
+      A signal is a sine wave of {Vp} V peak on top of a steady {Vdc} V.
+      What does a true RMS meter show if it measures DC and AC together?
+      <hint>Heat adds, voltages do not. Add the squares of the two RMS values.</hint>
+      <solution>
+        The mean of the square is $V_{dc}^2 + V_p^2/2$ = {Vdc * Vdc | 3} + {Vp * Vp / 2 | 3} V² (the mixed term averages
+        to zero). Root: <b>{answer | V}</b>. Many meters remove the DC part on the AC range.
+        They would show only {Vp / sqrt(2) | V}, so check the manual.
+      </solution>
+    </calculate>
+
+    <choose id="wrong-meter" skill="rms-any-shape">
+      A ±5 V square wave (50 % at +5 V, 50 % at −5 V) feeds two meters on AC volts. The true RMS meter shows 5.0 V.
+      The cheap meter shows 5.55 V. Why?
+      <option correct>
+        It measures the rectified average and multiplies by 1.11
+        <why>
+          For a sine wave, RMS is 1.11 times the rectified average, so this trick works.
+          For a square wave both are equal (5 V), and the factor makes the result 11 % too high.
+        </why>
+      </option>
+      <option>
+        It measures the peak and divides by the square root of 2
+        <why>That would give 5 V / 1.414 = 3.54 V, not 5.55 V.</why>
+      </option>
+      <option>
+        It loads the circuit less, so it sees a higher voltage
+        <why>Most meters have about 10 MΩ. Different loading does not give the same +11 % on every square wave.</why>
+      </option>
+      <option>
+        It includes the DC part, while the other one removes it
+        <why>
+          This wave has no DC part: positive and negative halves cancel. The difference must come from the method.
+        </why>
+      </option>
+      <hint>The cheap meter does not calculate RMS. It guesses it from another value.</hint>
+    </choose>
+
+    <calculate id="motor-current" skill="true-current" answer="P / V / PF" unit="A">
+      <let name="P" values="370, 750" />
+      <let name="V" values="127, 220" />
+      <let name="PF" values="0.6, 0.75" />
+      On paper: a single-phase motor takes {P} W of electrical power from {V} V, with a power factor of {PF}.
+      What RMS current flows in the cable?
+      <hint>The cable carries the apparent power.</hint>
+      <solution>
+        $S = P/\text{PF}$ = {P} W / {PF} = {P / PF | VA}. $I = S/V$ = {P / PF | VA} / {V} V = <b>{answer | A}</b>.
+        A heater of the same power needs only {P / V | A}.
+        Cable, switch and breaker must be sized for the larger current.
+      </solution>
+    </calculate>
+
+    <point-at id="who-uses-energy" skill="true-current" answer="C1, L1">
+      A small AC motor (R1 is its wire resistance, L1 its winding, R2 stands for the work it does) runs with a capacitor
+      C1 across it. Tap every part whose <b>average</b> power over a full period is zero.
+      <circuit>
+        <part type="ac-source" name="V1" value="34" frequency="60" from="0,0" to="0,9" />
+        <wire path="0,0 10,0" />
+        <wire path="0,9 10,9" />
+        <part type="ground" at="0,9" />
+        <part type="capacitor" name="C1" value="150u" from="5,0" to="5,9" />
+        <part type="resistor" name="R1" value="2" from="10,0" to="10,3" />
+        <part type="inductor" name="L1" value="20m" from="10,3" to="10,6" />
+        <part type="resistor" name="R2" value="6" from="10,6" to="10,9" />
+        <part type="junction" at="5,0" />
+        <part type="junction" at="5,9" />
+      </circuit>
+      <hint>Which parts give back in one quarter of the period what they took in the quarter before?</hint>
+      <feedback if="R1">R1 turns energy into heat in both halves of the period.</feedback>
+      <feedback if="R2">R2 stands for mechanical work. This energy leaves the circuit.</feedback>
+      <feedback if="V1">The source gives the average power that R1 and R2 use.</feedback>
+      <solution>
+        C1 and L1 store energy and return it, twice in every period. This is reactive power.
+        R1 and R2 take energy and never give it back, and the source delivers it.
+      </solution>
+    </point-at>
+
+    <build id="pf-sim" skill="correct-power-factor" simulator="powerfactor1.txt">
+      Look at a load that takes current but almost no power.
+      The source has 120 V RMS (170 V peak) at 60 Hz, 50 Ω of line resistance, and a coil of 5 H with 10 Ω.
+      <step>Calculate 2πfL for the coil. Is the resistance important beside it?</step>
+      <step>
+        The three scopes at the start show power.
+        Right-click the source and choose View in New Scope: this one shows voltage and current.
+        Which one comes later, and by what part of a period?
+      </step>
+      <step>Move the pointer along the current curve and read the peak source current.</step>
+      <step>
+        Add a capacitor of 1.4 µF across the coil and its 10 Ω. (Or open the example "Power Factor Correction".)
+      </step>
+      <step>
+        Drag Simulation Speed to the right, wait until the picture is steady and read the peak source current again.
+      </step>
+      <step>Look at the current in the coil itself. Did it change?</step>
+      <result unit="A" min="85m" max="95m">
+        Peak source current without the capacitor?
+        <low>About 64 mA is the RMS value. The question is about the peak.</low>
+        <high>Wait until the first periods are over: the start of a coil on AC can give a higher first peak.</high>
+      </result>
+      <result unit="A" min="0" max="10m">
+        Peak source current with 1.4 µF, when the picture is steady?
+        <low>Give the size without a sign.</low>
+        <high>
+          If the current grew, the capacitor is in series, not parallel.
+          If it is still falling, wait: half a second of simulated time is needed.
+        </high>
+      </result>
+      <result unit="A" min="85m" max="95m">
+        Peak current in the coil with the capacitor in place?
+        <low>You are probably reading the source current. Point at the coil itself.</low>
+        <high>Wait for the steady state, or check the value of the capacitor.</high>
+      </result>
+      <solution>
+        2πfL = 1885 Ω, far more than 60 Ω, so the current lags by nearly a quarter period (about 4.1 ms).
+        Peak source current: about 90 mA (64 mA RMS).
+        With 1.4 µF it falls below 1 mA after about half a second of simulated time, while the coil still carries about
+        90 mA peak: now it swings between coil and capacitor, and the line is nearly free.
+        If the current grows instead, the capacitor is in series, not parallel.
+      </solution>
+    </build>
+
+    <circuit-task id="correct-the-motor" skill="correct-power-factor" frequencies="20 to 200">
+      A motor on a safe 24 V RMS source (34 V peak, 60 Hz): RM and LM. RLINE is the cable.
+      Choose C1 so that the cable current is nearly in phase with the voltage. Watch what happens when C1 is too large.
+      <circuit>
+        <part type="ac-source" name="V1" value="34" frequency="60" from="0,0" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="resistor" name="RLINE" value="0.1" from="0,0" to="5,0" />
+        <part type="capacitor" name="C1" value="10u" from="5,0" to="5,6" />
+        <wire path="5,0 11,0" />
+        <part type="resistor" name="RM" value="8" from="11,0" to="11,3" />
+        <part type="inductor" name="LM" value="20m" from="11,3" to="11,6" />
+        <wire path="0,6 11,6" />
+        <part type="junction" at="5,0" />
+        <part type="junction" at="5,6" />
+      </circuit>
+      <probe at="11,0" name="Motor" />
+      <adjust part="C1" min="1u" max="1m" series="E12" solution="150u" />
+      <goal current="RLINE" take="phase" frequency="60" min="-10" max="10">
+        Phase of the cable current at 60 Hz, −10° to +10°
+      </goal>
+      <goal current="RLINE" take="amplitude" frequency="60" max="2.4">
+        Peak cable current, at most 2.4 A (3.1 A without C1)
+      </goal>
+      <hint>
+        The capacitor must supply the reactive power of LM.
+        Find the current of the motor first, then its reactive power.
+      </hint>
+    </circuit-task>
+
+    <calculate
+      id="correction-capacitor"
+      skill="correct-power-factor"
+      answer="QC / (2 * pi * 60 * V * V)"
+      unit="F"
+      tolerance="3%"
+    >
+      <let name="P" values="550, 750" />
+      <let name="V" values="127, 220" />
+      <let name="PF" values="0.6, 0.7" />
+      <let name="tanBefore" value="tan(acos(PF))" />
+      <let name="QC" value="P * (tanBefore - tan(acos(0.92)))" />
+      Design decision, on paper only: a motor takes {P} W at {V} V, 60 Hz, power factor {PF} (current lags).
+      What capacitor across the line brings the power factor to 0.92?
+      <hint>$Q = P\tan\varphi$ before and after. The capacitor supplies the difference.</hint>
+      <solution>
+        Before: $\tan\varphi$ = {tanBefore | 3}, so $Q$ = {P * tanBefore | var}.
+        Target: $\tan\varphi$ = 0.426, so $Q$ = {P * tan(acos(0.92)) | var}. The capacitor supplies {QC | var}.
+        $C = Q_C/(2\pi f V^2)$ = {QC | var} / (377 × {V * V}) = <b>{answer | F}</b>.
+        It must be an AC film capacitor for continuous line use, rated
+        {V == 220 ? '250 V AC or more (peak 311 V)' : '250 V AC (peak 180 V)'}. An electrolytic would explode here.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

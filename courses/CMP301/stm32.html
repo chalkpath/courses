@@ -1,0 +1,573 @@
+<lesson
+  title="STM32: toolchain, clocks and debugging"
+  goal="After this you can create an STM32 project, set its clocks, and use a debugger to find a fault instead of
+    guessing."
+>
+  <video id="rLtWj2y9niM" focus="A first project with CubeMX and CubeIDE, from pin setup to a blinking LED." />
+  <video id="CUgPXt4JE_c" focus="How the clock sources, the PLL and the bus dividers fit together." />
+  <video
+    id="wgoxaknslw8"
+    focus="Breakpoints, stepping, and watching variables and registers while the chip is stopped."
+  />
+  <video id="Hffw-m9fuxc" focus="Registers and the HAL library side by side, then a blink on two boards." optional />
+  <video id="txnViYePocg" focus="What the generated code does, and how HAL and bare-metal code compare." optional />
+
+  <skill id="cube-project" can="build a project with the ST tools" />
+  <skill id="clock-settings" can="calculate clocks and their dividers" />
+  <skill id="find-fault" can="find a fault by measuring" />
+  <skill id="write-registers" can="set pins through registers" />
+  <skill id="short-interrupts" can="keep interrupt code free of waiting" />
+
+  <notes>
+    Arduino hides the chip. In industry you usually work with the vendor tools and see everything.
+    A good first board is a <b>Nucleo</b>: an STM32 with a built-in programmer and debugger, the ST-LINK.
+
+    <h3>Toolchain</h3>
+    <ul>
+      <li><b>STM32CubeMX</b>: choose pins, peripherals and clocks; it generates start code.</li>
+      <li><b>STM32CubeIDE</b>: edit, compile, load, debug.</li>
+      <li><b>HAL</b>: ST's C library, for example <code>HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5)</code>.</li>
+    </ul>
+
+    Write your code only between <code>/* USER CODE BEGIN */</code> and <code>/* USER CODE END */</code>.
+    Everything else is replaced when you generate again.
+
+    <h3>Clock tree</h3>
+    A source (internal <b>HSI</b> or crystal <b>HSE</b>) goes through a <b>PLL</b>, which multiplies it, and then to
+    buses that divide it. In many STM32F4 chips:
+
+    $$f_{sys} = \frac{f_{in}}{M} \cdot \frac{N}{P}$$
+
+    $M$, $N$ and $P$ are whole numbers set in registers.
+    Use a crystal when timing must be exact (USB, CAN, long UART messages).
+
+    If a bus divider is not 1, the timers on that bus run at <b>twice</b> the bus clock.
+
+    <h3>Atomic pin writes</h3>
+    <code>GPIOA->BSRR = 1u << 5</code> sets PA5. <code>1u << (5 + 16)</code> clears it.
+    It is one write, so an interrupt cannot disturb it.
+
+    <h3>Debugging</h3>
+    SWD needs SWDIO, SWCLK and ground.
+    Set a breakpoint, look at the variables, look at the peripheral registers, and compare with the reference manual.
+
+    <h3>Common mistake</h3>
+    Changing code at random. First find the last line that did what you expected.
+  </notes>
+
+  <practice>
+    <order id="first-project" skill="cube-project">
+      Put the steps for a first blinking LED on a Nucleo board in order.
+      <item>Select the exact board or chip in CubeMX</item>
+      <item>Set the LED pin as an output and check the clock settings</item>
+      <item>Generate the code and open the project in CubeIDE</item>
+      <item>Write the toggle and the delay between the USER CODE marks</item>
+      <item>Build, and load the program through the ST-LINK</item>
+      <item>Set a breakpoint on the toggle line and step over it</item>
+      <solution>
+        CubeMX must know the chip before it can offer pins.
+        Code written before the USER CODE marks exist, or outside them, is lost at the next generation.
+        The breakpoint at the end proves that the debugger works before you need it for a real fault.
+      </solution>
+    </order>
+
+    <calculate id="pll-output" skill="clock-settings" answer="8000000 / M * N / P" unit="Hz" repeat="3">
+      <let name="M" values="4, 8" />
+      <let name="N" values="100, 120, 180" />
+      <let name="P" values="2, 4" />
+      An STM32F446 uses an 8 MHz source. The PLL is set to M = {M}, N = {N}, P = {P}. What is the system clock?
+      <hint>Divide by M first, then multiply, then divide by P.</hint>
+      <solution>
+        8 MHz / {M} = {8000000 / M | Hz} enters the PLL. × {N} = {8000000 / M * N | Hz} inside it. / {P} =
+        <b>{answer | Hz}</b>. The limit for this chip is 180 MHz, and fast clocks also need more flash wait states.
+        CubeMX sets those for you.
+      </solution>
+    </calculate>
+
+    <choose id="code-disappears" skill="cube-project">
+      You added a function call inside the main loop and it worked.
+      A colleague then switched on a UART in CubeMX and generated the code again. Your function call is gone.
+      How do you prevent this?
+      <option correct>
+        Write it between USER CODE BEGIN and USER CODE END
+        <why>
+          The generator keeps only the text between these marks and writes everything else again.
+          Version control such as git would also have shown the loss at once.
+        </why>
+      </option>
+      <option>
+        Configure the UART by hand and never use CubeMX again
+        <why>
+          This works, but it gives up the tool for one small rule. The marks exist so that you can generate at any time.
+        </why>
+      </option>
+      <option>
+        Mark the file main.c as read-only before you generate
+        <why>Then the generator fails or leaves out the UART code, and the project is only half updated.</why>
+      </option>
+      <option>
+        Put the call before the main loop, next to the other init code
+        <why>
+          The position in the program is not what protects it.
+          Outside the marks it is deleted there too, and it would run only once.
+        </why>
+      </option>
+    </choose>
+
+    <code-task id="find-n" skill="clock-settings">
+      CubeMX finds the PLL numbers for you. Write the core of that search.
+      <code>pll_n(source, m, p, wanted)</code> returns the N that gives exactly the wanted system clock, all in hertz.
+
+      Return 0 if there is no such whole number, or if the frequency inside the PLL (after the multiplication) is
+      outside 100 MHz to 432 MHz. <code>source / m</code> is always a whole number.
+      <start>
+        uint16_t pll_n(uint32_t source, uint8_t m, uint8_t p, uint32_t wanted) {
+          return wanted / source * m * p;
+        }
+      </start>
+      <test call="pll_n(8000000, 8, 2, 180000000)" expect="360">180 MHz from 8 MHz.</test>
+      <test call="pll_n(8000000, 4, 4, 84000000)" expect="168">84 MHz from 8 MHz.</test>
+      <test call="pll_n(25000000, 25, 2, 168000000)" expect="336">168 MHz from 25 MHz.</test>
+      <test call="pll_n(8000000, 8, 2, 40000000)" expect="0">40 MHz needs only 80 MHz inside the PLL: too slow.</test>
+      <test call="pll_n(8000000, 8, 4, 120000000)" expect="0">
+        120 MHz with P = 4 needs 480 MHz inside the PLL: too fast.
+      </test>
+      <test call="pll_n(8000000, 4, 2, 83500000)" expect="0">83.5 MHz does not give a whole N here.</test>
+      <hint>
+        Work backwards from the wanted clock: what is the frequency before the division by P?
+        And what goes into the PLL?
+      </hint>
+      <solution>
+        <pre>
+          uint16_t pll_n(uint32_t source, uint8_t m, uint8_t p, uint32_t wanted) {
+            uint32_t in = source / m;
+            uint32_t inside = wanted * p;
+            if (inside < 100000000 || inside > 432000000) return 0;
+            if (inside % in != 0) return 0;
+            return inside / in;
+          }
+        </pre>
+        The starter divided first and lost the fraction: 180 / 8 became 22. Going backwards keeps all numbers whole.
+        <code>%</code> tells you if a division has a rest.
+        The limits inside the PLL are the part that people forget: with 80 MHz it may work on your desk and fail in the
+        cold.
+      </solution>
+    </code-task>
+
+    <calculate id="which-crystal" skill="find-fault" answer="crystalMHz * 1e6" unit="Hz">
+      <let name="crystalMHz" values="8, 12, 16" />
+      <let name="baud" values="4.8k, 9.6k, 19.2k" />
+      The terminal shows only wrong characters.
+      The project was made for a board with a 25 MHz crystal, and the code asks for {baud} baud.
+      You measure one bit on the TX pin: {25 / (crystalMHz * baud) | s, 4 digits}.
+      All clocks in the chip come from the crystal. Which crystal is really on the board?
+      <hint>How long should one bit be? Compare it with what you measured.</hint>
+      <solution>
+        One bit at {baud} baud should last {1 / baud | s, 4 digits}.
+        It is {25 / crystalMHz | 4 digits} times longer, so everything in the chip runs {25 / crystalMHz | 4 digits}
+        times slower than the code believes: 25 MHz / {25 / crystalMHz | 4 digits} = <b>{crystalMHz} MHz</b>.
+        Correct the crystal value in CubeMX. One measurement on a pin is faster than an hour of reading code.
+      </solution>
+    </calculate>
+
+    <find-fault id="chip-does-not-start" skill="find-fault">
+      Your own first STM32 board does not run its program.
+      For a normal start NRST (left) must be high, so that the chip is not in reset, and BOOT0 (middle) must be low, so
+      that it starts from its flash and not from the loader in its ROM.
+      The chip has a weak pull-up of its own on NRST, drawn next to R1. JP1 is a jumper that should be open.
+      D1 shows that the supply is there. Find the fault.
+      <circuit>
+        <part type="supply" name="VDD" value="3.3" at="0,0" />
+        <wire path="0,0 14,0" />
+        <part type="resistor" name="R1" value="10k" from="0,0" to="0,3" />
+        <part type="switch" name="S1" label="S1 Reset" from="0,3" to="0,6" />
+        <part type="resistor" value="40k" label="in the chip" from="3,0" to="3,3" />
+        <part type="ground" at="0,6" />
+        <wire path="0,3 3,3" />
+        <part type="terminal" label="NRST" at="3,3" />
+        <part type="switch" name="JP1" from="7,0" to="7,3" />
+        <part type="resistor" name="R2" value="10k" from="7,3" to="7,6" />
+        <part type="ground" at="7,6" />
+        <wire path="7,3 10,3" />
+        <part type="terminal" label="BOOT0" at="10,3" />
+        <part type="resistor" value="680" label="680 Ω" from="14,0" to="14,3" />
+        <part type="led" name="D1" value="2" from="14,3" to="14,6" />
+        <part type="ground" at="14,6" />
+      </circuit>
+      <fault part="S1" is="short">
+        NRST is at 0 V, so the chip stays in reset for ever.
+        The two pull-ups cannot lift it, because S1 connects it to ground: the button is stuck, is turned by 90 degrees,
+        or has a solder bridge. If only R1 were missing, the pull-up in the chip would still hold NRST high.
+      </fault>
+      <fault part="JP1" is="short">
+        BOOT0 is at 3.3 V: the chip starts its built-in loader and waits for a new program over UART or USB.
+        Your program is in the flash and never runs. Look for a solder bridge on the jumper.
+      </fault>
+      <fault part="VDD" is="open">There is no 3.3 V anywhere, so the search goes on at the regulator.</fault>
+      <fault part="D1" is="short">
+        The LED is dark because it is shorted, but NRST and BOOT0 have the right levels.
+        The chip can start: here the fault that you see is not the fault that stops the program.
+        Look at the program next.
+      </fault>
+      <hint>Check in the order in which the chip needs things: supply, reset, boot pin.</hint>
+    </find-fault>
+
+    <choose id="bsrr-line" skill="write-registers">
+      In <code>BSRR</code>, bits 0 to 15 set the pins 0 to 15, bits 16 to 31 reset the pins 0 to 15, and writing 0 does
+      nothing. What does this line do?
+
+      <pre>
+        GPIOA->BSRR = (1u << 21) | (1u << 3);
+      </pre>
+      <option correct>
+        PA5 goes low and PA3 goes high, the others stay
+        <why>
+          21 − 16 = 5, so bit 21 resets PA5. Bit 3 sets PA3.
+          Zeros have no effect, so <code>=</code> is safe here and no <code>|=</code> is needed.
+        </why>
+      </option>
+      <option>
+        PA5 goes low, PA3 goes high, and the others go low
+        <why>That would be true for a plain write to <code>ODR</code>. In <code>BSRR</code> a 0 means "no change".</why>
+      </option>
+      <option>
+        PA21 and PA3 go high, and the others stay
+        <why>A port has only 16 pins. The upper half of the register is for resetting pins 0 to 15.</why>
+      </option>
+      <option>
+        PA5 and PA3 go low, and the others stay
+        <why>Bit 3 is in the lower half of the register, and that half sets pins.</why>
+      </option>
+    </choose>
+
+    <code-task id="atomic-write" skill="write-registers">
+      An interrupt changes other pins of the same port, and now and then one of its changes is lost.
+      The reason is the <code>|=</code> and <code>&=</code> in this function: they read and write in separate steps.
+      Write it with <b>one</b> write to <code>BSRR</code>. Bits 0 to 15 set a pin, bits 16 to 31 reset a pin.
+      Use <code>1UL</code>, because <code>int</code> has 16 bits on this page.
+      <hidden>
+        typedef struct { uint32_t ODR, BSRR; } GPIO_TypeDef;
+        GPIO_TypeDef gpioa;
+      </hidden>
+      <start>
+        void write_pin(GPIO_TypeDef *port, uint8_t pin, bool on) {
+          if (on) port->ODR |= (1UL << pin);
+          else    port->ODR &= ~(1UL << pin);
+        }
+      </start>
+      <test before="write_pin(&gpioa, 5, true);" call="gpioa.BSRR" expect="0x20">Pin 5 on.</test>
+      <test before="write_pin(&gpioa, 5, false);" call="gpioa.BSRR" expect="0x200000">Pin 5 off.</test>
+      <test before="write_pin(&gpioa, 15, false);" call="gpioa.BSRR" expect="0x80000000">Pin 15 off.</test>
+      <test before="write_pin(&gpioa, 0, true); write_pin(&gpioa, 1, true);" call="gpioa.BSRR" expect="2">
+        It writes only what it was asked, not old bits.
+      </test>
+      <hint>A 0 in <code>BSRR</code> changes nothing. So do you need to know the old value?</hint>
+      <solution>
+        <pre>
+          void write_pin(GPIO_TypeDef *port, uint8_t pin, bool on) {
+            port->BSRR = on ? 1UL << pin : 1UL << (pin + 16);
+          }
+        </pre>
+        With <code>|=</code> the processor reads ODR, changes the copy and writes it back.
+        If the interrupt changes another pin in between, the old copy overwrites it.
+        A single write cannot be interrupted. <code>HAL_GPIO_WritePin</code> does exactly this.
+      </solution>
+    </code-task>
+
+    <calculate
+      id="timer-clock"
+      skill="clock-settings"
+      answer="2 * fsys / busDivider / overflowRate"
+      tolerance="0.2%"
+      repeat="3"
+    >
+      <let name="fsys" values="80M, 84M, 120M, 160M, 168M, 180M" />
+      <let name="busDivider" values="4" />
+      <let name="overflowRate" values="1k, 10k" />
+      The processor of an STM32F4 runs at {fsys | Hz}. The bus APB1 divides this by {busDivider}.
+      A timer on APB1 has PSC = 0 and must overflow at {overflowRate | Hz}.
+      How many timer ticks are there in one period?
+      <hint>The timers do not run at the bus clock when the bus divider is not 1.</hint>
+      <solution>
+        APB1 = {fsys / busDivider | Hz}.
+        The divider is not 1, so the timer runs at twice that: {2 * fsys / busDivider | Hz}.
+        Divided by {overflowRate | Hz} this is <b>{answer}</b> ticks.
+        <if check="answer > 65536">
+          That is more than 65 536, so a 16-bit timer needs a prescaler, or you use a 32-bit timer (TIM2 or TIM5).
+        </if>
+        <if check="answer <= 65536">It fits in 16 bits: ARR = {answer - 1}.</if>
+        A timer that runs exactly twice too fast or too slow almost always means this factor was forgotten.
+      </solution>
+    </calculate>
+
+    <code-task id="alternate-function" skill="write-registers">
+      To give a pin to a timer or a UART you need two registers of its port.
+      In <code>MODER</code> (2 bits per pin) the pin gets the value 10.
+      In <code>AFR</code> (4 bits per pin) you write the number of the function: <code>AFR[0]</code> belongs to the pins
+      0 to 7, <code>AFR[1]</code> to the pins 8 to 15.
+
+      Write <code>set_alternate</code>. Other pins must keep their settings. Use <code>UL</code> behind constants.
+      <hidden>
+        typedef struct { uint32_t MODER; uint32_t AFR[2]; } GPIO_TypeDef;
+        GPIO_TypeDef gpioa;
+      </hidden>
+      <start>
+        void set_alternate(GPIO_TypeDef *port, uint8_t pin, uint8_t af) {
+        }
+      </start>
+      <test before="set_alternate(&gpioa, 5, 1);" call="gpioa.MODER" expect="0x800">Pin 5, function 1: the mode.</test>
+      <test before="set_alternate(&gpioa, 5, 1);" call="gpioa.AFR[0]" expect="0x100000">
+        Pin 5, function 1: the number.
+      </test>
+      <test before="set_alternate(&gpioa, 9, 7);" call="gpioa.AFR[1]" expect="0x70">
+        Pin 9, function 7, goes into the second register.
+      </test>
+      <test before="gpioa.AFR[0] = 0xFFFFFFFF; set_alternate(&gpioa, 3, 7);" call="gpioa.AFR[0]" expect="0xffff7fff">
+        An old number is replaced.
+      </test>
+      <test before="gpioa.MODER = 0xFFFFFFFF; set_alternate(&gpioa, 0, 7);" call="gpioa.MODER" expect="0xfffffffe">
+        An old mode is replaced.
+      </test>
+      <hint>
+        <code>pin / 8</code> chooses the register and <code>pin % 8</code> the place inside it.
+        Clear each field before you write it.
+      </hint>
+      <solution>
+        <pre>
+          void set_alternate(GPIO_TypeDef *port, uint8_t pin, uint8_t af) {
+            uint8_t pos = 4 * (pin % 8);
+            uint32_t old = port->AFR[pin / 8];
+            port->AFR[pin / 8] = (old & ~(15UL << pos)) | ((uint32_t)af << pos);
+            port->MODER = (port->MODER & ~(3UL << (2 * pin))) | (2UL << (2 * pin));
+          }
+        </pre>
+        The number of the function comes from the table "alternate function mapping" in the datasheet, not from the
+        reference manual. The number is written before the mode, so the pin never belongs to a wrong peripheral.
+        If a UART is silent although its settings are right, check these two registers first.
+      </solution>
+    </code-task>
+
+    <choose id="hal-delay-hangs" skill="short-interrupts">
+      The program stops for ever after a button press.
+      You pause the debugger: it is inside <code>HAL_Delay</code>, called from this interrupt callback.
+      <code>HAL_Delay</code> waits until a counter, increased by the SysTick interrupt, is high enough.
+      Why does it never end?
+
+      <pre>
+        void HAL_GPIO_EXTI_Callback(uint16_t pin) {
+          HAL_Delay(20);          // debounce
+          presses++;
+        }
+      </pre>
+      <option correct>
+        SysTick cannot interrupt this ISR, so the counter stands still
+        <why>
+          An interrupt can stop another one only if its priority is higher. SysTick normally has the lowest.
+          Save the time or set a flag in the ISR, and debounce in the main loop.
+        </why>
+      </option>
+      <option>
+        The button bounces, so the callback starts again and again
+        <why>
+          Each call would end after its delay if the counter moved. The debugger shows that the first delay never ends.
+        </why>
+      </option>
+      <option>
+        <code>presses</code> is not volatile, so the loop condition never changes
+        <why>
+          The program hangs inside the delay function, before it reaches <code>presses</code>.
+          That variable has no part in the waiting.
+        </why>
+      </option>
+      <option>
+        The system clock is wrong, so 20 ms becomes extremely long
+        <why>
+          A wrong clock makes delays longer by a factor of 2 or 10. It would hang in the same way outside the ISR too.
+        </why>
+      </option>
+      <hint>Which code must run for the counter to change, and may it run now?</hint>
+    </choose>
+
+    <code-task id="callback-without-waiting" skill="short-interrupts">
+      Repair the callback of the last exercise.
+      It must count one press for each group of bouncing edges and return at once: ignore every edge that comes less
+      than 20 ms after the last <b>counted</b> press. <code>HAL_GetTick()</code> gives the time in milliseconds.
+      In this simulation, <code>HAL_Delay</code> hangs inside an interrupt, as on the real chip.
+      <hidden>
+        uint32_t tick;
+        bool in_isr;
+        uint32_t HAL_GetTick(void) { return tick; }
+        void HAL_Delay(uint32_t ms) { uint32_t t = tick; while (tick - t < ms) { if (!in_isr) tick++; } }
+        void HAL_GPIO_EXTI_Callback(uint16_t pin);
+        void edge_at(uint32_t t) { tick = t; in_isr = true; HAL_GPIO_EXTI_Callback(1 << 13); in_isr = false; }
+      </hidden>
+      <start>
+        volatile int presses = 0;
+
+        void HAL_GPIO_EXTI_Callback(uint16_t pin) {
+          HAL_Delay(20);          // debounce
+          presses++;
+        }
+      </start>
+      <test before="edge_at(100);" call="presses" expect="1">One edge.</test>
+      <test before="edge_at(100); edge_at(101); edge_at(103); edge_at(109);" call="presses" expect="1">
+        One press that bounces.
+      </test>
+      <test before="edge_at(100); edge_at(102); edge_at(400); edge_at(401);" call="presses" expect="2">
+        Two presses.
+      </test>
+      <test before="edge_at(100); edge_at(115); edge_at(125);" call="presses" expect="2">
+        The 20 ms count from the last counted press, not from the last edge.
+      </test>
+      <test before="edge_at(0xFFFFFFF0); edge_at(10);" call="presses" expect="2">
+        The counter overflows between two presses.
+      </test>
+      <hint>You do not have to wait for the time to pass. You only have to know how much has passed.</hint>
+      <solution>
+        <pre>
+          volatile int presses = 0;
+          uint32_t last = 0;
+
+          void HAL_GPIO_EXTI_Callback(uint16_t pin) {
+            uint32_t now = HAL_GetTick();
+            if (now - last < 20) return;
+            last = now;
+            presses++;
+          }
+        </pre>
+        The callback now takes less than a microsecond. It counts the first edge and ignores the bounce behind it.
+        One weakness is left: a single disturbance also counts, because nobody checks that the level stays.
+        If that matters, read the pin in the main loop as in the GPIO lesson.
+      </solution>
+    </code-task>
+
+    <build id="nucleo-debug" skill="find-fault">
+      Blink the LED of a Nucleo board, then use the debugger to prove how it works.
+      Without a board, do the register part in Wokwi with a
+      <a href="https://wokwi.com/projects/new/st-nucleo-c031c6">Nucleo C031C6</a>, which compiles Arduino-style code:
+
+      <pre>
+        void setup() {
+          RCC->IOPENR |= RCC_IOPENR_GPIOAEN;                              // clock for port A
+          GPIOA->MODER = (GPIOA->MODER & ~(3u << 10)) | (1u << 10);      // PA5 = output
+        }
+
+        void loop() {
+          GPIOA->BSRR = 1u << 5;
+          delay(500);
+          GPIOA->BSRR = 1u << 21;
+          delay(500);
+        }
+      </pre>
+      <step>
+        With the board: create the project in CubeMX, generate it, and toggle the green LED every 500 ms with HAL.
+        On many Nucleo-64 boards it is on PA5; check the user manual of yours.
+      </step>
+      <step>
+        Add a variable <code>count</code> that goes up at each toggle.
+        Set a breakpoint on that line and watch it with the debugger.
+      </step>
+      <step>Stop the program. Open the registers of GPIOA and find the MODER field and the ODR bit of the LED.</step>
+      <step>Change the ODR bit by hand in the register window and watch the LED.</step>
+      <step>
+        Remove the line that enables the clock of port A.
+        With HAL it is <code>__HAL_RCC_GPIOA_CLK_ENABLE()</code>; delete it everywhere, because the UART setup of a
+        default board project calls it too. Predict what happens, then run it.
+      </step>
+      <result unit="s" min="19" max="21">
+        How many seconds do 20 full blinks (on and off) take?
+        <low>
+          The chip runs faster than the code believes, or you counted changes and not full blinks.
+          Compare the clock settings with the source on your board.
+        </low>
+        <high>
+          The chip runs slower than the code believes: check the clock settings. Is a breakpoint still active?
+        </high>
+      </result>
+      <result>
+        Which value does the MODER field of the LED pin show?
+        <option correct>01 <why>Output. The CubeMX code or your own line wrote it at the start.</why></option>
+        <option>
+          00
+          <why>
+            This is an input. You may be looking at another pin or port, or the program has not reached the setup yet.
+          </why>
+        </option>
+        <option>
+          10
+          <why>This is an alternate function: the pin then belongs to a peripheral and not to your code.</why>
+        </option>
+        <option>
+          11
+          <why>
+            This is analog, the state after reset on many chips. The setup has not run, or it is for another pin.
+          </why>
+        </option>
+      </result>
+      <result>
+        What happens without the clock of port A?
+        <option correct>
+          The program runs, but the LED stays dark
+          <why>
+            The writes go nowhere and nothing reports an error. That is why this fault is so common and so hard to see.
+          </why>
+        </option>
+        <option>
+          The program stops at the first write to the port
+          <why>The bus accepts the write, and the program goes on. If yours stopped, look for a breakpoint.</why>
+        </option>
+        <option>
+          The LED blinks more slowly
+          <why>
+            The port has no clock at all, so it does not react.
+            If it still blinks, the clock is enabled somewhere else, for example by the UART setup.
+          </why>
+        </option>
+      </result>
+      <solution>
+        The MODER field of the pin is 01 and the ODR bit changes at each stop.
+        Editing ODR by hand switches the LED while the processor stands still: the hardware listens to the register, not
+        to the program. Without the port clock the LED stays dark and the port registers do not accept writes.
+        If the debugger does not connect, check that the ST-LINK jumpers are in place and that no other program is using
+        the ST-LINK.
+      </solution>
+    </build>
+
+    <code-task id="baud-register" skill="clock-settings">
+      Design decision in code.
+      On many STM32 chips the baud rate register is simply BRR = clock / baud, <b>rounded to the nearest</b> whole
+      number. Write <code>baud_register</code>.
+      It returns 0 if the real baud rate would be more than 2 % away from the wanted one, or if BRR is below 16, which
+      the hardware does not accept.
+      <start>
+        uint16_t baud_register(uint32_t clock, uint32_t baud) {
+          return clock / baud;
+        }
+      </start>
+      <test call="baud_register(45000000, 115200)" expect="391">45 MHz, 115200 baud: 390.6.</test>
+      <test call="baud_register(42000000, 115200)" expect="365">42 MHz, 115200 baud: 364.6.</test>
+      <test call="baud_register(16000000, 38400)" expect="417">16 MHz, 38400 baud: 416.7.</test>
+      <test call="baud_register(8000000, 9600)" expect="833">8 MHz, 9600 baud: 833.3.</test>
+      <test call="baud_register(8000000, 460800)" expect="0">8 MHz, 460800 baud: 17.4 is too far from 17.</test>
+      <test call="baud_register(8000000, 921600)" expect="0">8 MHz, 921600 baud: below 16.</test>
+      <hint>
+        A division drops the fraction. What can you add before it, so that .5 and more goes up? 2 % is one part in 50.
+      </hint>
+      <solution>
+        <pre>
+          uint16_t baud_register(uint32_t clock, uint32_t baud) {
+            uint32_t brr = (clock + baud / 2) / baud;
+            if (brr < 16) return 0;
+            uint32_t real = clock / brr;
+            uint32_t error = real > baud ? real - baud : baud - real;
+            if (error > baud / 50) return 0;
+            return brr;
+          }
+        </pre>
+        Adding half of the divisor before the division rounds to the nearest number, without floats.
+        The larger BRR is, the smaller is the error from rounding. That is why high baud rates need a fast clock.
+        An honest 0 in the setup is better than a link that loses one byte in a thousand.
+      </solution>
+    </code-task>
+  </practice>
+</lesson>

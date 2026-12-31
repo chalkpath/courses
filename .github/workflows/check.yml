@@ -21,6 +21,7 @@ jobs:
       ELECTRON_SKIP_BINARY_DOWNLOAD: 1
     defaults:
       run:
+        # With pipefail, which the default shell does not have.
         shell: bash
     steps:
       - name: Can the app be read?
@@ -32,7 +33,7 @@ jobs:
             echo '::error title=The secret APP_DEPLOY_KEY is missing::The checker is in the private repository chalkpath/app. docs/releasing.md there says how to make the key. A pull request from a fork or from Dependabot never gets it.'
             exit 1
           }
-      # The checker is part of the app, which looks for the courses in src/content.
+      # The checker is part of the app, which looks for the courses in its folder courses/.
       # Without a key this uses the token of the run, which can read the app once it is public.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,35 +42,10 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: src/content
-          # A pull request is checked out merged into main, so HEAD^1 is main.
-          fetch-depth: 2
+          path: courses
           persist-credentials: false
       - uses: ./.github/actions/setup
 
-      - name: Which courses changed?
-        id: changed
-        env:
-          EVENT: ${{ github.event_name }}
-        working-directory: src/content
-        run: |
-          courses=
-          for course in */index.ts; do
-            course=${course%/index.ts}
-            if [ "$EVENT" != pull_request ] || ! git diff --quiet HEAD^1 HEAD -- "$course"; then courses+=" $course"; fi
-          done
-          echo "courses:${courses:- none}"
-          echo "courses=$courses" >> "$GITHUB_OUTPUT"
-
-      - name: Types
-        run: bunx tsc --pretty false 2>&1 | bun scripts/annotate.ts
-      - name: Formulas, circuits and code of the changed courses
-        if: ${{ !cancelled() && steps.changed.outputs.courses }}
-        env:
-          COURSES: ${{ steps.changed.outputs.courses }}
-        run: |
-          # shellcheck disable=SC2086
-          bun run check --offline $COURSES 2>&1 | bun scripts/annotate.ts
-      - name: The app accepts the whole graduation
-        if: ${{ !cancelled() && steps.changed.outcome == 'success' }}
-        run: bun run pack 2>&1 | bun scripts/annotate.ts
+      # Seconds for all courses, so there is no need to find out which ones changed.
+      - name: Files, formulas, circuits, code and labs
+        run: bun run check --offline 2>&1 | bun scripts/annotate.ts

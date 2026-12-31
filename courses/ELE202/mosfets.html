@@ -1,0 +1,555 @@
+<lesson
+  title="MOSFETs"
+  goal="After this you can choose a MOSFET for a load, drive its gate properly and predict its temperature."
+>
+  <video
+    id="Bfvyj88Hs_o"
+    focus="How the gate voltage opens a channel between drain and source without any gate current."
+  />
+  <video id="Ilb5mN2fRnI" focus="The datasheet parameters you compare when you select a MOSFET for switching." />
+  <video
+    id="S6-WRdviEwA"
+    focus="What high-side switching is, and why a P-channel part is easier there than an N-channel part."
+  />
+  <video
+    id="8swJ_Bnsgl4"
+    focus="When a logic pin is too weak for the gate and a driver chip becomes necessary."
+    optional
+  />
+  <video id="iF-fd_jDjEw" focus="A longer lecture that introduces MOSFETs from the beginning." optional />
+
+  <skill id="predict-heat" can="predict the heat and temperature" />
+  <skill id="gate-speed" can="work out how fast the gate charges" />
+  <skill id="choose-mosfet" can="choose a MOSFET for your gate voltage" />
+  <skill id="low-side-switch" can="build and check a low-side switch" />
+  <skill id="high-side" can="use a MOSFET in the plus wire" />
+
+  <notes>
+    A MOSFET is a switch controlled by <b>voltage</b>.
+    In an N-channel type, a positive gate-source voltage $V_{GS}$ opens a channel from drain to source.
+    The gate is a small capacitor: it needs current only while it charges.
+
+    <b>The threshold is not "on".</b> $V_{GS(th)}$ is where a tiny current starts (0.25 mA).
+    For a switch, look for the line with $R_{DS(on)}$ at <i>your</i> gate voltage.
+
+    <table>
+      <tr><th>Part</th><th>Limits</th><th>Max $R_{DS(on)}$</th><th>Gate charge</th></tr>
+      <tr><td>IRLZ44N</td><td>55 V, $V_{GS}$ ±16 V</td><td>25 mΩ at 5 V, 35 mΩ at 4 V</td><td>48 nC</td></tr>
+      <tr><td>AO3400A</td><td>30 V, $V_{GS}$ ±12 V</td><td>32 mΩ at 4.5 V, 48 mΩ at 2.5 V</td><td>7 nC</td></tr>
+    </table>
+
+    <b>Heat while on.</b> $P = I^2 R_{DS(on)}$. The resistance rises about 1.5 times when hot, so include that.
+    Then $T_J = T_A + P\,R_{\theta JA}$.
+
+    <b>Switching speed.</b> The gate charge $Q_g$ (C) and the drive current $I_g$ (A) set the time:
+
+    $$t \approx \frac{Q_g}{I_g}$$
+
+    During this time the part is half-on and hot.
+    With PWM (fast on-off switching that sets the average power) it happens thousands of times per second.
+
+    <b>A safe low-side switch</b> has a gate resistor (about 100 Ω from a logic pin), a gate-to-source resistor (10 kΩ
+    to 100 kΩ, keeps it off while the pin floats) and a flyback diode across a motor or coil.
+
+    <circuit title="N-channel MOSFET as a low-side switch for a motor">
+      <part type="supply" label="12 V" at="6,0" />
+      <part type="motor" label="motor" from="6,0" to="6,3" />
+      <wire path="6,0 10,0" />
+      <part type="diode" label="Schottky" from="10,3" to="10,0" />
+      <wire path="6,3 10,3" />
+      <part type="junction" at="6,3" />
+      <wire path="6,3 6,4" />
+      <part type="nmos" label="IRLZ44N" at="5,5" />
+      <part type="resistor" label="100 Ω" from="0,5" to="3,5" />
+      <part type="terminal" label="PWM" at="0,5" />
+      <wire path="3,5 5,5" />
+      <part type="junction" at="3,5" />
+      <part type="resistor" label="10 kΩ" from="3,5" to="3,8" />
+      <wire path="3,8 6,8" />
+      <wire path="6,6 6,8" />
+      <part type="ground" at="6,8" />
+    </circuit>
+
+    <b>High side.</b> An N-channel MOSFET with its load at the <i>source</i> needs a gate voltage above the supply.
+    A P-channel MOSFET does not: it is on when its gate is several volts <i>below</i> its source.
+
+    <b>Common mistake:</b> believing "47 A" on the first page. That is with the case held at 25 °C.
+  </notes>
+
+  <practice>
+    <calculate id="conduction-heat" skill="predict-heat" answer="I^2 * RDSon * 1.5" unit="W" repeat="3">
+      <let name="I" values="2, 3, 5, 8, 10" />
+      <let name="RDSon" values="17.5m, 25m, 32m, 48m" />
+      A MOSFET is fully on and carries {I} A. The datasheet gives at most {RDSon | Ω} at your gate voltage and 25 °C.
+      Take 1.5 times that value for a hot chip. How much <b>heat</b> does it make?
+      <hint>Treat it as a small resistor. Do not forget the factor for the hot chip.</hint>
+      <solution>
+        Hot resistance: {RDSon | Ω} × 1.5 = {RDSon * 1.5 | Ω}.
+
+        P = I² R = ({I} A)² × {RDSon * 1.5 | Ω} = <b>{answer | W}</b>.
+        Without a heatsink, about 1 W is the practical limit for a TO-220 part.
+        Twice the current gives four times the heat.
+      </solution>
+    </calculate>
+
+    <point-at id="safe-while-floating" skill="low-side-switch" answer="R2">
+      While the microcontroller restarts, its pin is not driven at all: it floats.
+      Tap the part that keeps the motor off during this time.
+      <circuit>
+        <part type="supply" label="12 V" at="8,0" />
+        <part type="motor" name="M1" label="motor" from="8,0" to="8,4" />
+        <wire path="8,0 13,0" />
+        <part type="diode" name="D1" label="D1 1N5819" from="13,4" to="13,0" />
+        <wire path="8,4 13,4" />
+        <part type="junction" at="8,4" />
+        <part type="nmos" name="Q1" label="Q1 AO3400A" at="7,5" />
+        <part type="resistor" name="R1" label="R1 100 Ω" from="0,5" to="4,5" />
+        <part type="junction" at="4,5" />
+        <wire path="4,5 7,5" />
+        <part type="resistor" name="R2" label="R2 100 kΩ" from="4,5" to="4,9" />
+        <wire path="4,9 8,9" />
+        <wire path="8,6 8,9" />
+        <part type="terminal" label="pin" at="0,5" />
+        <part type="ground" at="8,9" />
+      </circuit>
+      <hint>The gate is a charged capacitor. Which part lets the charge go?</hint>
+      <feedback if="R1">
+        R1 limits the current while the gate charges. With a floating pin it leads to nothing.
+      </feedback>
+      <feedback if="D1">D1 carries the motor current after switch-off. It has no influence on the gate.</feedback>
+      <feedback if="Q1">Q1 stays in whatever state its gate charge leaves it. It cannot turn itself off.</feedback>
+      <feedback if="M1">The motor is the load. It does what Q1 allows.</feedback>
+      <solution>
+        R2 pulls the gate to the source, so the gate charge flows away and the MOSFET turns off.
+        The value is not critical: it only has to be much larger than R1, because both form a divider while the pin is
+        high.
+      </solution>
+    </point-at>
+
+    <sketch
+      id="opening-the-channel"
+      skill="choose-mosfet"
+      answer="x < 2 ? 0 : min(0.5 * (x - 2)^2, 1)"
+      handles="0, 1, 2, 3, 4, 5, 6"
+      tolerance="0.1"
+    >
+      A lamp of 12 Ω hangs between 12 V and the drain. The source is at ground. The MOSFET starts to conduct at 2 V.
+      With 3 V at the gate it could pass 0.5 A, with 4 V it could pass 2 A.
+      Draw the <b>drain current</b> while the gate voltage rises from 0 V to 6 V.
+      <x label="Gate-source voltage" min="0" max="6" unit="V" />
+      <y label="Drain current" min="0" max="1.3" unit="A" />
+      <hint>What is the largest current that the lamp allows, whatever the MOSFET does?</hint>
+      <solution>
+        Below the threshold nothing flows. Then the current grows, first slowly and then faster.
+        At about 3.4 V it reaches 12 V / 12 Ω = 1 A, and now the lamp is the limit.
+        More gate voltage does not bring more current, but it lowers the voltage across the MOSFET, and with it the
+        heat.
+      </solution>
+    </sketch>
+
+    <match id="datasheet-lines" skill="choose-mosfet">
+      Match each question to the datasheet line that answers it.
+      <pair>Does my 3.3 V pin switch it fully on? <with>$R_{DS(on)}$ with a condition at or below 3.3 V</with></pair>
+      <pair>How long does my 20 mA pin need to switch it? <with>Total gate charge $Q_g$</with></pair>
+      <pair>Does it survive the spike of my motor? <with>Maximum drain-source voltage $V_{DSS}$</with></pair>
+      <pair>Will it be off with 0.8 V left on the gate? <with>Minimum threshold voltage $V_{GS(th)}$</with></pair>
+      <pair>How hot does it get with 0.5 W and no heatsink? <with>Thermal resistance $R_{\theta JA}$</with></pair>
+      <solution>
+        The threshold only answers questions about "off".
+        For "on" you need a guaranteed resistance at your own gate voltage.
+        The big current on the first page answers none of these questions.
+      </solution>
+    </match>
+
+    <lab-task id="gate-lab" skill="choose-mosfet" lab="electronics/mosfet-switch@1">
+      Raise the gate voltage from zero.
+      Compare the on-resistance just above the threshold with the on-resistance at 5 V and 10 V, for the standard and
+      the logic-level part.
+      Find out why a gate voltage that works with a small load destroys the MOSFET with a large one, and why you design
+      with the worst-case threshold.
+    </lab-task>
+
+    <calculate id="no-heatsink" skill="predict-heat" answer="25 + rise" unit="°C">
+      <let name="I" values="4, 6, 8" />
+      <let name="rise" value="I^2 * 0.0375 * 62" />
+      An IRLZ44N conducts {I | A} all the time with 5 V at the gate. Take 25 mΩ × 1.5 for the hot resistance.
+      It has no heatsink: $R_{\theta JA}$ = 62 °C/W. The air is at 25 °C. What is the <b>junction temperature</b>?
+      <hint>The power grows with the square of the current.</hint>
+      <solution>
+        Hot resistance: 25 mΩ × 1.5 = 37.5 mΩ.
+
+        Power: ({I} A)² × 37.5 mΩ = {I^2 * 0.0375 | W}.
+
+        Rise: {I^2 * 0.0375 | W} × 62 °C/W = {rise | 3 digits} °C.
+        Junction: 25 + {rise | 3 digits} = <b>{answer | 3 digits} °C</b>.
+
+        The limit is 175 °C. At 8 A there is nothing left, although the first page says 47 A.
+      </solution>
+    </calculate>
+
+    <calculate id="gate-charge-time" skill="gate-speed" answer="Q / I" unit="s">
+      <let name="Q" values="7n, 48n" />
+      <let name="I" values="10m, 25m, 1" />
+      A MOSFET has a total gate charge of {Q | C}. The circuit in front of it gives a steady {I | A}.
+      About how <b>long</b> does it take to charge the gate?
+      <hint>Current is charge per second.</hint>
+      <solution>
+        t = Q / I = {Q | C} / {I | A} = <b>{answer | s}</b>.
+
+        At 20 kHz one period is 50 µs. Two switching edges of {answer | s} take {2 * Q / I / 50u * 100 | 1} % of it.
+        A logic pin gives 10 to 25 mA, a gate driver chip 1 A or more.
+      </solution>
+    </calculate>
+
+    <circuit-task id="gate-resistor" skill="gate-speed" time="0 to 1u">
+      At time 0 a 3.3 V pin goes high. The empty gate, drawn here as CG, first looks like a short circuit.
+      The pin allows at most 20 mA. But the MOSFET must be on quickly: at least 2.5 V at the gate after 1 µs. Choose RG.
+      <circuit>
+        <part type="voltage-source" name="VG" value="3.3" label="pin 3.3 V" from="0,5" to="0,9" />
+        <part type="resistor" name="RG" value="10" from="0,5" to="5,5" />
+        <part type="junction" at="5,5" />
+        <wire path="5,5 9,5" />
+        <part type="capacitor" name="CG" value="2.1n" from="5,5" to="5,9" />
+        <part type="nmos" name="Q1" value="1" k="11" at="9,5" />
+        <part type="resistor" name="RL" value="6" from="10,0" to="10,4" />
+        <part type="supply" value="12" at="10,0" />
+        <wire path="10,6 10,9" />
+        <wire path="0,9 10,9" />
+        <part type="ground" at="5,9" />
+      </circuit>
+      <probe at="7,5" name="gate" />
+      <probe at="10,4" name="drain" />
+      <adjust part="RG" min="10" max="10k" series="E12" solution="220" />
+      <goal current="RG" take="highest" max="20m">The pin gives at most 20 mA, also in the first moment</goal>
+      <goal voltage="5,5" take="end" min="2.5">After 1 µs the gate has at least 2.5 V</goal>
+      <hint>
+        The first current is the full pin voltage across RG. The time is a question of the time constant RG × CG.
+      </hint>
+    </circuit-task>
+
+    <find-fault id="mosfet-faults" skill="low-side-switch">
+      The gate drive is on: 5 V at RG. The 24 Ω lamp should shine at almost 0.5 A, but it stays dark.
+      D1 protects against a reversed supply. Find the fault.
+      <circuit>
+        <part type="voltage-source" value="5" label="5 V drive" from="0,6" to="0,10" />
+        <part type="resistor" name="RG" value="100" from="0,6" to="4,6" />
+        <part type="junction" at="4,6" />
+        <wire path="4,6 8,6" />
+        <part type="resistor" value="10k" label="RP 10 kΩ" from="4,6" to="4,10" />
+        <part type="nmos" name="Q1" value="1.5" label="Q1" k="11" at="8,6" />
+        <wire path="9,7 9,10" />
+        <wire path="0,10 9,10" />
+        <part type="ground" at="4,10" />
+        <part type="lamp" name="LA1" value="24" from="9,1" to="9,5" />
+        <part type="diode" name="D1" value="0.7" label="D1" from="4,1" to="9,1" />
+        <part type="supply" value="12" at="4,1" />
+      </circuit>
+      <fault part="RG" is="open">
+        There are 5 V before RG and 0 V at the gate.
+        RP does its job and holds the MOSFET off, so the drain is pulled up to almost 12 V.
+      </fault>
+      <fault part="Q1" is="open">
+        The gate has its full voltage, but the drain stays at almost 12 V.
+        The lamp and D1 are fine, because the supply arrives at the drain through them. Only the MOSFET is left.
+      </fault>
+      <fault part="D1" is="open">
+        There are 12 V before D1 and 0 V behind it. Nothing reaches the lamp.
+        Before you replace D1, ask what killed it: a load current above its rating, for example.
+      </fault>
+      <fault part="LA1" is="open">
+        The supply arrives at the top of the lamp, but D1 drops much less than 0.7 V: no current flows.
+        The drain is at 0 V because the MOSFET pulls it down, but nothing comes through the lamp.
+      </fault>
+      <hint>
+        First clear the gate side. Then walk from 12 V down to the drain and see where the voltage disappears.
+      </hint>
+    </find-fault>
+
+    <build id="motor-switch" skill="low-side-switch">
+      Switch a small motor with an IRLZ44N and see why the gate must never float.
+      <step>
+        Take a small DC motor (3 to 6 V, under 0.5 A) and four AA cells.
+        Build the circuit of the notes with 100 Ω, 10 kΩ and a 1N5819 across the motor, band to the plus.
+      </step>
+      <step>
+        Connect the 100 Ω gate resistor to plus (on), then to minus (off). Measure drain to source in both states.
+      </step>
+      <step>
+        Remove the 10 kΩ resistor. Touch the gate resistor to plus for a moment, then leave it open. Watch the motor.
+      </step>
+      <step>Now touch the open gate wire with one finger and the minus with another.</step>
+      <step>
+        Put the 10 kΩ back. Feed the gate from a 10 kΩ potentiometer between plus and minus.
+        Find the gate voltage where the motor starts to turn.
+      </step>
+      <result unit="V" min="0" max="0.1">
+        Drain to source voltage while the motor runs
+        <low>A minus sign means that the probes are swapped.</low>
+        <high>
+          Above 0.3 V the MOSFET is not fully on.
+          Measure from gate to source: it should be close to the battery voltage. If it is, look for a bad contact.
+        </high>
+      </result>
+      <result unit="V" min="4" max="7">
+        Drain to source voltage with the gate resistor at minus
+        <low>About 0.6 V, and the motor never stops: drain and source are swapped, and the body diode conducts.</low>
+        <high>Four AA cells give at most about 6.5 V. Which supply did you connect?</high>
+      </result>
+      <result>
+        What did the motor do after you removed the 10 kΩ and let go of the gate resistor?
+        <option correct>
+          It kept running with nothing connected
+          <why>The gate is a capacitor. Its charge has no way out, so the MOSFET stays on.</why>
+        </option>
+        <option>
+          It stopped at once when you let go
+          <why>Something still discharges the gate: the 10 kΩ, a finger, or the potentiometer of the last step.</why>
+        </option>
+        <option>
+          It never started, even with plus at the gate
+          <why>Then the gate resistor has no contact, or the wire goes to another row than the gate.</why>
+        </option>
+      </result>
+      <result unit="V" min="1" max="3.2">
+        Gate voltage where the motor starts to turn
+        <low>Did you measure from gate to source? Below 1 V an IRLZ44N is off.</low>
+        <high>
+          Is it an IRFZ44N, without the L? That standard type starts at 2 to 4 V.
+          A stiff motor also needs a little more.
+        </high>
+      </result>
+      <solution>
+        On: a few millivolts to about 20 mV from drain to source (breadboard contacts add some).
+        Off: the full battery voltage.
+
+        Without the 10 kΩ the motor keeps running after you remove the drive: the charge stays on the gate.
+        Your fingers slowly drain it. This is what happens when a microcontroller restarts and its pins float.
+
+        With the potentiometer the motor starts somewhere between 1.5 and 2.5 V. Do not stay there: the MOSFET gets hot.
+      </solution>
+    </build>
+
+    <choose id="high-side-mistake" skill="high-side">
+      An IRLZ44N sits between 12 V and a lamp, as drawn. A 5 V logic pin drives the gate directly.
+      What happens when the pin goes high?
+      <circuit>
+        <part type="supply" label="12 V" at="5,0" />
+        <wire path="5,0 5,1" />
+        <part type="nmos" label="IRLZ44N" at="4,2" />
+        <wire path="1,2 4,2" />
+        <part type="terminal" label="5 V pin" at="1,2" />
+        <part type="lamp" label="12 V lamp" from="5,3" to="5,6" />
+        <part type="ground" at="5,6" />
+      </circuit>
+      <option correct>
+        The lamp gets about 3 to 4 V and the MOSFET gets hot
+        <why>
+          The source rises until only the threshold voltage (1 to 2 V) is left between gate and source.
+          The rest of the 12 V stays across the MOSFET.
+        </why>
+      </option>
+      <option>
+        The lamp gets almost 12 V, because 5 V is a logic level
+        <why>
+          5 V is enough only if the source is at 0 V.
+          Here the source rises with the lamp voltage and takes the gate drive away.
+        </why>
+      </option>
+      <option>
+        The lamp stays dark, because the body diode blocks
+        <why>
+          The body diode does block here, but the channel still opens until the source has risen to a few volts.
+        </why>
+      </option>
+      <option>
+        The lamp gets 12 V and the logic pin is destroyed
+        <why>
+          The gate is insulated, so the 12 V do not reach the pin in normal operation. And the lamp never gets 12 V.
+        </why>
+      </option>
+      <hint>
+        The MOSFET sees the voltage between gate and source, not between gate and ground. Where does the source go?
+      </hint>
+    </choose>
+
+    <calculate id="maximum-current" skill="predict-heat" answer="sqrt(allowedPower / 0.072)" unit="A">
+      <let name="TA" values="25, 40, 60" />
+      <let name="allowedPower" value="(110 - TA) / 125" />
+      An AO3400A is driven with only 2.5 V: at most 48 mΩ, so 72 mΩ when hot.
+      Its $R_{\theta JA}$ is 125 °C/W on the board. The air is at {TA} °C and you allow a junction of 110 °C.
+      What is the <b>largest continuous current</b>?
+      <hint>Work backwards: from the temperature rise to the power, then from the power to the current.</hint>
+      <solution>
+        Allowed rise: 110 − {TA} = {110 - TA} °C. Allowed power: {110 - TA} / 125 = {allowedPower | W}.
+
+        From P = I² R: I = √({allowedPower | W} / 72 mΩ) = <b>{answer | A}</b>.
+
+        The first page of the datasheet says 5.7 A. That needs 10 V at the gate and a short pulse of heat.
+      </solution>
+    </calculate>
+
+    <circuit-task id="high-side-24v" skill="high-side">
+      A 24 V valve must be switched in its plus wire.
+      Q2 is a P-channel MOSFET, and its gate may never be more than 20 V away from its source.
+      Q1 pulls the gate down through R2; with R3 this makes a divider. The supply can rise to 28 V. Choose R2 and R3.
+      <circuit>
+        <part type="voltage-source" name="VG" value="3.3" label="pin 3.3 V" from="0,8" to="0,12" />
+        <part type="resistor" value="4.7k" label="R1 4.7 kΩ" from="0,8" to="4,8" />
+        <part type="npn" name="Q1" value="200" at="4,8" />
+        <wire path="5,9 5,12" />
+        <wire path="5,7 5,4" />
+        <part type="resistor" name="R2" value="100" from="9,4" to="5,4" />
+        <wire path="9,4 12,4" />
+        <part type="junction" at="9,4" />
+        <part type="resistor" name="R3" value="10k" from="9,0" to="9,4" />
+        <wire path="9,0 13,0" />
+        <part type="supply" name="VS" value="24" at="13,0" />
+        <wire path="13,0 13,3" />
+        <part type="pmos" name="Q2" value="3" k="4" at="12,4" />
+        <wire path="13,5 13,8" />
+        <part type="resistor" name="RL" value="24" label="valve 24 Ω" from="13,8" to="13,12" />
+        <part type="junction" at="13,7" />
+        <wire path="13,7 16,7" />
+        <part type="terminal" label="valve +" at="16,7" />
+        <wire path="0,12 13,12" />
+        <part type="ground" at="5,12" />
+      </circuit>
+      <probe at="11,4" name="gate" />
+      <probe at="15,7" name="valve" />
+      <adjust part="R2" min="100" max="1M" series="E12" solution="10k" />
+      <adjust part="R3" min="100" max="1M" series="E12" solution="10k" />
+      <goal voltage="13,0" to="12,4" min="10">On: at least 10 V from source to gate, so that Q2 is fully open</goal>
+      <goal voltage="13,0" to="12,4" when="VS: 28" max="16">
+        Supply at 28 V: at most 16 V from source to gate, 4 V below the limit
+      </goal>
+      <goal voltage="valve +" when="VG: 0" max="0.1">Pin low: at most 0.1 V at the valve</goal>
+      <goal current="R2" max="2m">The divider wastes at most 2 mA</goal>
+      <goal current="R3" min="1m">R3 empties the gate quickly at switch-off: with 1 mA or more</goal>
+      <hint>
+        While Q1 is on, its collector is almost at 0 V.
+        Then R3 and R2 divide the supply, and the gate-source voltage is the part across R3.
+      </hint>
+    </circuit-task>
+
+    <draw-circuit id="draw-the-motor-switch" skill="low-side-switch" time="10m to 30m">
+      Draw the complete low-side switch for a motor and choose both resistors.
+      The drive moves the pin between 0 V and 5 V, 100 times per second.
+      S1 is closed; when it opens, the pin floats, as in a restart.
+      A little damp dirt on the board (1 MΩ) then pulls the pin towards 12 V.
+      The scope shows the lower end of the motor.
+      <circuit>
+        <part type="ac-source" name="VS" value="2.5" label="±2.5 V" frequency="100" from="0,4" to="0,7" />
+        <part type="voltage-source" name="VO" value="2.5" label="2.5 V" from="0,7" to="0,10" />
+        <part type="switch" name="S1" closed from="0,4" to="4,4" />
+        <part type="terminal" label="pin" at="4,4" />
+        <part type="resistor" value="1M" label="dirt 1 MΩ" from="4,0" to="4,4" />
+        <wire path="4,0 9,0" />
+        <part type="supply" value="12" at="9,0" />
+        <part type="inductor" name="LM" value="2m" label="motor winding" from="9,0" to="9,3" />
+        <part type="motor" name="M1" value="6" label="motor 6 Ω" from="9,3" to="9,6" />
+        <part type="terminal" label="motor −" at="9,6" />
+        <wire path="0,10 9,10" />
+        <part type="ground" at="5,10" />
+      </circuit>
+      <box>
+        <part type="nmos" name="Q1" value="1.5" k="11" />
+        <part type="resistor" name="RG" />
+        <part type="resistor" name="RP" />
+        <part type="diode" name="D1" value="0.4" />
+      </box>
+      <probe at="motor −" name="motor −" />
+      <goal current="LM" take="highest" min="1.8">The motor gets at least 1.8 A when it is on</goal>
+      <goal voltage="motor −" take="lowest" max="70m">
+        The MOSFET opens fully: the motor − point falls to 0.07 V or less
+      </goal>
+      <goal voltage="motor −" take="highest" max="13">The spike at switch-off stays below 13 V</goal>
+      <goal current="LM" take="highest" when="S1: off" max="1m">
+        S1 open, the pin floats: less than 1 mA in the motor
+      </goal>
+      <hint>
+        Four jobs, four parts: switch, limit the gate current, hold the gate at the source while the pin floats, and
+        give the motor current a way out.
+      </hint>
+      <solution>
+        <circuit>
+          <part type="nmos" name="Q1" value="1.5" k="11" at="8,7" />
+          <wire path="9,8 9,10" />
+          <part type="resistor" name="RG" value="100" from="4,4" to="4,7" />
+          <wire path="4,7 8,7" />
+          <part type="resistor" name="RP" value="10k" from="5,7" to="5,10" />
+          <part type="diode" name="D1" value="0.4" from="13,6" to="13,0" />
+          <wire path="9,6 13,6" />
+          <wire path="9,0 13,0" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <draw-circuit id="reverse-battery" skill="high-side">
+      A Schottky diode against a reversed battery wastes 0.4 V.
+      A P-channel MOSFET in the plus wire can do the same job with almost no loss.
+      Its body diode points from drain to source.
+      Draw it so that the load gets its full 9 V, and no current when the battery is reversed.
+      <circuit>
+        <part type="battery" name="B1" value="9" from="0,2" to="0,7" />
+        <part type="terminal" label="battery +" at="0,2" />
+        <part type="resistor" name="RL" value="47" from="11,2" to="11,7" />
+        <part type="terminal" label="load +" at="11,2" />
+        <wire path="0,7 11,7" />
+        <part type="ground" at="5,7" />
+      </circuit>
+      <box>
+        <part type="pmos" name="Q1" value="1" k="4" />
+      </box>
+      <probe at="load +" name="load" />
+      <goal voltage="load +" min="8.95">Battery the right way round: at least 8.95 V at the load</goal>
+      <goal current="RL" when="B1: -9" min="-100u" max="100u">Battery reversed: no current in the load</goal>
+      <hint>
+        With a reversed battery the body diode must block. So which pin has to be on the battery side?
+        The gate needs a voltage far below the source while the battery is right.
+      </hint>
+      <solution>
+        <circuit>
+          <wire path="0,2 3,2 3,5 7,5" />
+          <part type="pmos" name="Q1" value="1" k="4" at="6,3" />
+          <wire path="7,4 7,5" />
+          <wire path="6,3 6,7" />
+          <wire path="7,2 11,2" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <choose id="choose-gate-circuit" skill="choose-mosfet">
+      A 3.3 V pin must control a 12 V, 2 A motor with 20 kHz PWM.
+      All options have a 100 kΩ resistor from gate to source. Which design do you choose?
+      <option correct>
+        AO3400A, 100 Ω in the gate, Schottky diode across the motor
+        <why>
+          Its resistance is guaranteed down to 2.5 V at the gate.
+          With 100 Ω it switches in well under 1 µs, and the diode carries the motor current while it is off.
+        </why>
+      </option>
+      <option>
+        IRLZ44N, 100 Ω in the gate, Schottky diode across the motor
+        <why>
+          Its lowest specified gate voltage is 4 V.
+          A threshold of at most 2 V does not promise a low resistance at 3.3 V.
+        </why>
+      </option>
+      <option>
+        AO3400A, 10 kΩ in the gate, Schottky diode across the motor
+        <why>The gate would get about 0.2 mA. Charging 7 nC takes around 40 µs, almost the whole 50 µs period.</why>
+      </option>
+      <option>
+        AO3400A, 100 Ω in the gate, body diode for the motor current
+        <why>
+          The body diode is across the MOSFET, not across the motor.
+          At each switch-off the drain would jump above the 30 V limit.
+        </why>
+      </option>
+      <hint>
+        Check the resistance line at 3.3 V or lower, then the switching time, then the path of the motor current after
+        switch-off.
+      </hint>
+    </choose>
+  </practice>
+</lesson>

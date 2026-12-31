@@ -1,0 +1,395 @@
+<lesson
+  title="Footprints, part selection and the BOM"
+  goal="After this you can check or draw a footprint from a datasheet, and choose parts that fit, survive and can be
+    bought."
+>
+  <video
+    id="4YSZwcUSgJo"
+    focus="How to assign footprints in KiCad, add part-number fields for the BOM, and draw a custom footprint."
+  />
+  <video
+    id="muCWv5pqpcI"
+    focus="What each layer of a good footprint is for: land, solder mask, paste, courtyard, outline and pin 1 mark."
+  />
+  <video id="KtuYqAZXx-8" focus="A repeatable way to go from a block diagram to a chosen part, with less risk." />
+
+  <skill id="footprint-sizes" can="work out the sizes in a footprint" />
+  <skill id="check-footprint" can="check a footprint against the datasheet" />
+  <skill id="capacitance-loss" can="predict capacitance loss under DC voltage" />
+  <skill id="safe-rating" can="choose a safe rating" />
+  <skill id="plan-buying" can="prepare a parts list for buying" />
+
+  <notes>
+    A <b>footprint</b> is the copper, mask and drawing that one part needs on the board.
+    The symbol says what a pin <i>does</i>. The footprint says where it <i>is</i>.
+    The pin <b>number</b> is the only link between them.
+
+    <table>
+      <tr><th>Footprint layer</th><th>Job</th></tr>
+      <tr><td>Copper pad (land)</td><td>the part is soldered here</td></tr>
+      <tr><td>Solder mask</td><td>opening in the green coat</td></tr>
+      <tr><td>Paste</td><td>opening in the steel stencil</td></tr>
+      <tr><td>Courtyard</td><td>keep-out area for other parts</td></tr>
+      <tr><td>Silkscreen</td><td>outline and pin 1 mark</td></tr>
+    </table>
+
+    Chip sizes have two code systems. Imperial 0603 is 1.6 × 0.8 mm, and its <i>metric</i> code is 1608.
+    A metric 0603 also exists and is far smaller, so always look at the millimetres.
+
+    <b>BOM</b> (bill of materials): one line per different part, with references, quantity, value, package and the exact
+    <b>MPN</b> (manufacturer part number). "10 µF 0805" is not a part. The voltage rating and dielectric are missing.
+
+    <h3>Choosing a part</h3>
+    <ol>
+      <li>Limits: voltage, current, power, temperature, with margin.</li>
+      <li>Package that you can solder and inspect.</li>
+      <li>In stock, active life cycle, and a second source if possible.</li>
+      <li>Price, last.</li>
+    </ol>
+
+    Resistor rule: use at most half of the rated power.
+
+    <b>Common mistake:</b> trusting a downloaded footprint.
+    Check pitch, pad size, pin 1 and <i>top view or bottom view</i> against the datasheet, then print it 1:1 and put the
+    real part on the paper.
+  </notes>
+
+  <practice>
+    <match id="chip-sizes" skill="footprint-sizes">
+      A drawing gives only imperial codes. Match each one to its body size.
+      <pair>0402 <with>1.0 × 0.5 mm</with></pair>
+      <pair>0603 <with>1.6 × 0.8 mm</with></pair>
+      <pair>0805 <with>2.0 × 1.25 mm</with></pair>
+      <pair>1206 <with>3.2 × 1.6 mm</with></pair>
+      <solution>
+        The code gives length and width in hundredths of an inch: 0603 is about 0.06 in × 0.03 in, so 1.5 × 0.76 mm, and
+        the real part is 1.6 × 0.8 mm. For a first board soldered by hand, 0805 or 0603 is comfortable.
+      </solution>
+    </match>
+
+    <calculate id="pad-row" skill="footprint-sizes" answer="gaps * pitch" unit="m" tolerance="0.5%" repeat="3">
+      <let name="pins" values="8, 14, 16, 20" />
+      <let name="pitch" values="500u, 650u, 800u, 1.27m" />
+      <let name="gaps" value="pins / 2 - 1" />
+      You draw a footprint for a {pins}-pin package with two rows of pins and a pitch of {pitch * 1000} mm.
+      What is the distance from the centre of the first pad to the centre of the last pad <b>in one row</b>?
+      Type the unit too, for example 4.2 mm.
+      <hint>Five fingers have only four gaps between them.</hint>
+      <solution>
+        One row has {pins} / 2 = {pins / 2} pads, so there are {gaps} gaps.
+
+        Distance = {gaps} × {pitch * 1000} mm = <b>{answer * 1000} mm</b>
+
+        This is the fastest check of a downloaded footprint.
+        A pitch error of 0.05 mm looks harmless on one pin, but it adds up along the row until the last pins miss their
+        pads.
+      </solution>
+    </calculate>
+
+    <calculate id="drill" skill="footprint-sizes" answer="leadDiameter + 280u" unit="m" tolerance="1%">
+      <let name="leadDiameter" values="500u, 800u, 1m, 1.3m" />
+      <let name="smallestHoleMm" value="(leadDiameter + 200u) * 1000" />
+      A connector has round leads with a <b>maximum</b> diameter of {leadDiameter * 1000} mm.
+      Your house rule: the finished hole must be at least 0.20 mm larger than the largest lead.
+      The board maker may deliver a finished hole up to 0.08 mm smaller than ordered.
+      Which hole diameter do you put in the footprint? Type the unit.
+      <hint>The plated hole may come back smaller than you ordered. Start from the lead and add both allowances.</hint>
+      <solution>
+        Smallest hole allowed = {leadDiameter * 1000} mm + 0.20 mm = {smallestHoleMm} mm.
+
+        The maker may take away 0.08 mm, so order {smallestHoleMm} mm + 0.08 mm = <b>{answer * 1000} mm</b>.
+
+        The gap is needed so that solder can climb through the hole.
+        For a <i>square</i> pin use its diagonal: a 0.64 mm header pin is 0.91 mm across the corners.
+      </solution>
+    </calculate>
+
+    <match id="bom-lines" skill="plan-buying">
+      A buyer reads five lines of your BOM and calls you about each one.
+      Match the line to the information that is missing.
+      <pair>10 µF ceramic, 0805 <with>Voltage rating and dielectric</with></pair>
+      <pair>Crystal, 8 MHz, 3.2 × 2.5 mm <with>Load capacitance</with></pair>
+      <pair>Pin header, 1 × 6, through hole <with>Pitch</with></pair>
+      <pair>Inductor, 10 µH, 4 × 4 mm <with>Saturation current and wire resistance</with></pair>
+      <pair>Shunt resistor, 10 mΩ, 2512 <with>Tolerance and temperature coefficient</with></pair>
+      <solution>
+        Each missing value is the one that decides if the part works in your circuit. The buyer cannot guess it.
+        An exact MPN answers all these questions at once, and the description lets somebody look for a replacement.
+      </solution>
+    </match>
+
+    <choose id="sot23-swap" skill="check-footprint">
+      A new board has a MOSFET in a SOT-23 package.
+      The motor never runs, and the microcontroller pin that should drive the gate stays below 1 V even when the
+      firmware sets it high. The symbol has D = 1, G = 2, S = 3. The datasheet, top view, says G = 1, S = 2, D = 3.
+      What is the real error?
+      <option correct>
+        The pin numbers of the symbol do not match this transistor
+        <why>
+          KiCad joins symbol pin 1 to pad 1 and asks no questions.
+          Here the drain net went to the gate pad, the gate net to the source pad and ground to the drain pad.
+          The body diode (and the channel) then pulls the microcontroller pin to ground, and no current can flow through
+          the motor. SOT-23 describes a body, and different transistors use different pinouts in it.
+        </why>
+      </option>
+      <option>
+        The footprint has the wrong pitch for a three-pin SOT-23
+        <why>
+          With a wrong pitch the part would not sit on its pads. Here it soldered well.
+          The nets arrive at the wrong pads.
+        </why>
+      </option>
+      <option>
+        The part was soldered upside down by the assembler
+        <why>
+          A SOT-23 has bent leads, so an upside-down part is easy to see.
+          The numbers in the prompt already explain the fault.
+        </why>
+      </option>
+      <option>
+        The gate needs a resistor in series before it can control
+        <why>A gate resistor slows the edges. A missing one does not hold the pin near ground.</why>
+      </option>
+    </choose>
+
+    <sketch
+      id="bias-sketch"
+      skill="capacitance-loss"
+      answer="100 / (1 + (x / 3.5)^2)"
+      handles="0, 1.5, 3.3, 5, 6.3"
+      tolerance="14"
+    >
+      A small 10 µF, 6.3 V, X5R capacitor (0603) is measured at different DC voltages. At 0 V it has 100 % of its value.
+      Draw what you expect up to its rated voltage. The dashed line is what the label promises.
+      <x label="DC voltage" min="0" max="6.3" unit="V" />
+      <y label="Capacitance left" min="0" max="120" unit="%" />
+      <curve label="Label" y="100" />
+      <hint>It is a class 2 ceramic in a small body. Do you expect more or less than half at 5 V?</hint>
+      <solution>
+        This is the typical shape, and the exact curve differs for each MPN.
+        The loss is small at first and then becomes steep: about half is gone at 3.3 V, and near the rated voltage only
+        a quarter is left. The same 10 µF in a 1206 body with a 25 V rating loses far less.
+        Always open the curve in the tool of the manufacturer.
+      </solution>
+    </sketch>
+
+    <choose id="cap-substitute" skill="capacitance-loss">
+      The BOM asks for 10 µF, 16 V, X5R, 0805 on a 5 V rail. It is out of stock.
+      The buyer offers 10 µF, 6.3 V, X5R, 0402 and says "same value, and 6.3 V is more than 5 V". What do you answer?
+      <option correct>
+        No: at 5 V the small part keeps only a fraction of its 10 µF
+        <why>
+          Class 2 ceramics (X5R, X7R) lose capacitance under DC voltage, and small bodies lose the most.
+          The curve in the manufacturer's tool often shows less than half left near the rated voltage.
+        </why>
+      </option>
+      <option>
+        No: a 6.3 V capacitor breaks down as soon as it sees 5 V
+        <why>
+          5 V is inside the rating, so it should not break down. The problem is lost capacitance and thin margin.
+        </why>
+      </option>
+      <option>
+        Yes: value and dielectric are equal, so the parts are equal
+        <why>
+          The value is measured at about 0 V DC.
+          X5R describes the change with temperature and says nothing about the change with voltage.
+        </why>
+      </option>
+      <option>
+        Yes: a smaller body has less inductance, so it is always better
+        <why>
+          The lower inductance is real, but this part is there to store charge, and most of the capacitance is gone at 5
+          V.
+        </why>
+      </option>
+    </choose>
+
+    <point-at id="capacitor-rating" skill="safe-rating" answer="C1">
+      U1 makes 5 V from 24 V, and U2 makes 3.3 V from 5 V.
+      Your rule for ceramic capacitors is to use at most 60 % of the rated voltage.
+      Which capacitor must be changed on the BOM?
+      <circuit>
+        <part type="terminal" label="24 V" at="0,0" />
+        <wire path="0,0 5,0" />
+        <part type="capacitor" name="C1" label="C1 25 V" from="2,0" to="2,3" />
+        <part type="ground" at="2,3" />
+        <part type="junction" at="2,0" />
+        <part type="resistor" label="U1" from="5,0" to="8,0" />
+        <wire path="8,0 13,0" />
+        <part type="capacitor" name="C2" label="C2 16 V" from="10,0" to="10,3" />
+        <part type="ground" at="10,3" />
+        <part type="junction" at="10,0" />
+        <part type="resistor" label="U2" from="13,0" to="16,0" />
+        <wire path="16,0 20,0" />
+        <part type="capacitor" name="C3" label="C3 6.3 V" from="18,0" to="18,3" />
+        <part type="ground" at="18,3" />
+        <part type="junction" at="18,0" />
+        <part type="terminal" label="3.3 V" at="20,0" />
+      </circuit>
+      <hint>Divide the voltage on each capacitor by its rating.</hint>
+      <feedback if="C2">5 V on a 16 V part is 31 % of the rating. That is comfortable.</feedback>
+      <feedback if="C3">
+        3.3 V on a 6.3 V part is 52 %.
+        It is inside the rule, although you should still check how much capacitance is left.
+      </feedback>
+      <solution>
+        C1 works at 24 / 25 = 96 % of its rating, and any spike on the input goes over it.
+        It also keeps little of its capacitance there. Take 50 V: 24 / 50 = 48 %.
+        The other two are at 5 / 16 = 31 % and 3.3 / 6.3 = 52 %.
+      </solution>
+    </point-at>
+
+    <circuit-task id="indicator-24v" skill="safe-rating">
+      A power LED sits directly on the 24 V input.
+      Choose R1 so that the LED gets at least 2 mA, and so that you can use a 0603 resistor (rated 100 mW) at no more
+      than half of its rating.
+      <circuit>
+        <part type="voltage-source" name="V1" value="24" from="0,0" to="0,6" />
+        <wire path="0,0 5,0" />
+        <part type="resistor" name="R1" value="1k" from="5,0" to="5,3" />
+        <part type="led" name="D1" value="2" from="5,3" to="5,6" />
+        <wire path="5,6 0,6" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <adjust part="R1" min="330" max="100k" series="E12" solution="10k" />
+      <goal current="D1" min="2m">LED current, at least 2 mA</goal>
+      <goal power="R1" max="50m">Heat in R1, at most 50 mW</goal>
+      <hint>R1 has about 22 V across it. Which current makes 50 mW with 22 V?</hint>
+    </circuit-task>
+
+    <calculate id="order-quantity" skill="plan-buying" answer="needed + spare" tolerance="0">
+      <let name="boards" values="10, 30, 50, 100" />
+      <let name="capsPerBoard" values="4, 9, 14" />
+      <let name="needed" value="boards * capsPerBoard" />
+      <let name="spare" value="max(20, ceil(needed * 0.05))" />
+      You order parts for the machine assembly of {boards} boards.
+      Each board has {capsPerBoard} capacitors of 100 nF, 0402.
+      The assembler asks for spare parts, because the machine loses some: 5 % of the quantity, but never fewer than 20
+      pieces. How many capacitors do you order?
+      <hint>Calculate 5 % of the parts you need and compare it with 20 pieces. The larger one is the spare.</hint>
+      <solution>
+        On the boards: {boards} × {capsPerBoard} = {needed}
+
+        Spare: 5 % is {needed * 0.05 | 1}, so {needed * 0.05 > 20 ? 'the 5 % count' : 'the minimum of 20 counts'}.
+
+        Order: {needed} + {spare} = <b>{answer}</b>
+
+        A missing capacitor that costs less than a cent stops the whole assembly.
+        For an expensive chip you order one or two spares and tell the assembler.
+      </solution>
+    </calculate>
+
+    <choose id="life-cycle" skill="plan-buying">
+      You start a product that will be built for five years.
+      The motor driver you like has the status <b>NRND</b> (not recommended for new designs).
+      A distributor has 12 000 pieces. A newer part from the same family is "active", but its footprint is different.
+      What do you do?
+      <option correct>
+        Design with the active part now, while the footprint is still free
+        <why>
+          NRND means that the manufacturer plans the end of the part. Before layout, the change costs an hour.
+          After production starts, it costs a new board and new tests.
+        </why>
+      </option>
+      <option>
+        Use the NRND part, because 12 000 pieces are more than you need
+        <why>The stock belongs to whoever buys first. It can be gone next month, and nobody promises a new batch.</why>
+      </option>
+      <option>
+        Use the NRND part, because NRND only means that it is an old design
+        <why>Old parts can stay "active" for decades. NRND is a clear warning about the future of this one.</why>
+      </option>
+      <option>
+        Buy the parts for five years today, and keep the design as it is
+        <why>
+          This is an emergency measure for products that already exist. It binds money, and stored parts can age.
+          Here you still have a free choice.
+        </why>
+      </option>
+    </choose>
+
+    <calculate
+      id="resistor-power"
+      skill="safe-rating"
+      answer="nextUp(minRating, 0.0625, 0.1, 0.125, 0.25, 0.5, 1)"
+      unit="W"
+      tolerance="0.1%"
+    >
+      <let name="V" values="5, 12" />
+      <let name="R" values="470, 1k, 2.2k" />
+      <let name="minRating" value="2 * (V^2 / R)" />
+      A {R | Ω} resistor sits permanently across a {V | V} rail to discharge it.
+      Your rule is to use at most 50 % of the rated power.
+      Available ratings: 62.5 mW (0402), 100 mW (0603), 125 mW (0805), 250 mW (1206), 500 mW (1210), 1 W (2512).
+      Which <b>rated power</b> do you put on the BOM?
+      <hint>Find the real power first. Then apply the "half of the rating" rule and go up the list.</hint>
+      <solution>
+        $P = V^2/R$ = ({V | V})² / {R | Ω} = {V^2 / R | W}
+
+        At 50 % use the rating must be at least 2 × {V^2 / R | W} = {minRating | W}.
+
+        The next one in the list is <b>{answer | W}</b>, package
+        {answer == 1 ? '2512' : answer == 0.0625 ? '0402' : answer == 0.1 ? '0603' : answer == 0.125 ? '0805' : answer == 0.25 ? '1206' : '1210'}.
+
+        The full rating is normally valid only up to 70 °C and falls after that. This is why the margin exists.
+      </solution>
+    </calculate>
+
+    <build id="paper-test" skill="check-footprint">
+      Draw one footprint from its datasheet and prove that it is right before it costs you a board.
+      <step>
+        Choose the least common part of your project: a connector, a button or the sensor.
+        Open the mechanical drawing and the "recommended land pattern".
+      </step>
+      <step>
+        In the KiCad footprint editor, set the grid to a value that fits the pitch.
+        Place the pads with the numbers of the datasheet.
+      </step>
+      <step>
+        Add the courtyard, the body outline on the fabrication layer, and a pin 1 mark that stays visible after
+        assembly.
+      </step>
+      <step>Measure three distances with the measurement tool: pitch, row to row, and total length over the pads.</step>
+      <step>
+        Print the footprint at 100 % scale.
+        Measure a known length on the paper, then put the real part (or a cut-out of its drawing) on top.
+      </step>
+      <step>Add the field MPN to every symbol in your schematic and export the BOM as CSV.</step>
+      <result unit="m" min="0" max="50u">
+        What is the largest difference between your three measured distances and the datasheet drawing? Type the unit.
+        <low>Give the size of the difference, without a sign.</low>
+        <high>
+          Check if the drawing gives the distance between pad centres or between outer edges.
+          Mixing them is the usual reason.
+        </high>
+      </result>
+      <result unit="m" min="49.5m" max="50.5m">
+        Draw a line of 50 mm beside the footprint. How long is it on the printed paper? Type the unit.
+        <low>The printer made the page smaller. Switch off "fit to page" and set the scale to 100 %.</low>
+        <high>The printer made the page larger. Set the scale to 100 %.</high>
+      </result>
+      <result>
+        You put the part on the paper. What do you see?
+        <option correct>
+          Each lead lies on its pad, and pin 1 is at the mark
+          <why>This is the proof you wanted.</why>
+        </option>
+        <option>
+          It fits only when I turn the paper over
+          <why>You drew the bottom view. Mirror the footprint, and read the title of the drawing again.</why>
+        </option>
+        <option>
+          The first leads fit, and the last ones miss
+          <why>The pitch is a little wrong, and the error adds up along the row.</why>
+        </option>
+      </result>
+      <solution>
+        The three distances agree with the drawing within 0.05 mm, and on paper each lead lies inside its pad with some
+        pad visible at the toe. If the print is off by 2 to 5 %, the printer dialog used "fit to page".
+        If the part matches only when you turn the paper over, you used the bottom view.
+        In the BOM no line may have an empty MPN, and equal parts must share one line.
+      </solution>
+    </build>
+  </practice>
+</lesson>

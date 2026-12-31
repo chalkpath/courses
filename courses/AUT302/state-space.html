@@ -1,0 +1,449 @@
+<lesson
+  title="State space, observers and LQR"
+  goal="After this you can describe a servo with a state vector, calculate its feedback gains, and use LQR to trade
+    speed against control effort."
+>
+  <video id="hpeKrMG-WP0" focus="What a state is, and how one matrix equation holds the whole system." />
+  <video id="E_RDCFOlJx4" focus="LQR chooses the gains from what you say is expensive: error or effort." />
+  <video
+    id="4OerJmPpkRg"
+    focus="An observer runs a model beside the real system and corrects it with the measurement."
+  />
+  <video
+    id="FXSpHy8LvmY"
+    focus="Full state feedback: move the poles where you want them. Watch it before the LQR video if you have the time."
+    optional
+  />
+  <video id="1_UobILf3cc" focus="LQR on a harder machine, an inverted pendulum on a cart." optional />
+
+  <skill id="state-model" can="describe a system with states" />
+  <skill id="poles" can="calculate with the poles of a system" />
+  <skill id="model-steps" can="move a model forward in time" />
+  <skill id="lqr-gains" can="find control gains with LQR" />
+  <skill id="limit-effort" can="limit the control effort" />
+
+  <notes>
+    <b>The state is the smallest list of numbers that, together with the inputs, decides the future.</b>
+    Usually there is one number for each place that stores energy.
+
+    $$\dot x = A x + B u \qquad y = C x$$
+
+    $x$ is the state vector, $u$ the input, $y$ the measurement. The poles are the eigenvalues of $A$.
+
+    <b>Servo:</b> with angle $\theta$ and speed $\omega$,
+
+    $$
+    \begin{bmatrix} \dot\theta \\ \dot\omega \end{bmatrix} = \begin{bmatrix} 0 & 1 \\ 0 & -1/\tau \end{bmatrix}\begin{bmatrix} \theta \\ \omega \end{bmatrix} + \begin{bmatrix} 0 \\ K/\tau \end{bmatrix}u
+    $$
+
+    <b>State feedback:</b> $u = -k_1\theta - k_2\omega$. The new poles are the eigenvalues of $A - B\,[k_1\;k_2]$.
+    For a servo this is a PD controller.
+
+    <b>LQR</b> (linear quadratic regulator) finds the gains that make this cost as small as possible:
+
+    $$J = \int \left(x^T Q\,x + R\,u^2\right)dt$$
+
+    $x^T$ is the vector $x$ written as a row.
+    With weights only on the diagonal of $Q$, $x^T Q\,x$ is the sum of each state squared times its weight.
+    $Q$ is the price of being away from the target, $R$ the price of effort.
+    Start with <b>Bryson's rule</b>: each weight is $1/(\text{largest acceptable value})^2$.
+    Only the <b>ratio</b> of $Q$ and $R$ matters.
+
+    One state, $\dot x = a x + b u$:
+
+    $$k = \frac{a + \sqrt{a^2 + b^2\,Q/R}}{b}$$
+
+    <b>Observer:</b> estimates states you do not measure. $\dot{\hat x} = A\hat x + B u + L\,(y - C\hat x)$.
+    The error dies out with the eigenvalues of $A - LC$. Make it 3 to 10 times faster than the control poles.
+    Faster means more noise.
+
+    <b>Common mistake:</b> thinking LQR respects a voltage limit. It only makes effort expensive. Check the peak.
+  </notes>
+
+  <practice>
+    <choose id="choose-states" skill="state-model">
+      A circuit has a resistor, an inductor and a capacitor in series with a voltage source.
+      Which quantities are a correct choice for the state vector?
+      <option correct>
+        The inductor current and the capacitor voltage
+        <why>
+          These two hold the stored energy, $\tfrac12Li^2$ and $\tfrac12Cv^2$, and neither can jump.
+          With them and the source voltage you can calculate all later values.
+        </why>
+      </option>
+      <option>
+        The resistor voltage and the resistor current
+        <why>
+          A resistor stores no energy, and the two are the same information, linked by Ohm's law.
+          You would not know the charge of the capacitor.
+        </why>
+      </option>
+      <option>
+        The source voltage and the capacitor voltage
+        <why>
+          The source voltage is an input: it comes from outside.
+          The inductor current is missing, so you do not know which way the circuit is moving.
+        </why>
+      </option>
+      <option>
+        The resistance, the inductance and the capacitance
+        <why>These are parameters. They are constants inside the matrix A. The state is what changes with time.</why>
+      </option>
+    </choose>
+
+    <match id="fill-the-matrix" skill="state-model">
+      A series circuit has R = 10 Ω, L = 10 mH and C = 100 µF.
+      The state is $x = [\,i,\; v_C\,]$ and the input is the source voltage.
+      Write $\dot i$ and $\dot v_C$ as equations and match the entries.
+      <pair>$A$, row 1, column 1 <with>−1000, from $-R/L$</with></pair>
+      <pair>$A$, row 1, column 2 <with>−100, from $-1/L$</with></pair>
+      <pair>$A$, row 2, column 1 <with>10 000, from $1/C$</with></pair>
+      <pair>$A$, row 2, column 2 <with>0, because the capacitor voltage does not change itself</with></pair>
+      <pair>$B$, row 1 <with>+100, from $+1/L$</with></pair>
+      <solution>
+        Kirchhoff's voltage law gives $L\,\dot i = u - R\,i - v_C$. The capacitor gives $C\,\dot v_C = i$.
+        Divide by L and by C, and read the numbers off. Row 1 is always the equation of the first state.
+      </solution>
+    </match>
+
+    <calculate id="eigenvalues-by-hand" skill="poles" answer="-p1" repeat="3">
+      <let name="p1" values="2, 3, 5" />
+      <let name="p2" values="8, 12, 20, 30" />
+      A system has
+
+      $$A = \begin{bmatrix} -{{p1 + 1}} & 1 \\ {{p2 - p1 - 1}} & -{{p2 - 1}} \end{bmatrix}$$
+
+      Find its two eigenvalues. Give the one that is <b>closest to zero</b>, with its sign, as a plain number.
+      <hint>The two eigenvalues have the sum of the diagonal as their sum, and the determinant as their product.</hint>
+      <solution>
+        Sum: −{p1 + 1} − {p2 - 1} = −{p1 + p2}. Determinant: {p1 + 1} × {p2 - 1} − 1 × {p2 - p1 - 1} = {p1 * p2}.
+
+        $\lambda^2 + {{p1 + p2}}\lambda + {{p1 * p2}} = 0$ gives −{p1} and −{p2}. The slow one is <b>−{p1}</b>.
+
+        Both are negative, so the system is stable.
+        The slow one decides how long you wait: about {4 / p1 | s} until it is settled.
+      </solution>
+    </calculate>
+
+    <calculate id="one-step-of-the-model" skill="model-steps" answer="omega + 1m * slope" unit="rad/s" tolerance="0.5%">
+      <let name="omega" values="10, 40, 100" />
+      <let name="u" values="-6, 3, 12" />
+      <let name="slope" value="-20 * omega + 500 * u" />
+      A computer moves the servo model forward in steps of 1 ms: new state = old state + $\dot x$ × 1 ms.
+      With $\tau$ = 50 ms and $K$ = 25 (rad/s)/V the speed row is $\dot\omega = -20\,\omega + 500\,u$.
+      Now $\omega$ = {omega} rad/s and $u$ = {u} V. What is the <b>speed after one step</b>?
+      <hint>Calculate the slope first. In one millisecond only a thousandth of it is added.</hint>
+      <solution>
+        $\dot\omega$ = −20 × {omega} + 500 × ({u}) = {slope} rad/s².
+
+        New speed: {omega} + 0.001 × ({slope}) = <b>{answer} rad/s</b>.
+
+        Every simulation and every observer does this, thousands of times.
+        The step must be much shorter than the fastest time constant.
+      </solution>
+    </calculate>
+
+    <calculate id="place-the-poles" skill="poles" answer="(dampingTerm - 1) / K">
+      <let name="omegaN" values="30, 40, 60" />
+      <let name="zeta" values="0.8, 1" />
+      <let name="K" values="20, 25, 40" />
+      <let name="tau" values="50m, 80m" />
+      <let name="dampingTerm" value="2 * zeta * omegaN * tau" />
+      Use the servo model of the notes with $K$ = {K} (rad/s)/V and τ = {tau | s}.
+      With $u = -k_1\theta - k_2\omega$ the closed loop must have $\omega_n$ = {omegaN} rad/s and ζ = {zeta}.
+      What is the <b>speed gain $k_2$</b>, in V·s/rad? Type a plain number.
+      <hint>
+        Write $\ddot\theta$ with the feedback inside.
+        Compare it with $\ddot\theta + 2\zeta\omega_n\dot\theta + \omega_n^2\theta = 0$.
+      </hint>
+      <solution>
+        $\tau\ddot\theta = -\dot\theta - K k_1\theta - K k_2\dot\theta$, so
+        $\ddot\theta + \dfrac{1 + K k_2}{\tau}\dot\theta + \dfrac{K k_1}{\tau}\theta = 0$.
+
+        Damping term: $1 + K k_2 = 2\zeta\omega_n\tau$ = 2 × {zeta} × {omegaN} × {tau} = {dampingTerm}.
+
+        $k_2$ = ({dampingTerm} − 1) ÷ {K} = <b>{answer | 3 digits}</b>.
+
+        And $k_1 = \omega_n^2\tau/K$ = {omegaN^2 * tau / K | 3 digits} V/rad.
+      </solution>
+    </calculate>
+
+    <code-task id="state-feedback-code" skill="limit-effort">
+      Write the control law for a servo. <code>control(ref, th, w)</code> returns the motor voltage.
+      <code>th</code> is the measured angle, <code>w</code> the speed.
+      The state is the distance from the target, so the angle part uses <code>th - ref</code>.
+      Limit the result to ±<code>UMAX</code>.
+      <code>K1</code> = 120 V/rad, <code>K2</code> = 0.65 V·s/rad, <code>UMAX</code> = 12 V exist.
+      <hidden>
+        #define K1 120.0f
+        #define K2 0.65f
+        #define UMAX 12.0f
+      </hidden>
+      <start>
+        float control(float ref, float th, float w) {
+          return K1 * th + K2 * w;
+        }
+      </start>
+      <test call="control(1, 1, 0)" expect="0" tolerance="1m">At the target, at rest: nothing to do.</test>
+      <test call="control(1, 0.95, 0)" expect="6" tolerance="1m">0.05 rad below the target: push forward.</test>
+      <test call="control(1, 0.95, 10)" expect="-0.5" tolerance="1m">The same place, but already fast: brake.</test>
+      <test call="control(1, 0, 0)" expect="12" tolerance="1m">Far away: the voltage is limited.</test>
+      <test call="control(0, 1, 5)" expect="-12" tolerance="1m">Limited in the other direction too.</test>
+      <hint>
+        The feedback has a minus sign. What must the voltage be if the axis is below the target and does not move?
+      </hint>
+      <solution>
+        <pre>
+          float control(float ref, float th, float w) {
+            float u = -K1 * (th - ref) - K2 * w;
+            if (u > UMAX) u = UMAX;
+            if (u < -UMAX) u = -UMAX;
+            return u;
+          }
+        </pre>
+        Test three shows the point of the speed gain: the axis has not arrived yet, and the controller already brakes.
+        LQR gave the two gains, but the limit must be in your code, because LQR knows nothing about the supply.
+      </solution>
+    </code-task>
+
+    <calculate id="lqr-one-state" skill="lqr-gains" answer="(a + pole) / (K / tau)">
+      <let name="K" values="25, 40" />
+      <let name="tau" values="50m, 0.1" />
+      <let name="xMax" values="10, 20" />
+      <let name="uMax" values="6, 12" />
+      <let name="a" value="-1 / tau" />
+      <let name="pole" value="hypot(a, K / tau * uMax / xMax)" />
+      Calculate an LQR gain by hand.
+      The speed error $x$ of a motor follows $\dot x = -\dfrac{1}{\tau}x + \dfrac{K}{\tau}u$ with $K$ = {K} (rad/s)/V
+      and τ = {tau | s}. You accept errors of about {xMax} rad/s and an effort of about {uMax} V. Use Bryson's rule.
+      What is the <b>gain $k$</b>, in V per rad/s? Type a plain number.
+      <hint>Find $a$, $b$ and the ratio $Q/R$ first. The two weights are both one over a square.</hint>
+      <solution>
+        $a$ = −1/{tau} = {a} and $b$ = {K}/{tau} = {K / tau}.
+
+        $Q/R$ = (1/{xMax}²) ÷ (1/{uMax}²) = ({uMax}/{xMax})² = {(uMax / xMax)^2}.
+
+        $\sqrt{a^2 + b^2 Q/R}$ = √({a^2} + {(K / tau * uMax / xMax)^2 | 3 digits}) = {pole | 3 digits}.
+
+        $k$ = ({a} + {pole | 3 digits}) ÷ {K / tau} = <b>{answer | 3 digits}</b>.
+
+        The closed-loop pole is at −{pole | 3 digits}, so the time constant is {1 / pole | s}.
+      </solution>
+    </calculate>
+
+    <choose id="more-expensive-effort" skill="limit-effort">
+      An LQR controller for a battery-powered robot works well, but the motors draw too much current.
+      You make $R$ ten times larger and keep $Q$. What changes?
+      <option correct>
+        The gains become smaller, and the robot reacts more slowly
+        <why>
+          Effort is now more expensive, so the best solution uses less of it.
+          The poles move closer to zero, and errors live longer.
+        </why>
+      </option>
+      <option>
+        The gains become larger, because the weight is larger
+        <why>
+          $R$ is a price, not a gain. A higher price means that you buy less effort. A larger $Q$ would raise the gains.
+        </why>
+      </option>
+      <option>
+        The motor current can no longer go above a fixed limit
+        <why>
+          LQR has no hard limits. A large enough error still asks for a large current.
+          A real limit needs a clamp in the driver or in the code.
+        </why>
+      </option>
+      <option>
+        The robot becomes unstable, because it is too weak now
+        <why>
+          For a correct model with full state measurement and a normal choice of $Q$, LQR gives a stable loop for every
+          positive $R$. It becomes slow, not unstable.
+        </why>
+      </option>
+    </choose>
+
+    <sketch
+      id="observer-converges"
+      skill="model-steps"
+      answer="50 * (1 - exp(-100 * x))"
+      handles="0, 5m, 10m, 20m, 30m, 50m"
+      tolerance="3.5"
+    >
+      A motor runs at 50 rad/s (dashed). An observer is switched on with the wrong start value <b>0</b>.
+      Its error follows one pole at −100. Draw the speed that the observer reports.
+      <x label="Time" min="0" max="50m" unit="s" />
+      <y label="Speed" min="0" max="60" unit="rad/s" />
+      <curve label="real speed" y="50" />
+      <hint>The error, not the speed, falls with this pole. What is its time constant?</hint>
+      <solution>
+        The error starts at 50 and falls with a time constant of 10 ms: 63% is corrected after 10 ms and 95% after 30
+        ms. The controller should not trust the estimate before that.
+        A pole at −1000 would be ten times faster, but it would follow the noise of the sensor too.
+      </solution>
+    </sketch>
+
+    <calculate id="observer-gain" skill="poles" answer="pole^2 - invTau * (2 * pole - invTau)">
+      <let name="pole" values="100, 150, 200" />
+      <let name="invTau" values="10, 20" />
+      You measure only the angle of a servo and want an observer to estimate the speed.
+      The model has $1/\tau$ = {invTau} per second. The error of the observer has the matrix
+
+      $$A - LC = \begin{bmatrix} -l_1 & 1 \\ -l_2 & -{{invTau}} \end{bmatrix}$$
+
+      Both observer poles must be at −{pole}. What is <b>$l_2$</b>? Type a plain number.
+      <hint>
+        For a 2×2 matrix the sum of the poles is the sum of the diagonal, and their product is the determinant.
+      </hint>
+      <solution>
+        Sum: $-l_1 - {{invTau}} = -{{2 * pole}}$, so $l_1$ = {2 * pole - invTau}.
+
+        Product: {invTau} $l_1 + l_2$ = {pole}² = {pole^2}.
+
+        $l_2$ = {pole^2} − {invTau} × {2 * pole - invTau} = <b>{answer}</b>.
+
+        The estimate converges with a time constant of {1 / pole | s}.
+        The large gain shows the price: a small jump of the encoder makes a large jump in the estimated speed.
+      </solution>
+    </calculate>
+
+    <code-task id="observer-code" skill="model-steps">
+      Estimate the speed of a servo from its angle. The model is the servo with $\dot\omega = -20\,\omega + 500\,u$.
+      <code>observe(u, y)</code> is called every <code>DT</code> = 1 ms with the voltage and the measured angle.
+      It calculates the difference <code>y - th</code> once, then moves <code>th</code> and <code>w</code> one step
+      forward, each with its correction. <code>L1</code> = 180 and <code>L2</code> = 6400 put both poles at −100.
+      The starter runs the model but never looks at the sensor.
+      <hidden>
+        #define DT 0.001f
+        #define L1 180.0f
+        #define L2 6400.0f
+        float th = 0, w = 0;
+        void observe(float u, float y);
+        void run_motor(int ms) {
+          float y = 0;
+          while (ms--) { observe(0.4, y); y += 0.01; }
+        }
+      </hidden>
+      <start>
+        void observe(float u, float y) {
+          th += DT * w;
+          w += DT * (-20 * w + 500 * u);
+        }
+      </start>
+      <test before="observe(1, 0);" call="w" expect="0.5" tolerance="1m">
+        Nothing measured yet, 1 V: the model speeds up.
+      </test>
+      <test before="observe(0, 0.01);" call="th" expect="1.8m" tolerance="10u">
+        The sensor is 0.01 rad ahead: the angle is corrected.
+      </test>
+      <test before="observe(0, 0.01);" call="w" expect="0.064" tolerance="100u">
+        The same difference also corrects the speed.
+      </test>
+      <test before="run_motor(80);" call="w" expect="10" tolerance="0.2">
+        A motor that already runs at 10 rad/s: found after 80 ms.
+      </test>
+      <hint>
+        Both lines get one more term: a gain times the difference. Calculate the difference before you change anything.
+      </hint>
+      <solution>
+        <pre>
+          void observe(float u, float y) {
+            float e = y - th;
+            th += DT * (w + L1 * e);
+            w += DT * (-20 * w + 500 * u + L2 * e);
+          }
+        </pre>
+        The motor was running before the observer started, so the model alone needs several of its own time constants of
+        50 ms. The correction has a time constant of only 10 ms.
+        If you calculate the difference again after <code>th</code> has changed, the second correction uses a wrong
+        value.
+      </solution>
+    </code-task>
+
+    <build id="lqr-in-python" skill="lqr-gains">
+      Design a servo with LQR. Motor: $K$ = 25 (rad/s)/V, τ = 50 ms. Accepted error: 0.1 rad.
+      In Colab, run <b>!pip install control</b> in its own cell, then:
+
+      <pre>
+        import numpy as np
+        import control as ct
+
+        A = np.array([[0, 1], [0, -20]])
+        B = np.array([[0], [500]])
+
+        def design(u_max):
+            Q = np.diag([1 / 0.1**2, 0])           # speed itself costs nothing
+            R = np.array([[1 / u_max**2]])
+            k, S, poles = ct.lqr(A, B, Q, R)
+            x, dt, peak, settled = np.array([0.1, 0.0]), 1e-5, 0, 0
+            for i in range(20000):                 # start 0.1 rad away from the target
+                u = -(k @ x)[0]
+                peak = max(peak, abs(u))
+                x = x + dt * (A @ x + B[:, 0] * u)
+                if abs(x[0]) > 0.002:
+                    settled = i * dt
+            print(u_max, 'V: k =', k.round(3), 'poles', poles.round(0), 'peak', round(peak, 1), 'V, settled', round(settled, 4), 's')
+
+        for u_max in (6, 12, 24):
+            design(u_max)
+      </pre>
+      <step>Where do the numbers −20 and 500 in A and B come from?</step>
+      <step>Run it. Write down the gains, the poles, the peak voltage and the settling time.</step>
+      <step>Compare $k_1$ with $u_{max}/0.1$. What do you notice?</step>
+      <step>Compare the real and imaginary parts of the poles. Which damping ratio do they have?</step>
+      <step>Double the start error to 0.2 rad. Is the peak voltage still inside your limit?</step>
+      <result unit="s" min="22m" max="26m">
+        Settling time of the 12 V design
+        <low>17 ms belongs to 24 V. Read the line that starts with 12 V.</low>
+        <high>34 ms belongs to 6 V. Read the line that starts with 12 V.</high>
+      </result>
+      <result min="238" max="242">
+        Gain k1 of the 24 V design
+        <low>Check Bryson's rule: R is 1 / u_max squared, and Q is 1 / 0.1 squared.</low>
+        <high>k1 is exactly u_max / 0.1 for this plant. If it is larger, one of the weights has a wrong square.</high>
+      </result>
+      <result unit="V" min="23.5" max="24.5">
+        Peak voltage of the 12 V design when it starts 0.2 rad away
+        <low>Change the start value in x = np.array([0.1, 0.0]) to 0.2. The weights stay as they are.</low>
+        <high>Only the start error changes. If you also changed Q, the gains are different now.</high>
+      </result>
+      <solution>
+        −20 is $-1/\tau$ and 500 is $K/\tau$.
+
+        6 V: k = [60, 0.452], settled after 34 ms. 12 V: k = [120, 0.654], poles about −173 ± j173, 24 ms.
+        24 V: k = [240, 0.941], 17 ms. The peak voltage is 6, 12 and 24 V.
+
+        $k_1$ is exactly $u_{max}/0.1$.
+        The real and imaginary parts are almost equal, which means ζ ≈ 0.71: LQR finds this well-damped shape by itself.
+
+        With 0.2 rad the peak doubles, for example to 24 V in the 12 V design.
+        LQR does not know your supply, so for large moves you need a planned path or a clamp.
+      </solution>
+    </build>
+
+    <calculate id="choose-lqr-weights" skill="lqr-gains" answer="sqrt(2 * uMax / thetaMax * J)">
+      <let name="uMax" values="0.2, 0.5, 1" />
+      <let name="thetaMax" values="0.1, 0.2" />
+      <let name="J" values="500u, 1m, 2m" />
+      Design decision.
+      A camera head with the inertia {J * 1e3} × 10⁻³ kg·m² is driven by a torque $u$, with almost no friction:
+      $\dot\omega = u/J$. For this plant, LQR with Bryson's rule and no price on speed gives
+
+      $$k_1 = \frac{u_{max}}{\theta_{max}} \qquad k_2 = \sqrt{2\,k_1 J}$$
+
+      The motor can give {uMax} N·m, and the head may start {thetaMax} rad away from its target.
+      Choose $u_{max}$ and $\theta_{max}$ so that the torque at the start just reaches the limit.
+      What is <b>$k_2$</b>, in N·m·s/rad? Type a plain number.
+      <hint>At the start the speed is zero, so the torque is only $k_1$ times the angle error.</hint>
+      <solution>
+        At the start $|u| = k_1$ × {thetaMax} rad must be {uMax} N·m, so $k_1$ = {uMax / thetaMax} N·m/rad.
+        That is Bryson's rule with exactly these two values.
+
+        $k_2$ = √(2 × {uMax / thetaMax} × {J * 1e3} × 10⁻³) = <b>{answer | 3 digits}</b>.
+
+        Check: $\omega_n = \sqrt{k_1/J}$ = {sqrt(uMax / thetaMax / J) | 3 digits} rad/s and
+        $\zeta = \dfrac{k_2}{2\sqrt{k_1 J}}$ = 0.707, for every choice of weights.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

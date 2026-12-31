@@ -1,0 +1,393 @@
+<lesson
+  title="CAD and engineering drawings"
+  goal="After this you can model a parametric part, check it by its mass, and read or make the drawing a workshop
+    needs."
+>
+  <video
+    id="E14m5hf6Pvo"
+    focus="A first complete part in FreeCAD. Follow along with the program open, and pause often."
+  />
+  <video id="ht9GwXQMgpo" focus="How to read an engineering drawing: its views, sections and dimensions." />
+  <video
+    id="l_3k1qMq9AI"
+    focus="The same skills in Onshape, which runs in the browser, if FreeCAD does not suit your computer."
+    optional
+  />
+  <video id="G7wnGeR_69k" focus="GD&T: the symbols that control shape and position, not only size." optional />
+
+  <skill id="constrain-sketch" can="constrain a sketch fully" />
+  <skill id="parametric-model" can="build a part that follows its values" />
+  <skill id="check-model" can="check a model by its mass" />
+  <skill id="workshop-drawing" can="read and make a clear drawing" />
+  <skill id="shop-files" can="send a workshop the right files" />
+
+  <notes>
+    <b>CAD</b> (computer-aided design) describes a part as a list of steps.
+    In <b>parametric</b> CAD you change one number and the whole part follows.
+
+    <h3>How a part is made</h3>
+    <ol>
+      <li><b>Sketch</b>: a flat outline on a plane.</li>
+      <li>
+        <b>Constraints</b>: rules (horizontal, equal, 20 mm) until nothing can move.
+        The sketch is then <i>fully constrained</i>.
+      </li>
+      <li><b>Feature</b>: pad (add material), pocket (remove), hole, fillet (rounded edge).</li>
+      <li>Repeat. Put important sizes in a spreadsheet and refer to them by name.</li>
+    </ol>
+
+    Free tools: <b>FreeCAD</b> (offline, open source) and <b>Onshape</b> (browser; free plan documents are public).
+
+    <h3>Files</h3>
+    <table>
+      <tr><th>File</th><th>For</th></tr>
+      <tr><td>STEP</td><td>Exact shape, for other CAD programs and CNC shops</td></tr>
+      <tr><td>STL, 3MF</td><td>Triangles, for 3D printing</td></tr>
+      <tr><td>DXF</td><td>Flat outline, for laser cutting or a PCB outline</td></tr>
+      <tr><td>PDF drawing</td><td>Tolerances, threads, material, finish</td></tr>
+    </table>
+
+    <h3>Drawings</h3>
+    Views are projections of one part.
+    In <b>first-angle</b> projection (common in Europe and Brazil) the view from the right is drawn on the left.
+    In <b>third-angle</b> (USA) it is drawn on the right. The cone symbol in the title block says which.
+    Solid lines are visible edges, dashed lines hidden ones, dash-dot lines are centre lines.
+
+    Dimension from a <b>datum</b>, a surface you can really measure from, and give each size once.
+
+    <b>Sanity check:</b> mass = volume × density. Aluminium 2.70, steel 7.85, PLA 1.24 g/cm³.
+
+    <b>Common mistake:</b> a STEP file without a drawing. The shop cannot see which hole is critical.
+  </notes>
+
+  <practice>
+    <choose id="free-sketch" skill="constrain-sketch">
+      You sketch a rectangle in FreeCAD.
+      Its sides are horizontal and vertical, and you gave it a width of 60 mm and a height of 40 mm.
+      The program still reports 2 degrees of freedom. What is missing?
+      <option correct>
+        The position: tie one corner or the centre to the origin
+        <why>
+          Shape and size are fixed, but the rectangle can still slide in x and in y.
+          That makes exactly two free movements.
+        </why>
+      </option>
+      <option>
+        The angles: set each of the four corners to 90 degrees
+        <why>Horizontal and vertical sides already make right angles. More angle constraints would be redundant.</why>
+      </option>
+      <option>
+        The other two sides: give them 60 mm and 40 mm as well
+        <why>Opposite sides of a rectangle follow automatically. Adding them would over-constrain the sketch.</why>
+      </option>
+      <option>
+        The thickness: set how far the sketch will be extruded
+        <why>Thickness belongs to the pad feature. A sketch is flat and knows nothing about it.</why>
+      </option>
+    </choose>
+
+    <calculate id="circle-freedom" skill="constrain-sketch" answer="circles + 2" tolerance="0">
+      <let name="circles" values="3, 4, 5, 6, 8" />
+      You draw {circles} loose circles in a sketch. A circle has 3 degrees of freedom: x, y and its diameter.
+      Then you make all of them <b>equal</b> and put all centres on one <b>horizontal</b> line.
+      How many degrees of freedom does the sketch still have?
+      <hint>To make all circles equal, how many constraints of the type "this one equals that one" do you need?</hint>
+      <solution>
+        Start: {circles} × 3 = {3 * circles}.
+
+        Equal: {circles - 1} constraints, because the first circle has nothing to be equal to.
+        Horizontal: {circles - 1} more, for the same reason.
+
+        Left: {3 * circles} − 2 × {circles - 1} = <b>{answer}</b>.
+        They are: one common diameter, one common height, and {circles} positions along the line.
+        An "equal distance" constraint and a few dimensions remove the rest.
+      </solution>
+    </calculate>
+
+    <choose id="projection" skill="workshop-drawing">
+      A drawing from a German supplier shows the front view, and to the LEFT of it a second view with a keyway.
+      The title block has the first-angle symbol. On which side of the real part is the keyway?
+      <option correct>
+        On the right side, because first-angle views land on the opposite side
+        <why>
+          In first angle the part sits between you and the paper.
+          What you see from the right is projected onto the left.
+        </why>
+      </option>
+      <option>
+        On the left side, because each view is placed on the side it shows
+        <why>That is third-angle projection, the American convention. Mixing them up produces mirrored parts.</why>
+      </option>
+      <option>
+        On the back, because side views are always drawn on the right
+        <why>A back view is drawn at the far end of the row. The left place is for a view from one side.</why>
+      </option>
+      <option>
+        On both sides, because a side view shows the part as symmetric
+        <why>
+          A view only shows what is seen from one direction.
+          Features of the other side appear as dashed lines, if at all.
+        </why>
+      </option>
+    </choose>
+
+    <build id="build-bracket" skill="check-model">
+      Model a parametric L-bracket in FreeCAD (Part Design) or Onshape, and check it by its volume.
+      <step>
+        Create named values: width = 40 mm, legA = 60 mm, legB = 40 mm, t = 4 mm, hole = 5.5 mm.
+        The legs are outside lengths.
+      </step>
+      <step>Sketch the L profile (both legs t thick), fully constrain it, and pad it by width.</step>
+      <step>Put two through holes with diameter hole in each leg. Tie their positions to the named values.</step>
+      <step>
+        Read the volume (in FreeCAD, select the body and use the measure tool or <code>Shape.Volume</code> in the Python
+        console).
+      </step>
+      <step>Change t to 6 mm. The model must rebuild without errors. Read the volume again.</step>
+      <step>
+        Add a 3 mm fillet in the inner corner. Make a drawing with two views, all dimensions, material and scale.
+      </step>
+      <result unit="mm³" min="14950" max="15010">
+        Volume at t = 4 mm, before the fillet, in mm³
+        <low>Check the width of 40 mm and that there are only four holes of 5.5 mm.</low>
+        <high>
+          15 360: the holes are missing. About 16 260: the legs were drawn as inside lengths.
+          15 620: the corner was counted twice.
+        </high>
+      </result>
+      <result unit="mm³" min="21940" max="22040">
+        Volume at t = 6 mm, before the fillet, in mm³
+        <low>If a leg became shorter, its length is tied to a face that moves. Constrain the outside lengths.</low>
+        <high>Did the holes get deeper together with the leg? They must go through all of the material.</high>
+      </result>
+      <result>
+        What did the inner fillet do to the volume?
+        <option correct>
+          It became a little larger
+          <why>
+            A fillet in an inner corner adds material: about 77 mm³ here. It also lowers the stress in the corner.
+          </why>
+        </option>
+        <option>
+          It became a little smaller
+          <why>That is a fillet on an outer edge. You selected the wrong edge.</why>
+        </option>
+        <option>
+          It stayed exactly the same
+          <why>Then the fillet was not made. Look for an error in the model tree.</why>
+        </option>
+      </result>
+      <solution>
+        Before the fillet: 14 980 mm³ at t = 4 mm and 21 990 mm³ at t = 6 mm. In solid PLA that is 18.6 g and 27.3 g.
+        If holes move to odd places when t changes, they are attached to a face that moves: refer them to the origin
+        planes.
+      </solution>
+    </build>
+
+    <match id="which-file" skill="shop-files">
+      What do you send in each case?
+      <pair>A CNC shop must machine your aluminium block <with>STEP file and PDF drawing</with></pair>
+      <pair>A 3D printing service prints your enclosure <with>STL or 3MF file</with></pair>
+      <pair>A laser cutter cuts a flat acrylic front panel <with>DXF file</with></pair>
+      <pair>A colleague must continue your FreeCAD design <with>Native FCStd file</with></pair>
+      <pair>You want the PCB inside the assembly in CAD <with>STEP export from KiCad</with></pair>
+      <solution>
+        STEP keeps exact surfaces but not the history of steps, so a colleague needs the native file.
+        STL is only triangles: a round hole becomes a polygon.
+        A drawing carries what geometry cannot: tolerance, thread, material and finish.
+      </solution>
+    </match>
+
+    <calculate
+      id="motor-hole-circle"
+      skill="parametric-model"
+      answer="holeSquare * sqrt(2) / 1000"
+      unit="m"
+      tolerance="0.5%"
+    >
+      <let name="holeSquare" values="16, 31, 47.14, 23" />
+      A stepper motor has four mounting holes at the corners of a {holeSquare} mm square.
+      You want to place them with one circular pattern around the shaft. What diameter must that circle have?
+      <hint>The circle passes through opposite corners of the square.</hint>
+      <solution>
+        The diameter is the diagonal of the square: {holeSquare} × √2 = <b>{holeSquare * sqrt(2) | 2} mm</b>.
+
+        In CAD it is safer to constrain the square itself with {holeSquare} mm, because that is the number in the motor
+        datasheet.
+      </solution>
+    </calculate>
+
+    <calculate
+      id="plate-mass"
+      skill="check-model"
+      answer="(80 * 60 - pi / 4 * (22^2 + 4 * 5.5^2)) * thickness / 1000 * density"
+      unit="g"
+    >
+      <let name="thickness" values="4, 5, 8" />
+      <let name="density" values="1.24, 2.7, 7.85" />
+      <let name="volume" value="(4.8k - pi / 4 * 22^2 - pi / 4 * 4 * 5.5^2) * thickness / 1000" />
+      Check your CAD model by hand.
+      A motor plate is 80 mm × 60 mm × {thickness} mm, with one 22 mm hole and four 5.5 mm holes through it.
+      The density is {density} g/cm³. What is its mass in grams?
+      <hint>Find the net area first, then the volume. 1 cm³ is 1000 mm³.</hint>
+      <solution>
+        Plate: 80 × 60 = 4800 mm². Large hole: 380.1 mm². Four small holes: 95.0 mm².
+
+        Net area: 4324.8 mm². Volume: × {thickness} mm = {volume | 2} cm³.
+
+        Mass: × {density} = <b>{volume * density | 1} g</b>.
+
+        If CAD shows a value 1000 times different, a unit is wrong.
+        If it is a little too heavy, a hole does not go all the way through.
+      </solution>
+    </calculate>
+
+    <build id="build-motor-plate" skill="shop-files">
+      Model a plate for a NEMA 17 stepper motor and send it through the file formats that a shop would use.
+      <step>
+        Create named values: width 80 mm, height 60 mm, t = 5 mm, holeSquare = 31 mm, boss = 22 mm, screw = 3.4 mm.
+      </step>
+      <step>
+        Model the plate with the 22 mm hole in its centre and four 3.4 mm holes at the corners of a square with side
+        holeSquare. Read the volume.
+      </step>
+      <step>
+        Change holeSquare to 47.14 mm, boss to 38.1 mm and screw to 5.5 mm (a NEMA 23 motor).
+        The model must rebuild without errors. Look at the edges of the plate. Then change back to NEMA 17.
+      </step>
+      <step>Export the plate as STEP and as STL. Use a coarse setting for the STL.</step>
+      <step>Open a new, empty document and import both files. Zoom in on the large hole of each one.</step>
+      <step>Read the volume of the imported STEP body.</step>
+      <result unit="mm³" min="21850" max="21970">
+        Volume of the NEMA 17 plate, in mm³
+        <low>Is the plate 5 mm thick, and are there exactly four small holes of 3.4 mm?</low>
+        <high>
+          24 000 is the plate without holes.
+          About 22 100 means that the four small holes are missing or do not go through.
+        </high>
+      </result>
+      <result>
+        What happened with the NEMA 23 values?
+        <option correct>
+          It rebuilds, but only about 4 mm of material is left beside the screws
+          <why>
+            (60 − 47.14 − 5.5) / 2 = 3.7 mm. The model works, but the design needs a larger plate.
+            A model that rebuilds is not automatically a good part.
+          </why>
+        </option>
+        <option>
+          The holes cut through the edges of the plate
+          <why>
+            The outer edge of the screw holes is 26.3 mm from the centre, and the plate reaches 30 mm.
+            Check the height of 60 mm and the centring of the square.
+          </why>
+        </option>
+        <option>
+          The large hole and the screw holes run into each other
+          <why>
+            The screw holes are 33.3 mm from the centre, and the large hole has a radius of 19 mm.
+            Check that holeSquare is the side of the square, not its diagonal.
+          </why>
+        </option>
+      </result>
+      <result>
+        What does the large hole look like in the imported STL?
+        <option correct>
+          A polygon with straight sides, while the STEP hole is a true circle
+          <why>
+            STL knows only flat triangles. For a print you choose a fine setting and it does not matter.
+            For CNC you send STEP.
+          </why>
+        </option>
+        <option>
+          A true circle in both files, because the size is the same
+          <why>Zoom in closer or choose a coarser export: STL cannot describe a curve.</why>
+        </option>
+        <option>
+          A true circle, but the imported STL has lost its thickness
+          <why>STL does keep the full 3D shape. It loses the curves, the units and the history.</why>
+        </option>
+      </result>
+      <solution>
+        By hand: 80 × 60 = 4800 mm², minus 380.1 mm² for the large hole and 36.3 mm² for the four screws, times 5 mm =
+        21 918 mm³. The STEP file gives the same volume again.
+        The STL has no units either: if a printed part comes out 25.4 times too small or too large, somebody mixed
+        inches and millimetres.
+      </solution>
+    </build>
+
+    <choose id="thread-missing" skill="workshop-drawing">
+      You send a shop only the STEP file of an aluminium block. It has four 3.3 mm holes for M4 screws.
+      The parts come back with four smooth 3.3 mm holes, and no screw fits.
+      Who made the mistake, and how do you avoid it?
+      <option correct>
+        You did: a drawing must say that the holes are M4 threads
+        <why>
+          The STEP file only shows round holes of 3.3 mm, and that is what you got.
+          A thread needs a note such as "4 × M4, 8 mm deep" on a drawing.
+        </why>
+      </option>
+      <option>
+        You did: the holes must be modelled as 4.0 mm for M4
+        <why>
+          Then there would be no material left for the thread.
+          The hole before cutting an M4 thread is 3.3 mm, so your model was right.
+        </why>
+      </option>
+      <option>
+        The shop did: 3.3 mm is always the hole for an M4 thread
+        <why>
+          It is a strong hint, but 3.3 mm can also be a hole for a pin or for air.
+          A good shop asks, but it does not have to guess.
+        </why>
+      </option>
+      <option>
+        Nobody did: threads are always cut later, by the customer
+        <why>
+          Shops cut threads every day, if you ask for them. It costs little compared with doing it by hand afterwards.
+        </why>
+      </option>
+    </choose>
+
+    <order id="modelling-order" skill="parametric-model">
+      Put the steps for a clean parametric bracket in order.
+      <item>Write down what the part must connect to: motor holes, screws, clearances</item>
+      <item>Enter the key sizes as named values in a spreadsheet</item>
+      <item>Sketch the main profile from the origin and constrain it fully</item>
+      <item>Pad the sketch to make the main body</item>
+      <item>Add holes and pockets that refer to the named values</item>
+      <item>Add fillets and chamfers to the edges</item>
+      <item>Change one value to test that the whole part follows</item>
+      <item>Make the drawing and export the files</item>
+      <solution>
+        The interfaces decide the sizes, so they come first.
+        Fillets come late because they change edges that other features may refer to.
+        The change test comes before the drawing: a model that breaks there would break later at a worse moment.
+      </solution>
+    </order>
+
+    <calculate id="chain-dimensions" skill="workshop-drawing" answer="holes * tolerance / 1000" unit="m">
+      <let name="holes" values="4, 5, 6, 8" />
+      <let name="tolerance" values="0.05, 0.1, 0.2" />
+      Design decision. A rail has {holes} holes in a row for a circuit board.
+      On drawing 1, the first hole is dimensioned from the end of the rail and every other hole from the hole before it.
+      Each dimension has a tolerance of ±{tolerance} mm.
+      How far can the <b>last</b> hole be from its right place, measured from the end of the rail?
+      <hint>
+        How many dimensions lie between the end of the rail and the last hole?
+        In the worst case all of them are wrong in the same direction.
+      </hint>
+      <solution>
+        {holes} dimensions in a chain, each up to {tolerance} mm wrong: {holes} × {tolerance} = <b>{holes * tolerance}
+        mm</b>.
+
+        On a better drawing 2, every hole is dimensioned from the same end of the rail (the datum).
+        Then each hole is at most {tolerance} mm wrong, for the same price.
+        <if check="holes * tolerance > 0.5">With drawing 1, the last screw would probably not go through the board.</if>
+        <if check="holes * tolerance <= 0.5">
+          Even when drawing 1 is still good enough, the drawing from a datum is the safer habit.
+        </if>
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

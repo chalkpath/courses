@@ -1,0 +1,793 @@
+<lesson
+  title="UART, SPI and I²C"
+  goal="After this you can choose a serial bus, calculate its speed, and find the fault when two chips do not talk."
+>
+  <video id="sTHckUyxwp8" focus="The shape of a UART frame, and why both sides must agree on the speed." />
+  <video id="0nVNwozXsIc" focus="The four SPI signals and how the clock moves data in both directions." />
+  <video id="CAvawEcxoPU" focus="Start, address, acknowledge and stop on the two I²C wires." />
+  <video id="MCi7dCBhVpQ" focus="SPI explained slowly with real hardware and signals." optional />
+  <video id="jocVpFqlpOo" focus="Decoding UART and I²C captures with a logic analyzer." optional />
+
+  <skill id="bus-speed" can="calculate the speed of a bus" />
+  <skill id="uart-frame" can="build and read a UART frame" />
+  <skill id="i2c-address" can="work with I²C addresses and ACK" />
+  <skill id="spi-timing" can="read SPI data on the right edge" />
+  <skill id="bus-circuit" can="get the voltages on a bus right" />
+  <skill id="safe-messages" can="receive and check messages safely" />
+
+  <notes>
+    A serial bus sends bits one after another over a few wires.
+
+    <table>
+      <tr><th></th><th>UART</th><th>SPI</th><th>I²C</th></tr>
+      <tr><td>Wires</td><td>TX, RX</td><td>SCK, MOSI, MISO, one CS per chip</td><td>SDA, SCL</td></tr>
+      <tr><td>Clock wire</td><td>no</td><td>yes</td><td>yes</td></tr>
+      <tr><td>Typical speed</td><td>9600 to 921 600 baud</td><td>1 to 50 MHz</td><td>100 or 400 kHz</td></tr>
+      <tr><td>Many devices</td><td>no</td><td>one CS each</td><td>7-bit address</td></tr>
+      <tr><td>Typical use</td><td>PC, GPS, modules</td><td>displays, flash, fast ADCs</td><td>slow sensors</td></tr>
+    </table>
+
+    Every bus also needs a <b>common ground</b>.
+
+    <h3>UART</h3>
+    The line rests high. One byte = start bit (0), 8 data bits (LSB first), stop bit (1): <b>10 bits</b>. TX goes to RX.
+    Both sides make their own clock, so the baud rates should agree within about 2 %.
+
+    <h3>SPI</h3>
+    The controller pulls CS low and sends the clock.
+    The <b>mode</b> (0 to 3) says the resting level of the clock and which edge reads the data.
+    Take it from the timing diagram of the chip.
+
+    <h3>I²C</h3>
+    Open-drain with pull-ups, often 2.2 to 10 kΩ. The first byte is the 7-bit address and a read/write bit.
+    After each byte the receiver pulls SDA low: <b>ACK</b>. So a byte costs 9 clocks.
+
+    <circuit title="I²C bus with two 4.7 kΩ pull-ups to 3.3 V">
+      <part type="supply" label="3.3 V" at="0,0" />
+      <wire path="0,0 4,0" />
+      <part type="resistor" label="4.7 kΩ" from="0,0" to="0,3" />
+      <part type="resistor" label="4.7 kΩ" from="4,0" to="4,3" />
+      <wire path="0,3 0,6" />
+      <wire path="4,3 4,4" />
+      <wire path="-3,4 9,4" />
+      <wire path="-3,6 9,6" />
+      <part type="junction" at="4,4" />
+      <part type="junction" at="0,6" />
+      <part type="terminal" label="SDA" at="-3,4" />
+      <part type="terminal" label="SCL" at="-3,6" />
+      <part type="terminal" label="to chips" at="9,4" />
+      <part type="terminal" label="to chips" at="9,6" />
+    </circuit>
+
+    <h3>Common mistakes</h3>
+    <ul>
+      <li>Address given in 8-bit form: 0xD0 in one datasheet is 0x68 in another. Shift right by one.</li>
+      <li>TX connected to TX.</li>
+      <li>Two breakout boards with the same I²C address.</li>
+      <li>5 V UART output into a 3.3 V input that is not 5 V tolerant.</li>
+    </ul>
+  </notes>
+
+  <practice>
+    <calculate id="uart-time" skill="bus-speed" answer="10 * byteCount / baud" unit="s" repeat="3">
+      <let name="byteCount" values="12, 24, 64, 200" />
+      <let name="baud" values="9.6k, 38.4k, 115.2k" />
+      A device sends a message of {byteCount} bytes over UART at {baud} baud, with 8 data bits, no parity and 1 stop
+      bit. How long does the message take?
+      <hint>How many bits are really on the wire for one byte?</hint>
+      <solution>
+        Each byte is 10 bits with its start and stop bit: 10 × {byteCount} = {10 * byteCount} bits.
+        {10 * byteCount} / {baud} = <b>{answer | s}</b>.
+        If the device sends more often than this, its buffer fills up and data is lost.
+      </solution>
+    </calculate>
+
+    <signals id="draw-a-frame" skill="uart-frame" look="timing" columns="rest, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, rest">
+      Draw the TX line while a UART sends the byte <code>0x4B</code>: 8 data bits, no parity, 1 stop bit.
+      Each column is one bit time. The line rests in the first and in the last column.
+      <row label="TX" answer="101101001011" />
+      <hint>Write <code>0x4B</code> in binary first. Which end of it travels first?</hint>
+      <solution>
+        <code>0x4B</code> is <code>0100 1011</code>.
+        After the start bit (0) the lowest bit goes first: 1 1 0 1 0 0 1 0, then the stop bit (1).
+        The line rests high, so the start bit always gives a falling edge. The receiver starts its clock at this edge.
+      </solution>
+    </signals>
+
+    <code-task id="uart-in-software" skill="uart-frame">
+      Your chip has no free UART, so you make one from a normal pin.
+      <code>tx(level)</code> sets the pin and waits for one bit time.
+      Write <code>send_byte</code>: start bit, 8 data bits, stop bit.
+      <hidden>
+        uint16_t frame;
+        int sent;
+        void tx(uint8_t level) { if (level && sent < 16) frame |= 1U << sent; sent++; }
+      </hidden>
+      <start>
+        void send_byte(uint8_t b) {
+          for (int i = 0; i < 8; i++) {
+            tx(b & 0x80);
+            b <<= 1;
+          }
+        }
+      </start>
+      <test before="send_byte('A');" call="sent" expect="10">One byte is 10 bits.</test>
+      <test before="send_byte(0x00);" call="frame" expect="0x200">
+        <code>0x00</code>: only the stop bit (the tenth) is 1.
+      </test>
+      <test before="send_byte(0xFF);" call="frame" expect="0x3fe"><code>0xFF</code>: only the start bit is 0.</test>
+      <test before="send_byte(0x4B);" call="frame" expect="0x296">
+        <code>0x4B</code>. The first bit on the line is bit 0 of <code>frame</code>.
+      </test>
+      <hint>Take the lowest bit, send it, and move the byte one place to the right.</hint>
+      <solution>
+        <pre>
+          void send_byte(uint8_t b) {
+            tx(0);
+            for (int i = 0; i < 8; i++) {
+              tx(b & 1);
+              b >>= 1;
+            }
+            tx(1);
+          }
+        </pre>
+        This is the frame of the last drawing, made by a loop. It works in real products for a slow debug output.
+        Interrupts must be off while it runs, because each bit must have the right length.
+      </solution>
+    </code-task>
+
+    <lab-task id="lab" skill="uart-frame" lab="embedded/bus-decoder@1">
+      Decode the waveforms by hand.
+      Discover which bit comes first on each bus, how the length of one bit gives the baud rate, and where the ACK is.
+    </lab-task>
+
+    <calculate id="i2c-read-time" skill="bus-speed" answer="9 * (3 + dataBytes) / fSCL" unit="s" repeat="3">
+      <let name="dataBytes" values="1, 2, 6, 8, 12, 14" />
+      <let name="fSCL" values="100k, 400k" />
+      To read {dataBytes} bytes from a motion sensor over I²C you send: address (write), register number, address
+      (read), and then the {dataBytes} data bytes arrive. Ignore the short start and stop conditions.
+      How long does it take at {fSCL | Hz}?
+      <hint>Each byte has a ninth clock for ACK. Count the three bytes at the beginning too.</hint>
+      <solution>
+        (3 + {dataBytes}) bytes × 9 clocks = {9 * (3 + dataBytes)} clocks.
+        {9 * (3 + dataBytes)} / {fSCL | Hz} = <b>{answer | s}</b>.
+        So you could read it at most about {floor(1 / answer)} times per second.
+        A control loop at 1 kHz <if check="answer > 1m">is not possible with this
+        clock</if><if check="answer <= 1m">would spend {answer * 1e5 | 2 digits} % of its time on this bus</if>.
+      </solution>
+    </calculate>
+
+    <signals id="address-and-ack" skill="i2c-address" look="timing" columns="A6, A5, A4, A3, A2, A1, A0, R/W, ACK">
+      Draw SDA during the first 9 clocks after the start condition.
+      First case: the controller <b>writes</b> to address <code>0x3C</code>, and the chip is there.
+      Second case: it wants to <b>read</b> from <code>0x48</code>, and no chip has this address.
+      <row label="0x3C" answer="011110000" />
+      <row label="0x48" answer="100100011" />
+      <hint>
+        The address has 7 bits and the highest one goes first.
+        Who pulls the line low in clock 9, and what is its level when nobody does?
+      </hint>
+      <solution>
+        <code>0x3C</code> is <code>011 1100</code>, then 0 for write, then the chip pulls SDA low: ACK.
+        <code>0x48</code> is <code>100 1000</code>, then 1 for read.
+        In clock 9 nobody pulls, so the pull-up keeps the line high: NACK.
+        A bus scan tries all addresses and looks only at this ninth bit.
+      </solution>
+    </signals>
+
+    <code-task id="first-byte" skill="i2c-address">
+      Write <code>first_byte</code>: it makes the first byte of an I²C transfer from a 7-bit address and the direction.
+      The direction bit is 1 for read. With the version below, the sensor at <code>0x68</code> never answers.
+      <start>
+        uint8_t first_byte(uint8_t address, bool read) {
+          return address | read;
+        }
+      </start>
+      <test call="first_byte(0x68, false)" expect="0xd0">Write to <code>0x68</code>.</test>
+      <test call="first_byte(0x68, true)" expect="0xd1">Read from <code>0x68</code>.</test>
+      <test call="first_byte(0x3C, true)" expect="0x79">Read from <code>0x3C</code>.</test>
+      <hint>Which bits of the byte does the address use, and which one is left for the direction?</hint>
+      <solution>
+        <pre>
+          uint8_t first_byte(uint8_t address, bool read) {
+            return (address << 1) | read;
+          }
+        </pre>
+        The address fills the bits 7 to 1.
+        That is why one datasheet says <code>0xD0</code> and another <code>0x68</code> for the same chip.
+        Libraries differ too: Arduino wants the 7-bit form, the STM32 HAL wants it already shifted left.
+      </solution>
+    </code-task>
+
+    <find-fault id="silent-bus" skill="bus-circuit">
+      An I²C scan finds nothing.
+      The program stands still now, so the bus should rest: SDA (left) and SCL (right) both high.
+      S1 and S2 are the transistors inside the sensor that pull the lines low; at rest they are open.
+      R3 and R4 protect the sensor. Measure and find the broken part.
+      <circuit>
+        <part type="supply" name="VDD" value="3.3" at="0,0" />
+        <wire path="0,0 8,0" />
+        <part type="resistor" name="R1" value="4.7k" from="0,0" to="0,3" />
+        <part type="resistor" name="R3" value="100" from="0,3" to="0,6" />
+        <part type="switch" name="S1" from="0,6" to="0,9" />
+        <part type="ground" at="0,9" />
+        <part type="resistor" name="R2" value="4.7k" from="8,0" to="8,3" />
+        <part type="resistor" name="R4" value="100" from="8,3" to="8,6" />
+        <part type="switch" name="S2" from="8,6" to="8,9" />
+        <part type="ground" at="8,9" />
+        <wire path="-3,3 0,3" />
+        <part type="terminal" label="SDA" at="-3,3" />
+        <wire path="8,3 11,3" />
+        <part type="terminal" label="SCL" at="11,3" />
+      </circuit>
+      <fault part="R1" is="open">
+        SDA is at 0 V on both sides of R3: nothing pulls it up.
+        I²C chips can only pull low, so a missing pull-up makes the bus dead.
+      </fault>
+      <fault part="R2" is="open">SCL has lost its pull-up and rests at 0 V. SDA is fine.</fault>
+      <fault part="S1" is="short">
+        SDA is not at 0 V but at about 70 mV, and the sensor side of R3 is lower still.
+        A current flows through R1 and R3 into the sensor: it holds the line.
+        A chip that was interrupted in the middle of a byte does this. Send 9 clocks, or switch its supply off and on.
+      </fault>
+      <fault part="S2" is="short">
+        About 70 mV on SCL: a current flows through R2 and R4 into the sensor, which holds the clock line.
+      </fault>
+      <fault part="R3" is="open">
+        The bus side of SDA is high, but the pin of the sensor is not connected to it.
+        The sensor never sees a start condition.
+      </fault>
+      <fault part="VDD" is="open">
+        Both lines are at 0 V because the pull-ups have no supply.
+        A forgotten wire from the 3.3 V rail is a common reason.
+      </fault>
+      <hint>
+        Compare SDA with SCL first.
+        Then measure on both sides of the 100 Ω resistor: even a small voltage across it tells you that a current flows.
+      </hint>
+    </find-fault>
+
+    <circuit-task id="choose-the-pull-up" skill="bus-circuit" time="0 to 500n">
+      An I²C bus with long wires has a capacitance of 200 pF (CB) and must run at 400 kHz.
+      The plot shows SDA after the line is released (S1 open): it must pass 2.31 V within 0.5 µs.
+      But when a chip pulls the line low (S1 closed), it must not carry more than 3 mA. Choose <code>RP</code> for both.
+      <circuit>
+        <part type="supply" value="3.3" label="3.3 V" at="0,0" />
+        <part type="resistor" name="RP" value="10k" from="0,0" to="0,3" />
+        <part type="capacitor" name="CB" value="200p" from="0,3" to="0,6" />
+        <part type="ground" at="0,6" />
+        <wire path="0,3 5,3" />
+        <part type="switch" name="S1" from="5,3" to="5,6" />
+        <part type="ground" at="5,6" />
+        <wire path="5,3 8,3" />
+        <part type="terminal" label="SDA" at="8,3" />
+      </circuit>
+      <probe at="SDA" name="SDA" />
+      <adjust part="RP" min="330" max="100k" series="E12" solution="1.5k" />
+      <goal voltage="SDA" take="end" when="S1: off" min="2.31">Released: at least 2.31 V after 0.5 µs</goal>
+      <goal current="RP" take="end" when="S1: on" max="3m">Pulled low: at most 3 mA through RP</goal>
+      <hint>Ohm's law gives the smallest resistor. The time constant gives the largest.</hint>
+    </circuit-task>
+
+    <signals id="spi-mode-0" skill="spi-timing" look="timing" columns="–, 7, 7, 6, 6, 5, 5, 4, 4, 3, 3, 2, 2, 1, 1, 0, 0, –">
+      Draw MOSI while the controller sends <code>0xA6</code> in SPI mode 0: the clock rests low, and the receiver reads MOSI
+      at each <b>rising</b> edge of SCK. MOSI changes only when SCK falls, and the first bit is ready before the first rising
+      edge. The columns before and after the transfer do not count.
+      <row label="CS" given="100000000000000001" />
+      <row label="SCK" given="001010101010101010" />
+      <row label="MOSI" answer="-1100110000111100-" />
+      <hint>SPI normally sends the highest bit first. Each bit lasts for two columns: SCK low, then SCK high.</hint>
+      <solution>
+        <code>0xA6</code> is <code>1010 0110</code>, and SPI sends the highest bit first.
+        Each bit is stable for half a clock before and half a clock after the edge that reads it.
+        In mode 0 these edges are the rising ones.
+      </solution>
+    </signals>
+
+    <choose id="spi-shifted" skill="spi-timing">
+      An SPI sensor has an identity register that must read <code>0x68</code>.
+      Your program reads <code>0x34</code> every time. The wiring is short, and a slower clock gives the same result.
+      What do you change?
+      <option correct>
+        The SPI mode: data is read on the wrong clock edge
+        <why>
+          <code>0110 1000</code> became <code>0011 0100</code>: the same bits, one place late.
+          The controller samples one edge too early, which is a wrong clock phase or polarity.
+        </why>
+      </option>
+      <option>
+        The bit order: the sensor sends the lowest bit first
+        <why>
+          <code>0x68</code> in reverse order is <code>0001 0110</code>, <code>0x16</code>.
+          The bits here are shifted, not reversed.
+        </why>
+      </option>
+      <option>
+        The wires: MOSI and MISO are connected the wrong way
+        <why>Then you would read a constant 0x00 or 0xFF, not a shifted copy of the right value.</why>
+      </option>
+      <option>
+        The sensor: this part is damaged or a different model
+        <why>A different model gives a different number, but an exact shift by one bit has a simpler explanation.</why>
+      </option>
+      <hint>Write both numbers in binary and put them one above the other.</hint>
+    </choose>
+
+    <code-task id="spi-in-software" skill="spi-timing">
+      SPI from normal pins, mode 0.
+      You have <code>sck(level)</code>, <code>mosi(level)</code> and <code>miso()</code>, which returns 0 or 1.
+      <code>spi_transfer</code> sends one byte, highest bit first, and at the same time receives one.
+      The sensor should answer <code>0x68</code>, but you get <code>0xD0</code>. Repair it.
+      <hidden>
+        uint8_t reply, got, clk, out_line;
+        void mosi(uint8_t v) { out_line = v ? 1 : 0; }
+        uint8_t miso(void) { return reply >> 7; }
+        void sck(uint8_t v) {
+          if (v && !clk) got = (got << 1) | out_line;
+          if (!v && clk) reply <<= 1;
+          clk = v ? 1 : 0;
+        }
+      </hidden>
+      <start>
+        uint8_t spi_transfer(uint8_t out) {
+          uint8_t in = 0;
+          for (int i = 0; i < 8; i++) {
+            mosi(out & 0x80);
+            out <<= 1;
+            sck(1);
+            sck(0);
+            in = (in << 1) | miso();
+          }
+          return in;
+        }
+      </start>
+      <test before="reply = 0x68;" call="spi_transfer(0x75)" expect="0x68">
+        The sensor answers <code>0x68</code> (<code>reply</code> is its byte).
+      </test>
+      <test before="reply = 0x01;" call="spi_transfer(0x00)" expect="0x01">The lowest bit arrives too.</test>
+      <test before="spi_transfer(0x9F);" call="got" expect="0x9f">The sensor receives your byte.</test>
+      <test before="spi_transfer(0xFF);" call="clk" expect="0">The clock rests low at the end.</test>
+      <hint>When does the sensor put its next bit on MISO? You must read before that.</hint>
+      <solution>
+        <pre>
+          uint8_t spi_transfer(uint8_t out) {
+            uint8_t in = 0;
+            for (int i = 0; i < 8; i++) {
+              mosi(out & 0x80);
+              out <<= 1;
+              sck(1);
+              in = (in << 1) | miso();
+              sck(0);
+            }
+            return in;
+          }
+        </pre>
+        In mode 0 both sides change their data when the clock falls and read when it rises.
+        The starter read after the falling edge, when the next bit was already there: all bits came one place too early,
+        and <code>0x68</code> became <code>0xD0</code>.
+        In the exercise with <code>0x34</code>, the same mistake went in the other direction.
+      </solution>
+    </code-task>
+
+    <draw-circuit id="five-volt-sender" skill="bus-circuit">
+      An old module sends UART with 5 V levels (TX, drawn here in its HIGH state).
+      Your chip runs at 3.3 V, needs at least 2.3 V for a HIGH, and must never get more than 3.5 V, also when the 5 V
+      supply is 5 % too high. Draw a circuit from TX to RX with two resistors. TX may give at most 3 mA.
+      But do not make the resistors too large: with the capacitance of the input they make the edges slow.
+      <circuit>
+        <part type="voltage-source" name="TX" value="5" from="0,0" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="terminal" label="RX" at="8,3" />
+        <part type="ground" at="4,6" />
+      </circuit>
+      <box>
+        <part type="resistor" name="R1" />
+        <part type="resistor" name="R2" />
+      </box>
+      <probe at="RX" name="RX" />
+      <goal voltage="RX" when="TX: 5" min="2.6" max="3.4">TX high (5 V): RX between 2.6 V and 3.4 V</goal>
+      <goal voltage="RX" when="TX: 5.25" max="3.5">TX at its highest (5.25 V): RX at most 3.5 V</goal>
+      <goal current="TX" when="TX: 5" min="-3m" max="-100u">
+        From TX at most 3 mA, but at least 0.1 mA for clean edges (it flows out, so it counts negative)
+      </goal>
+      <hint>RX needs about two thirds of the 5 V. Which resistor must be the larger one?</hint>
+      <solution>
+        <circuit>
+          <wire path="0,0 4,0" />
+          <part type="resistor" name="R1" value="1.8k" from="4,0" to="4,3" />
+          <part type="resistor" name="R2" value="3.3k" from="4,3" to="4,6" />
+          <wire path="4,3 8,3" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <code-task id="ring-buffer" skill="safe-messages">
+      The UART interrupt stores each received byte with <code>put</code>, and the main loop takes it out with
+      <code>get</code>. The array is used in a circle: after the last place comes the first one.
+      <code>head</code> is the next free place, <code>tail</code> the oldest byte.
+      When both are equal, the buffer is empty.
+
+      Repair <code>put</code> and <code>get</code>: they run out of the array.
+      <code>get</code> returns <code>false</code> when there is nothing.
+      <code>put</code> returns <code>false</code> and throws the new byte away when the buffer is full.
+      One place always stays free, so 8 places hold 7 bytes.
+      <start>
+        #define SIZE 8
+        uint8_t buffer[SIZE];
+        volatile uint8_t head = 0;
+        volatile uint8_t tail = 0;
+
+        bool put(uint8_t b) {
+          buffer[head] = b;
+          head = head + 1;
+          return true;
+        }
+
+        bool get(uint8_t *b) {
+          *b = buffer[tail];
+          tail = tail + 1;
+          return true;
+        }
+      </start>
+      <test before="uint8_t b = 0;" call="get(&b)" expect="0">An empty buffer gives nothing.</test>
+      <test before="uint8_t b = 0; put(65); put(66); put(67); get(&b); get(&b);" call="b" expect="66">
+        First in, first out.
+      </test>
+      <test before="int n = 0; for (int i = 0; i < 20; i++) if (put(i)) n++;" call="n" expect="7">
+        It holds 7 bytes.
+      </test>
+      <test before="uint8_t b = 99; for (int i = 0; i < 20; i++) put(i); get(&b);" call="b" expect="0">
+        When it is full, the old bytes survive.
+      </test>
+      <test
+        before="uint8_t b = 0; int wrong = 0; for (int i = 0; i < 200; i++) { put(i); if (!get(&b) || b != i) wrong++; }"
+        call="wrong"
+        expect="0"
+      >
+        200 bytes pass through, all right.
+      </test>
+      <hint>
+        Calculate the next place first: 7 is followed by 0. What does it mean when the next place is <code>tail</code>?
+      </hint>
+      <solution>
+        <pre>
+          #define SIZE 8
+          uint8_t buffer[SIZE];
+          volatile uint8_t head = 0;
+          volatile uint8_t tail = 0;
+
+          bool put(uint8_t b) {
+            uint8_t next = (head + 1) % SIZE;
+            if (next == tail) return false;
+            buffer[head] = b;
+            head = next;
+            return true;
+          }
+
+          bool get(uint8_t *b) {
+            if (head == tail) return false;
+            *b = buffer[tail];
+            tail = (tail + 1) % SIZE;
+            return true;
+          }
+        </pre>
+        The interrupt writes only <code>head</code> and the main loop writes only <code>tail</code>, and each is a
+        single byte, so neither can disturb the other and interrupts can stay on.
+        <code>head</code> moves after the byte is stored; the other order would let <code>get</code> see a place that is
+        not filled yet. The free place is needed to tell "full" from "empty".
+      </solution>
+    </code-task>
+
+    <build id="capture-uart" skill="uart-frame">
+      Look at real bytes on the wire.
+      Use an Arduino Uno with an oscilloscope or a cheap 8-channel logic analyzer and
+      <a href="https://sigrok.org/wiki/PulseView">PulseView</a>.
+      Without hardware, use Wokwi with its <a href="https://docs.wokwi.com/guides/logic-analyzer">logic analyzer</a>: it
+      saves a file that PulseView opens.
+
+      <pre>
+        void setup() { Serial.begin(9600); }
+        void loop()  { Serial.write('U'); Serial.write('A'); delay(100); }
+      </pre>
+      <step>
+        Draw on paper the levels you expect for <code>U</code> (0x55) and <code>A</code> (0x41): start bit, 8 bits with
+        the LSB first, stop bit.
+      </step>
+      <step>
+        Connect channel 0 to pin 1 (TX) and ground to ground.
+        Capture one second with at least 1 million samples per second.
+      </step>
+      <step>Measure the width of one bit and calculate the baud rate.</step>
+      <step>Add the UART decoder in PulseView, set 9600 baud, and compare with your drawing.</step>
+      <step>Set the decoder to 19200 baud and look at what it shows now.</step>
+      <result unit="s" min="100u" max="109u">
+        How wide is one bit in your capture?
+        <low>
+          You may have measured with another baud rate, or between two sample points: a cheap analyzer at a low sample
+          rate is not exact.
+        </low>
+        <high>
+          About 208 µs means that you measured two bits.
+          Use <code>U</code>: there, every edge is one bit after the last one.
+        </high>
+      </result>
+      <result>
+        Which levels follow the start bit of <code>A</code>?
+        <option correct>
+          1 0 0 0 0 0 1 0
+          <why><code>0x41</code> is <code>0100 0001</code>, and the lowest bit goes first.</why>
+        </option>
+        <option>
+          0 1 0 0 0 0 0 1
+          <why>This is <code>0x41</code> as you write it on paper. The UART sends the other end first.</why>
+        </option>
+        <option>1 0 1 0 1 0 1 0 <why>This is <code>U</code>, the byte before it.</why></option>
+        <option>0 1 1 1 1 1 0 1 <why>All levels are inverted. Did you measure behind an RS-232 driver?</why></option>
+      </result>
+      <result>
+        What does the decoder show at 19200 baud?
+        <option correct>
+          Wrong bytes, and frame errors
+          <why>It reads each real bit twice, and finds a 0 where the stop bit should be.</why>
+        </option>
+        <option>
+          The right bytes, but at half the speed
+          <why>A receiver cannot know the real speed. It samples at the times that you told it.</why>
+        </option>
+        <option>
+          The right bytes, each of them twice
+          <why>It reads each bit twice, not each byte. Two copies of a bit give another number.</why>
+        </option>
+      </result>
+      <solution>
+        One bit lasts about 104 µs.
+        <code>U</code> is a regular square pattern, because 0x55 changes at every bit, which makes it a good byte for
+        measuring speed. <code>A</code> goes low (start), 1 0 0 0 0 0 1 0, high (stop).
+        At 19200 the decoder shows wrong bytes and framing errors.
+        If the picture is upside down, you are probably looking at an RS-232 signal, not at the pin of the chip.
+      </solution>
+    </build>
+
+    <calculate id="real-baud" skill="bus-speed" answer="fclk / (16 * N)" tolerance="0.1%">
+      <let name="fclk" values="8M, 16M" />
+      <let name="baud" values="9.6k, 38.4k, 115.2k" />
+      <let name="idealN" value="fclk / (16 * baud)" />
+      <let name="N" value="round(idealN)" />
+      <let name="errorPercent" value="(fclk / (16 * N) / baud - 1) * 100" />
+      Design decision.
+      The UART of a microcontroller makes its baud rate as $f_{clk} / (16 \cdot N)$, where $N$ is a whole number.
+      The clock is {fclk | Hz} and you want {baud} baud. You choose the best $N$.
+      What baud rate do you <b>really</b> get?
+      <hint>Calculate N as if it could have a fraction, round it, and go back.</hint>
+      <solution>
+        $N$ = {fclk} / (16 × {baud}) = {idealN | 2}, rounded to {N}.
+        Real rate: {fclk} / (16 × {N}) = <b>{round(answer * 10) / 10} baud</b>, an error of {errorPercent | 1} %.
+        <if check="abs(errorPercent) > 2">
+          This is more than 2 %, so do not use it.
+          Take a slower baud rate, or a crystal such as 14.7456 MHz that divides exactly.
+        </if>
+        <if check="abs(errorPercent) <= 2">This is within 2 %, so it is fine.</if>
+      </solution>
+    </calculate>
+
+    <code-task id="crc-16" skill="safe-messages">
+      A checksum shows if a message was damaged on the way.
+      Modbus uses this <b>CRC-16</b>: start with <code>0xFFFF</code>. For each byte: XOR it into the CRC.
+      Then do 8 times: remember the lowest bit, move the CRC one place to the right, and if the remembered bit was 1,
+      XOR with <code>0xA001</code>.
+
+      Complete <code>crc16</code>.
+      <start>
+        uint16_t crc16(const uint8_t *data, int n) {
+          uint16_t crc = 0xFFFF;
+          for (int i = 0; i < n; i++) {
+            crc ^= data[i];
+            // 8 times ...
+          }
+          return crc;
+        }
+      </start>
+      <test before="uint8_t d[1] = {0};" call="crc16(d, 0)" expect="0xffff">No bytes: only the start value.</test>
+      <test before="uint8_t d[1] = {0};" call="crc16(d, 1)" expect="0x40bf">One byte 0.</test>
+      <test before="uint8_t d[9] = {'1','2','3','4','5','6','7','8','9'};" call="crc16(d, 9)" expect="0x4b37">
+        The test text of all CRC tables, "123456789".
+      </test>
+      <test before="uint8_t d[9] = {'1','2','3','4','5','6','7','8','8'};" call="crc16(d, 9) != 0x4B37" expect="1">
+        One wrong bit gives another CRC.
+      </test>
+      <hint>The lowest bit is lost in the shift, so look at it before.</hint>
+      <solution>
+        <pre>
+          uint16_t crc16(const uint8_t *data, int n) {
+            uint16_t crc = 0xFFFF;
+            for (int i = 0; i < n; i++) {
+              crc ^= data[i];
+              for (int k = 0; k < 8; k++) {
+                bool low = crc & 1;
+                crc >>= 1;
+                if (low) crc ^= 0xA001;
+              }
+            }
+            return crc;
+          }
+        </pre>
+        A simple sum does not notice when two bytes change places or when two errors cancel.
+        A CRC finds every single wrong bit and every damaged stretch of up to 16 bits.
+        Test each CRC with "123456789": there are many versions with other start values, and a wrong one looks just as
+        random.
+      </solution>
+    </code-task>
+
+    <lab-task id="lab-frame-builder" skill="safe-messages" lab="automation/frame-builder@1">
+      Build a complete message byte by byte for a device on an RS-485 bus.
+      <b>Modbus</b> is a common way for industrial devices to talk over a UART.
+      Discover in which order the bytes of a number go, what one flipped bit does, and how a device says that it does
+      not understand you.
+    </lab-task>
+
+    <code-task id="set-command" skill="safe-messages">
+      Your timer has a serial command line.
+      Write <code>parse_set</code>: for a text like <code>set 90</code> it returns 90.
+      The number must be from 1 to 5999, with nothing behind it. For every other text it returns −1.
+      The text ends with a 0 byte.
+      <start>
+        int16_t parse_set(const char *s) {
+          int16_t n = 0;
+          for (int i = 4; s[i]; i++) n = n * 10 + (s[i] - '0');
+          return n;
+        }
+      </start>
+      <test call='parse_set("set 90")' expect="90">A good command.</test>
+      <test call='parse_set("set 5999")' expect="5999">The largest value.</test>
+      <test call='parse_set("set 0")' expect="-1">Zero is refused.</test>
+      <test call='parse_set("set 70000")' expect="-1">Too large, and it does not fit in 16 bits.</test>
+      <test call='parse_set("set -5")' expect="-1">A negative number.</test>
+      <test call='parse_set("set 12x")' expect="-1">Letters behind the number.</test>
+      <test call='parse_set("sel 90")' expect="-1">Another command.</test>
+      <test call='parse_set("se")' expect="-1">A text that ends too early.</test>
+      <hint>
+        Check the word letter by letter first, and stop at the first difference.
+        In the number, check the range after every digit and not only at the end.
+      </hint>
+      <solution>
+        <pre>
+          int16_t parse_set(const char *s) {
+            const char *word = "set ";
+            for (int i = 0; i < 4; i++) {
+              if (s[i] != word[i]) return -1;
+            }
+            int16_t n = 0;
+            for (int i = 4; s[i]; i++) {
+              if (s[i] < '0' || s[i] > '9') return -1;
+              n = n * 10 + (s[i] - '0');
+              if (n > 5999) return -1;
+            }
+            return n > 0 ? n : -1;
+          }
+        </pre>
+        Everything that comes from outside is wrong until you have checked it.
+        The range test inside the loop stops before <code>n</code> can overflow: 70000 would otherwise become 4464,
+        which looks valid.
+        The first loop stops at the first wrong letter, so it never reads behind the end of a short text.
+        In the last line, <code>a ? b : c</code> is short for: b if a is true, otherwise c.
+      </solution>
+    </code-task>
+
+    <calculate id="display-clock" skill="bus-speed" answer="width * height * 16 * fps" unit="Hz">
+      <let name="width" values="128, 240, 320" />
+      <let name="height" values="160, 240, 320" />
+      <let name="fps" values="10, 25, 50" />
+      Design decision. A colour display has {width} × {height} pixels with 16 bits each.
+      You want to send {fps} complete pictures per second over one SPI data line. What SPI clock do you need at least?
+      <hint>SPI moves one bit per clock and has no start, stop or acknowledge bits.</hint>
+      <solution>
+        One picture has {width} × {height} × 16 = {width * height * 16} bits. × {fps} = <b>{answer | Hz}</b>.
+        Commands and gaps need more, so plan for about {1.2 * answer | Hz}.
+        I²C at 400 kHz would need {width * height * 2 * 9 / 400k | 2 digits} s for one picture.
+        <if check="answer > 40M">
+          Many displays do not accept such a clock: send only the parts that change, or take a display with a parallel
+          bus.
+        </if>
+        <if check="answer <= 40M">Check in the datasheet that the display accepts this clock for writing.</if>
+      </solution>
+    </calculate>
+
+    <code-task id="packet-receiver" skill="safe-messages">
+      Real work: receive packets on a noisy line.
+      A packet is <code>0xAA</code>, then LEN (1 to 8), then LEN data bytes, then CHECK = LEN XOR all data bytes.
+
+      <code>on_byte</code> gets one byte at a time and must remember where it is.
+      After a good packet, <code>good</code> goes up by one and <code>data[]</code> holds its bytes.
+      A wrong LEN or CHECK drops the packet, and the receiver waits for the next <code>0xAA</code>.
+      The value <code>0xAA</code> can also appear inside the data.
+      <hidden>
+        void on_byte(uint8_t b);
+        void feed(const uint8_t *p, int n) { for (int i = 0; i < n; i++) on_byte(p[i]); }
+      </hidden>
+      <start>
+        enum { WAIT_START, WAIT_LEN, WAIT_DATA, WAIT_CHECK };
+        uint8_t state = WAIT_START;
+        uint8_t data[8];
+        uint8_t len, count, check;
+        int good = 0;
+
+        void on_byte(uint8_t b) {
+          switch (state) {
+            case WAIT_START:
+              if (b == 0xAA) state = WAIT_LEN;
+              break;
+            // the other three states
+          }
+        }
+      </start>
+      <test before="uint8_t p[5] = {0xAA, 2, 0x10, 0x20, 0x32}; feed(p, 5);" call="good" expect="1">
+        A good packet.
+      </test>
+      <test before="uint8_t p[5] = {0xAA, 2, 0x10, 0x20, 0x32}; feed(p, 5);" call="data[1]" expect="0x20">
+        Its data arrived.
+      </test>
+      <test before="uint8_t p[7] = {0x00, 0x7F, 0xAA, 2, 0x10, 0x20, 0x32}; feed(p, 7);" call="good" expect="1">
+        Noise in front.
+      </test>
+      <test before="uint8_t p[9] = {0xAA, 2, 0x10, 0x20, 0x33, 0xAA, 1, 5, 4}; feed(p, 9);" call="good" expect="1">
+        A wrong CHECK, then a good packet.
+      </test>
+      <test
+        before="uint8_t p[14] = {0xAA, 200, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12}; feed(p, 14);"
+        call="good"
+        expect="0"
+      >
+        A LEN that is too large must not write outside the array.
+      </test>
+      <test before="uint8_t p[7] = {0xAA, 0, 0, 0xAA, 1, 5, 4}; feed(p, 7);" call="good" expect="1">
+        A LEN of 0 is wrong too. The next good packet arrives.
+      </test>
+      <test before="uint8_t p[11] = {0xAA, 8, 1, 2, 3, 4, 5, 6, 7, 9, 1}; feed(p, 11);" call="good" expect="1">
+        The longest packet, 8 data bytes.
+      </test>
+      <test before="uint8_t p[4] = {0xAA, 1, 0xAA, 0xAB}; feed(p, 4);" call="good" expect="1">
+        <code>0xAA</code> as data.
+      </test>
+      <test before="uint8_t p[8] = {0xAA, 1, 5, 4, 0xAA, 1, 6, 7}; feed(p, 8);" call="good" expect="2">
+        Two packets, one behind the other.
+      </test>
+      <hint>Draw the four states first. For each one: what do you do with the byte, and which state comes next?</hint>
+      <solution>
+        <pre>
+          enum { WAIT_START, WAIT_LEN, WAIT_DATA, WAIT_CHECK };
+          uint8_t state = WAIT_START;
+          uint8_t data[8];
+          uint8_t len, count, check;
+          int good = 0;
+
+          void on_byte(uint8_t b) {
+            switch (state) {
+              case WAIT_START:
+                if (b == 0xAA) state = WAIT_LEN;
+                break;
+              case WAIT_LEN:
+                if (b < 1 || b > 8) { state = WAIT_START; break; }
+                len = b;
+                check = b;
+                count = 0;
+                state = WAIT_DATA;
+                break;
+              case WAIT_DATA:
+                data[count++] = b;
+                check ^= b;
+                if (count == len) state = WAIT_CHECK;
+                break;
+              case WAIT_CHECK:
+                if (b == check) good++;
+                state = WAIT_START;
+                break;
+            }
+          }
+        </pre>
+        A receiver never knows when the next byte comes, so it handles one byte and returns. That is a state machine.
+        The check of LEN protects the memory: without it, one disturbed byte writes 200 bytes over other variables.
+        In a product you also go back to the start state when no byte comes for some milliseconds.
+      </solution>
+    </code-task>
+  </practice>
+</lesson>

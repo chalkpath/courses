@@ -1,0 +1,439 @@
+<lesson
+  title="Fabrication, assembly and board bring-up"
+  goal="After this you can order a board that the factory can build without questions, and power it for the first time
+    without destroying it."
+>
+  <video
+    id="T922aFyN6bw"
+    focus="Ten practical design-for-manufacturing tips: maker limits, solder mask, vias, traces and silkscreen."
+  />
+  <video
+    id="v9FglN80EMM"
+    focus="How the KiCad files, BOM and position file become an assembled order; menus have moved a little since then."
+  />
+  <video
+    id="M1B4t4Ukrwk"
+    focus="How to power a new board safely with a meter, a current-limited supply and a thermal camera."
+  />
+  <video id="ljOoGyCso8s" focus="A walk through a real PCB factory, to see where the limits come from." optional />
+  <video id="dRKSs3wms4U" focus="The first firmware on a new STM32 board: programming, GPIO, I²C and USB." optional />
+
+  <skill id="safe-bring-up" can="power a new board safely" />
+  <skill id="read-supply" can="understand what the bench supply shows" />
+  <skill id="locate-fault" can="find a fault by checking and measuring" />
+  <skill id="factory-limits" can="draw what the factory can make" />
+  <skill id="expected-values" can="calculate expected values before you measure" />
+
+  <notes>
+    <b>DFM</b> (design for manufacturing) means that you draw only what the factory makes with good yield.
+
+    <table>
+      <tr><th>Limit, 2 layers, 1 oz (JLCPCB, checked December 2026)</th><th>Minimum</th><th>Use</th></tr>
+      <tr><td>Trace and spacing</td><td>0.10 mm</td><td>0.15 mm or more</td></tr>
+      <tr><td>Via hole / pad</td><td>0.15 / 0.25 mm</td><td>0.3 / 0.6 mm</td></tr>
+      <tr><td>Ring of a plated part hole</td><td>0.18 mm</td><td>0.25 mm</td></tr>
+      <tr><td>Copper to routed edge</td><td>0.2 mm</td><td>0.3 mm</td></tr>
+      <tr><td>Silkscreen text height</td><td>1.0 mm</td><td>1.0 mm</td></tr>
+    </table>
+
+    Limits change, so read the page of your maker before each order.
+
+    <b>Files:</b> Gerbers (one per layer, with Edge.Cuts), drill file, BOM and position file for assembly.
+    Open them in a Gerber viewer. The factory builds the files, not your project.
+
+    <h3>Bring-up order</h3>
+    <ol>
+      <li><b>Look:</b> polarity, pin 1, solder bridges.</li>
+      <li><b>Measure without power:</b> each rail to ground.</li>
+      <li><b>Power</b> with a current limit slightly above the calculated current.</li>
+      <li><b>Measure every rail,</b> first with a meter, then the ripple with a scope.</li>
+      <li><b>Talk to the chip:</b> read its ID with the debugger.</li>
+      <li><b>Add one function at a time,</b> and write down each result.</li>
+    </ol>
+
+    <b>Common mistake:</b> programming first and measuring later. A strange firmware bug is often a rail at 2.7 V.
+
+    Order 5 boards and assemble 2. When one fails you need another to compare with.
+  </notes>
+
+  <practice>
+    <order id="bringup-order" skill="safe-bring-up">
+      A new board has just arrived from assembly. Put the steps in a safe order.
+      <item>Check polarity, pin 1 marks and solder bridges with a magnifier</item>
+      <item>Measure the resistance from each supply rail to ground, without power</item>
+      <item>Apply the input voltage with a low current limit and watch the current</item>
+      <item>Measure every rail, and the temperature of the regulator</item>
+      <item>Connect the debugger and read the identity of the microcontroller</item>
+      <item>Flash a program that only blinks an LED</item>
+      <item>Test each peripheral alone, then run everything at full load</item>
+      <solution>
+        Each step tests only one new thing and protects the next. A short found with a meter costs nothing.
+        The same short found with a 3 A supply costs the regulator and perhaps the trace.
+      </solution>
+    </order>
+
+    <point-at id="reversed-parts" skill="locate-fault" answer="D1, D2">
+      This is the board <b>as it was soldered</b>: a 12 V input and a small motor switch.
+      Before you apply power, you compare the polarity of each part with the way it should work.
+      Tap the <b>two</b> parts that are the wrong way round.
+      <circuit>
+        <part type="terminal" label="12 V" at="0,0" />
+        <wire path="0,0 16,0" />
+        <part type="electrolytic" name="C1" label="C1" from="2,0" to="2,3" />
+        <part type="ground" at="2,3" />
+        <part type="resistor" name="R1" label="R1" from="5,0" to="5,3" />
+        <part type="led" name="D1" label="D1" from="5,6" to="5,3" />
+        <part type="ground" at="5,6" />
+        <part type="motor" name="M1" label="M1" from="12,0" to="12,3" />
+        <part type="diode" name="D2" label="D2" from="16,0" to="16,3" />
+        <wire path="12,3 16,3" />
+        <part type="nmos" name="Q1" label="Q1" at="11,4" />
+        <part type="ground" at="12,5" />
+        <wire path="9,4 11,4" />
+        <part type="terminal" label="gate" at="9,4" />
+        <part type="junction" at="2,0" />
+        <part type="junction" at="5,0" />
+        <part type="junction" at="12,0" />
+        <part type="junction" at="12,3" />
+      </circuit>
+      <hint>
+        An LED must conduct from the supply to ground. A flyback diode must <b>not</b> conduct while the motor runs.
+      </hint>
+      <feedback if="C1">The plus side of C1 is on 12 V. That is right.</feedback>
+      <feedback if="Q1">Drain at the motor, source to ground: this is a normal low-side switch.</feedback>
+      <feedback if="R1">A resistor has no polarity.</feedback>
+      <feedback if="M1">Turning a DC motor round only changes the direction.</feedback>
+      <solution>
+        D1 blocks, so the LED stays dark. That is harmless.
+        D2 is dangerous: when Q1 switches on, D2 connects 12 V directly to the transistor, and one of the two burns.
+        The magnifier finds both in a minute, without any risk.
+      </solution>
+    </point-at>
+
+    <choose id="current-limit-hit" skill="read-supply">
+      You set the bench supply to 5 V with a 100 mA limit.
+      When you connect the board, the display shows <b>0.4 V and 100 mA</b>. What does it tell you?
+      <option correct>
+        Something almost short-circuits the input, so stop and find it
+        <why>
+          The supply is in current limit. At 100 mA the board drops only 0.4 V, so it looks like 4 Ω.
+          A solder bridge, a reversed part or a diode the wrong way round are the usual causes.
+        </why>
+      </option>
+      <option>
+        The limit is too low for the start, so raise it to 3 A at once
+        <why>
+          Charging the capacitors takes milliseconds. This reading is steady.
+          With 3 A, the faulty part becomes a heater.
+        </why>
+      </option>
+      <option>
+        The supply is broken, because it was set to 5 V and gives 0.4 V
+        <why>
+          This is exactly what a good supply does in current limit: it lowers the voltage until the current is 100 mA.
+        </why>
+      </option>
+      <option>
+        The board works, but its regulator has not been enabled yet
+        <why>A board that is switched off takes almost no current, and the supply would show 5 V.</why>
+      </option>
+    </choose>
+
+    <choose id="no-current" skill="read-supply">
+      On the second board the supply is set to 5 V with a 100 mA limit, and the display shows <b>5.0 V and 0 mA</b>.
+      You had calculated 60 mA. What do you do next?
+      <option correct>
+        Measure the 5 V along its path, from the connector to the regulator
+        <why>
+          The current is zero, so the circuit is open somewhere, or the regulator is switched off.
+          Following the voltage along the path shows on which part it stops.
+        </why>
+      </option>
+      <option>
+        Flash the firmware, since the chip needs a program to take current
+        <why>
+          Even without a program, the regulator and the chip take some milliamperes.
+          With 0 mA the debugger would find nothing.
+        </why>
+      </option>
+      <option>
+        Raise the current limit, because 100 mA is too low for the board
+        <why>The limit is not active: the voltage is the full 5.0 V. A higher limit changes nothing.</why>
+      </option>
+      <option>
+        Take the next board, because this one has an internal short circuit
+        <why>A short circuit takes a lot of current. Zero current is the opposite fault.</why>
+      </option>
+    </choose>
+
+    <find-fault id="dead-rail" skill="locate-fault">
+      The 3.3 V rail of a new board is wrong: too low or too high. F1 is the input fuse.
+      R1, Z1 and Q1 are a simple regulator: Z1 holds the base of Q1, and the output follows about 0.7 V lower.
+      RL stands for the rest of the board. The healthy board has about 3.1 V on RL. Find the broken part.
+      <circuit>
+        <part type="voltage-source" name="V1" value="5" from="0,0" to="0,6" />
+        <part type="resistor" name="F1" value="0.5" from="0,0" to="3,0" />
+        <wire path="3,0 9,0" />
+        <part type="resistor" name="R1" value="220" from="6,0" to="6,3" />
+        <part type="junction" at="6,0" />
+        <part type="zener" value="3.9" label="Z1 3.9 V" from="6,6" to="6,3" />
+        <wire path="6,3 8,3" />
+        <part type="junction" at="6,3" />
+        <part type="npn" name="Q1" value="150" at="8,3" />
+        <wire path="9,0 9,2" />
+        <wire path="9,4 13,4" />
+        <part type="resistor" name="RL" value="33" from="13,4" to="13,7" />
+        <wire path="0,6 0,7" />
+        <wire path="6,6 6,7" />
+        <wire path="0,7 13,7" />
+        <part type="junction" at="6,7" />
+        <part type="ground" at="3,7" />
+      </circuit>
+      <fault part="F1" is="open">
+        The supply gives 5 V, and there is 0 V behind the fuse. Nothing on the board can work.
+        Before you replace a fuse, ask why it opened.
+      </fault>
+      <fault part="R1" is="open">
+        The collector of Q1 has 5 V, but the base has almost nothing: no current reaches Z1 and the base. Q1 stays off.
+      </fault>
+      <fault part="Q1" is="open">
+        The base is at 3.9 V, exactly as it should be, and the emitter is at 0 V.
+        A working transistor would never let more than about 0.8 V stand between them.
+      </fault>
+      <fault part="Q1" is="short">
+        The base is at 3.9 V, but the output is near 5 V, higher than the base.
+        That can only come through Q1 itself: collector and emitter are joined.
+        This fault can destroy the other chips, so measure the rail before you connect them.
+      </fault>
+      <hint>Go from left to right: before and behind the fuse, then the base, then the output.</hint>
+    </find-fault>
+
+    <choose id="dfm-check" skill="factory-limits">
+      Which of these features will a low-cost two-layer process (limits in the notes) refuse or build badly?
+      Choose all of them.
+      <option correct>
+        Traces of 0.08 mm between two pins of a connector
+        <why>The minimum is 0.10 mm. Thinner lines can be etched away completely.</why>
+      </option>
+      <option correct>
+        A copper zone that ends 0.10 mm from the routed edge
+        <why>
+          The router needs 0.2 mm. It can cut into the zone, and bare copper at the edge can touch the enclosure.
+        </why>
+      </option>
+      <option correct>
+        Reference texts with a height of 0.6 mm
+        <why>Below 1.0 mm the letters close up. The board works, but nobody can read "R14".</why>
+      </option>
+      <option>
+        Vias with a 0.3 mm hole and a 0.6 mm pad
+        <why>This is the comfortable standard via, with a ring of 0.15 mm around its hole and no extra cost.</why>
+      </option>
+      <option>
+        A distance of 0.2 mm between a 12 V and a ground trace
+        <why>The factory makes 0.10 mm. For 12 V, 0.2 mm is also enough electrically on a normal board.</why>
+      </option>
+    </choose>
+
+    <calculate
+      id="annular-ring"
+      skill="factory-limits"
+      answer="(padDiameter - (holeDiameter + 130u)) / 2 - 75u"
+      unit="m"
+      tolerance="3%"
+    >
+      <let name="padDiameter" values="1.6m, 1.7m, 1.8m" />
+      <let name="holeDiameter" values="900u, 1m, 1.1m" />
+      <let name="largestHoleMm" value="(holeDiameter + 130u) * 1000" />
+      A connector pad has a diameter of {padDiameter * 1000} mm and a hole of {holeDiameter * 1000} mm.
+      The hole can be up to 0.13 mm larger than ordered, and its centre can be off by 0.075 mm.
+      How wide is the copper ring at its <b>narrowest</b> point in the worst case? Type the unit.
+      <hint>Take the largest hole the tolerance allows. Then move it to one side by the position error.</hint>
+      <solution>
+        Largest hole: {holeDiameter * 1000} mm + 0.13 mm = {largestHoleMm} mm
+
+        Ring when centred: ({padDiameter * 1000} mm − {largestHoleMm} mm) / 2 =
+        {(padDiameter - holeDiameter - 130u) / 2 * 1000} mm
+
+        Minus the position error of 0.075 mm: <b>{answer * 1000} mm</b>
+
+        As long as this stays above zero, the hole does not break out of the pad.
+        The limit in the table (0.18 mm, better 0.25 mm) is checked on the <i>drawn</i> ring, here
+        {(padDiameter - holeDiameter) / 2 * 1000} mm. It already contains these tolerances.
+      </solution>
+    </calculate>
+
+    <calculate
+      id="find-the-short"
+      skill="locate-fault"
+      answer="V / I / (17.2n / (500u * 35u) / 1000) / 1000"
+      unit="m"
+      tolerance="4%"
+    >
+      <let name="V" values="5m, 12m, 20m" />
+      <let name="I" values="0.5, 1" />
+      A 3.3 V rail is shorted to ground somewhere along a trace 0.5 mm wide (35 µm copper).
+      You feed {I | A} into the start of the trace from a supply limited to 0.5 V.
+      The meter shows {V | V} between the start of the trace and the points after the short.
+      How far from the start is the short? Type the unit.
+      <hint>
+        Voltage divided by current gives the resistance of the copper up to the fault.
+        You know the resistance of each millimetre.
+      </hint>
+      <solution>
+        Resistance of the trace per millimetre: 1.72 × 10⁻⁸ × 0.001 / (0.0005 × 0.000035) = 0.983 mΩ
+
+        Resistance up to the fault: {V | V} / {I | A} = {V / I | Ω}
+
+        Distance: {V / I | Ω} / 0.983 mΩ per mm = <b>{answer * 1000 | 3 digits} mm</b>
+
+        After the short no current flows in the trace, so the voltage stops changing.
+        That is how you see that you passed the fault. A thermal camera or a drop of alcohol shows the same place.
+      </solution>
+    </calculate>
+
+    <match id="symptom-match" skill="locate-fault">
+      Five boards have five different symptoms on the bench. Match each one to the best first check.
+      <pair>The debugger finds no chip, but 3.3 V is fine <with>NRST level, and SWDIO against SWCLK</with></pair>
+      <pair>
+        The rail falls each time the radio sends
+        <with>Bulk capacitance and the width of the supply trace</with>
+      </pair>
+      <pair>It works only while you press on a chip <with>The solder joints of this chip, with a magnifier</with></pair>
+      <pair>
+        The regulator is hot although nothing runs
+        <with>Current of the rail, and a short behind the regulator</with>
+      </pair>
+      <pair>
+        All five boards show the same wrong level
+        <with>The schematic and the footprint, not the soldering</with>
+      </pair>
+      <solution>
+        A fault on one board is usually assembly. A fault on every board is usually design.
+        This one question saves hours, and it is the reason why you assemble at least two.
+      </solution>
+    </match>
+
+    <calculate id="expected-heat" skill="expected-values" answer="airTemp + tempRise" unit="°C" tolerance="3%">
+      <let name="loadCurrent" values="50m, 0.1, 0.15, 0.2" />
+      <let name="airTemp" values="25, 40" />
+      <let name="tempRise" value="1.7 * loadCurrent * 184" />
+      Before you touch the regulator, calculate how hot it should be.
+      An AP2112K makes 3.3 V from 5 V at {loadCurrent | A}.
+      Its SOT-23-5 package gets 184 °C hotter for each watt it loses (datasheet value, with no extra copper).
+      The air has {airTemp} °C. What temperature do you expect inside the chip, in °C?
+      <hint>First the lost power, then the temperature rise it causes, then add the room.</hint>
+      <solution>
+        Lost power: (5 − 3.3) V × {loadCurrent | A} = {1.7 * loadCurrent | W}
+
+        Rise: {1.7 * loadCurrent | 3} W × 184 °C/W = {tempRise | 1} °C
+
+        Inside the chip: {airTemp} + {tempRise | 1} = <b>{answer | 0} °C</b>
+
+        The case is a little cooler, and copper around the pins lowers the value.
+        If you measure much more than this, the current is higher than you think.
+        If the case is above about 60 °C, a finger is not a thermometer.
+      </solution>
+    </calculate>
+
+    <circuit-task id="dummy-load" skill="expected-values">
+      You test the 3.3 V rail with a resistor before the expensive parts are connected.
+      RS is the resistance of the supply and its traces. Choose the load RL so that it takes about 200 mA.
+      You have resistors of 2 W, and you want to use at most a third of that.
+      <circuit>
+        <part type="voltage-source" name="V1" value="3.3" from="0,0" to="0,4" />
+        <part type="resistor" name="RS" value="0.1" from="0,0" to="4,0" />
+        <wire path="4,0 8,0" />
+        <part type="resistor" name="RL" value="100" from="8,0" to="8,4" />
+        <wire path="0,4 8,4" />
+        <part type="ground" at="0,4" />
+        <part type="terminal" label="3V3" at="8,0" />
+      </circuit>
+      <probe at="8,0" name="3V3" />
+      <adjust part="RL" min="1" max="1k" series="E12" solution="18" />
+      <goal current="RL" min="0.17" max="0.23">Load current, 170 to 230 mA</goal>
+      <goal power="RL" max="0.67">Heat in RL, at most 0.67 W</goal>
+      <goal voltage="8,0" min="3.23">Rail at the load, at least 3.23 V</goal>
+      <hint>Start with 3.3 V / 0.2 A. Two standard values are near it. Compare their heat.</hint>
+    </circuit-task>
+
+    <calculate id="set-the-limit" skill="expected-values" answer="1.5 * expectedCurrent" unit="A" tolerance="3%">
+      <let name="mcuCurrent" values="20m, 45m" />
+      <let name="sensorCurrent" values="2m, 12m" />
+      <let name="ledCount" values="1, 3" />
+      <let name="expectedCurrent" value="mcuCurrent + sensorCurrent + ledCount * 4m + 5m" />
+      Before the first power-up you calculate the current.
+      Behind a <b>linear</b> 3.3 V regulator are a microcontroller ({mcuCurrent | A}), a sensor ({sensorCurrent | A})
+      and {ledCount} LED{ledCount > 1 ? 's' : ''} at 4 mA each. The regulator itself takes up to 5 mA. The input is 5 V.
+      You set the limit at 1.5 times the expected current. Which limit do you set?
+      <hint>
+        A linear regulator passes its load current straight through, so the input current is the sum of the loads plus
+        its own.
+      </hint>
+      <solution>
+        Expected: {mcuCurrent | A} + {sensorCurrent | A} + {ledCount} × 4 mA + 5 mA = {expectedCurrent | A}
+
+        Limit: 1.5 × {expectedCurrent | A} = <b>{answer | A}</b>
+
+        With a linear regulator the input current equals the output current, and the extra voltage becomes heat.
+        With a buck converter you would first convert through the power.
+        Write the expected value on paper <i>before</i> you switch on: then a surprise is visible.
+      </solution>
+    </calculate>
+
+    <build id="order-it" skill="safe-bring-up">
+      Order your board and bring it up with a written log.
+      <step>Enter the current limits of your maker in Board Setup and run DRC again.</step>
+      <step>
+        Plot the Gerbers and the drill file. Open them in a Gerber viewer and look at each layer alone.
+        Check the outline and the holes.
+      </step>
+      <step>
+        For assembly, export the BOM and the position file.
+        In the preview of the maker, compare the rotation of each chip, diode and LED with your 3D view.
+      </step>
+      <step>
+        Order 5 boards. While you wait, write the bring-up sheet: step, expected value, measured value, result.
+      </step>
+      <step>When the boards arrive, follow the order from the notes and fill in the sheet.</step>
+      <step>Write every wiring or layout error into a list "changes for revision B".</step>
+      <result unit="Ω" min="100" max="10M">
+        Without power: what resistance do you measure from the 3.3 V rail to ground, once the reading is stable?
+        <low>
+          Something may be shorted.
+          Look for solder bridges at the regulator and the capacitors, and compare with a second board.
+          Do not switch on yet.
+        </low>
+        <high>
+          This is an open circuit.
+          Check that your probes touch metal, and that the chip and the capacitors are soldered.
+        </high>
+      </result>
+      <result unit="V" min="3.2" max="3.4">
+        With power: what voltage do you measure at the 3.3 V pin of the microcontroller?
+        <low>
+          Measure at the output of the regulator too.
+          If it is low there, look for too much load or an input below 3.7 V.
+          If it is good there, a trace or a joint is bad.
+        </low>
+        <high>Switch off. The regulator may be the wrong version, or its ground pin is not soldered.</high>
+      </result>
+      <result min="0.7" max="1.3">
+        Divide the measured input current by the calculated one. What do you get?
+        <low>Some part takes no current. Check that every chip has its supply, and that the LED lights.</low>
+        <high>
+          Look for a warm part.
+          An output that fights another one, or an LED with a resistor that is too small, is common.
+        </high>
+      </result>
+      <solution>
+        A rail that measures under about 10 Ω to ground without power deserves a search before you go on.
+        A rail with capacitors shows a rising resistance while the meter charges them, usually to more than 1 kΩ.
+        With power, 3.3 V should be between 3.20 and 3.40 V, and the current within 30 % of your calculation.
+        If the debugger finds no chip, check in this order: 3.3 V at the chip pin, NRST high, SWDIO and SWCLK not
+        swapped, ground joined to the debugger. Most first boards have two or three small errors.
+        That is normal, and the list is the result.
+      </solution>
+    </build>
+  </practice>
+</lesson>

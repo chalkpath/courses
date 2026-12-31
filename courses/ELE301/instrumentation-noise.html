@@ -1,0 +1,467 @@
+<lesson
+  title="Instrumentation amplifiers and noise"
+  goal="After this you can amplify a millivolt signal that sits on a large common voltage, and calculate how much
+    noise you will see."
+>
+  <video
+    id="VfJ2AHO2aHg"
+    focus="How three op-amps form an instrumentation amplifier, and why it is better than a single difference
+      amplifier."
+  />
+  <video id="ywChrIRIXWQ" focus="How to go from the noise density in a datasheet to RMS noise." />
+  <video id="ZhvdfHGORdQ" focus="The same step in more detail, as part of a series on op-amp noise." />
+  <video id="ktKTxEsQzlg" focus="Which situations call for an instrumentation amplifier." optional />
+  <video id="Y0jkPLuFdnM" focus="A long practical tutorial on the input noise voltage of op-amps." optional />
+
+  <skill id="set-gain" can="set the gain with one resistor" />
+  <skill id="check-stages" can="check the voltages inside an in-amp" />
+  <skill id="common-voltage" can="handle a large common voltage" />
+  <skill id="calculate-noise" can="calculate the total noise" />
+
+  <notes>
+    <h3>Instrumentation amplifier (in-amp)</h3>
+    It amplifies the difference between two inputs, like a difference amplifier.
+    But both inputs draw almost no current, and matched resistors are inside the chip.
+    One resistor $R_G$ (Ω) sets the gain. For the INA333:
+
+    $$G = 1 + \frac{100\text{ k}\Omega}{R_G}$$
+
+    <circuit title="Instrumentation amplifier made from three op-amps and gain resistor RG">
+      <part type="terminal" label="Vin−" at="0,1" />
+      <wire path="0,1 2,1" />
+      <part type="opamp" label="A1" flip at="5,2" />
+      <wire path="2,3 2,5" />
+      <part type="resistor" label="R" from="2,5" to="5,5" />
+      <wire path="5,2 5,5" />
+      <part type="resistor" label="RG" from="2,5" to="2,9" />
+      <part type="junction" at="2,5" />
+      <part type="junction" at="2,9" />
+      <part type="resistor" label="R" from="2,9" to="5,9" />
+      <wire path="5,9 5,12" />
+      <part type="opamp" label="A2" at="5,12" />
+      <wire path="2,9 2,11" />
+      <wire path="0,13 2,13" />
+      <part type="terminal" label="Vin+" at="0,13" />
+      <part type="junction" at="5,2" />
+      <part type="junction" at="5,12" />
+      <part type="resistor" label="R" from="5,2" to="9,2" />
+      <part type="resistor" label="R" from="5,12" to="9,12" />
+      <wire path="9,2 9,6" />
+      <wire path="9,8 9,12" />
+      <wire path="9,6 10,6" />
+      <wire path="9,8 10,8" />
+      <part type="opamp" label="A3" at="13,7" />
+      <part type="junction" at="9,2" />
+      <part type="resistor" label="R" from="9,2" to="13,2" />
+      <wire path="13,2 13,7" />
+      <part type="junction" at="9,12" />
+      <part type="resistor" label="R" from="9,12" to="13,12" />
+      <part type="terminal" label="REF" at="13,12" />
+      <part type="junction" at="13,7" />
+      <wire path="13,7 15,7" />
+      <part type="terminal" label="Vout" at="15,7" />
+    </circuit>
+
+    Check three things:
+
+    <ul>
+      <li>
+        <b>Hidden clipping.</b> Inside, the first two op-amps reach $V_{cm} \pm G V_d/2$.
+        $V_{cm}$ is the common voltage and $V_d$ the difference (V).
+        Both must stay inside the supply, even if the final output looks normal.
+      </li>
+      <li><b>Bias current path.</b> Each input needs a DC path to ground, or it floats away.</li>
+      <li><b>REF pin.</b> The output is measured from this pin. Drive it from a low resistance.</li>
+    </ul>
+
+    <h3>Noise</h3>
+    Datasheets give a noise <b>density</b> $e_n$ in nV/√Hz. RMS noise grows with the square root of the bandwidth:
+
+    $$V_{n} = e_n\,\sqrt{1.57\,f_c}\; G$$
+
+    $f_c$ is the −3 dB frequency (Hz) of a first-order filter. The 1.57 counts the noise above the corner.
+    Peak-to-peak noise is about 6.6 times RMS.
+
+    Resistors make noise too: 4 nV/√Hz for 1 kΩ, growing with √R.
+
+    <b>Independent noises add as squares:</b> $\sqrt{a^2 + b^2}$.
+    So the largest one decides, and the small ones hardly matter.
+
+    <b>Rule:</b> put the gain first, then limit the bandwidth to what you need.
+
+    <b>Common mistake:</b> buying a quieter op-amp when a 100 kΩ resistor makes most of the noise.
+  </notes>
+
+  <practice>
+    <point-at id="tap-gain-part" skill="set-gain" answer="RG">
+      You want more gain, but the circuit must still reject the common voltage.
+      Click the <b>one</b> resistor that you may change.
+      <circuit>
+        <part type="voltage-source" name="V1" value="1.65" from="0,1" to="0,4" />
+        <part type="ground" at="0,4" />
+        <wire path="0,1 2,1" />
+        <part type="opamp" name="A1" label="A1" rails="-5, 5" flip at="5,2" />
+        <part type="voltage-source" name="V2" value="1.66" from="0,13" to="0,16" />
+        <part type="ground" at="0,16" />
+        <wire path="0,13 2,13" />
+        <part type="opamp" name="A2" label="A2" rails="-5, 5" at="5,12" />
+        <wire path="2,3 2,5" />
+        <part type="junction" at="2,5" />
+        <part type="resistor" name="R25" value="10k" label="10 kΩ" from="2,5" to="5,5" />
+        <wire path="5,2 5,5" />
+        <part type="junction" at="5,2" />
+        <part type="resistor" name="RG" value="220" from="2,5" to="2,9" />
+        <wire path="2,9 2,11" />
+        <part type="junction" at="2,9" />
+        <part type="resistor" name="R29" value="10k" label="10 kΩ" from="2,9" to="5,9" />
+        <wire path="5,9 5,12" />
+        <part type="junction" at="5,12" />
+        <part type="resistor" name="R52" value="10k" label="10 kΩ" from="5,2" to="9,2" />
+        <part type="resistor" name="R512" value="10k" label="10 kΩ" from="5,12" to="9,12" />
+        <part type="junction" at="9,2" />
+        <part type="junction" at="9,12" />
+        <wire path="9,2 9,6 10,6" />
+        <wire path="9,8 9,12" />
+        <wire path="9,8 10,8" />
+        <part type="opamp" name="A3" label="A3" rails="-5, 5" at="13,7" />
+        <part type="resistor" name="R92" value="10k" label="10 kΩ" from="9,2" to="13,2" />
+        <wire path="13,2 13,7" />
+        <part type="resistor" name="R912" value="10k" label="10 kΩ" from="9,12" to="13,12" />
+        <part type="ground" at="13,12" />
+        <part type="junction" at="13,7" />
+        <wire path="13,7 15,7" />
+        <part type="terminal" label="Vout" at="15,7" />
+      </circuit>
+      <feedback if="A1">
+        The op-amps have a huge gain that you cannot use directly. The resistors set the gain.
+      </feedback>
+      <feedback if="A2">
+        The op-amps have a huge gain that you cannot use directly. The resistors set the gain.
+      </feedback>
+      <feedback if="A3">
+        The op-amps have a huge gain that you cannot use directly. The resistors set the gain.
+      </feedback>
+      <solution>
+        RG changes the gain of both halves by the same amount. All other resistors work in pairs.
+        If you change one of a pair, the pair no longer matches, and the common voltage gets through.
+      </solution>
+    </point-at>
+
+    <circuit-task id="tune-in-amp" skill="set-gain">
+      This in-amp is built from three op-amps on 3.3 V, with 10 kΩ everywhere.
+      V1 and V2 come from a bridge sensor: 1.65 V and 1.66 V.
+      Choose RG so that this difference of 10 mV gives 0.9 V to 0.95 V at the output. Watch the output of A2 as well.
+      <circuit>
+        <part type="voltage-source" name="V1" value="1.65" from="0,1" to="0,4" />
+        <part type="ground" at="0,4" />
+        <wire path="0,1 2,1" />
+        <part type="opamp" name="A1" label="A1" rails="0.02, 3.28" flip at="5,2" />
+        <part type="voltage-source" name="V2" value="1.66" from="0,13" to="0,16" />
+        <part type="ground" at="0,16" />
+        <wire path="0,13 2,13" />
+        <part type="opamp" name="A2" label="A2" rails="0.02, 3.28" at="5,12" />
+        <wire path="2,3 2,5" />
+        <part type="junction" at="2,5" />
+        <part type="resistor" value="10k" label="10 kΩ" from="2,5" to="5,5" />
+        <wire path="5,2 5,5" />
+        <part type="junction" at="5,2" />
+        <part type="resistor" name="RG" value="10k" from="2,5" to="2,9" />
+        <wire path="2,9 2,11" />
+        <part type="junction" at="2,9" />
+        <part type="resistor" value="10k" label="10 kΩ" from="2,9" to="5,9" />
+        <wire path="5,9 5,12" />
+        <part type="junction" at="5,12" />
+        <part type="resistor" value="10k" label="10 kΩ" from="5,2" to="9,2" />
+        <part type="resistor" value="10k" label="10 kΩ" from="5,12" to="9,12" />
+        <part type="junction" at="9,2" />
+        <part type="junction" at="9,12" />
+        <wire path="9,2 9,6 10,6" />
+        <wire path="9,8 9,12" />
+        <wire path="9,8 10,8" />
+        <part type="opamp" name="A3" label="A3" rails="0.02, 3.28" at="13,7" />
+        <part type="resistor" value="10k" label="10 kΩ" from="9,2" to="13,2" />
+        <wire path="13,2 13,7" />
+        <part type="resistor" value="10k" label="10 kΩ" from="9,12" to="13,12" />
+        <part type="ground" at="13,12" />
+        <part type="junction" at="13,7" />
+        <wire path="13,7 15,7" />
+        <part type="terminal" label="Vout" at="15,7" />
+      </circuit>
+      <probe at="5,2" name="A1 out" />
+      <probe at="5,12" name="A2 out" />
+      <probe at="Vout" name="Vout" />
+      <adjust part="RG" min="10" max="100k" series="E12" solution="220" />
+      <goal voltage="Vout" min="0.9" max="0.95">10 mV gives 0.9 V to 0.95 V</goal>
+      <goal voltage="Vout" when="V1: 2.5, V2: 2.51" min="0.9" max="0.95">The same with both inputs near 2.5 V</goal>
+      <goal voltage="5,12" when="V1: 2.5, V2: 2.51" max="3.1">A2 keeps 0.2 V to the supply then</goal>
+      <hint>For this circuit the gain is 1 + 20 kΩ / RG. The 20 kΩ are the two resistors next to RG.</hint>
+    </circuit-task>
+
+    <calculate id="gain-resistor" skill="set-gain" answer="100k / (G - 1)" unit="Ω">
+      <let name="G" values="21, 51, 101, 201" />
+      A bridge sensor (four resistors with two output wires, both near half the supply) needs a gain of {G}.
+      You use an INA333. What value must the <b>gain resistor</b> $R_G$ have?
+      <hint>Solve the gain equation of the chip for the resistor. Do not forget the 1.</hint>
+      <solution>
+        G − 1 = 100 kΩ / $R_G$, so $R_G$ = 100 kΩ / {G - 1} = <b>{answer | Ω}</b>.
+
+        Use a 0.1 % resistor with a low temperature coefficient: every error of this one part becomes a gain error.
+      </solution>
+    </calculate>
+
+    <calculate id="internal-node" skill="check-stages" answer="1.65 + G * Vd / 2" unit="V">
+      <let name="Vd" values="5m, 10m" />
+      <let name="G" values="101, 201" />
+      An INA333 runs from 3.3 V with a gain of {G}. Both inputs sit near 1.65 V, and their difference is {Vd | V}.
+      What voltage does the <b>higher</b> of the two internal op-amp outputs reach?
+      <hint>The first stage has all the gain. It moves one output up and the other down by the same amount.</hint>
+      <solution>
+        Amplified difference: {G} × {Vd | V} = {G * Vd | V}. Half of it goes up, half goes down: {G * Vd / 2 | V}.
+
+        Higher node: 1.65 V + {G * Vd / 2 | V} = <b>{answer | V}</b>. This is below 3.3 V, so it works.
+        With a common voltage of 3 V the same signal could already clip inside the chip.
+      </solution>
+    </calculate>
+
+    <calculate id="cmrr-error" skill="common-voltage" answer="Vcm / ratio" unit="V" repeat="3">
+      <let name="CMRR" values="60, 80, 100, 120" />
+      <let name="Vcm" values="1, 2.5, 10" />
+      <let name="ratio" value="10^(CMRR / 20)" />
+      Datasheets give the common-mode rejection as CMRR in dB: how much weaker the common voltage acts than a real
+      difference. An amplifier has a CMRR of {CMRR} dB, and its common voltage changes by {Vcm | V}.
+      How large is the <b>false difference at the input</b>?
+      <hint>Turn the dB into a voltage ratio first.</hint>
+      <solution>
+        {CMRR} dB is a ratio of $10^{{{CMRR}}/20}$ = {ratio}.
+
+        {Vcm | V} / {ratio} = <b>{answer | V}</b>. The gain amplifies this error like a real signal.
+
+        A difference amplifier with gain 1 and 1 % resistors can be as bad as 34 dB.
+      </solution>
+    </calculate>
+
+    <find-fault id="fault-in-amp" skill="check-stages">
+      This in-amp runs from ±5 V.
+      The inputs are 1.4 V and 1.9 V and RG is 10 kΩ, so the gain is 3 and the output should be 1.5 V. It is not.
+      Measure each stage and find the broken part. The inputs and the resistors with only a value are good.
+      <circuit>
+        <part type="voltage-source" value="1.4" label="1.4 V" from="0,1" to="0,4" />
+        <part type="ground" at="0,4" />
+        <wire path="0,1 2,1" />
+        <part type="opamp" name="A1" label="A1" rails="-5, 5" flip at="5,2" />
+        <part type="voltage-source" value="1.9" label="1.9 V" from="0,13" to="0,16" />
+        <part type="ground" at="0,16" />
+        <wire path="0,13 2,13" />
+        <part type="opamp" name="A2" label="A2" rails="-5, 5" at="5,12" />
+        <wire path="2,3 2,5" />
+        <part type="junction" at="2,5" />
+        <part type="resistor" value="10k" label="10 kΩ" from="2,5" to="5,5" />
+        <wire path="5,2 5,5" />
+        <part type="junction" at="5,2" />
+        <part type="resistor" name="RG" value="10k" from="2,5" to="2,9" />
+        <wire path="2,9 2,11" />
+        <part type="junction" at="2,9" />
+        <part type="resistor" value="10k" label="10 kΩ" from="2,9" to="5,9" />
+        <wire path="5,9 5,12" />
+        <part type="junction" at="5,12" />
+        <part type="resistor" value="10k" label="10 kΩ" from="5,2" to="9,2" />
+        <part type="resistor" value="10k" label="10 kΩ" from="5,12" to="9,12" />
+        <part type="junction" at="9,2" />
+        <part type="junction" at="9,12" />
+        <wire path="9,2 9,6 10,6" />
+        <wire path="9,8 9,12" />
+        <wire path="9,8 10,8" />
+        <part type="opamp" name="A3" label="A3" rails="-5, 5" at="13,7" />
+        <part type="resistor" value="10k" label="10 kΩ" from="9,2" to="13,2" />
+        <wire path="13,2 13,7" />
+        <part type="resistor" value="10k" label="10 kΩ" from="9,12" to="13,12" />
+        <part type="ground" at="13,12" />
+        <part type="junction" at="13,7" />
+        <wire path="13,7 15,7" />
+        <part type="terminal" label="Vout" at="15,7" />
+      </circuit>
+      <fault part="RG" is="open">
+        The two halves are now simple followers. The gain is 1, so the output is only 0.5 V.
+      </fault>
+      <fault part="RG" is="short">
+        The − inputs of A1 and A2 are joined, but they should differ by 0.5 V.
+        A1 holds the point at 1.4 V, so A2 can never reach its 1.9 V and runs to the supply.
+      </fault>
+      <fault part="A1" is="open">
+        The − input of A1 does not follow V1. The upper half is not driven, and only A2 works.
+      </fault>
+      <fault part="A2" is="open">
+        The − input of A2 does not follow V2. The lower half is not driven, and only A1 works.
+      </fault>
+      <fault part="A3" is="open">
+        The first stage is right: 0.9 V and 2.4 V. The subtraction is missing, because nothing drives the output.
+      </fault>
+      <hint>Rule 2 holds for every working op-amp. Compare the two inputs of A1, then of A2, then of A3.</hint>
+    </find-fault>
+
+    <calculate id="output-noise" skill="calculate-noise" answer="en * 1n * rootBandwidth * 100" unit="V">
+      <let name="en" values="28, 40, 50" />
+      <let name="fc" values="100, 1k, 5k" />
+      <let name="rootBandwidth" value="sqrt(1.57 * fc)" />
+      An amplifier with a gain of 100 has an input noise density of {en} nV/√Hz.
+      A first-order filter limits the bandwidth to {fc | Hz}. How much <b>RMS noise</b> appears at the output?
+      Ignore resistor noise and low-frequency noise.
+      <hint>First find the noise bandwidth, a little more than the cutoff. Then take its square root.</hint>
+      <solution>
+        Noise bandwidth: 1.57 × {fc | Hz} = {1.57 * fc | Hz}. Square root: {rootBandwidth | 3 digits} √Hz.
+
+        At the input: {en} nV/√Hz × {rootBandwidth | 3 digits} √Hz = {en * 1n * rootBandwidth | V}.
+
+        At the output: × 100 = <b>{answer | V} RMS</b>.
+        On an oscilloscope you see about 6.6 times more from peak to peak.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="sketch-noise-bandwidth"
+      skill="calculate-noise"
+      answer="30n * sqrt(1.57 * x)"
+      handles="10, 100, 1k, 10k, 30k, 100k"
+      tolerance="700n"
+    >
+      An amplifier has 30 nV/√Hz at its input.
+      Draw the <b>RMS noise at the input</b> against the cutoff frequency of a first-order filter.
+      <x label="Cutoff frequency" min="10" max="100k" unit="Hz" log />
+      <y label="RMS noise" min="0" max="14u" unit="V" />
+      <hint>Calculate it for 10 kHz. How much is it with 100 times less bandwidth?</hint>
+      <solution>
+        Noise grows with the square root: 100 times more bandwidth gives 10 times more noise.
+        At 100 kHz it is 11.9 µV, at 1 kHz only 1.2 µV.
+        The last decade makes most of the noise, so never use more bandwidth than you need.
+      </solution>
+    </sketch>
+
+    <calculate id="resistor-or-opamp" skill="calculate-noise" answer="hypot(28n, resistorNoise)" unit="V/√Hz">
+      <let name="R" values="1k, 10k, 100k" />
+      <let name="resistorNoise" value="sqrt(4 * 1.381e-23 * 298 * R)" />
+      An MCP6002 has 28 nV/√Hz of its own. The source in front of it has {R | Ω}.
+      A 1 kΩ resistor makes 4.06 nV/√Hz at 25 °C. The current noise of this op-amp is negligible.
+      What is the <b>total noise density</b> at the input?
+      <hint>Resistor noise grows with the square root of the resistance. Then add the two noises as squares.</hint>
+      <solution>
+        Resistor: 4.06 nV/√Hz × √{R / 1000} = {resistorNoise | V/√Hz}.
+
+        Total: √(28² + {resistorNoise * 1e9 | 1}²) nV/√Hz = <b>{answer | V/√Hz}</b>.
+
+        <if check="R > 50k">
+          The resistor is now the larger source. Even an op-amp without any noise would improve the total by only 18 %.
+        </if>
+        <if check="R <= 50k">The op-amp dominates. Lowering the source resistance would change almost nothing.</if>
+      </solution>
+    </calculate>
+
+    <choose id="floating-thermocouple" skill="common-voltage">
+      A thermocouple (two joined wires that make microvolts, with no other connection) goes to the two inputs of an
+      INA333. The output is stuck at a rail. When you touch one input wire with a finger, it works for a moment.
+      What is missing?
+      <option correct>
+        A resistor from one input wire to a mid-supply voltage
+        <why>
+          The input bias currents have no path, so both inputs drift out of range together.
+          A 10 kΩ resistor to mid-supply gives them one.
+        </why>
+      </option>
+      <option>
+        A larger gain, because the thermocouple signal is small
+        <why>
+          Too little gain gives a small output, not a stuck one. More gain cannot fix inputs that float out of range.
+        </why>
+      </option>
+      <option>
+        A capacitor in series with each wire to block the DC part
+        <why>This makes it worse. A capacitor blocks the last possible path for the bias current.</why>
+      </option>
+      <option>
+        A low-pass filter against the hum picked up by the wires
+        <why>Hum would show as 60 Hz at the output. It would not hold the output at a rail.</why>
+      </option>
+      <hint>Your finger is a very bad resistor to ground. Why does it still help?</hint>
+    </choose>
+
+    <build id="noise-budget-sheet" skill="calculate-noise">
+      Build a noise budget in a spreadsheet. You will use this sheet for every sensor design later.
+      <step>
+        Make one row for each noise source: op-amp voltage noise, source resistor, gain resistor network.
+        Columns: density in nV/√Hz, squared density.
+      </step>
+      <step>
+        Calculate resistor noise with 4.06 × √(R in kΩ). For the feedback network use the two resistors in parallel.
+      </step>
+      <step>Add the squares and take the root: total density at the input.</step>
+      <step>Add cells for cutoff frequency and gain. Calculate RMS and peak-to-peak noise at the output.</step>
+      <step>
+        Fill it for: MCP6002 (28 nV/√Hz), source 10 kΩ, gain resistors 1 kΩ and 100 kΩ (gain 101), cutoff 1 kHz.
+      </step>
+      <step>
+        Then change one thing at a time: a 5 nV/√Hz op-amp, a 1 kΩ source, a 100 Hz cutoff. Rank the three by effect.
+      </step>
+      <result unit="V" min="118u" max="130u">
+        What does your sheet give for the RMS noise at the output, in the first case?
+        <low>
+          If you got about 0.10 mV, the factor 1.57 for the noise above the corner is missing.
+          If you got about 1.2 µV, the gain is missing.
+        </low>
+        <high>If you got about 0.18 mV, you added the densities directly. Add their squares, then take the root.</high>
+      </result>
+      <result>
+        Which single change helps most?
+        <option correct>
+          The cutoff of 100 Hz instead of 1 kHz
+          <why>Ten times less bandwidth gives √10 = 3.2 times less noise.</why>
+        </option>
+        <option>
+          The op-amp with 5 nV/√Hz
+          <why>It helps 2.2 times. Then the 10 kΩ source makes most of the noise.</why>
+        </option>
+        <option>
+          The source of 1 kΩ instead of 10 kΩ
+          <why>It improves the total by only 8 %, because the op-amp makes most of the noise.</why>
+        </option>
+      </result>
+      <solution>
+        Densities: 28, 12.8 and 4.0 nV/√Hz. Total 31.1 nV/√Hz.
+        Output: 31.1 nV × √1570 × 101 = 0.124 mV RMS, about 0.82 mV peak-to-peak.
+
+        With the quiet op-amp: 14.4 nV/√Hz in total, 2.2 times better. With the 1 kΩ source: 28.6, only 8 % better.
+        With 100 Hz: 3.2 times better, for the price of one capacitor.
+
+        If you got more than 40 nV/√Hz you added the densities directly.
+      </solution>
+    </build>
+
+    <choose id="choose-bridge-amp" skill="common-voltage">
+      A load cell (a bridge sensor for force) runs from 3.3 V and gives 0 to 6.6 mV between two wires that both sit near
+      1.65 V. You must see steps of 5 µV for hours, in a room that warms by 10 °C. Which amplifier do you choose?
+      <option correct>
+        INA333 with a gain of about 201
+        <why>
+          It amplifies only the difference. Its drift is about 0.1 µV/°C, so 10 °C gives near 1 µV.
+          Bridge output and gain also fit into the 3.3 V supply.
+        </why>
+      </option>
+      <option>
+        OPA333 as non-inverting amplifier, gain 201
+        <why>
+          The drift is excellent, but it amplifies the 1.65 V of one wire as well.
+          The output would sit at the supply rail.
+        </why>
+      </option>
+      <option>
+        MCP6002 as difference amplifier, 1 % parts
+        <why>
+          Its drift of 2 µV/°C gives 20 µV. The resistors also let through part of the 1.65 V, and they load the bridge.
+        </why>
+      </option>
+      <option>
+        LM358 as in-amp, three op-amps, 1 % parts
+        <why>The drift is about 7 µV/°C, so 70 µV after 10 °C. That is many times the step you must see.</why>
+      </option>
+      <hint>Two tests: what happens to the 1.65 V, and how many microvolts does 10 °C cost?</hint>
+    </choose>
+  </practice>
+</lesson>

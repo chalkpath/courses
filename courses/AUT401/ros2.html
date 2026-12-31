@@ -1,0 +1,349 @@
+<lesson
+  title="ROS 2"
+  goal="After this you can split a robot program into ROS 2 nodes, connect them with the right kind of message, and
+    find out why two nodes do not hear each other."
+>
+  <video
+    id="8aoFndU7jos"
+    focus="What ROS 2 is for, how nodes pass messages, and what packages and tools you get with it."
+  />
+  <video id="nsbgIys0_oc" focus="Topics on their own: one node publishes, any number of nodes subscribe." />
+  <video
+    id="QyvHhY4Y_Y8"
+    focus="How tf2 keeps track of where every part of the robot is, with static and moving transforms."
+  />
+  <video
+    id="WUBjfYnp_bM"
+    focus="Installing Lyrical Luth on Ubuntu 26.04 and testing it with the turtlesim simulation."
+    optional
+  />
+  <video
+    id="jkoGkAd0GYk"
+    focus="What becomes possible once the basics work: a robot that maps a room and drives through it."
+    optional
+  />
+
+  <skill id="choose-connection" can="choose and plan connections between nodes" />
+  <skill id="run-nodes" can="build and run your own nodes" />
+  <skill id="match-qos" can="find out why messages do not arrive" />
+  <skill id="safe-stop" can="stop a robot when commands stop" />
+
+  <notes>
+    <b>ROS 2 (Robot Operating System 2) is a set of libraries and tools that lets many small programs, called nodes,
+    work as one robot.</b> It runs on top of Linux or Windows. It is not an operating system.
+
+    Use a long-term support (LTS) release.
+    <b>Lyrical Luth</b> (May 2026) runs on Ubuntu 26.04 and is supported until May 2031.
+    The previous LTS, Jazzy Jalisco, runs on Ubuntu 24.04 until 2029.
+    Older tutorials work if you change the release name in the commands.
+
+    <table>
+      <tr><th>Connection</th><th>Pattern</th><th>Example</th></tr>
+      <tr><td>Topic</td><td>continuous stream, many to many</td><td>laser scans</td></tr>
+      <tr><td>Service</td><td>question and quick answer</td><td>reset a counter</td></tr>
+      <tr><td>Action</td><td>long job with feedback, can be cancelled</td><td>drive to the door</td></tr>
+      <tr><td>Parameter</td><td>setting of one node</td><td>maximum speed</td></tr>
+    </table>
+
+    <b>QoS</b> (quality of service) sets how messages are delivered. <i>Reliable</i> sends again if a message is lost.
+    <i>Best effort</i> does not. A reliable subscriber gets <b>nothing</b> from a best-effort publisher.
+
+    <b>tf2</b> stores coordinate frames as a tree.
+    Usual chain: <code>map</code> → <code>odom</code> → <code>base_link</code> → sensors.
+    Units are metres, radians and seconds.
+
+    Useful commands: <code>ros2 node list</code>, <code>ros2 topic echo /name</code>, <code>ros2 topic hz /name</code>,
+    <code>ros2 topic info -v /name</code>.
+
+    <b>What stays outside ROS:</b> current loops, motor speed loops and safety. A PC can pause for milliseconds.
+    Put fast loops in a microcontroller or drive, and let it stop the motors when commands stop arriving.
+
+    <b>Common mistake:</b> opening a new terminal and forgetting <code>source /opt/ros/lyrical/setup.bash</code>.
+    The shell then says "ros2: command not found".
+  </notes>
+
+  <practice>
+    <match id="topic-service-action" skill="choose-connection">
+      Match each need with the right ROS 2 connection.
+      <pair>Send wheel speeds to every node that wants them, 50 times per second <with>Topic</with></pair>
+      <pair>Ask the gripper node once if it holds a part, and get the answer <with>Service</with></pair>
+      <pair>Drive to the loading dock, report progress, allow cancelling <with>Action</with></pair>
+      <pair>Set the camera exposure value used by the camera node <with>Parameter</with></pair>
+      <solution>
+        Streams go on topics. Short question and answer is a service.
+        Anything that takes seconds and may be cancelled is an action, because a service would leave the caller waiting
+        without news. A stored setting is a parameter.
+      </solution>
+    </match>
+
+    <calculate id="image-bandwidth" skill="choose-connection" answer="pixels * 3 * fps" unit="B/s">
+      <let name="pixels" values="307.2k, 921.6k, 2.0736M" />
+      <let name="fps" values="10, 30" />
+      A camera node publishes raw colour images of
+      {pixels == 307.2k ? '640 × 480' : pixels == 921.6k ? '1280 × 720' : '1920 × 1080'} pixels, 3 bytes per pixel,
+      {fps} times per second. How many <b>bytes per second</b> go over this topic to one subscriber? (Ignore headers.)
+      <hint>Bytes in one image, times images per second.</hint>
+      <solution>
+        One image: {pixels} pixels × 3 = {pixels * 3 | B}.
+
+        × {fps} per second = <b>{answer | B/s}</b>
+
+        Gigabit Ethernet carries at most 125 MB/s.
+        <if check="answer > 125M">This stream does not fit.</if>
+        <if check="answer <= 125M">This stream uses {answer / 1.25M | 0} % of it.</if>
+        Over a network, send compressed images or process them on the robot.
+      </solution>
+    </calculate>
+
+    <calculate id="laser-to-map" skill="run-nodes" answer="2 + forwardX" unit="m">
+      <let name="wallDistance" values="1.2, 1.5, 2" />
+      <let name="yaw" values="30, 45, 60" />
+      <let name="forwardX" value="(wallDistance + 0.2) * cos(yaw * pi / 180)" />
+      A robot is at x = 2 m, y = 1 m in the <code>map</code> frame and points {yaw}° from the map x axis.
+      Its laser sits 0.2 m ahead of <code>base_link</code> and looks straight ahead. It sees a wall at {wallDistance} m.
+      What is the <b>x position</b> of the seen point in <code>map</code>?
+      <hint>First find the distance from base_link to the point, then rotate, then shift.</hint>
+      <solution>
+        In base_link the point is {wallDistance} + 0.2 = {wallDistance + 0.2 | 1} m straight ahead.
+
+        Rotate into the map: {wallDistance + 0.2 | 1} × cos {yaw}° = {forwardX | 3} m.
+
+        Add the robot position: 2 + {forwardX | 3} = <b>{answer | m}</b>
+
+        tf2 does exactly this for you, in 3D and at the right moment in time.
+      </solution>
+    </calculate>
+
+    <order id="workspace-order" skill="run-nodes">
+      You open a fresh terminal and want to create and run your own Python package. Put the steps in order.
+      <item>Source the ROS 2 installation so the ros2 command exists</item>
+      <item>Create the package inside the src folder of the workspace</item>
+      <item>Write the node and register it as an entry point in setup.py</item>
+      <item>Build the workspace with colcon build</item>
+      <item>Source install/setup.bash of your workspace</item>
+      <item>Start the node with ros2 run</item>
+      <solution>
+        The installation must be sourced before any ros2 or colcon work.
+        The build creates the install folder, so you can only source that folder afterwards.
+        Without the second source, ros2 run says it cannot find your package.
+      </solution>
+    </order>
+
+    <signals id="qos-table" skill="match-qos" look="table">
+      Fill in when messages arrive. <b>pub rel</b> = 1: the publisher offers reliable, 0: best effort.
+      <b>sub rel</b> = 1: the subscriber asks for reliable, 0: best effort is enough. <b>works</b> = 1 if they connect.
+      <row label="pub rel" given="0011" />
+      <row label="sub rel" given="0101" />
+      <row label="works" answer="1011" />
+      <hint>The publisher makes an offer, the subscriber a demand. When is the offer not enough?</hint>
+      <solution>
+        Only one combination fails: the subscriber demands more than the publisher offers.
+        A reliable publisher also serves a modest subscriber.
+        So best effort is the safe choice for a subscriber that can live with a lost message.
+      </solution>
+    </signals>
+
+    <choose id="silent-subscriber" skill="match-qos">
+      A laser driver publishes <code>/scan</code> as <b>best effort</b>.
+      Your node subscribes to <code>/scan</code> as <b>reliable</b>.
+      <code>ros2 topic list</code> shows the topic and both nodes run, but your callback is never called.
+      What do you do?
+      <option correct>
+        Set the subscriber to best effort so both sides are compatible
+        <why>
+          A reliable subscriber asks for more than the publisher offers, so they are never connected.
+          For fast sensor data, best effort is the normal choice. <code>ros2 topic info -v</code> shows both settings.
+        </why>
+      </option>
+      <option>
+        Increase the queue depth of the subscriber from 10 to 1000
+        <why>The queue stores messages that arrive. Here no connection exists, so nothing arrives to be stored.</why>
+      </option>
+      <option>
+        Publish more often, so that some of the scans get through
+        <why>The problem is not random loss. The two QoS settings do not match, so zero messages pass at any rate.</why>
+      </option>
+      <option>
+        Restart both nodes in the other order so that they connect
+        <why>Nodes find each other in any order. The mismatch is still there after a restart.</why>
+      </option>
+    </choose>
+
+    <build id="first-nodes" skill="run-nodes">
+      Run two nodes that talk. One pretends to be a distance sensor, the other raises an alarm.
+      You can use Ubuntu 26.04 with ROS 2 Lyrical, or Docker on macOS or Windows (the official <code>ros:lyrical</code>
+      image runs on Intel and ARM).
+
+      <pre>
+        # sensor.py
+        from math import sin
+        import rclpy
+        from rclpy.node import Node
+        from std_msgs.msg import Float32
+
+        class Sensor(Node):
+            def __init__(self):
+                super().__init__('distance_sensor')
+                self.pub = self.create_publisher(Float32, 'distance', 10)
+                self.create_timer(0.1, self.tick)
+                self.n = 0
+
+            def tick(self):
+                self.n += 1
+                self.pub.publish(Float32(data=1.0 + 0.5 * sin(self.n / 10)))
+
+        rclpy.init()
+        rclpy.spin(Sensor())
+      </pre>
+
+      <pre>
+        # alarm.py
+        import rclpy
+        from rclpy.node import Node
+        from std_msgs.msg import Bool, Float32
+
+        class Alarm(Node):
+            def __init__(self):
+                super().__init__('alarm')
+                self.pub = self.create_publisher(Bool, 'too_close', 10)
+                self.create_subscription(Float32, 'distance', self.on_distance, 10)
+
+            def on_distance(self, msg):
+                self.pub.publish(Bool(data=msg.data < 0.7))
+
+        rclpy.init()
+        rclpy.spin(Alarm())
+      </pre>
+      <step>
+        Save both files in one folder.
+        With Docker, open a terminal in that folder and run
+        <code>docker run -it --rm --name ros -v .:/ws -w /ws ros:lyrical bash</code>.
+      </step>
+      <step>
+        Open two more terminals with <code>docker exec -it ros bash</code>.
+        In every terminal run <code>source /opt/ros/lyrical/setup.bash</code>.
+      </step>
+      <step>Run <code>python3 sensor.py</code> in the first and <code>python3 alarm.py</code> in the second.</step>
+      <step>In the third, run <code>ros2 topic hz /distance</code>, then <code>ros2 topic echo /too_close</code>.</step>
+      <step>
+        Stop <code>sensor.py</code> with Ctrl+C. Watch <code>/too_close</code>. Decide if this behaviour is safe.
+      </step>
+      <step>Change <code>alarm.py</code>: publish True as well if no distance arrived for 0.5 s. Use a timer.</step>
+      <result unit="Hz" min="9" max="11">
+        Rate of /distance shown by ros2 topic hz
+        <low>Check the timer period of 0.1 s. A very busy or virtual computer can be a little slower.</low>
+        <high>Two copies of sensor.py are probably running. Stop one of them.</high>
+      </result>
+      <result unit="s" min="0.4" max="1.1">
+        Time from the stop of sensor.py to too_close = true, with your changed alarm.py
+        <low>It was probably already true because of the distance. Stop the sensor while too_close is false.</low>
+        <high>Your timer runs too rarely. Check the age every 0.1 s.</high>
+      </result>
+      <result>
+        What does the first version of alarm.py publish after the sensor stops?
+        <option correct>
+          Nothing, so a reader keeps the last value
+          <why>The callback only runs when a message arrives. No message, no alarm: silence looks like safety.</why>
+        </option>
+        <option>
+          True, because no distance is a danger
+          <why>
+            That is what it should do, and what your change adds. The first version has no code for a missing message.
+          </why>
+        </option>
+        <option>
+          False, once every 0.1 s
+          <why>The first version has no timer. It publishes only inside the callback.</why>
+        </option>
+      </result>
+      <solution>
+        <code>/distance</code> runs at about 10 Hz. <code>/too_close</code> is true for about 1.9 s in every 6.3 s.
+        When the sensor node stops, the first version simply goes silent, so whoever reads it keeps the last value.
+        That is dangerous. After your change it must report true about 0.5 s after the sensor stops.
+        If a topic is missing, check that all terminals are inside the same container and were sourced.
+      </solution>
+    </build>
+
+    <code-task id="command-watchdog" skill="safe-stop">
+      The motor controller gets speed commands from ROS. <code>on_command(v)</code> is called when one arrives.
+      <code>output()</code> is called every millisecond and returns the speed for the motor loop: the last command, or 0
+      if it is <b>older than 200 ms</b>. <code>millis()</code>, <code>command</code> and <code>last</code> exist.
+      The starter would drive on forever when the PC crashes.
+      <hidden>
+        unsigned long now = 0, last = 0;
+        float command = 0;
+        unsigned long millis(void) { return now; }
+      </hidden>
+      <start>
+        void on_command(float v) {
+          command = v;
+        }
+
+        float output(void) {
+          return command;
+        }
+      </start>
+      <test before="now = 1000; on_command(0.5); now += 50;" call="output()" expect="0.5" tolerance="1m">
+        A fresh command is used.
+      </test>
+      <test before="now = 1000; on_command(0.5); now += 200;" call="output()" expect="0.5" tolerance="1m">
+        After 200 ms it is still valid.
+      </test>
+      <test before="now = 1000; on_command(0.5); now += 201;" call="output()" expect="0" tolerance="1m">
+        After 201 ms the robot must stop.
+      </test>
+      <test
+        before="now = 1000; on_command(0.5); now += 900; on_command(0.3);"
+        call="output()"
+        expect="0.3"
+        tolerance="1m"
+      >
+        A new command starts it again.
+      </test>
+      <test before="now = 0xFFFFFFF0; on_command(0.5); now += 100;" call="output()" expect="0.5" tolerance="1m">
+        The clock runs over between command and check.
+      </test>
+      <test before="now = 0xFFFFFFF0; on_command(0.5); now += 5;" call="output()" expect="0.5" tolerance="1m">
+        The same just before the clock runs over.
+      </test>
+      <hint>Store when the command came. Compare the age of the command, not two points in time.</hint>
+      <solution>
+        <pre>
+          void on_command(float v) {
+            command = v;
+            last = millis();
+          }
+
+          float output(void) {
+            return millis() - last > 200 ? 0 : command;
+          }
+        </pre>
+        This small function belongs in the microcontroller, because it must work exactly when the PC does not.
+        The time difference stays right when the clock runs over.
+        In a real robot, 0 goes through a ramp so that the robot brakes softly.
+      </solution>
+    </code-task>
+
+    <calculate id="command-timeout" skill="safe-stop" answer="(stopDistance - brakingDistance) / v" unit="s">
+      <let name="v" values="0.5, 0.8, 1" />
+      <let name="a" values="1, 1.5" />
+      <let name="stopDistance" values="0.8, 1" />
+      <let name="brakingDistance" value="v^2 / (2 * a)" />
+      A mobile robot drives at {v | m/s}. The motor controller brakes at {a} m/s².
+      If the ROS computer crashes, the robot must stand still within {stopDistance | m} of the last good command.
+      The motor controller starts braking when no command has arrived for a set time.
+      What is the <b>longest timeout</b> you may program?
+      <hint>Subtract the braking distance first. What is left may be driven at full speed.</hint>
+      <solution>
+        Braking distance: v² ÷ (2a) = {v}² ÷ (2 × {a}) = {brakingDistance | m}.
+
+        Distance left at full speed: {stopDistance} − {brakingDistance | 3} = {stopDistance - brakingDistance | m}.
+
+        Timeout: that ÷ {v} m/s = <b>{answer | s}</b>
+
+        Design choice: commands usually come at 20 to 50 Hz, so a timeout of 0.2 s already allows several lost messages
+        and stays below this limit. This is a function for normal faults. Protecting people needs safety-rated hardware.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

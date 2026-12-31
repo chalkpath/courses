@@ -1,0 +1,686 @@
+<lesson
+  title="Thévenin, Norton and maximum power"
+  goal="After this you can replace any two-terminal circuit of sources and resistors with one source and one resistor,
+    on paper and by measurement."
+>
+  <video
+    id="vT92Sdb1Q0g"
+    focus="The steps to find a Thévenin equivalent, two worked examples and a check in a simulator."
+  />
+  <video
+    id="AQK7RyecVW0"
+    focus="Real voltage and current sources, and how the Thévenin and Norton models describe them."
+  />
+  <video
+    id="U85eA3-suiQ"
+    focus="Proof that a load receives the most power when its resistance equals the source resistance."
+  />
+  <video
+    id="C5kr0uDR_so"
+    focus="Source transformation: change between the two models to simplify a circuit step by step."
+    optional
+  />
+  <video id="fHoHYEZnVIg" focus="Power and efficiency: why maximum power is often not what you want." optional />
+
+  <symbol
+    tex="V_{th}"
+    name="Thévenin voltage"
+    unit="V"
+    about="What you measure between the terminals with nothing connected."
+  />
+  <symbol
+    tex="R_{th}"
+    name="Thévenin resistance"
+    unit="Ω"
+    about="What you see from the terminals into the circuit when all sources are set to zero."
+  />
+  <symbol
+    tex="V_{oc}"
+    name="Open-circuit voltage"
+    unit="V"
+    about="Measured with nothing connected. It is the Thévenin voltage."
+  />
+  <symbol tex="V_L" name="Voltage across the load" unit="V" />
+  <symbol tex="I_L" name="Current in the load" unit="A" />
+  <symbol tex="I_N" name="Norton current" unit="A" about="The current in a wire from one terminal to the other." />
+  <symbol tex="P" name="Power in the load" unit="W" />
+  <symbol tex="P_{max}" name="Largest power in the load" unit="W" />
+
+  <skill id="find-rth" can="find the Thévenin resistance" />
+  <skill id="measure-source" can="find source resistance by measuring" />
+  <skill id="use-equivalent" can="replace a circuit by its equivalent" />
+  <skill id="norton-model" can="find and use the Norton model" />
+  <skill id="maximum-power" can="find the maximum power in a load" />
+  <skill id="choose-load" can="choose a load that keeps the voltage" />
+
+  <notes>
+    <b>Seen from two terminals, any network of sources and resistors behaves like one voltage source with one series
+    resistor.</b>
+
+    <circuit title="Voltage source Vth in series with Rth, terminals A and B">
+      <part type="voltage-source" label="Vth" from="0,0" to="0,4" />
+      <wire path="0,0 2,0" />
+      <part type="resistor" label="Rth" from="2,0" to="5,0" />
+      <wire path="5,0 8,0" />
+      <part type="terminal" label="A" at="8,0" />
+      <wire path="0,4 8,4" />
+      <part type="terminal" label="B" at="8,4" />
+    </circuit>
+
+    <b>Find it on paper</b>
+
+    <ol>
+      <li>Remove the load.</li>
+      <li>$V_{th}$ (volts) is the open-circuit voltage between the terminals.</li>
+      <li>
+        $R_{th}$ (ohms) is the resistance seen into the terminals with all independent (fixed-value) sources set to
+        zero: a voltage source becomes a <b>wire</b>, a current source becomes an <b>open gap</b>.
+      </li>
+    </ol>
+
+    <b>Norton</b> is the same thing drawn as a current source $I_N$ in parallel with the same resistance.
+    $I_N$ is the current in a short circuit across the terminals:
+
+    $$I_N = \frac{V_{th}}{R_{th}}$$
+
+    <b>With a load</b> $R_L$: $V_L = V_{th} \dfrac{R_L}{R_{th} + R_L}$.
+
+    <formula
+      title="A source with a load"
+      tex="V_L = V_{th} \frac{R_L}{R_{th} + R_L}"
+      notice="Calculate $R_{th}$ from the other three: this is how you measure the inside of a source without opening
+        it."
+    >
+      <quantity tex="V_L" min="0" max="24" is="Vth * RL / (Rth + RL)" />
+      <quantity tex="V_{th}" min="1" max="24" value="8.25" is="VL * (Rth + RL) / RL" />
+      <quantity tex="R_{th}" min="1" max="10k" value="688" log is="VL < Vth ? RL * (Vth - VL) / VL : 0/0" />
+      <quantity tex="R_L" min="1" max="100k" value="1k" log is="VL < Vth ? Rth * VL / (Vth - VL) : 0/0" />
+    </formula>
+
+    <b>By measurement:</b> measure $V_{oc}$ with no load, then $V_L$ with a known load.
+    $R_{th} = R_L (V_{oc} - V_L) / V_L$. Do not short a real battery or supply to find $I_N$.
+
+    <b>Maximum power</b> goes to the load when $R_L = R_{th}$:
+
+    $$P_{max} = \frac{V_{th}^2}{4 R_{th}}$$
+
+    <formula
+      title="Power in the load"
+      tex="P = \frac{V_{th}^2 R_L}{(R_{th} + R_L)^2}"
+      notice="Move $R_L$ up and down from $R_{th}$: the power falls on both sides."
+    >
+      <quantity tex="P" min="100u" max="100" log is="Vth^2 * RL / (Rth + RL)^2" />
+      <quantity tex="V_{th}" min="1" max="24" value="10" />
+      <quantity tex="R_{th}" min="1" max="10k" value="50" log />
+      <quantity tex="R_L" min="1" max="100k" value="50" log />
+    </formula>
+
+    Then the efficiency (load power ÷ total power) is only 50%.
+    For signals and supplies you normally want $R_L$ much larger than $R_{th}$.
+
+    <b>Example.</b> 12 V, 1 kΩ, 2.2 kΩ to ground: $V_{th}$ = 8.25 V, $R_{th}$ = 1 ∥ 2.2 = 688 Ω.
+
+    <b>Common mistake:</b> finding $R_{th}$ with the voltage source left in place, or replaced by an open gap.
+  </notes>
+
+  <practice>
+    <choose id="set-source-to-zero" skill="find-rth">
+      You look into terminals A and B with the load removed. What is <b>Rth</b>?
+      <circuit>
+        <part type="voltage-source" label="12 V" from="0,0" to="0,4" />
+        <wire path="0,0 2,0" />
+        <part type="resistor" label="R1 6 kΩ" from="2,0" to="5,0" />
+        <wire path="5,0 10,0" />
+        <part type="junction" at="7,0" />
+        <part type="resistor" label="R2 3 kΩ" from="7,0" to="7,4" />
+        <part type="junction" at="7,4" />
+        <part type="terminal" label="A" at="10,0" />
+        <wire path="0,4 10,4" />
+        <part type="terminal" label="B" at="10,4" />
+      </circuit>
+      <option correct>
+        2 kΩ: R1 and R2 are in parallel
+        <why>With the source replaced by a wire, R1 goes from A to B just like R2. 6 ∥ 3 = 2 kΩ.</why>
+      </option>
+      <option>
+        9 kΩ: R1 and R2 are in series
+        <why>
+          They are in series for the source, but not when you look in from A and B.
+          From A, current can go through either one to reach B.
+        </why>
+      </option>
+      <option>
+        3 kΩ: only R2 connects A to B
+        <why>
+          This happens if you replace the voltage source by an open gap.
+          A source of 0 V is a wire, so R1 also connects A to B.
+        </why>
+      </option>
+      <option>
+        6 kΩ: only R1 is before the output
+        <why>R1 alone ignores the path through R2. Every path from A to B counts.</why>
+      </option>
+    </choose>
+
+    <calculate id="rth-of-a-divider" skill="find-rth" answer="R1 * R2 / (R1 + R2)" unit="Ω" repeat="3">
+      <let name="Vs" values="5, 12" />
+      <let name="R1" values="1k, 4.7k, 10k" />
+      <let name="R2" values="2.2k, 3.3k, 6.8k" />
+      Find the Thévenin <b>resistance</b> between A and B.
+      <circuit>
+        <part type="voltage-source" label="{Vs} V" from="0,0" to="0,4" />
+        <wire path="0,0 2,0" />
+        <part type="resistor" label="R1 {R1 | Ω}" from="2,0" to="5,0" />
+        <wire path="5,0 10,0" />
+        <part type="resistor" label="R2 {R2 | Ω}" from="7,0" to="7,4" />
+        <part type="terminal" label="A" at="10,0" />
+        <wire path="0,4 10,4" />
+        <part type="terminal" label="B" at="10,4" />
+      </circuit>
+      <hint>Set the source to zero and redraw the circuit as you see it from A.</hint>
+      <solution>
+        The source becomes a wire.
+        From A, both resistors lead to B: $R_{th}$ = {R1 | Ω} ∥ {R2 | Ω} = <b>{answer | Ω}</b>.
+
+        The other half of the model: $V_{th}$ = {Vs} V × {R2 | Ω} ÷ {R1 + R2 | Ω} = {Vs * R2 / (R1 + R2) | V}.
+        The supply voltage changes $V_{th}$ but never $R_{th}$.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="source-line"
+      skill="measure-source"
+      answer="9 - 150 * x"
+      handles="0, 10m, 20m, 30m, 45m, 60m"
+      tolerance="0.4"
+    >
+      An unknown supply shows 9 V with nothing connected and 6 V when it gives 20 mA.
+      Draw its <b>output voltage</b> against the current that you take from it.
+      <x label="Current" min="0" max="60m" unit="A" />
+      <y label="Output voltage" min="0" max="10" unit="V" />
+      <hint>How many volts are lost for every 10 mA?</hint>
+      <solution>
+        Every 10 mA cost 1.5 V, so $R_{th}$ = 3 V ÷ 20 mA = 150 Ω.
+        This line is the whole Thévenin model in one picture: it starts at $V_{th}$ = 9 V, its slope is $-R_{th}$, and
+        it ends at 0 V with the Norton current of 60 mA.
+      </solution>
+    </sketch>
+
+    <calculate id="battery-resistance" skill="measure-source" answer="RL * (Voc - VL) / VL" unit="Ω">
+      <let name="Voc" values="9.2, 9.4, 9.6" />
+      <let name="VL" values="8.3, 8.6, 8.9" />
+      <let name="RL" values="47, 100" />
+      A 9 V battery reads {Voc} V with nothing connected. With a {RL} Ω load it reads {VL} V.
+      What is its internal (Thévenin) <b>resistance</b>?
+      <hint>How many volts got lost inside the battery, and what current was flowing?</hint>
+      <solution>
+        Current: {VL} V ÷ {RL} Ω = {VL / RL | A, 4 digits}.
+
+        Lost inside: {Voc} − {VL} = {Voc - VL | V}.
+
+        $R_{th}$ = {Voc - VL | V} ÷ {VL / RL | A, 4 digits} = <b>{answer | Ω}</b>.
+        This value rises as the battery gets old, so it is a good test of battery health.
+      </solution>
+    </calculate>
+
+    <circuit-task id="copy-the-black-box" skill="measure-source">
+      A black box has two terminals. With a 1 kΩ load it gives <b>4.46 V</b>, with a 330 Ω load it gives <b>2.45 V</b>.
+      You cannot open it, and you have no reading without a load. Set VT and RT so that this model behaves like the box.
+      You can calculate both exactly.
+      <circuit>
+        <part type="voltage-source" name="VT" value="5" from="0,0" to="0,4" />
+        <wire path="0,0 2,0" />
+        <part type="resistor" name="RT" value="200" from="2,0" to="5,0" />
+        <wire path="5,0 9,0" />
+        <part type="resistor" name="RL" value="1k" from="9,0" to="9,4" />
+        <wire path="9,4 0,4" />
+        <part type="ground" at="0,4" />
+      </circuit>
+      <probe at="7,0" name="A" />
+      <adjust part="VT" min="1" max="15" step="0.1" solution="7.5" />
+      <adjust part="RT" min="50" max="2k" step="10" solution="680" />
+      <goal voltage="7,0" when="RL: 1k" min="4.42" max="4.5">RL = 1 kΩ: 4.42 V to 4.50 V</goal>
+      <goal voltage="7,0" when="RL: 330" min="2.42" max="2.48">RL = 330 Ω: 2.42 V to 2.48 V</goal>
+      <hint>
+        Calculate the load current in both cases.
+        The current rose and the voltage fell: the ratio of the two changes is the resistance inside the box.
+      </hint>
+    </circuit-task>
+
+    <calculate id="norton-current" skill="norton-model" answer="Vth / Rth" unit="A">
+      <let name="Vs" values="10, 12, 24" />
+      <let name="R1" values="1k, 2.2k" />
+      <let name="R2" values="1.5k, 3.3k" />
+      <let name="R3" values="470, 1k" />
+      <let name="Vth" value="Vs * R2 / (R1 + R2)" />
+      <let name="R12" value="R1 * R2 / (R1 + R2)" />
+      <let name="Rth" value="R12 + R3" />
+      Find the <b>Norton current</b> between A and B: the current that would flow in a wire from A to B.
+      <circuit>
+        <part type="voltage-source" label="{Vs} V" from="0,0" to="0,4" />
+        <wire path="0,0 2,0" />
+        <part type="resistor" label="R1 {R1 | Ω}" from="2,0" to="5,0" />
+        <wire path="5,0 8,0" />
+        <part type="junction" at="6,0" />
+        <part type="resistor" label="R2 {R2 | Ω}" from="6,0" to="6,4" />
+        <part type="junction" at="6,4" />
+        <part type="resistor" label="R3 {R3 | Ω}" from="8,0" to="11,0" />
+        <wire path="11,0 13,0" />
+        <part type="terminal" label="A" at="13,0" />
+        <wire path="0,4 13,4" />
+        <part type="terminal" label="B" at="13,4" />
+      </circuit>
+      <hint>Find Vth and Rth first. With nothing connected to A, does any current flow in R3?</hint>
+      <solution>
+        Open terminals: no current in R3, so no voltage across it.
+        $V_{th}$ = {Vs} V × {R2 | Ω} ÷ {R1 + R2 | Ω} = {Vth | V, 4 digits}.
+
+        Source replaced by a wire: $R_{th} = R_3 + (R_1 \parallel R_2)$ = {R3 | Ω} + {R12 | Ω, 4 digits} =
+        {Rth | Ω, 4 digits}.
+
+        $I_N = V_{th} / R_{th}$ = <b>{answer | A}</b>.
+      </solution>
+    </calculate>
+
+    <draw-circuit id="draw-the-norton-twin" skill="norton-model">
+      A source of <b>12 V in series with 1.5 kΩ</b> feeds the load RL.
+      Build its Norton twin: draw the current source I1 and a resistor RN, and choose RN.
+      RL must not notice any difference, at any load.
+      <circuit>
+        <part type="resistor" name="RL" value="1k" from="9,0" to="9,6" />
+        <part type="ground" at="9,6" />
+        <wire path="9,0 9,-1" />
+        <part type="terminal" label="A" at="9,-1" />
+      </circuit>
+      <box>
+        <part type="current-source" name="I1" value="8m" />
+        <part type="resistor" name="RN" />
+      </box>
+      <probe at="A" name="A" />
+      <goal voltage="A" when="RL: 1k" min="4.75" max="4.85">RL = 1 kΩ: 4.8 V, like the original</goal>
+      <goal voltage="A" when="RL: 4.7k" min="9" max="9.2">RL = 4.7 kΩ: 9.1 V, like the original</goal>
+      <hint>
+        In the Norton model the resistor is beside the source, not in line with it.
+        The arrow of the source must push current into A.
+      </hint>
+      <solution>
+        <circuit>
+          <part type="current-source" name="I1" value="8m" from="1,6" to="1,0" />
+          <part type="resistor" name="RN" value="1.5k" from="5,0" to="5,6" />
+          <wire path="1,0 9,0" />
+          <wire path="1,6 9,6" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <point-at id="makes-no-difference" skill="find-rth" answer="R1, R4">
+      Two of these resistors have <b>no influence at all</b> on what you see between A and B: neither on $V_{th}$ nor on
+      $R_{th}$. Tap both. (V1 and I1 are ideal sources.)
+      <circuit>
+        <part type="voltage-source" label="V1" from="0,0" to="0,6" />
+        <wire path="0,0 4,0" />
+        <part type="resistor" name="R1" from="3,0" to="3,6" />
+        <part type="resistor" name="R2" from="4,0" to="7,0" />
+        <wire path="7,0 16,0" />
+        <part type="resistor" name="R3" from="9,0" to="9,6" />
+        <part type="resistor" name="R4" from="13,0" to="13,3" />
+        <part type="current-source" label="I1" from="13,6" to="13,3" />
+        <part type="terminal" label="A" at="16,0" />
+        <wire path="0,6 16,6" />
+        <part type="terminal" label="B" at="16,6" />
+      </circuit>
+      <hint>
+        Set both sources to zero: V1 becomes a wire, I1 becomes a gap.
+        Which resistors can then still carry current from A to B?
+      </hint>
+      <feedback if="R2">
+        With V1 set to zero, R2 is a path from A to B. It counts for the resistance and for the voltage.
+      </feedback>
+      <feedback if="R3">R3 goes directly from A to B. It counts for the resistance and for the voltage.</feedback>
+      <solution>
+        V1 holds its voltage whatever R1 takes, and with V1 as a wire R1 is bridged.
+        I1 pushes its current whatever is in series with it, and with I1 as a gap R4 leads nowhere.
+        Both only make the sources work harder.
+      </solution>
+    </point-at>
+
+    <calculate
+      id="two-source-load"
+      skill="use-equivalent"
+      answer="(V1 * R2 + V2 * R1) / (R1 + R2) / (Rth + RL)"
+      unit="A"
+    >
+      <let name="V1" values="9, 12" />
+      <let name="V2" values="3.3, 5" />
+      <let name="R1" values="1k, 2.2k" />
+      <let name="R2" values="1k, 4.7k" />
+      <let name="RL" values="470, 1k" />
+      <let name="Rth" value="R1 * R2 / (R1 + R2)" />
+      <let name="loopCurrent" value="(V1 - V2) / (R1 + R2)" />
+      <let name="Vth" value="V1 - loopCurrent * R1" />
+      Replace everything except RL by its Thévenin equivalent. Then find the <b>current in RL</b>.
+      <circuit>
+        <part type="voltage-source" label="V1 {V1} V" from="0,0" to="0,4" />
+        <wire path="0,0 1,0" />
+        <part type="resistor" label="R1 {R1 | Ω}" from="1,0" to="4,0" />
+        <wire path="4,0 6,0" />
+        <part type="resistor" label="R2 {R2 | Ω}" from="6,0" to="9,0" />
+        <wire path="9,0 11,0" />
+        <part type="voltage-source" label="V2 {V2} V" from="11,0" to="11,4" />
+        <wire path="11,4 0,4" />
+        <part type="junction" at="5,0" />
+        <part type="resistor" label="RL {RL | Ω}" from="5,0" to="5,4" />
+        <part type="junction" at="5,4" />
+      </circuit>
+      <hint>With RL removed, one loop is left. Find its current, then the voltage at the point where RL was.</hint>
+      <solution>
+        Remove RL. Loop current: ({V1} − {V2}) V ÷ {R1 + R2 | Ω} = {loopCurrent | A, 4 digits}.
+
+        $V_{th}$ = {V1} V − {loopCurrent | A, 4 digits} × {R1 | Ω} = {Vth | V, 4 digits}.
+
+        Both sources replaced by wires: $R_{th} = R_1 \parallel R_2$ = {Rth | Ω, 4 digits}.
+
+        $I_L$ = {Vth | V, 4 digits} ÷ ({Rth | Ω, 4 digits} + {RL | Ω}) = <b>{Vth / (Rth + RL) | A}</b>.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="power-against-load"
+      skill="maximum-power"
+      answer="100 * x / (x + 50)^2"
+      handles="5, 15, 50, 150, 500"
+      tolerance="30m"
+    >
+      A source has $V_{th}$ = 10 V and $R_{th}$ = 50 Ω.
+      Draw the <b>power in the load</b> when the load goes from 5 Ω to 500 Ω.
+      The resistance axis is logarithmic: every step to the right multiplies.
+      <x label="Load" min="5" max="500" unit="Ω" log />
+      <y label="Load power" min="0" max="0.7" unit="W" />
+      <hint>Calculate 50 Ω first, then 5 Ω and 500 Ω. Find the current from the total resistance.</hint>
+      <solution>
+        The top is 0.5 W at 50 Ω.
+        A small load gets much current but little voltage, a large one much voltage but little current: 5 Ω and 500 Ω
+        both get only 0.165 W. The top is flat: a load that is 20% wrong costs almost nothing.
+      </solution>
+    </sketch>
+
+    <calculate id="most-power" skill="maximum-power" answer="Vth^2 / (4 * Rth)" unit="W">
+      <let name="Vth" values="5, 9, 12" />
+      <let name="Rth" values="50, 120, 600" />
+      A source has $V_{th}$ = {Vth} V and $R_{th}$ = {Rth} Ω. You may connect any load resistor.
+      What is the <b>largest power</b> a load can receive?
+      <hint>Which load gets the most? What is its voltage then?</hint>
+      <solution>
+        Best load: $R_L = R_{th}$ = {Rth} Ω. It gets half of the voltage: {Vth / 2} V.
+
+        $P$ = ({Vth / 2} V)² ÷ {Rth} Ω = <b>{answer | W}</b>. The same power is lost inside the source.
+      </solution>
+    </calculate>
+
+    <build id="swap-the-circuit" skill="use-equivalent" simulator="blank">
+      Show that a load cannot tell a circuit from its Thévenin equivalent.
+      Circuit: 12 V, R1 = 1 kΩ in series, R2 = 2.2 kΩ to ground, output across R2. Find Vth and Rth on paper first.
+      <step>Build the original circuit and read its output voltage with no load.</step>
+      <step>Connect a 1 kΩ load across the output. Note its voltage and current.</step>
+      <step>
+        Beside it, build one source with your Vth and one series resistor with your Rth, and give it a 1 kΩ load too.
+      </step>
+      <step>Compare the two loads. Then change both loads to 220 Ω and compare again.</step>
+      <step>Compare the current that each <i>source</i> gives. Is that also equal?</step>
+      <result unit="V" min="4.85" max="4.93">
+        Voltage across the 1 kΩ load of the <b>original</b> circuit
+        <low>
+          If it is 2.86 V, the load is in series with R1 and R2 instead of in parallel with R2.
+          If it is 2 V, the load is already 220 Ω.
+        </low>
+        <high>If it is 8.25 V, the load is not connected at one end. If it is 6 V, R2 is missing.</high>
+      </result>
+      <result unit="V" min="1.98" max="2.02">
+        Voltage across the 220 Ω load of your <b>equivalent</b>
+        <low>
+          If it is about 0.5 V, you put R1 and R2 in series for Rth (3.2 kΩ).
+          They are in parallel when you look in from the output.
+        </low>
+        <high>If it is about 2.9 V, you used 12 V as Vth. If it is 4.89 V, the load is still 1 kΩ.</high>
+      </result>
+      <result>
+        What about the currents of the two sources?
+        <option correct>
+          They are different, although the loads agree
+          <why>
+            With 1 kΩ, the 12 V source gives 7.11 mA because it also feeds R2.
+            The equivalent gives only the load current, 4.89 mA.
+          </why>
+        </option>
+        <option>
+          They are equal, because the circuits are equal
+          <why>
+            They are equal only for what is connected to the terminals. Read the current of each voltage source again.
+          </why>
+        </option>
+        <option>
+          The equivalent gives more, because Rth is smaller
+          <why>
+            Its resistance is smaller, but its voltage is smaller too, and it does not feed R2. Read both sources again.
+          </why>
+        </option>
+      </result>
+      <solution>
+        Vth = 8.25 V and Rth = 687.5 Ω. With 1 kΩ both loads show 4.89 V and 4.89 mA.
+        With 220 Ω both show 2.00 V and 9.09 mA.
+        The source currents are not equal (7.11 mA against 4.89 mA at 1 kΩ): the equivalent is true only outside the
+        terminals, so never use it for the heat inside the original circuit.
+      </solution>
+    </build>
+
+    <calculate id="heaviest-load" skill="choose-load" answer="Rth * keptPercent / (100 - keptPercent)" unit="Ω">
+      <let name="Vth" values="5, 9, 12" />
+      <let name="Rth" values="100, 470, 1k" />
+      <let name="keptPercent" values="90, 95" />
+      <let name="loadRatio" value="keptPercent / (100 - keptPercent)" />
+      A source has $V_{th}$ = {Vth} V and $R_{th}$ = {Rth | Ω}.
+      Under load, at least {keptPercent}% of the voltage must remain.
+      What is the smallest load <b>resistance</b> that you may connect?
+      <hint>How many percent are lost in the source? The two resistances share the voltage in the same ratio.</hint>
+      <solution>
+        The load keeps {keptPercent}% and the source loses {100 - keptPercent}%, so $R_L / R_{th}$ = {keptPercent} ÷
+        {100 - keptPercent} = {loadRatio}.
+
+        $R_L$ = {loadRatio} × {Rth | Ω} = <b>{answer | Ω}</b>. The voltage of the source does not matter.
+      </solution>
+    </calculate>
+
+    <find-fault id="weak-under-load" skill="measure-source">
+      A 12 V heater (RL) is on a long cable with a connector. Without the heater, 12 V arrive at the end.
+      With the heater on, something is wrong. So the <b>source resistance</b> seen by the heater has changed.
+      In the drawing: fuse F1, cable R1, connector RC, return cable R2. The supply is good.
+      Measure the drop across each part under load.
+      <circuit>
+        <part type="voltage-source" value="12" label="12 V" from="0,0" to="0,6" />
+        <wire path="0,0 1,0" />
+        <part type="fuse" name="F1" value="0.2" from="1,0" to="4,0" />
+        <wire path="4,0 5,0" />
+        <part type="resistor" name="R1" value="0.2" from="5,0" to="8,0" />
+        <wire path="8,0 9,0" />
+        <part type="resistor" name="RC" value="0.1" from="9,0" to="12,0" />
+        <wire path="12,0 13,0" />
+        <part type="resistor" name="RL" value="10" from="13,0" to="13,6" />
+        <wire path="13,6 9,6" />
+        <part type="resistor" name="R2" value="0.2" from="9,6" to="6,6" />
+        <wire path="6,6 0,6" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <fault part="RC" is="wrong" value="2">
+        A connector of 0.1 Ω should lose about 0.1 V here, but it loses almost 2 V and gets hot.
+        A dirty or loose contact is one of the most common faults in machines.
+        Without a load it looks perfect, because no current means no drop.
+      </fault>
+      <fault part="R2" is="wrong" value="3.3">
+        The lower end of the heater is not near 0 V but almost 3 V above ground: the return cable has too much
+        resistance. Many people measure only the plus side and never find this one.
+      </fault>
+      <fault part="F1" is="open">
+        The 12 V stop at the fuse: everything after it is at 0 V.
+        (If 12 V really arrived without the heater, the fuse melted when the heater was switched on.)
+      </fault>
+      <hint>
+        About 1.1 A should flow, so every good 0.2 Ω loses about 0.2 V.
+        Put the red lead before a part and the black lead after it.
+      </hint>
+    </find-fault>
+
+    <calculate
+      id="meter-across-the-bridge"
+      skill="use-equivalent"
+      answer="Vs * (R2 / (1000 + R2) - R4 / (1000 + R4)) / (Rth + RM)"
+      unit="A"
+    >
+      <let name="Vs" values="5, 10" />
+      <let name="R2" values="1.2k, 1.5k" />
+      <let name="R4" values="820, 1k" />
+      <let name="RM" values="100, 1k" />
+      <let name="R12" value="1000 * R2 / (1000 + R2)" />
+      <let name="R34" value="1000 * R4 / (1000 + R4)" />
+      <let name="Rth" value="R12 + R34" />
+      <let name="VA" value="Vs * R2 / (1000 + R2)" />
+      <let name="VB" value="Vs * R4 / (1000 + R4)" />
+      <let name="Vth" value="VA - VB" />
+      Find the <b>current through the meter RM</b> from A to B.
+      Do not write node equations: take RM out and replace the rest by its Thévenin equivalent.
+      <circuit>
+        <part type="voltage-source" label="{Vs} V" from="0,0" to="0,6" />
+        <wire path="0,0 12,0" />
+        <part type="resistor" label="R1 1 kΩ" from="5,0" to="5,3" />
+        <part type="resistor" label="R2 {R2 | Ω}" from="5,3" to="5,6" />
+        <part type="resistor" label="R3 1 kΩ" from="12,0" to="12,3" />
+        <part type="resistor" label="R4 {R4 | Ω}" from="12,3" to="12,6" />
+        <wire path="5,3 8,3" />
+        <part type="resistor" label="RM {RM | Ω}" from="8,3" to="11,3" />
+        <wire path="11,3 12,3" />
+        <wire path="5,3 4,3" />
+        <part type="terminal" label="A" at="4,3" />
+        <wire path="12,3 13,3" />
+        <part type="terminal" label="B" at="13,3" />
+        <wire path="12,6 0,6" />
+      </circuit>
+      <hint>
+        With RM removed you have two separate dividers.
+        For the resistance, the source is a wire: then R1 is beside R2, and R3 beside R4.
+      </hint>
+      <solution>
+        RM removed: $V_A$ = {VA | V, 4 digits} and $V_B$ = {VB | V, 4 digits}, so $V_{th}$ = {Vth | V, 4 digits}.
+
+        Source as a wire: from A through $R_1 \parallel R_2$ = {R12 | Ω, 4 digits}, then through $R_3 \parallel R_4$ =
+        {R34 | Ω, 4 digits} to B. $R_{th}$ = {Rth | Ω, 4 digits}.
+
+        $I$ = {Vth | V, 4 digits} ÷ ({Rth | Ω, 4 digits} + {RM | Ω}) = <b>{Vth / (Rth + RM) | A}</b>.
+      </solution>
+    </calculate>
+
+    <choose id="choose-input-resistance" skill="choose-load">
+      A pH probe amplifier has a Thévenin resistance of 10 kΩ.
+      The instrument that reads it must not change the voltage by more than <b>1%</b>.
+      What input resistance must the instrument have?
+      <option correct>
+        1 MΩ, so that almost no voltage is lost in the source
+        <why>
+          The loss is 10 k ÷ (10 k + 1 M) = 0.99%.
+          To measure a voltage, the load must be much larger than the source resistance.
+        </why>
+      </option>
+      <option>
+        10 kΩ, so that the instrument matches the source
+        <why>
+          Matching gives maximum <i>power</i>, but the voltage falls to half. The reading would be 50% wrong.
+          You want voltage here, not power.
+        </why>
+      </option>
+      <option>
+        100 kΩ, so that the load is ten times the source
+        <why>The loss is 10 ÷ 110 = 9.1%. The 10 times rule is good for about 10%, not for 1%.</why>
+      </option>
+      <option>
+        100 Ω, so that plenty of signal current can flow
+        <why>Then 99% of the voltage is lost inside the source, and the instrument sees almost nothing.</why>
+      </option>
+    </choose>
+
+    <calculate id="number-to-voltage" skill="use-equivalent" answer="Vref * (4 * bit2 + 2 * bit1 + 1) / 8" unit="V">
+      <let name="Vref" values="3.3, 5, 10" />
+      <let name="bit2" values="0, 1" />
+      <let name="bit1" values="0, 1" />
+      <let name="Vnode2" value="(Vref / 2 + bit1 * Vref) / 2" />
+      This ladder turns a digital number into a voltage. Each input is either 0 V or {Vref} V.
+      Now D2 = {bit2 * Vref} V, D1 = {bit1 * Vref} V and D0 = {Vref} V. Find <b>Vout</b> with no load.
+      Work from the left and replace what you have by its Thévenin equivalent at every step.
+      <circuit>
+        <part type="resistor" label="20 kΩ" from="0,0" to="0,6" />
+        <wire path="0,0 4,0" />
+        <part type="resistor" label="20 kΩ" from="3,0" to="3,3" />
+        <part type="voltage-source" label="D0 {Vref} V" from="3,3" to="3,6" />
+        <part type="resistor" label="10 kΩ" from="4,0" to="7,0" />
+        <wire path="7,0 9,0" />
+        <part type="resistor" label="20 kΩ" from="8,0" to="8,3" />
+        <part type="voltage-source" label="D1 {bit1 * Vref} V" from="8,3" to="8,6" />
+        <part type="resistor" label="10 kΩ" from="9,0" to="12,0" />
+        <wire path="12,0 16,0" />
+        <part type="resistor" label="20 kΩ" from="13,0" to="13,3" />
+        <part type="voltage-source" label="D2 {bit2 * Vref} V" from="13,3" to="13,6" />
+        <part type="terminal" label="Vout" at="16,0" />
+        <wire path="0,6 13,6" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <hint>
+        At the first node, 20 kΩ to ground and 20 kΩ to D0: what are Vth and Rth? Add the next 10 kΩ in series.
+        You will meet the same picture again.
+      </hint>
+      <solution>
+        First node: two 20 kΩ give half of D0, $V_{th}$ = {Vref / 2 | V} behind 10 kΩ.
+        With the next 10 kΩ in series: 20 kΩ.
+
+        Second node: 20 kΩ to {Vref / 2 | V} and 20 kΩ to D1 = {bit1 * Vref} V.
+        Equal resistors give the average: {Vnode2 | V, 4 digits}, again behind 10 kΩ, then 20 kΩ.
+
+        Third node: the average of {Vnode2 | V, 4 digits} and D2 = {bit2 * Vref} V is
+        <b>{(Vnode2 + bit2 * Vref) / 2 | V, 4 digits}</b>.
+
+        D2 counts for a half, D1 for a quarter, D0 for an eighth.
+        This is an <i>R-2R ladder</i>, a real digital-to-analog converter. Node equations would need three unknowns.
+      </solution>
+    </calculate>
+
+    <draw-circuit id="design-a-source" skill="use-equivalent">
+      To test an instrument, you need a source that behaves like <b>5 V behind 1 kΩ</b>.
+      You only have 12 V and two resistors.
+      Draw it, connect it to A, and choose standard values: about 5 V without a load and about half of that with a 1 kΩ
+      load. (RL = 1 MΩ stands for "no load".)
+      <circuit>
+        <part type="voltage-source" value="12" label="12 V" from="0,0" to="0,6" />
+        <part type="ground" at="0,6" />
+        <wire path="0,6 10,6" />
+        <part type="resistor" name="RL" value="1M" from="10,3" to="10,6" />
+        <wire path="10,3 10,2" />
+        <part type="terminal" label="A" at="10,2" />
+      </circuit>
+      <box>
+        <part type="resistor" name="R1" />
+        <part type="resistor" name="R2" />
+      </box>
+      <probe at="A" name="A" />
+      <goal voltage="A" when="RL: 1M" min="4.75" max="5.25">No load (1 MΩ): 4.75 V to 5.25 V</goal>
+      <goal voltage="A" when="RL: 1k" min="2.3" max="2.7">With 1 kΩ: 2.3 V to 2.7 V</goal>
+      <hint>
+        You need two equations: one for $V_{th}$ and one for $R_{th} = R_1 \parallel R_2$.
+        Divide one by the other: one of the two resistors disappears.
+      </hint>
+      <solution>
+        <circuit>
+          <wire path="0,0 5,0" />
+          <part type="resistor" name="R1" value="2.2k" from="5,0" to="5,3" />
+          <part type="resistor" name="R2" value="1.5k" from="5,3" to="5,6" />
+          <wire path="5,3 10,3" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+  </practice>
+</lesson>

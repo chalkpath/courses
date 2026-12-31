@@ -1,0 +1,377 @@
+<lesson
+  title="Simplifying with Karnaugh maps"
+  goal="After this you can turn a truth table with up to four inputs into the simplest sum of products, using
+    don't-cares."
+>
+  <video id="3vkMgTmieZI" focus="How the map is laid out and why neighbouring cells can be combined." />
+  <video id="YJSqf_Z024w" focus="The same method with four variables." />
+  <video id="ZayoUTi2tsA" focus="How don't-care conditions let you make bigger groups." />
+  <video id="0iQJsKVpSUY" focus="The full path from truth table to map to gates, in one worked example." optional />
+
+  <skill id="map-neighbours" can="tell which map cells are neighbours" />
+  <skill id="group-size" can="link group size to term length" />
+  <skill id="simplify-map" can="simplify a function with a map" />
+  <skill id="rule-to-table" can="turn a rule into a truth table" />
+  <skill id="impossible-inputs" can="handle input codes that never happen" />
+  <skill id="glitches" can="explain and remove a glitch" />
+
+  <notes>
+    A <b>Karnaugh map</b> is a truth table folded so that neighbouring cells differ in exactly one variable.
+    Two neighbouring 1s therefore combine: $AB + A\overline{B} = A$.
+
+    <h3>Method</h3>
+    <ol>
+      <li>Label rows and columns in the order <b>00, 01, 11, 10</b>. Not in counting order.</li>
+      <li>
+        Write 1, 0 or X in each cell. X is a <b>don't-care</b>: an input that never happens, or an output nobody uses.
+      </li>
+      <li>
+        Circle groups of 1, 2, 4, 8 or 16 cells.
+        Groups are rectangles, may overlap, and may wrap round the edges and the four corners.
+      </li>
+      <li>
+        Make each group as large as possible, and use as few groups as possible.
+        Include an X only when it makes a group larger.
+      </li>
+      <li>For each group keep the variables that <b>do not change</b> inside it. OR the groups together.</li>
+    </ol>
+
+    In a map with $n$ variables, a group of $2^k$ cells leaves a term with $n - k$ letters.
+    A bigger group means a smaller gate.
+
+    <h3>Worked example</h3>
+    Minterm numbers are the row numbers of the truth table ($ABCD$ as a binary number).
+    For $f = \sum(4, 5, 12, 13)$: the rows are 0100, 0101, 1100, 1101.
+    Here $A$ and $D$ change, $B = 1$ and $C = 0$ stay. So $f = B\,\overline{C}$.
+
+    <h3>Common mistakes</h3>
+    <ul>
+      <li>Columns labelled 00, 01, 10, 11. Then neighbours differ in two variables and the answer is wrong.</li>
+      <li>Groups of 3 or 6 cells.</li>
+      <li>Missing the group made by the four corners.</li>
+    </ul>
+
+    Beyond four or five inputs, software does this job. The map teaches you what that software is doing.
+  </notes>
+
+  <practice>
+    <signals id="gray-order" skill="map-neighbours" look="table">
+      The labels of a map follow the <b>Gray code</b>: from one step to the next, exactly one bit changes.
+      With two bits the order is 00, 01, 11, 10. Now write the order for three bits, <code>G2 G1 G0</code>.
+      The rule: <code>G2</code> = <code>B2</code>, <code>G1</code> is 1 when <code>B2</code> and <code>B1</code> differ,
+      and <code>G0</code> is 1 when <code>B1</code> and <code>B0</code> differ, where <code>B2 B1 B0</code> is the
+      normal count.
+      <row label="B2" given="00001111" />
+      <row label="B1" given="00110011" />
+      <row label="B0" given="01010101" />
+      <row label="G2" answer="00001111" />
+      <row label="G1" answer="00111100" />
+      <row label="G0" answer="01100110" />
+      <hint>"1 when they differ" is one of the gates you know.</hint>
+      <solution>
+        The order is 000, 001, 011, 010, 110, 111, 101, 100.
+        Each step changes one bit, and so does the step from the last code back to the first.
+        That is why the edges of the map are neighbours too.
+        Position encoders use the same code, so that a reading between two steps is wrong by one step at most.
+      </solution>
+    </signals>
+
+    <calculate id="letters-left" skill="group-size" answer="n - k" tolerance="0">
+      <let name="n" values="3, 4" />
+      <let name="k" values="0, 1, 2" />
+      In a Karnaugh map with {n} variables you circle a correct group of {2^k} cell{k ? 's' : ''}.
+      How many letters does its product term have?
+      <hint>Each time a group doubles in size, one variable disappears.</hint>
+      <solution>
+        {2^k} = $2^{{{k}}}$, so
+        <if check="k == 1">1 variable changes inside the group and drops</if>
+        <if check="k != 1">{k} variables change inside the group and drop</if>
+        out. {n} − {k} = <b>{answer}</b>.
+      </solution>
+    </calculate>
+
+    <logic id="three-variables" skill="simplify-map" inputs="A, B, C" answer="C | A & B" max-letters="3">
+      Draw the 3-variable map and simplify $f(A,B,C) = \sum(1, 3, 5, 6, 7)$.
+      The numbers are the rows $ABC$ where $f = 1$. Use at most <b>3 letters</b>.
+      <hint>Four of the five numbers are odd. What does that say about C?</hint>
+      <solution>
+        Rows 1, 3, 5 and 7 form a group of four with C = 1.
+        Row 6 (110) is alone, but it combines with 7 (111), which is already used: groups may overlap.
+        That gives $AB$ instead of a 3-letter term.
+      </solution>
+    </logic>
+
+    <lab-task id="lab" skill="simplify-map" lab="digital/kmap@1">
+      Cover every 1 with the fewest and largest groups.
+      Discover groups that wrap round the edges, and see how much shorter the expression gets when you use the
+      don't-cares.
+    </lab-task>
+
+    <calculate id="cells-covered" skill="group-size" answer="2^(n - letters)" tolerance="0">
+      <let name="n" values="3, 4, 5" />
+      <let name="letters" values="1, 2, 3" />
+      A function has {n} input variables.
+      Its formula contains a product term with {letters} letter{letters > 1 ? 's' : ''}.
+      How many cells of the map does this term cover?
+      <hint>Each letter that is missing from the term is free to be 0 or 1.</hint>
+      <solution>
+        {n} − {letters} = {n - letters} variable{n - letters == 1 ? ' is' : 's are'} free, so the term covers
+        $2^{{{n - letters}}}$ = <b>{answer}</b> cell{n == letters ? '' : 's'}.
+        Use this backwards to check your work: count the cells of a group and see if the number of letters fits.
+      </solution>
+    </calculate>
+
+    <logic id="corners" skill="simplify-map" inputs="A, B, C, D" answer="!B & !D" max-letters="2">
+      Simplify $f(A,B,C,D) = \sum(0, 2, 8, 10)$. Use at most <b>2 letters</b>.
+      <hint>Write the four numbers in binary and look at which bits stay the same.</hint>
+      <solution>
+        0000, 0010, 1000, 1010: $A$ and $C$ change, $B = 0$ and $D = 0$ stay. So $f = \overline{B}\,\overline{D}$.
+        On the map these are the four corners, which are neighbours.
+        If you found two groups of 2, those two groups were neighbours themselves.
+      </solution>
+    </logic>
+
+    <order id="method-order" skill="rule-to-table">
+      Put the design of a small logic circuit in order.
+      <item>Write the rule in words and name the inputs and the output</item>
+      <item>Fill in the truth table, marking impossible inputs with X</item>
+      <item>Copy the table into a map with labels 00, 01, 11, 10</item>
+      <item>Circle the largest possible groups of 1s</item>
+      <item>Write one product term per group and OR them</item>
+      <item>Test the circuit against every row of the truth table</item>
+      <solution>
+        The truth table is the specification, so it comes before any simplification, and the test at the end goes back
+        to it. Skipping the last step is how a wrong group reaches the finished board.
+      </solution>
+    </order>
+
+    <logic id="two-groups" skill="simplify-map" inputs="A, B, C, D" answer="A & B | !B & D" max-letters="4">
+      Simplify $f(A,B,C,D) = \sum(1, 3, 9, 11, 12, 13, 14, 15)$. Use at most <b>4 letters</b>.
+      <hint>One group is a complete row of the map. The other one wraps from the top edge to the bottom edge.</hint>
+      <solution>
+        12, 13, 14, 15 fill the row $AB = 11$: that is $AB$.
+        1, 3, 9, 11 are in the rows 00 and 10, which touch over the edge: $\overline{B}D$.
+        This function is a switch: B chooses between A and D. You will meet it soon under the name multiplexer.
+      </solution>
+    </logic>
+
+    <choose id="bad-labels" skill="map-neighbours">
+      A colleague labels the columns of his map $CD$ = 00, 01, 10, 11.
+      In the row $AB = 00$ the only ones are in the columns 01 and 10.
+      They stand side by side, so he circles them as one group. What is the correct result for this row?
+      <option correct>
+        $\overline{A}\,\overline{B}\,\overline{C}D + \overline{A}\,\overline{B}\,C\overline{D}$, two single cells
+        <why>
+          The cells are 0001 and 0010. Two bits differ, so they are not neighbours and nothing can be removed.
+          They only look like neighbours because the labels are in counting order.
+        </why>
+      </option>
+      <option>
+        $\overline{A}\,\overline{B}$, because $C$ and $D$ both change
+        <why>This term covers four cells, also 0000 and 0011, where the output must be 0.</why>
+      </option>
+      <option>
+        $\overline{A}\,\overline{B}\,(C + D)$, because one of them is 1
+        <why>This is also 1 for 0011. The function is 1 only when exactly one of the two is 1.</why>
+      </option>
+      <option>
+        $\overline{A}\,\overline{B}\,D$, because a group of 2 drops one letter
+        <why>The rule is right for a real group, but this covers 0001 and 0011. It misses 0010.</why>
+      </option>
+      <hint>Write the two cells as rows $ABCD$ and count how many bits are different.</hint>
+    </choose>
+
+    <signals id="multiple-of-3-table" skill="rule-to-table" look="table">
+      A decimal digit arrives as four bits, A is worth 8 and D is worth 1.
+      Y must be 1 when the digit can be divided by 3 (0 counts too).
+      The codes 10 to 15 never happen, so for them anything is accepted.
+      <row label="A" given="0000000011111111" />
+      <row label="B" given="0000111100001111" />
+      <row label="C" given="0011001100110011" />
+      <row label="D" given="0101010101010101" />
+      <row label="Y" answer="1001001001------" />
+      <hint>Write the decimal value beside each row first.</hint>
+      <solution>
+        The ones are at 0, 3, 6 and 9. In the map you write X in the six cells from 10 to 15.
+        This table is the specification: every formula you find later must agree with it in the first ten rows.
+      </solution>
+    </signals>
+
+    <logic
+      id="multiple-of-3"
+      skill="rule-to-table"
+      inputs="A, B, C, D"
+      answer="A&D | !B&C&D | B&C&!D | !A&!B&!C&!D"
+      max-letters="12"
+      never="1010, 1011, 1100, 1101, 1110, 1111"
+    >
+      Now simplify the function you just filled in: Y = 1 for the digits 0, 3, 6 and 9, and the codes 10 to 15 never
+      happen. At most <b>12 letters</b>.
+      <hint>
+        Find for each 1 the largest group that contains it. Use an X only when it makes the group larger.
+        One of the ones stays alone.
+      </hint>
+      <solution>
+        9 grows to a group of four with 11, 13 and 15: $AD$. 3 joins 11: $\overline{B}CD$. 6 joins 14: $BC\overline{D}$.
+        0 has no neighbour that is 1 or X, so it keeps all four letters.
+        Without the don't-cares you would need 16 letters.
+      </solution>
+    </logic>
+
+    <signals id="glitch-waves" skill="glitches" look="timing">
+      A circuit makes $Y = A\,S + B\,\overline{S}$. A and B are both 1 all the time.
+      The inverter that makes $\overline{S}$ is slow: its output, <code>nS</code>, changes <b>one column later</b> than
+      S. The other gates have no delay. S was 1 for a long time. Draw <code>nS</code> and Y.
+      <row label="S" given="1111100000011111" />
+      <row label="nS" answer="0000001111110000" />
+      <row label="Y" answer="1111101111111111" />
+      <hint>With A = B = 1, Y is simply S OR nS.</hint>
+      <solution>
+        When S falls, S and nS are both 0 for one column, and Y drops.
+        When S rises, both are 1 for one column, and nothing happens.
+        The formula says that Y is always 1, but the formula knows nothing about time.
+        Such a short false pulse is called a glitch.
+      </solution>
+    </signals>
+
+    <choose id="glitch" skill="glitches">
+      A circuit built as $Y = A\,S + B\,\overline{S}$ has $A = B = 1$, so $Y$ should always be 1.
+      When $S$ falls, an oscilloscope shows a short low pulse on $Y$. Which change removes it?
+      <option correct>
+        Add the overlapping term $A\,B$
+        <why>
+          For a moment $S$ and $\overline{S}$ are both 0, and both terms are 0.
+          The term $AB$ covers the border between the two groups and holds $Y$ at 1.
+        </why>
+      </option>
+      <option>
+        Remove the inverter and use $S$ in both terms
+        <why>Then $Y = (A + B)\,S$, which is a different function. It would be 0 whenever $S$ is 0.</why>
+      </option>
+      <option>
+        Use faster gates of the same kind
+        <why>The inverter still takes some time, so the pulse becomes shorter but does not disappear.</why>
+      </option>
+      <option>
+        Add the term $A\,\overline{B}$
+        <why>
+          With $B = 1$ this term is 0, so it does nothing in the case that fails.
+          It also makes $Y$ wrong for $A = 1$, $B = 0$, $S = 0$.
+        </why>
+      </option>
+      <hint>$\overline{S}$ comes from an inverter, so it is a little late.</hint>
+    </choose>
+
+    <build id="majority-vote" skill="rule-to-table" simulator="majority.txt">
+      Safety systems often use three sensors and trust the majority: the output is 1 when at least two of the three are
+      1. Design it on paper first, then compare with this circuit.
+      <step>Write the 8-row truth table for A, B and C.</step>
+      <step>Draw the 3-variable map and circle the groups. Write the expression.</step>
+      <step>Click the inputs in the simulator and check all 8 rows.</step>
+      <step>
+        Use De Morgan to show that the first gates and the last gate can all be NAND:
+        $AB + BC + AC = \overline{\overline{AB}\;\overline{BC}\;\overline{AC}}$.
+      </step>
+      <step>Imagine sensor A fails and is stuck at 1. Write the truth table for B and C that is left.</step>
+      <result min="3.9" max="4.1">
+        For how many of the 8 input combinations is the output 1?
+        <low>Did you count the row 111? With three votes there is a majority too.</low>
+        <high>
+          A row with only one input at 1 is not a majority. Check that you really clicked the inputs back to 0.
+        </high>
+      </result>
+      <result>
+        Sensor A is stuck at 1. What does the circuit do with B and C now?
+        <option correct>
+          It gives 1 when B or C is 1
+          <why>$AB + BC + AC$ with $A = 1$ is $B + BC + C = B + C$.</why>
+        </option>
+        <option>It gives 1 only when B and C are 1 <why>That is what remains when A is stuck at 0.</why></option>
+        <option>
+          It gives 1 always, whatever B and C are
+          <why>With B = C = 0 there is only one vote, so the output is still 0.</why>
+        </option>
+      </result>
+      <solution>
+        The minimum is $AB + BC + AC$: three overlapping groups of 2, all sharing the cell 111.
+        The output is 1 for 011, 101, 110 and 111.
+        With A stuck at 1 the output becomes $B + C$, so one more false alarm is enough to trip it.
+        If you found four terms, you left cell 111 as its own group.
+      </solution>
+    </build>
+
+    <logic id="group-the-zeros" skill="simplify-map" inputs="A, B, C, D" answer="(A | B) & (C | D)" max-letters="4">
+      A function of four variables is <b>0</b> only in the rows 0, 1, 2, 3, 4, 8 and 12.
+      Grouping the nine ones gives 8 letters. There is a shorter way: circle the <b>zeros</b>.
+      This gives $\overline{f}$. Then invert it with De Morgan. Reach <b>4 letters</b>.
+      <hint>The zeros form two groups of four: a complete row and a complete column. Write $\overline{f}$ first.</hint>
+      <solution>
+        The row $AB = 00$ and the column $CD = 00$ give
+        $\overline{f} = \overline{A}\,\overline{B} + \overline{C}\,\overline{D}$. Inverting: $f = (A + B)(C + D)$.
+        This form is called a product of sums. When a map has few zeros or the zeros make large groups, try it.
+      </solution>
+    </logic>
+
+    <logic
+      id="segment-e"
+      skill="impossible-inputs"
+      inputs="A, B, C, D"
+      answer="!B & !D | C & !D"
+      max-letters="4"
+      never="1010, 1011, 1100, 1101, 1110, 1111"
+    >
+      The lower left bar of a seven-segment display is lit for the digits 0, 2, 6 and 8 only.
+      ABCD is the digit, A is the high bit, and the codes 10 to 15 never happen.
+      Design the logic with at most <b>4 letters</b>.
+      <hint>All four digits are even. Then only 4 is even and must stay dark.</hint>
+      <solution>
+        $\overline{B}\,\overline{D}$ is the group of four corners: 0, 2, 8 and the unused 10.
+        $C\overline{D}$ is the column 2, 6, 10, 14. Together: $\overline{D}\,(\overline{B} + C)$, "even, but not 4".
+      </solution>
+    </logic>
+
+    <choose id="dont-care-risk" skill="impossible-inputs">
+      You simplified a motor controller with don't-cares, because the input codes 6 and 7 "never happen".
+      In the factory a connector comes loose and the inputs read code 7. The motor starts by itself.
+      What was the design mistake?
+      <option correct>
+        A code that a fault can produce was treated as impossible
+        <why>
+          A don't-care becomes 0 or 1, whatever makes the gates cheaper. Here it became "motor on".
+          For every code that a broken wire can produce, choose the safe output yourself, even if it costs a gate.
+        </why>
+      </option>
+      <option>
+        The groups in the map were too large for this function
+        <why>
+          Large groups are the goal of the method. The groups were correct for the X that somebody wrote in the table.
+        </why>
+      </option>
+      <option>
+        The X should always be read as 0 in the finished circuit
+        <why>That is only safe if 0 is the safe output. For an active-low motor signal, 0 would start the motor.</why>
+      </option>
+      <option>
+        Karnaugh maps must not be used to control machines
+        <why>
+          The map only simplifies what you tell it.
+          The mistake is in the truth table, and software would make the same one.
+        </why>
+      </option>
+    </choose>
+
+    <logic id="tank-sensor-fault" skill="impossible-inputs" inputs="L, M, H" answer="!L & M | !M & H" max-letters="4">
+      A tank has three level sensors: <code>L</code> (low), <code>M</code> (middle) and <code>H</code> (high).
+      Each gives 1 when it is under water. In a healthy tank only four patterns are possible.
+      Design a signal that is 1 when the pattern is <b>impossible</b>, so that somebody checks the sensors.
+      At most <b>4 letters</b>.
+      <hint>If a sensor is wet, which sensor must be wet too? First write the four healthy patterns.</hint>
+      <solution>
+        Healthy patterns are 000, 100, 110 and 111.
+        The other four are faults, and two groups of 2 cover them: $\overline{L}M$ (middle wet, low dry) and
+        $\overline{M}H$ (high wet, middle dry). The pattern "high wet, low dry" is already inside one of them.
+        Here the "impossible" rows are the useful ones, so they are not don't-cares.
+      </solution>
+    </logic>
+  </practice>
+</lesson>

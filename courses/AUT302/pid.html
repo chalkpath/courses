@@ -1,0 +1,541 @@
+<lesson
+  title="PID control and tuning"
+  goal="After this you can explain what P, I and D each do, tune them from a step test, and stop integral windup."
+>
+  <video id="wkfEZmsQqiA" focus="P looks at the present error, I at the past, D at where the error is going." />
+  <video id="NVLXCwc8HzM" focus="What happens to the integral when the actuator is at its limit, and how to stop it." />
+  <video id="sFOEsA0Irjs" focus="Which tuning method fits which situation, before you start turning knobs." />
+  <video id="7dUVdrs1e18" focus="Why the derivative needs a filter on real signals." optional />
+  <video id="XfAt6hNV8XM" focus="More examples to build a feeling for the three terms." optional />
+
+  <skill id="controller-output" can="work out what each term gives" />
+  <skill id="right-term" can="choose which term to change" />
+  <skill id="tune-gains" can="find good controller gains" />
+  <skill id="stop-windup" can="stop integral windup" />
+  <skill id="quiet-derivative" can="keep noise out of the D term" />
+
+  <notes>
+    <b>A PID controller adds three reactions to the error $e$: its value now, its sum so far, and its slope.</b>
+
+    $$u = K_p\,e + K_i\int e\,dt + K_d\,\frac{de}{dt}$$
+
+    If $u$ is in volts and $e$ in radians, $K_p$ is in V/rad, $K_i$ in V/(rad·s) and $K_d$ in V·s/rad.
+
+    <table>
+      <tr><th>More of</th><th>Good</th><th>Bad</th></tr>
+      <tr><td>P</td><td>faster, smaller error</td><td>less damping</td></tr>
+      <tr><td>I</td><td>no steady error</td><td>more overshoot, slower to calm down</td></tr>
+      <tr><td>D</td><td>more damping</td><td>amplifies sensor noise</td></tr>
+    </table>
+
+    The second form of the same controller uses times: $K_i = K_p/T_i$ and $K_d = K_p T_d$.
+
+    <b>Tuning from a step test.</b> Give a small step of $u$.
+    Read the gain $K$, the time constant $\tau$ and the dead time $\theta$ (nothing happens yet).
+    Choose the time constant $\lambda$ you want for the closed loop, but not smaller than $\theta$:
+
+    $$K_p = \frac{\tau}{K(\lambda + \theta)} \qquad T_i = \min\big(\tau,\;4(\lambda + \theta)\big)$$
+
+    This gives a PI controller, enough for most speed, temperature and pressure loops. Add D mainly for position loops.
+
+    <b>Real controllers also need</b>
+
+    <ul>
+      <li>
+        <b>Anti-windup:</b> stop adding to the integral while the output is at its limit and the error pushes it further
+        out.
+      </li>
+      <li><b>D on the measurement:</b> use $-dy/dt$ instead of $de/dt$, so a new reference gives no kick.</li>
+      <li><b>A filter on D.</b></li>
+    </ul>
+
+    <b>Common mistake:</b> raising $K_i$ to cure slow overshoot. The integral usually <b>causes</b> it.
+  </notes>
+
+  <practice>
+    <calculate
+      id="add-three-terms"
+      skill="controller-output"
+      answer="Kp * error + Ki * 0.04 + Kd * errorRate"
+      unit="V"
+      repeat="3"
+    >
+      <let name="Kp" values="4, 6, 8" />
+      <let name="Ki" values="10, 20" />
+      <let name="Kd" values="0.05, 0.1" />
+      <let name="error" values="0.3, 0.5" />
+      <let name="errorRate" values="-10, -5" />
+      A position controller has $K_p$ = {Kp} V/rad, $K_i$ = {Ki} V/(rad·s) and $K_d$ = {Kd} V·s/rad.
+      Now the error is {error} rad, the integral of the error so far is 0.04 rad·s, and the error changes at {errorRate}
+      rad/s. What <b>voltage</b> does it ask for?
+      <hint>The error is shrinking. What sign does the D term get?</hint>
+      <solution>
+        P: {Kp} × {error} = {Kp * error} V. I: {Ki} × 0.04 = {Ki * 0.04} V.
+        D: {Kd} × ({errorRate}) = {Kd * errorRate} V.
+
+        Sum: <b>{answer | V}</b>.
+
+        D is negative although the error is positive: the axis already moves towards the target, so D brakes early.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="draw-the-integral"
+      skill="controller-output"
+      answer="x < 2 ? x : x < 4 ? 2 : 2 - 0.5 * (x - 4)"
+      handles="0, 1, 2, 3, 4, 5, 6"
+      tolerance="0.2"
+    >
+      The dashed line is the error $e$ of a loop.
+      The integral gain is $K_i$ = 0.5 per second, and the I term starts at 0. Draw the <b>I term</b>.
+      <x label="Time" min="0" max="6" unit="s" />
+      <y label="Error and I term" min="-1.5" max="3" />
+      <curve label="error e" y="x < 2 ? 2 : x < 4 ? 0 : -1" />
+      <hint>
+        The error is the slope of this curve, scaled by the gain. What does the curve do while the error is zero?
+      </hint>
+      <solution>
+        It rises by 0.5 × 2 = 1 per second, stays at 2 while the error is zero, and falls by 0.5 per second when the
+        error is negative. So the I term remembers: with zero error it still gives an output.
+        That is how it can hold a motor against a load without any error.
+      </solution>
+    </sketch>
+
+    <code-task id="first-pi" skill="controller-output">
+      Write a PI controller. <code>pi(e)</code> is called every <code>DT</code> seconds (0.001) with the error.
+      First add this period to the I term, then return P plus I.
+      The constants <code>KP</code> (0.1) and <code>KI</code> (2.0) and the variable <code>I</code> exist.
+      <hidden>
+        #define KP 0.1f
+        #define KI 2.0f
+        #define DT 0.001f
+        float I = 0;
+      </hidden>
+      <start>
+        float pi(float e) {
+          I = KI * e;
+          return KP * e + I;
+        }
+      </start>
+      <test call="pi(50)" expect="5.1" tolerance="1m">First call with an error of 50: P is 5, I is 0.1.</test>
+      <test before="for (int k = 0; k < 9; k++) pi(50);" call="pi(50)" expect="6" tolerance="1m">
+        After ten calls I has grown to 1.
+      </test>
+      <test before="for (int k = 0; k < 10; k++) pi(50);" call="pi(0)" expect="1" tolerance="1m">
+        The error is gone, but I keeps its value.
+      </test>
+      <test before="I = 3;" call="pi(-10)" expect="1.98" tolerance="1m">A negative error brings I down again.</test>
+      <hint>An integral is a running sum. How much time does one call stand for?</hint>
+      <solution>
+        <pre>
+          float pi(float e) {
+            I += KI * e * DT;
+            return KP * e + I;
+          }
+        </pre>
+        Without <code>+=</code> the I term is only a second P term.
+        Without <code>DT</code> it grows 1000 times too fast, and the gain changes its meaning each time somebody
+        changes the loop rate.
+      </solution>
+    </code-task>
+
+    <lab-task id="tune-a-heater" skill="right-term" lab="control/pid@1">
+      The plant is a heater with a sensor lag and a dead time. After 500 s cold air starts to blow on it.
+      Find out: how close to 125 °C can P alone get? What removes the remaining error?
+      Watch the power curve while the heater is at 100%, and see what anti-windup changes.
+    </lab-task>
+
+    <sketch
+      id="p-only-against-open"
+      skill="right-term"
+      answer="80 * (1 - exp(-x / 0.1))"
+      handles="0, 50m, 0.1, 0.2, 0.4, 0.7, 1"
+      tolerance="6"
+    >
+      The dashed curve is a motor without feedback, fed with the voltage that brings it to 100 rad/s (τ = 0.5 s).
+      Now a P controller with a <b>loop gain of 4</b> controls it.
+      The reference is 100 rad/s, and the voltage limit is not reached. Draw the speed.
+      <x label="Time" min="0" max="1" unit="s" />
+      <y label="Speed" min="0" max="120" unit="rad/s" />
+      <curve label="no feedback" y="100 * (1 - exp(-x / 0.5))" />
+      <hint>The loop gain changes two things: the final value and the time constant. Both contain $1 + L$.</hint>
+      <solution>
+        The time constant falls from 0.5 s to 0.5 ÷ 5 = 0.1 s, but the speed stops at 4/5 of the reference, 80 rad/s.
+        Faster and wrong: this is what P alone does. The I term is there to take away the last 20 rad/s.
+      </solution>
+    </sketch>
+
+    <match id="read-the-symptom" skill="right-term">
+      Four records of a position loop. Match each one with the change that you try first.
+      <pair>It stops a little before the target and stays there <with>Add some integral action</with></pair>
+      <pair>It swings around the target with a fast, growing swing <with>Lower the proportional gain</with></pair>
+      <pair>
+        One large, slow overshoot, only after long moves at full power
+        <with>Stop the integral while the output is at its limit</with>
+      </pair>
+      <pair>
+        It arrives well, but the motor buzzes while it holds
+        <with>Filter the derivative or make it smaller</with>
+      </pair>
+      <solution>
+        A constant error calls for I. A fast growing swing means too much gain for the lag in the loop.
+        An overshoot that depends on the length of the move is windup. Buzzing is sensor noise that D makes larger.
+      </solution>
+    </match>
+
+    <choose id="motor-hums" skill="quiet-derivative">
+      A position servo holds its target well.
+      But the motor hums, gets warm, and the PWM value jumps up and down in every cycle, although the encoder reading
+      changes by only one count. Which change is the best first step?
+      <option correct>
+        Put a low-pass filter on the D term, or reduce Kd
+        <why>
+          One count divided by a very short sample time looks like a high speed.
+          D multiplies it into large voltage spikes. A filter keeps the useful damping and removes the spikes.
+        </why>
+      </option>
+      <option>
+        Increase Ki, so that the remaining error disappears
+        <why>
+          The axis already holds its target. More integral lowers the damping and does nothing about fast noise.
+        </why>
+      </option>
+      <option>
+        Increase Kp, so that the motor holds more firmly
+        <why>
+          More P reacts more strongly to each count too, so the hum becomes louder, and the stability margin becomes
+          smaller.
+        </why>
+      </option>
+      <option>
+        Run the loop faster, so that D sees smaller steps
+        <why>
+          The step is still one count, but it is now divided by a shorter time. The spikes become larger, not smaller.
+        </why>
+      </option>
+    </choose>
+
+    <calculate id="derivative-spike" skill="quiet-derivative" answer="Kd * 2 * pi / countsPerTurn / dt" unit="V">
+      <let name="Kd" values="0.02, 0.05, 0.1" />
+      <let name="countsPerTurn" values="1.2k, 2048, 4096" />
+      <let name="dt" values="1m, 2m" />
+      <let name="falseSpeed" value="2 * pi / countsPerTurn / dt" />
+      A servo has $K_d$ = {Kd} V·s/rad and an encoder with {countsPerTurn} counts per turn.
+      The loop runs every {dt | s}, and D has no filter. The shaft stands still, but the reading jumps by one count.
+      How many <b>volts</b> does the D term jump?
+      <hint>Turn one count into radians. D divides it by the time between two readings.</hint>
+      <solution>
+        One count: 2π ÷ {countsPerTurn} = {2 * pi / countsPerTurn * 1e3 | 3 digits} mrad.
+        As a speed: ÷ {dt | s} = {falseSpeed | 3 digits} rad/s.
+
+        D term: {Kd} × {falseSpeed | 3 digits} = <b>{answer | V}</b>.
+
+        The axis does not move at all, and still the motor gets this pulse. A faster loop makes it larger.
+      </solution>
+    </calculate>
+
+    <signals id="when-may-it-integrate" skill="stop-windup" look="table">
+      Fill in the anti-windup rule. <b>max</b> = 1: the output is at its upper limit.
+      <b>min</b> = 1: it is at its lower limit. <b>e>0</b> = 1: the error is positive, so I would grow.
+      Set <b>run I</b> to 1 when the integral may be updated.
+      <row label="max" given="00001111" />
+      <row label="min" given="00110011" />
+      <row label="e>0" given="01010101" />
+      <row label="run I" answer="110110--" />
+      <hint>At a limit only one direction makes things worse. Which one?</hint>
+      <solution>
+        At the upper limit a positive error must not add more, but a negative error may bring I down.
+        At the lower limit it is the other way round.
+        If you stopped I in both directions, the controller could stay stuck at its limit.
+        Both limits at the same time cannot happen.
+      </solution>
+    </signals>
+
+    <calculate id="windup-delay" skill="stop-windup" answer="excessIntegral / (Ki * overTemp)" unit="s">
+      <let name="Ki" values="0.01, 0.014, 0.02" />
+      <let name="error" values="50, 60" />
+      <let name="warmupTime" values="200, 300" />
+      <let name="overTemp" values="5, 10" />
+      <let name="excessIntegral" value="Ki * error * warmupTime - 80" />
+      An oven controller has $K_i$ = {Ki} %/(°C·s) and no anti-windup.
+      While it warms up, the heater is at 100% for {warmupTime} s and the average error is {error} °C.
+      To hold the target the integral only needs to be 80%.
+      After the target is passed, assume the oven stays {overTemp} °C too hot.
+      How <b>long</b> does the integral need to come down to 80%?
+      <hint>
+        How large is the integral term, in percent, when the target is reached?
+        How fast does it fall with a negative error?
+      </hint>
+      <solution>
+        Integral term at the end of the warm-up: {Ki} × {error} × {warmupTime} = {Ki * error * warmupTime}%.
+        The heater cannot give more than 100%.
+
+        It must lose {excessIntegral}%, and it falls by {Ki} × {overTemp} = {Ki * overTemp}% each second.
+
+        Time: <b>{answer | 3 digits} s</b>, or about {answer / 60 | 3 digits} minutes too hot.
+        With anti-windup the integral would stop growing at the limit.
+      </solution>
+    </calculate>
+
+    <calculate id="ziegler-nichols" skill="tune-gains" answer="1.2 * Ku / Tu">
+      <let name="Ku" values="6, 8, 12" />
+      <let name="Tu" values="80m, 0.1, 0.16" />
+      You test a small servo with P control only and raise the gain slowly.
+      At $K_u$ = {Ku} V/rad it oscillates steadily, and each cycle takes $T_u$ = {Tu | s}.
+      The Ziegler-Nichols PID rule is $K_p = 0.6K_u$, $T_i = T_u/2$, $T_d = T_u/8$. What is <b>$K_i$</b>, in V/(rad·s)?
+      Type a plain number.
+      <hint>The rule gives a time $T_i$. The notes show how to change it into $K_i$.</hint>
+      <solution>
+        $K_p$ = 0.6 × {Ku} = {0.6 * Ku} V/rad. $T_i$ = {Tu | s} ÷ 2 = {Tu / 2 | s}.
+
+        $K_i = K_p/T_i$ = {0.6 * Ku} ÷ {Tu / 2} = <b>{answer}</b>.
+
+        Also $K_d = K_pT_d$ = {0.075 * Ku * Tu} V·s/rad. This rule often gives a large overshoot.
+        Use it as a start and then lower $K_p$ and $K_i$. Do this test only where an oscillation cannot break anything.
+      </solution>
+    </calculate>
+
+    <code-task id="stop-the-windup" skill="stop-windup">
+      This oven controller returns the heater power, 0 to 100 %. It is called once per second.
+      After every warm-up it overshoots, because <code>I</code> grows while the heater is already at 100 %.
+      Repair it: leave <code>I</code> alone when the output is at a limit <b>and</b> the error would push it further.
+      <hidden>
+        #define KP 2.0f
+        #define KI 0.01f
+        float I = 0;
+      </hidden>
+      <start>
+        float heater(float e) {
+          float v = KP * e + I;
+          I += KI * e;
+          if (v > 100) return 100;
+          if (v < 0) return 0;
+          return v;
+        }
+      </start>
+      <test before="heater(20);" call="I" expect="0.2" tolerance="1m">Inside the limits it works as before.</test>
+      <test before="for (int k = 0; k < 600; k++) heater(90);" call="I" expect="0" tolerance="1m">
+        Ten minutes of warm-up at 100 %: I has not moved.
+      </test>
+      <test before="I = 150; heater(-5);" call="I" expect="149.95" tolerance="1m">
+        At 100 % with a negative error I may fall.
+      </test>
+      <test before="I = 10; heater(-30);" call="I" expect="10" tolerance="1m">
+        Much too hot, heater at 0 %: I does not go below its value.
+      </test>
+      <test call="heater(90)" expect="100" tolerance="1m">The output is still limited.</test>
+      <hint>Write two conditions, one for each limit. Each needs the output and the sign of the error.</hint>
+      <solution>
+        <pre>
+          float heater(float e) {
+            float v = KP * e + I;
+            bool pushes_up = v > 100 && e > 0;
+            bool pushes_down = v < 0 && e < 0;
+            if (!pushes_up && !pushes_down) I += KI * e;
+            if (v > 100) return 100;
+            if (v < 0) return 0;
+            return v;
+          }
+        </pre>
+        During the warm-up the P term alone already asks for more than 100 %.
+        More I could not make the oven faster, it would only have to be removed later, while the oven is too hot.
+        This is called conditional integration.
+      </solution>
+    </code-task>
+
+    <code-task id="quiet-derivative" skill="quiet-derivative">
+      Two problems at once: the motor kicks when the reference jumps, and it buzzes from encoder noise.
+      Write <code>d_term(ref, y)</code>.
+      Use the slope of the <b>measurement</b> with a minus sign, and filter it: <code>d</code> moves by the part
+      <code>DT / (TAU + DT)</code> of its distance to the new slope. Return <code>KD * d</code>.
+      <code>KD</code> is 0.05, <code>DT</code> 0.001, <code>TAU</code> 0.004.
+      The variables <code>d</code> and <code>y_old</code> exist.
+      <hidden>
+        #define KD 0.05f
+        #define DT 0.001f
+        #define TAU 0.004f
+        float d = 0, y_old = 0;
+      </hidden>
+      <start>
+        float e_old = 0;
+
+        float d_term(float ref, float y) {
+          float e = ref - y;
+          float slope = (e - e_old) / DT;
+          e_old = e;
+          return KD * slope;
+        }
+      </start>
+      <test before="y_old = 1;" call="d_term(5, 1)" expect="0" tolerance="1m">
+        The reference jumps, the axis stands still: no kick.
+      </test>
+      <test before="y_old = 1;" call="d_term(1, 1.006)" expect="-0.06" tolerance="1m">
+        One encoder count of 0.006 rad: only a fifth of the raw spike.
+      </test>
+      <test
+        before="float y = 0; for (int k = 0; k < 40; k++) { y += 0.01; d_term(1, y); }"
+        call="KD * d"
+        expect="-0.5"
+        tolerance="5m"
+      >
+        A steady speed of 10 rad/s gives the full D term after 40 ms.
+      </test>
+      <hint>
+        The reference is not needed at all. Build the raw slope first, and let <code>d</code> follow it slowly.
+      </hint>
+      <solution>
+        <pre>
+          float d_term(float ref, float y) {
+            float slope = -(y - y_old) / DT;
+            y_old = y;
+            d += DT / (TAU + DT) * (slope - d);
+            return KD * d;
+          }
+        </pre>
+        With a constant reference, −dy/dt is the same as de/dt, so nothing is lost.
+        With a jump of the reference it stays quiet.
+        The filter needs a few milliseconds to follow: this small delay is the price for five times less noise.
+      </solution>
+    </code-task>
+
+    <calculate id="steady-integral" skill="controller-output" answer="(ovenTemp - roomTemp) / gain" unit="%">
+      <let name="ovenTemp" values="85, 125, 180" />
+      <let name="roomTemp" values="15, 25" />
+      <let name="gain" values="1.8, 2, 2.5" />
+      An oven with a PI controller holds {ovenTemp} °C exactly.
+      The room is at {roomTemp} °C, and each percent of heater power makes the oven {gain} °C warmer than the room.
+      What is the value of the <b>I term</b> now, in percent?
+      <hint>What does the P term give when the error is zero? Who must give the power that holds the temperature?</hint>
+      <solution>
+        The error is zero, so P gives nothing.
+        Holding the oven needs ({ovenTemp} − {roomTemp}) ÷ {gain} = {answer | 3 digits}%.
+        All of it comes from the I term: <b>{answer | 3 digits}%</b>.
+
+        This shows how the I term finds the power that nobody told it.
+        If you know this number in advance, you can start I there and save the slow climb.
+      </solution>
+    </calculate>
+
+    <order id="tune-by-hand" skill="tune-gains">
+      You tune a new position servo by hand, on a real machine. Put the steps in a safe order.
+      <item>Limit the output voltage to a low value and test the emergency stop</item>
+      <item>Check with a small command that a positive output makes the measured angle grow</item>
+      <item>Raise P with small test steps until the axis just starts to swing, then take about half</item>
+      <item>Add D until the overshoot is small, and stop when the motor starts to buzz</item>
+      <item>Add I slowly until the remaining error disappears in an acceptable time</item>
+      <item>Give back the full voltage and test long moves, the largest load and a push by hand</item>
+      <solution>
+        With the wrong sign every gain makes the axis run away, so the sign is checked first and at low power.
+        P gives the speed, D makes room for it, and I comes last because it takes damping away.
+        Windup only shows at full power and long moves.
+      </solution>
+    </order>
+
+    <build id="windup-in-python" skill="stop-windup">
+      Simulate an oven with a PI controller, with and without anti-windup.
+      The oven: 1.2 °C per %, τ = 150 s, dead time 15 s, room at 25 °C, target 125 °C. In a Colab notebook:
+
+      <pre>
+        import matplotlib.pyplot as plt
+
+        def run(antiwindup, seconds=1800, dt=1.0):
+            K, tau, dead, room = 1.2, 150.0, 15, 25.0
+            Kc, Ti = 2.08, 150.0
+            T, I = room, 0.0
+            pipe = [0.0] * dead                 # the dead time
+            log = []
+            for k in range(seconds):
+                e = 125.0 - T
+                v = Kc * e + I
+                u = min(100.0, max(0.0, v))
+                if not antiwindup or u == v:    # hold I while the heater is at its limit
+                    I += Kc / Ti * e * dt
+                pipe.append(u)
+                T += dt * (K * pipe.pop(0) - (T - room)) / tau
+                log.append(T)
+            last = max(k for k, x in enumerate(log) if abs(x - 125) > 2)
+            print('peak', round(max(log), 1), ' inside 2 degrees after', last, 's')
+            plt.plot(log)
+
+        run(False)
+        run(True)
+        plt.show()
+      </pre>
+      <step>Check the tuning by hand: which $\lambda$ gives $K_p$ = 2.08 %/°C?</step>
+      <step>What power does the oven need to hold 125 °C? How much reserve is left?</step>
+      <step>Run it and compare the two curves.</step>
+      <step>
+        Lower the target to 85 °C (change 125.0, and the 125 in the line that starts with last).
+        Why is windup less of a problem now? Which version arrives first?
+      </step>
+      <result unit="°C" min="139" max="142">
+        Peak temperature without anti-windup, target 125 °C
+        <low>If the peak is about 125 °C, you read the second line. The first line belongs to run(False).</low>
+        <high>Check K, tau and the limit of 100% in the line with min and max.</high>
+      </result>
+      <result unit="s" min="520" max="550">
+        Time until the oven stays inside ±2 °C, with anti-windup
+        <low>Only the second line has anti-windup. The time counts for the target of 125 °C, so set it back.</low>
+        <high>About 860 s is the version without anti-windup.</high>
+      </result>
+      <result>
+        With a target of 85 °C, which version gets inside ±2 °C first?
+        <option correct>
+          The one without anti-windup
+          <why>
+            Its integral has already grown during the warm-up, close to the value that is needed.
+            Anti-windup prevents overshoot, it does not promise speed.
+          </why>
+        </option>
+        <option>
+          The one with anti-windup
+          <why>
+            Its integral starts at zero after the warm-up and must still climb to 50%.
+            Check that you changed the target in both places.
+          </why>
+        </option>
+        <option>
+          Both at the same time
+          <why>
+            The heater is at its limit for a while here too, so the two integrals differ.
+            If the lines are equal, the if line is not right.
+          </why>
+        </option>
+      </result>
+      <solution>
+        $\lambda$ = 45 s: 150 ÷ (1.2 × 60) = 2.08.
+        Holding 125 °C needs 100 ÷ 1.2 = 83%, so only 17% is in reserve and the heater is at its limit for a long time.
+
+        Without anti-windup the peak is 140.4 °C, and the oven is inside ±2 °C only after about 860 s.
+        With it there is no overshoot, and the time is about 535 s.
+
+        With a target of 85 °C the heater leaves its limit much earlier, so the integral has less time to grow.
+        Without anti-windup the peak is only 86.1 °C, and the oven even arrives first: inside ±2 °C after about 140 s,
+        against about 325 s with it.
+        The held integral starts from zero at the end of the warm-up and must still grow to the 50% that the oven needs.
+        Anti-windup protects you from overshoot. It does not always make the loop faster.
+
+        If both curves are the same, check that the "if" line has both conditions.
+      </solution>
+    </build>
+
+    <calculate id="tune-from-step-test" skill="tune-gains" answer="tau / (K * (45 + theta))">
+      <let name="K" values="0.8, 1.2, 1.5" />
+      <let name="tau" values="120, 150, 200" />
+      <let name="theta" values="10, 15" />
+      <let name="Ti" value="min(tau, 4 * (45 + theta))" />
+      Design decision. A step test on a heater gives: gain {K} °C per %, time constant {tau} s, dead time {theta} s.
+      You want a closed-loop time constant of 45 s. Which <b>$K_p$</b>, in % per °C, do you program?
+      Type a plain number. Also decide on $T_i$.
+      <hint>Use the step test rule in the notes. Which of the two values for the integral time is smaller?</hint>
+      <solution>
+        $K_p = \dfrac{\tau}{K(\lambda+\theta)}$ = {tau} ÷ ({K} × {45 + theta}) = <b>{answer | 3 digits}</b>.
+
+        $T_i$ = min({tau}, 4 × {45 + theta}) = {Ti} s, so $K_i$ = {answer / Ti | 3 digits} %/(°C·s).
+
+        An error larger than {100 / answer | 3 digits} °C already asks for 100% power, so this controller needs
+        anti-windup.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

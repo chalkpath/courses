@@ -1,0 +1,465 @@
+<lesson
+  title="Digital filters"
+  goal="After this you can write a small FIR or IIR filter in C, choose its numbers, and say what delay it costs."
+>
+  <video
+    id="1e_ZB8p5n6s"
+    focus="The one-line low-pass filter: where it comes from, how to code it, and how it behaves on real signals."
+  />
+  <video id="9yNQBWKRSs4" focus="The definitions of FIR and IIR filters and the basic properties that separate them." />
+  <video
+    id="QRMe02kzVkA"
+    focus="IIR filters in more depth: FIR against IIR, the z-transform, and design from an analog filter."
+    optional
+  />
+  <video
+    id="lDskXTR6psY"
+    focus="Running a longer FIR filter in real time on an STM32 with the CMSIS DSP library."
+    optional
+  />
+
+  <skill id="ema-response" can="predict how an EMA reacts" />
+  <skill id="filter-code" can="write filter code without common mistakes" />
+  <skill id="filter-numbers" can="calculate the numbers for a filter" />
+  <skill id="filter-delay" can="find the delay of a filter" />
+  <skill id="choose-filter" can="choose the right filter for a problem" />
+
+  <notes>
+    A <b>digital filter</b> computes each output from recent samples.
+    $x[n]$ is the newest input, $y[n]$ the newest output, and $f_s = 1/\Delta t$ the sampling rate.
+
+    <h3>EMA: the smallest IIR filter</h3>
+    $$y[n] = y[n-1] + \alpha\,(x[n]-y[n-1])$$
+
+    IIR means <i>infinite impulse response</i>: the output feeds back, so old inputs fade but never fully leave.
+    It behaves like an RC low-pass:
+
+    $$\alpha = \frac{\Delta t}{RC+\Delta t}\qquad RC=\frac{1}{2\pi f_c}$$
+
+    $\alpha$ is between 0 and 1. Smaller means smoother and slower. The formula is good while $f_c$ is far below $f_s$.
+
+    <pre>
+      y += alpha * (x - y);
+    </pre>
+
+    <h3>FIR</h3>
+    $$y[n] = b_0x[n]+b_1x[n-1]+\dots+b_{N-1}x[n-N+1]$$
+
+    FIR means <i>finite impulse response</i>: only the last $N$ inputs count, so it is always stable.
+    With symmetric coefficients all frequencies are delayed equally, by $\frac{N-1}{2f_s}$ seconds.
+    A <b>moving average</b> has all $b=1/N$. It removes $f_s/N$ and its multiples completely.
+
+    <table>
+      <tr><th></th><th>FIR</th><th>IIR</th></tr>
+      <tr><td>Work for a sharp filter</td><td>High</td><td>Low</td></tr>
+      <tr><td>Can become unstable</td><td>No</td><td>Yes</td></tr>
+      <tr><td>Same delay for all frequencies</td><td>Easy</td><td>No</td></tr>
+    </table>
+
+    A <b>median</b> filter (the middle of the last 3 or 5 values) is best against single wild samples.
+
+    <b>Common mistakes:</b> filtering harder and harder in a control loop (delay makes it oscillate), and hoping a
+    digital filter will remove an alias. It cannot.
+  </notes>
+
+  <practice>
+    <calculate id="ema-by-hand" skill="ema-response" answer="input * (1 - (1 - alpha)^3)">
+      <let name="alpha" values="0.1, 0.2, 0.25, 0.5" />
+      <let name="input" values="100, 800" />
+      <let name="y1" value="input * (1 - (1 - alpha)^1)" />
+      <let name="y2" value="input * (1 - (1 - alpha)^2)" />
+      An EMA with $\alpha$ = {alpha} starts at $y$ = 0. The input jumps to {input} and stays there.
+      What is $y$ after 3 samples?
+      <hint>Do it step by step. At each step the output moves by the same fraction of the distance that is left.</hint>
+      <solution>
+        <ul>
+          <li>Step 1: 0 + {alpha} × ({input} − 0) = {y1}</li>
+          <li>Step 2: {y1} + {alpha} × ({input} − {y1}) = {y2}</li>
+          <li>Step 3: {y2} + {alpha} × ({input} − {y2}) = <b>{answer | 4 digits}</b></li>
+        </ul>
+
+        Shortcut: $x\,(1-(1-\alpha)^3)$.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="sketch-ema-step"
+      skill="ema-response"
+      answer="100 * (1 - 0.8^x)"
+      handles="0, 1, 3, 5, 10, 15, 20"
+      tolerance="6"
+    >
+      An EMA with $\alpha$ = 0.2 has given 0 for a long time. Then the input jumps to 100 and stays there.
+      Draw the output against the number of samples since the jump.
+      <x label="Samples since the jump" min="0" max="20" />
+      <y label="Output" min="0" max="120" />
+      <curve label="Input" y="100" />
+      <hint>The first sample covers a fifth of the distance. The next one covers a fifth of what is left.</hint>
+      <solution>
+        The curve is the same as a capacitor that charges through a resistor.
+        After $1/\alpha$ = 5 samples it has covered 67 % of the step, after 15 samples 96 %.
+        It never gets there exactly.
+      </solution>
+    </sketch>
+
+    <calculate id="fir-by-hand" skill="filter-numbers" answer="0.25 * newest + 0.5 * middle + 0.25 * oldest">
+      <let name="oldest" values="12, 20" />
+      <let name="middle" values="40, 16" />
+      <let name="newest" values="10, 28" />
+      A FIR filter has $b_0$ = 0.25, $b_1$ = 0.5, $b_2$ = 0.25.
+      The last three samples were {oldest}, then {middle}, then {newest} (newest). What is the output now?
+      <hint>Which coefficient belongs to the newest sample?</hint>
+      <solution>
+        0.25 × {newest} + 0.5 × {middle} + 0.25 × {oldest} = {0.25 * newest} + {0.5 * middle} + {0.25 * oldest} =
+        <b>{answer}</b>.
+
+        The coefficients add up to 1, so a constant input passes unchanged.
+      </solution>
+    </calculate>
+
+    <lab-task id="lab-digital-filter" skill="filter-delay" lab="signals/digital-filter@1">
+      Clean the same noisy signal with three filters.
+      For each one, write down what it costs: how late does the step arrive at the output?
+    </lab-task>
+
+    <code-task id="median-code" skill="filter-code">
+      An ultrasonic sensor sometimes reports 0 or 9999.
+      Write <code>median3(a, b, c)</code>: it returns the middle one of three readings.
+      <start>
+        int median3(int a, int b, int c) {
+          return (a + b + c) / 3;
+        }
+      </start>
+      <test call="median3(10, 20, 30)" expect="20">Already in order.</test>
+      <test call="median3(120, 122, 9999)" expect="122">A crazy value at the end.</test>
+      <test call="median3(121, 0, 120)" expect="120">A dropout in the middle.</test>
+      <test call="median3(5, 9, 1)" expect="5">The first one is the middle.</test>
+      <test call="median3(7, 3, 7)" expect="7">Two equal values.</test>
+      <test call="median3(-5, -20, -1)" expect="-5">Negative values.</test>
+      <hint>Put a and b in order first. Then decide where c belongs: below both, above both, or between them.</hint>
+      <solution>
+        <pre>
+          int median3(int a, int b, int c) {
+            if (a > b) { int t = a; a = b; b = t; }
+            if (c < a) return a;
+            if (c > b) return b;
+            return c;
+          }
+        </pre>
+        One wrong value can never be the middle of three, so it disappears without a trace.
+        An average would show 3413 for the second test.
+        Put the median first and an average after it when you have both spikes and noise.
+      </solution>
+    </code-task>
+
+    <calculate id="noise-average" skill="filter-numbers" answer="(noiseIn / noiseOut)^2" tolerance="0" repeat="3">
+      <let name="noiseIn" values="8, 12, 16, 24" />
+      <let name="noiseOut" values="1, 2, 4" />
+      A sensor has random noise of {noiseIn} counts RMS.
+      A moving average of $N$ samples reduces random noise by $\sqrt{N}$.
+      How many samples must you average to get down to {noiseOut} {noiseOut == 1 ? 'count' : 'counts'} RMS?
+      <hint>By what factor must the noise fall? The number of samples is not that factor.</hint>
+      <solution>
+        Factor: {noiseIn} / {noiseOut} = {noiseIn / noiseOut}.
+        So $\sqrt{N}$ = {noiseIn / noiseOut} and N = {noiseIn / noiseOut}² = <b>{answer}</b>.
+
+        Half the noise costs four times as many samples, and so four times the delay.
+        This is true for random noise only. Hum and spikes follow other rules.
+      </solution>
+    </calculate>
+
+    <calculate id="ema-alpha" skill="filter-numbers" answer="1 / fs / (RC + 1 / fs)" tolerance="4%">
+      <let name="fc" values="2, 5, 10" />
+      <let name="fs" values="1k, 2k" />
+      <let name="RC" value="1 / (2 * pi * fc)" />
+      You sample a pressure sensor at {fs | Hz} and want an EMA with a cutoff of {fc} Hz.
+      What $\alpha$ do you put in the code?
+      <hint>Find the RC time constant that has this cutoff. Compare it with the time between samples.</hint>
+      <solution>
+        $RC = 1/(2\pi f_c)$ = 1 / (6.2832 × {fc}) = {RC | s, 4 digits}.
+
+        $\Delta t$ = 1 / {fs} = {1 / fs | s}.
+
+        $\alpha = \Delta t/(RC+\Delta t)$ = <b>{answer | 4}</b>.
+
+        With such a small value do not store $y$ as an integer: small steps would round to zero and the output would
+        stick. Use float or fixed point with extra bits.
+      </solution>
+    </calculate>
+
+    <code-task id="ema-integer-code" skill="filter-code">
+      This EMA with $\alpha$ = 1/8 uses only integers, so it is fast. But with a constant input of 100 it stops at 93.
+      Repair <code>ema(x)</code> without <code>float</code>.
+      Keep a larger number inside the filter, for example 8 times the output. The input can be up to 16000.
+      <start>
+        int ema(int x) {
+          static int y = 0;
+          y += (x - y) / 8;
+          return y;
+        }
+      </start>
+      <test call="ema(80)" expect="10">The first step is one eighth.</test>
+      <test before="int y = 0; for (int i = 0; i < 100; i++) y = ema(100);" call="y" expect="100">
+        After 100 samples of 100 the output is 100.
+      </test>
+      <test before="int y = 0; for (int i = 0; i < 100; i++) y = ema(5);" call="y" expect="5">
+        Small signals work too.
+      </test>
+      <test before="int y = 0; for (int i = 0; i < 200; i++) y = ema(16000);" call="y" expect="16k">
+        Large signals do not overflow.
+      </test>
+      <hint>
+        If <code>acc</code> holds 8 × y, then $y \mathrel{+}= (x-y)/8$ becomes <code>acc += x - y</code>.
+        No division is left that could lose anything. How large can <code>acc</code> get?
+      </hint>
+      <solution>
+        <pre>
+          int ema(int x) {
+            static long acc = 0;
+            acc += x - acc / 8;
+            return acc / 8;
+          }
+        </pre>
+        The old version loses the rest of every division.
+        When the distance is below 8, (x − y) / 8 is 0 and the filter stands still.
+        <code>acc</code> keeps the three missing bits. It reaches 128 000, so it must be a <code>long</code>.
+      </solution>
+    </code-task>
+
+    <choose id="ghost-10hz" skill="choose-filter">
+      You read a sensor at 50 samples per second. A slow 10 Hz wave appears that the machine cannot produce.
+      There is 60 Hz mains wiring next to the cable. A digital low-pass at 12 Hz in the firmware does not help. Why?
+      <option correct>
+        The 60 Hz was folded to 10 Hz by sampling, so it is now inside the passband
+        <why>
+          |60 − 50| = 10 Hz. After sampling it is a true 10 Hz in the data.
+          Filter before the ADC, or sample faster than 120 Hz and then filter.
+        </why>
+      </option>
+      <option>
+        The filter order is too low, so the 60 Hz is only partly attenuated
+        <why>
+          There is no 60 Hz in the samples any more. At 50 samples per second nothing above 25 Hz exists in the data.
+        </why>
+      </option>
+      <option>
+        The filter coefficients were rounded, so its cutoff moved up to 60 Hz
+        <why>
+          A digital filter at 50 samples per second cannot have a cutoff above 25 Hz, however bad the rounding is.
+        </why>
+      </option>
+      <option>
+        The filter delay is too long, so the 60 Hz arrives before it reacts
+        <why>Delay shifts a wave in time. It does not change its frequency or let it pass a filter.</why>
+      </option>
+    </choose>
+
+    <code-task id="average-code" skill="filter-code">
+      Write <code>average(x)</code>: a moving average over the last 16 samples of a 12-bit ADC (0 to 4095).
+      It is called once per sample. Older samples start as 0. Do not add up all 16 values each time: keep a running sum.
+      <start>
+        int buffer[16];
+        int place = 0;
+        int sum = 0;
+
+        int average(int x) {
+          buffer[place] = x;
+          sum += x;
+          place++;
+          return sum / 16;
+        }
+      </start>
+      <test call="average(160)" expect="10">One sample of 160 counts for one sixteenth.</test>
+      <test before="int y = 0; for (int i = 0; i < 16; i++) y = average(100);" call="y" expect="100">
+        16 samples of 100.
+      </test>
+      <test
+        before="int y = 0; for (int i = 0; i < 16; i++) y = average(100); for (int i = 0; i < 16; i++) y = average(0);"
+        call="y"
+        expect="0"
+      >
+        After 16 zeros nothing is left.
+      </test>
+      <test before="int y = 0; for (int i = 0; i < 100; i++) y = average(4095);" call="y" expect="4095">
+        The largest input for a long time.
+      </test>
+      <hint>A new sample enters the sum. Which one must leave it? It is in the place where the new one goes.</hint>
+      <solution>
+        <pre>
+          int buffer[16];
+          int place = 0;
+          long sum = 0;
+
+          int average(int x) {
+            sum += x - buffer[place];
+            buffer[place] = x;
+            place = (place + 1) % 16;
+            return sum / 16;
+          }
+        </pre>
+        The work is the same for 16 or 1000 samples: one addition and one subtraction.
+        Three mistakes are common: the oldest value is never taken out, the index runs past the end, and 16 × 4095 = 65
+        520 does not fit in an <code>int</code> of 16 bits.
+      </solution>
+    </code-task>
+
+    <sketch
+      id="sketch-average-gain"
+      skill="choose-filter"
+      answer="x == 0 ? 1 : abs(sin(pi * x * 10 / 1000) / (10 * sin(pi * x / 1000)))"
+      handles="0, 50, 100, 150, 200, 250"
+      tolerance="0.09"
+    >
+      A moving average of 10 samples runs at 1000 Hz. Draw its gain (1 = unchanged, 0 = removed) from 0 to 250 Hz.
+      <x label="Frequency" min="0" max="250" unit="Hz" />
+      <y label="Gain" min="0" max="1.2" />
+      <hint>Ten samples last 10 ms. What is the average of a sine over a whole number of its periods?</hint>
+      <solution>
+        At 100 and 200 Hz exactly one or two periods fit into the 10 samples, so their average is zero.
+        Between them the filter leaks: about 0.22 at 150 Hz.
+        That is a poor low-pass for wide noise but a perfect tool against one known hum.
+      </solution>
+    </sketch>
+
+    <match id="pick-filter" skill="choose-filter">
+      Match each problem to the smallest filter that solves it.
+      <pair>An ultrasonic range sensor gives one crazy value now and then <with>Median of 5 samples</with></pair>
+      <pair>A room temperature reading jitters by a few LSB <with>EMA with a small alpha</with></pair>
+      <pair>Mains hum on a slow weight signal <with>Moving average over whole mains periods</with></pair>
+      <pair>A heartbeat signal whose shape must not be distorted <with>FIR with symmetric coefficients</with></pair>
+      <pair>A slow offset must be removed, fast changes kept <with>High-pass filter</with></pair>
+      <solution>
+        An average spreads one crazy value over many outputs, while a median throws it away.
+        Averaging over a whole number of mains periods cancels the hum.
+        Symmetric FIR filters delay all frequencies equally, so the shape survives.
+      </solution>
+    </match>
+
+    <build id="build-filters" skill="choose-filter">
+      Write three filters in C (on a PC or a microcontroller) and compare them on the same data.
+      <step>
+        Write <code>ema(x)</code> with alpha = 0.2, <code>avg5(x)</code> as a 5-sample moving average with a circular
+        buffer, and <code>med5(x)</code> as a median of 5. All start with zeros.
+      </step>
+      <step>Feed a step: ten samples of 100. Print the three outputs in columns.</step>
+      <step>Reset. Feed ten zeros with a single value of 100 in the middle.</step>
+      <step>Write down which filter reacts first, and which one ignores the spike.</step>
+      <result min="48.7" max="48.9">
+        EMA after the third sample of the step
+        <low>48 means that you use integers. 36 is the second sample.</low>
+        <high>59 is the fourth sample.</high>
+      </result>
+      <result min="19.9" max="20.1">
+        Highest output of the 5-sample average during the spike
+        <low>The spike must be 100, and the sum must be divided by 5.</low>
+        <high>If it keeps growing or stays high, the old value is not taken out when the buffer wraps.</high>
+      </result>
+      <result>
+        What does the median do with the step?
+        <option correct>
+          It stays at 0 for two samples, then jumps to 100
+          <why>
+            Three of the five values must be 100 before the middle one is. The edge stays sharp and is only late.
+          </why>
+        </option>
+        <option>
+          It rises in five equal steps, like the average
+          <why>That is the average. A median always returns one of the real samples, so here only 0 or 100.</why>
+        </option>
+        <option>
+          It ignores the step, just as it ignores the spike
+          <why>A spike of one sample is never in the majority. A step is, from the third sample on.</why>
+        </option>
+      </result>
+      <solution>
+        Step: EMA 20, 36, 48.8, 59.04, 67.23 ... still 89.3 after ten samples. Average 20, 40, 60, 80, 100.
+        Median 0, 0, 100, 100.
+        Spike: the EMA jumps to 20 and decays, the average shows 20 for five samples, the median stays at 0.
+        So the median is the tool against spikes, the average against noise and known hum, and the EMA when you have
+        almost no memory.
+      </solution>
+    </build>
+
+    <calculate id="fir-length" skill="filter-delay" answer="round(2 * fs * maxDelay) + 1" tolerance="0">
+      <let name="fs" values="1k, 2k, 8k" />
+      <let name="maxDelay" values="2m, 5m, 10m" />
+      A control loop samples at {fs | Hz} and can accept at most {maxDelay | s} of delay from its filter.
+      You want a symmetric FIR filter with an odd number of coefficients. How many coefficients can it have at most?
+      <hint>A symmetric filter is late by the time from its newest sample to its middle one.</hint>
+      <solution>
+        Delay = $(N-1)/(2f_s)$, so $N$ = 2 × {fs} × {maxDelay} + 1 = <b>{answer}</b>.
+
+        A sharp filter at a low frequency needs many coefficients.
+        <if check="fs * maxDelay < 10">
+          With so few you can only take the edge off the noise.
+          An IIR filter gets more from the same delay at low frequencies.
+        </if>
+        <if check="fs * maxDelay >= 10">
+          Sampling faster gives more coefficients in the same time, but the sharpness in Hz depends on the time they
+          cover, not on their number.
+        </if>
+      </solution>
+    </calculate>
+
+    <code-task id="biquad-code" skill="filter-code">
+      Filter design tools give you a <b>biquad</b>, an IIR filter with two old inputs and two old outputs:
+      $y = b_0x + b_1x_1 + b_2x_2 - a_1y_1 - a_2y_2$. The index 1 means one sample ago, 2 means two samples ago.
+      The tool gave b = 0.1875, 0.375, 0.1875 and a₁ = −0.5, a₂ = 0.25. The code below makes nonsense. Repair it.
+      <start>
+        float x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+
+        float biquad(float x) {
+          float y = 0.1875 * x + 0.375 * x1 + 0.1875 * x2
+                  + -0.5 * y1 + 0.25 * y2;
+          x1 = x;
+          x2 = x1;
+          y1 = y;
+          y2 = y1;
+          return y;
+        }
+      </start>
+      <test call="biquad(100)" expect="18.75" tolerance="0.01">First output after a jump to 100.</test>
+      <test before="biquad(100);" call="biquad(100)" expect="65.625" tolerance="0.01">Second output.</test>
+      <test before="biquad(100); biquad(100);" call="biquad(100)" expect="103.125" tolerance="0.01">Third output.</test>
+      <test before="float y = 0; for (int i = 0; i < 50; i++) y = biquad(100);" call="y" expect="100" tolerance="0.01">
+        It settles at the input.
+      </test>
+      <hint>
+        There are two mistakes. Compare the signs with the formula.
+        Then follow what <code>x2</code> and <code>y2</code> get in the last lines.
+      </hint>
+      <solution>
+        <pre>
+          float x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+
+          float biquad(float x) {
+            float y = 0.1875 * x + 0.375 * x1 + 0.1875 * x2
+                    - -0.5 * y1 - 0.25 * y2;
+            x2 = x1;
+            x1 = x;
+            y2 = y1;
+            y1 = y;
+            return y;
+          }
+        </pre>
+        Some tools print the a values with the opposite sign, so always test the dc gain: here (0.1875 + 0.375 + 0.1875)
+        / (1 − 0.5 + 0.25) = 1. Shift the oldest value first, or both old values become the same.
+        Low-pass, high-pass and notch filters all use this code with other numbers.
+      </solution>
+    </code-task>
+
+    <calculate id="hum-average" skill="filter-delay" answer="(fs / 60 - 1) / (2 * fs)" unit="s">
+      <let name="fs" values="600, 1.2k, 2.4k, 3k" />
+      Design decision. A scale samples at {fs} Hz and suffers from 60 Hz hum.
+      Use the shortest moving average that removes 60 Hz completely. What delay does it add?
+      <hint>How many samples fit in one mains period? The delay is about half the length of the average.</hint>
+      <solution>
+        One mains period holds {fs} / 60 = {fs / 60} samples, so N = {fs / 60}.
+
+        Delay: $(N-1)/(2f_s)$ = {fs / 60 - 1} / {2 * fs} = <b>{answer | s}</b>.
+
+        For a scale this is nothing. For a motor current loop that must react in 1 ms it would be far too slow.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

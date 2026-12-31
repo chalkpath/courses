@@ -1,0 +1,464 @@
+<lesson
+  title="EMC, ESD protection and compliance testing"
+  goal="After this you can predict which part of a product will radiate, protect its connectors, and find problems on
+    your own bench before the test lab does."
+>
+  <video
+    id="ciKnUNdzgj0"
+    focus="The vocabulary: conducted and radiated, common mode and differential mode, limits and tests."
+  />
+  <video
+    id="uLIr1eFjY2s"
+    focus="A low-cost conducted emissions test with a LISN and a spectrum analyser, for DC-powered products only."
+  />
+  <video id="MmG_m4xVNfQ" focus="How a TVS diode works, how to choose one, and how to route it." />
+  <video
+    id="ctynv2klT6Q"
+    focus="How E-field and H-field probes work, with links to plans for building your own."
+    optional
+  />
+  <video
+    id="4AoBIYx6mEI"
+    focus="A full guide to radiated pre-compliance tests with a TEM cell, an antenna and a current probe."
+    optional
+  />
+
+  <skill id="compare-with-limit" can="compare a radiated field with the limit" />
+  <skill id="quiet-cables" can="keep noise out of cables" />
+  <skill id="find-source" can="find the source of noise by measuring" />
+  <skill id="protect-input" can="protect an input from wrong voltage" />
+  <skill id="use-tvs" can="choose and place a TVS diode" />
+
+  <notes>
+    <b>EMC</b> (electromagnetic compatibility): the product does not disturb others (<b>emission</b>), and others do not
+    disturb it (<b>immunity</b>). Every problem has a source, a path and a victim. Break any one of them.
+
+    <b>Differential mode:</b> the wanted current in its loop. In the far field the maximum is about
+
+    $$E = 2.63\times10^{-14}\,\frac{f^2 A\,I}{d}$$
+
+    <b>Common mode:</b> a small unwanted current that flows the same way in all wires of a cable.
+    The cable is an antenna:
+
+    $$E = 12.6\times10^{-7}\,\frac{f\,I\,l}{d}$$
+
+    $E$ in V/m, frequency $f$ in Hz, loop area $A$ in m², current $I$ in A, cable length $l$ and distance $d$ in m.
+    About 5 µA of common-mode current on a 1 m cable is enough to fail.
+
+    Limits are written in dBµV/m: $20\log_{10}(E/1\,\mathrm{\mu V/m})$.
+    FCC Class B at 3 m, 30 to 88 MHz: 100 µV/m, so 40 dBµV/m.
+
+    <b>ESD</b> (electrostatic discharge): the 8 kV contact test of IEC 61000-4-2 has a first peak near 30 A with a rise
+    time of about 0.8 ns. Put the <b>TVS</b> at the connector.
+    The trace goes <i>through</i> its pad, and a via goes directly to ground.
+
+    <h3>Pre-compliance on a small budget</h3>
+    Near-field probe (find the source), current clamp on each cable (find the antenna), LISN on the DC input (conducted
+    noise). They compare "before and after". They do not replace the lab.
+
+    <b>Common mistake:</b> thinking about EMC after the layout.
+  </notes>
+
+  <practice>
+    <calculate id="to-decibel" skill="compare-with-limit" answer="20 * log10(field)" tolerance="1%" repeat="3">
+      <let name="field" values="20, 30, 50, 80, 150, 200, 250, 300, 500, 700, 1.5k, 2k" />
+      A field measures {field} µV/m.
+      Convert it to dBµV/m, so that you can compare it with the limit line on the analyser. Type a plain number.
+      <hint>It is a voltage-like quantity, so the factor is 20.</hint>
+      <solution>
+        $20\log_{10}({{field}})$ = 20 × {log10(field) | 3} = <b>{answer | 1} dBµV/m</b>
+
+        Useful steps: a factor of 2 is 6 dB and a factor of 10 is 20 dB.
+        If you are 6 dB above the limit, you must halve the field.
+        Aim for 6 dB <i>below</i> the limit on your own bench, because simple measurements are not that exact.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="edge-sketch"
+      skill="find-source"
+      answer="(x < corner1 ? 0 : -20 * log10(x / corner1)) - (x < corner2 ? 0 : 20 * log10(x / corner2))"
+      handles="1M, 3.2M, 32M, 100M, 1G"
+      tolerance="5"
+    >
+      <let name="corner1" value="1 / (pi * 100n)" />
+      <let name="corner2" value="1 / (pi * 3.2n)" />
+      A 5 MHz clock contains many higher frequencies (harmonics).
+      Their highest level follows a simple line in three parts:
+
+      <ul>
+        <li>flat at 0 dB up to $f_1 = 1/(\pi\,t_{on})$, with the pulse length $t_{on}$</li>
+        <li>then 20 dB down for each decade, up to $f_2 = 1/(\pi\,t_r)$, with the rise time $t_r$</li>
+        <li>then 40 dB down for each decade.</li>
+      </ul>
+
+      The pulses are 100 ns long and the rise time is 3.2 ns. Calculate the two corners and draw the line.
+      <x label="Frequency" min="1M" max="1G" unit="Hz" log />
+      <y label="Highest level" min="-80" max="10" unit="dB" />
+      <hint>f₁ is near 3 MHz and is the corner of the pulse length. How many decades is f₂ above it?</hint>
+      <solution>
+        The corners are at 3.2 MHz and 100 MHz.
+        The level is 0 dB, then −20 dB at 32 MHz, −30 dB at 100 MHz, and −70 dB at 1 GHz.
+        A rise time that is three times slower moves the second corner to about 33 MHz.
+        Then everything above 100 MHz falls by 10 dB, and the clock is still 5 MHz.
+        This is why the output speed setting of a microcontroller is an EMC tool.
+      </solution>
+    </sketch>
+
+    <calculate
+      id="loop-radiation"
+      skill="compare-with-limit"
+      answer="2.63e-14 * 1e16 * A * 100u * I / 3"
+      unit="V/m"
+      tolerance="3%"
+    >
+      <let name="A" values="1, 4, 10" />
+      <let name="I" values="5m, 20m" />
+      A clock on a board without a ground plane makes a loop of {A} cm². At its 100 MHz harmonic the current is {I | A}.
+      How strong is the field at 3 m? (Answer in V/m, for example 200 uV/m.)
+      <hint>Turn cm² into m² before you put it in the formula: 1 cm² is 10⁻⁴ m².</hint>
+      <solution>
+        $f^2$ = (10⁸)² = 10¹⁶, and $A$ = {A} × 10⁻⁴ m²
+
+        $E$ = 2.63 × 10⁻¹⁴ × 10¹⁶ × {A} × 10⁻⁴ × {I} / 3 = <b>{answer | V/m}</b>
+
+        The FCC Class B limit at 100 MHz is 150 µV/m, so this loop alone <if check="answer >
+        150u">fails</if><if check="answer <= 150u">passes, but uses part of the margin</if>.
+        With a ground plane 0.2 mm below a 50 mm trace, the area is only 0.1 cm².
+        Area is the one factor that layout controls for free.
+      </solution>
+    </calculate>
+
+    <calculate
+      id="cable-current"
+      skill="compare-with-limit"
+      answer="100u * 3 / (1.26u * f * l)"
+      unit="A"
+      tolerance="3%"
+    >
+      <let name="f" values="30M, 50M, 80M" />
+      <let name="l" values="0.5, 1, 1.5" />
+      A {l} m cable leaves your product. The limit is 100 µV/m at 3 m.
+      Which common-mode current at {f | Hz} is enough to reach this limit?
+      <hint>Solve the common-mode formula for I.</hint>
+      <solution>
+        $I = \dfrac{E\,d}{12.6\times10^{-7} f\,l}$ = (100 × 10⁻⁶ × 3) / (12.6 × 10⁻⁷ × {f | Hz} × {l} m) =
+        <b>{answer | A}</b>
+
+        A few microampere are enough, while the wanted currents on your board are thousands of times larger.
+        So the first suspect in a failed test is a cable. A clamp-on current probe finds it on your bench in minutes.
+      </solution>
+    </calculate>
+
+    <choose id="only-with-cable" skill="quiet-cables">
+      A product fails at 144 MHz, the third harmonic of its 48 MHz clock.
+      When you unplug the USB cable, the peak falls by 15 dB. The USB data itself is clean.
+      What is the most useful next step?
+      <option correct>
+        Improve the ground and shield connection where the cable enters
+        <why>
+          The cable radiates common-mode current, driven by a noise voltage between board ground and shield.
+          Give this current a short way back at the connector: solid plane, shield with several vias, and a common-mode
+          choke if needed.
+        </why>
+      </option>
+      <option>
+        Put the whole board in a thicker metal box and keep the cable
+        <why>
+          The cable leaves the box and takes the noise with it.
+          A box without a treated cable entry often changes nothing.
+        </why>
+      </option>
+      <option>
+        Add a 100 µF capacitor at the regulator, to clean the supply
+        <why>At 144 MHz a large capacitor is only an inductor. The problem is on the cable.</why>
+      </option>
+      <option>
+        Slow down the USB data lines with 1 kΩ series resistors
+        <why>
+          The data is clean, and 1 kΩ would break the link.
+          The frequency points to the clock, and the cable is just its antenna.
+        </why>
+      </option>
+    </choose>
+
+    <point-at id="unprotected-input" skill="protect-input" answer="R2">
+      Three inputs come from screw terminals into a 3.3 V microcontroller.
+      An installer can connect 24 V to any of them by mistake. Z1 and Z3 are 3.3 V Zener diodes.
+      Tap the resistor of the input that would <b>not</b> survive.
+      <circuit>
+        <part type="terminal" label="IN1" at="0,0" />
+        <wire path="0,0 1,0" />
+        <part type="resistor" name="R1" value="10k" from="1,0" to="4,0" />
+        <wire path="4,0 10,0" />
+        <part type="zener" name="Z1" label="Z1" from="7,3" to="7,0" />
+        <part type="ground" at="7,3" />
+        <part type="junction" at="7,0" />
+        <part type="terminal" label="PA0" at="10,0" />
+        <part type="terminal" label="IN2" at="0,6" />
+        <wire path="0,6 1,6" />
+        <part type="resistor" name="R2" value="4.7k" from="1,6" to="4,6" />
+        <wire path="4,6 10,6" />
+        <part type="capacitor" name="C2" value="100n" from="7,6" to="7,9" />
+        <part type="ground" at="7,9" />
+        <part type="junction" at="7,6" />
+        <part type="terminal" label="PA1" at="10,6" />
+        <part type="terminal" label="IN3" at="0,12" />
+        <wire path="0,12 1,12" />
+        <part type="resistor" name="R3" value="6.8k" from="1,12" to="4,12" />
+        <wire path="4,12 10,12" />
+        <part type="zener" name="Z3" label="Z3" from="7,15" to="7,12" />
+        <part type="ground" at="7,15" />
+        <part type="junction" at="7,12" />
+        <part type="terminal" label="PA2" at="10,12" />
+      </circuit>
+      <hint>What voltage does each pin see after one second with 24 V on the terminal?</hint>
+      <feedback if="R1">(24 − 3.3) V / 10 kΩ = 2.1 mA flows into Z1, and the pin stays near 3.3 V.</feedback>
+      <feedback if="R3">(24 − 3.3) V / 6.8 kΩ = 3 mA flows into Z3. That is fine too.</feedback>
+      <feedback if="Z1">Z1 protects PA0. Tap the resistor of the input that has no such part.</feedback>
+      <feedback if="Z3">Z3 protects PA2.</feedback>
+      <feedback if="C2">You found the right line. Tap its resistor.</feedback>
+      <solution>
+        C2 stops a short spike, but it charges in a few milliseconds and then does nothing.
+        The pin sees far more than its limit, and only the diodes inside the chip are left.
+        In the other two inputs the Zener takes the extra voltage, and the resistor keeps the current at 2 to 3 mA.
+        They survive, but a 3.3 V Zener has a weakness that the next exercise avoids.
+      </solution>
+    </point-at>
+
+    <circuit-task id="clamp-input" skill="protect-input">
+      Design the input protection yourself.
+      VIN is normally 3.3 V, and 24 V when somebody makes a mistake, possibly for days.
+      D1 is a Schottky diode to the 3.3 V supply, and it conducts when the pin rises above the supply.
+      (A 3.3 V Zener to ground is a poor choice here: a BZX84-C3V3 already takes 1 mA at 2.3 to 2.9 V, so it pulls a
+      normal high down.) The board always uses more current from 3.3 V than D1 brings in.
+      RP is the pull-down inside the circuit.
+      Choose R1 so that it survives the mistake as a 0805 part (125 mW, used at half), and so that the pin still gets a
+      clear high.
+      <circuit>
+        <part type="voltage-source" name="VIN" value="3.3" from="0,4" to="0,8" />
+        <part type="resistor" name="R1" value="1k" from="0,4" to="4,4" />
+        <wire path="4,4 12,4" />
+        <part type="diode" name="D1" value="0.35" from="6,4" to="6,1" />
+        <part type="supply" name="V33" value="3.3" at="6,1" />
+        <part type="junction" at="6,4" />
+        <part type="resistor" name="RP" value="100k" from="9,4" to="9,8" />
+        <part type="junction" at="9,4" />
+        <wire path="0,8 9,8" />
+        <part type="ground" at="0,8" />
+        <part type="terminal" label="pin" at="12,4" />
+      </circuit>
+      <probe at="pin" name="pin" />
+      <adjust part="R1" min="100" max="100k" series="E12" solution="10k" />
+      <goal voltage="pin" when="VIN: 24" max="3.7">With 24 V: at most 3.7 V at the pin</goal>
+      <goal power="R1" when="VIN: 24" max="62.5m">With 24 V: at most 62.5 mW in R1</goal>
+      <goal voltage="pin" when="VIN: 3.3" min="2.9">With 3.3 V: at least 2.9 V at the pin</goal>
+      <hint>
+        During the mistake R1 has about 20.4 V across it.
+        The heat gives the smallest value, and RP gives the largest one.
+      </hint>
+    </circuit-task>
+
+    <choose id="tvs-choice" skill="use-tvs">
+      A product runs from a 12 V lead-acid battery, which is charged with up to 14.4 V.
+      Its buck converter has an absolute maximum of 30 V at the input.
+      Choose the TVS from this extract of a datasheet (SMBJ series, Vishay):
+
+      <table>
+        <tr><th>Type</th><th>Stand-off $V_{WM}$</th><th>Breakdown</th><th>Clamping $V_C$ at full pulse</th></tr>
+        <tr><td>SMBJ12A</td><td>12 V</td><td>13.3 to 14.7 V</td><td>19.9 V</td></tr>
+        <tr><td>SMBJ15A</td><td>15 V</td><td>16.7 to 18.5 V</td><td>24.4 V</td></tr>
+        <tr><td>SMBJ28A</td><td>28 V</td><td>31.1 to 34.4 V</td><td>45.4 V</td></tr>
+      </table>
+      <option correct>
+        SMBJ15A: silent at 14.4 V, and it clamps below 30 V
+        <why>
+          The stand-off voltage is above the highest normal voltage, and the clamping voltage of 24.4 V leaves 5.6 V of
+          margin to the 30 V of the converter.
+        </why>
+      </option>
+      <option>
+        SMBJ12A: it is made for 12 V and clamps the lowest
+        <why>
+          Its breakdown can begin at 13.3 V.
+          While the battery is charging at 14.4 V it conducts all the time, gets hot and fails.
+        </why>
+      </option>
+      <option>
+        SMBJ28A: its 28 V is just below the limit of 30 V
+        <why>
+          28 V is where it does <i>nothing</i> yet.
+          In a surge it lets up to 45.4 V pass, and the converter is destroyed first.
+        </why>
+      </option>
+      <option>
+        SMBJ12A in series with a resistor of 100 Ω
+        <why>
+          The resistor takes away the current that the TVS should carry.
+          In a surge of some amperes, the voltage on the input would be hundreds of volts.
+        </why>
+      </option>
+    </choose>
+
+    <choose id="tvs-place" skill="use-tvs">
+      The USB data lines have a good TVS array, but the microcontroller still dies in the 8 kV test.
+      Which layout explains it?
+      <option correct>
+        The TVS sits beside the chip and hangs on a 10 mm side branch
+        <why>
+          The pulse passes the chip and the TVS at the same time, and 10 mm of trace adds a voltage of hundreds of volts
+          at this speed. Put the TVS at the connector, with the line running through its pad.
+        </why>
+      </option>
+      <option>
+        The TVS sits at the connector and the line runs through its pad
+        <why>This is the recommended layout. The pulse meets the TVS first, without a branch.</why>
+      </option>
+      <option>
+        The TVS ground pad has its own via directly into the plane
+        <why>This is correct too. It gives a low inductance for the current of 30 A.</why>
+      </option>
+      <option>
+        The TVS has a capacitance below 1 pF on every data line
+        <why>A low capacitance protects the signal quality of USB. It does not weaken the protection by itself.</why>
+      </option>
+    </choose>
+
+    <calculate id="stub-length" skill="use-tvs" answer="Vextra / (800p * 30 / 800p) / 1000" unit="m" tolerance="3%">
+      <let name="Vextra" values="30, 60, 90" />
+      You accept at most {Vextra} V of extra voltage from the trace between the signal line and the TVS (both ends
+      together). The ESD current rises by 30 A in 0.8 ns, and a trace has 0.8 nH per mm.
+      Choose the maximum total trace length. Type the unit.
+      <hint>Find the extra voltage for each millimetre of trace first: V = L ΔI/Δt.</hint>
+      <solution>
+        For each millimetre: 0.8 nH × 30 A / 0.8 ns = 30 V
+
+        Maximum length: {Vextra} V / 30 V per mm = <b>{answer | m}</b>
+
+        This voltage comes on top of the clamping voltage of the TVS.
+        So the pad must sit <i>on</i> the line, and the ground via must touch the pad.
+        A more expensive TVS cannot repair a 10 mm branch, which adds 300 V.
+      </solution>
+    </calculate>
+
+    <circuit-task id="input-filter" skill="quiet-cables" frequencies="100 to 1M">
+      A converter sends 500 kHz noise back into its supply cable.
+      V1 stands for this noise, and Vout is the side of the cable. Build the filter: L1 and C1 do the work.
+      But L1 and C1 also resonate, and noise at that frequency would become <b>larger</b>.
+      RD with the electrolytic CD damps it. Choose the three values.
+      <circuit>
+        <part type="ac-source" name="V1" value="1" frequency="500k" from="0,0" to="0,6" />
+        <part type="resistor" name="RS" value="50m" from="0,0" to="3,0" />
+        <part type="inductor" name="L1" value="2.2u" from="3,0" to="7,0" />
+        <wire path="7,0 17,0" />
+        <part type="capacitor" name="C1" value="2.2u" from="8,0" to="8,6" />
+        <part type="junction" at="8,0" />
+        <part type="resistor" name="RD" value="10" from="11,0" to="11,3" />
+        <part type="junction" at="11,0" />
+        <part type="electrolytic" name="CD" value="100u" from="11,3" to="11,6" />
+        <part type="resistor" name="RL" value="24" from="14,0" to="14,6" />
+        <part type="junction" at="14,0" />
+        <wire path="0,6 14,6" />
+        <part type="ground" at="0,6" />
+        <part type="terminal" label="Vout" at="17,0" />
+      </circuit>
+      <probe at="Vout" name="Vout" />
+      <adjust part="L1" min="1u" max="10u" series="E12" solution="4.7u" />
+      <adjust part="C1" min="1u" max="10u" series="E12" solution="4.7u" />
+      <adjust part="RD" min="0.1" max="10" series="E12" solution="1" />
+      <goal voltage="Vout" take="gain" frequency="500k" max="-43">At 500 kHz: at most −43 dB</goal>
+      <goal voltage="Vout" take="gain" frequency="10k" max="2">At 10 kHz: at most +2 dB</goal>
+      <goal voltage="Vout" take="gain" frequency="20k" max="2">At 20 kHz: at most +2 dB</goal>
+      <goal voltage="Vout" take="gain" frequency="40k" max="2">At 40 kHz: at most +2 dB</goal>
+      <hint>
+        First reach the 500 kHz goal with L1 and C1. Then look for the peak in the plot and move RD in both directions.
+        Its best value is near √(L1/C1).
+      </hint>
+    </circuit-task>
+
+    <order id="after-the-lab" skill="find-source">
+      Your product failed the radiated test at 192 MHz, 5 dB over the limit. You are back at your own bench.
+      Put the work in order.
+      <item>
+        On paper, before you switch anything on: compare 192 MHz with the clocks of the board and their multiples
+      </item>
+      <item>Measure the reference value at one fixed position, with everything as in the lab</item>
+      <item>Unplug the cables one by one, to find the one that radiates</item>
+      <item>Follow this cable to the board and find the source with a near-field probe</item>
+      <item>Make one change at a time, and measure again at the same position</item>
+      <item>Keep the changes that together give 6 dB of margin or more, and book the lab again</item>
+      <solution>
+        The frequency names the suspect: 192 MHz is, for example, the fourth harmonic of 48 MHz.
+        The reference value comes before any change, because without it you cannot tell what helped.
+        With two changes at once, you never learn which one was needed.
+      </solution>
+    </order>
+
+    <build id="loop-probe" skill="find-source">
+      Build a near-field probe for almost nothing and find the loudest place on one of your own battery or USB-powered
+      boards.
+      <step>
+        Take an oscilloscope probe and connect its ground clip to its own tip.
+        The lead makes a loop of a few centimetres.
+        Better: solder a loop of 10 mm diameter to a piece of coaxial cable, and insulate it.
+      </step>
+      <step>Set the scope to 10 or 20 mV per division, full bandwidth, and trigger on the signal.</step>
+      <step>
+        Hold the loop 5 mm above a buck converter or a motor driver, flat over the board. Then turn it by 90°.
+      </step>
+      <step>Move over the board and mark the three strongest places on a photo.</step>
+      <step>Hold the loop beside each cable while the board runs.</step>
+      <step>
+        Change one thing (a slower output speed in the firmware, a ceramic capacitor closer to the switch) and measure
+        again at the same place.
+      </step>
+      <result unit="V" min="5m" max="1">
+        What is the highest peak-to-peak voltage you measured over the converter?
+        <low>
+          Is the loop closed and the scope at full bandwidth?
+          Go closer, about 5 mm, and move over the switch and its input capacitor.
+        </low>
+        <high>
+          The loop may touch the board, or the probe is set to ×1 while the scope expects ×10.
+          Insulate the loop and check the setting.
+        </high>
+      </result>
+      <result>
+        What happens at the strongest place when you turn the loop by 90°?
+        <option correct>
+          The signal changes a lot
+          <why>
+            The loop measures only the field that passes through it.
+            This proves that you see the magnetic field and not noise of the cable.
+          </why>
+        </option>
+        <option>
+          Nothing changes, at any angle
+          <why>Then the cable or the ground lead is the antenna. Use a coaxial cable and a small loop.</why>
+        </option>
+        <option>
+          There is no signal at any angle
+          <why>Check that the board is running and has a load. Many converters rest when nobody takes current.</why>
+        </option>
+      </result>
+      <result min="0" max="0.9">
+        Divide the peak after your change by the peak before it. What is the best ratio you reached?
+        <low>A ratio cannot be negative.</low>
+        <high>
+          This change did not help.
+          Undo it and try another one: a slower edge, or a ceramic capacitor directly at the switch.
+        </high>
+      </result>
+      <solution>
+        Over a switching converter you should see short bursts at each edge, often 20 to 200 mV with a 10 mm loop, and
+        much less a few centimetres away.
+        The signal changes strongly when you turn the loop, because it measures only the field that passes
+        <i>through</i> it.
+        The strongest place is usually the loop of input capacitor and switches, not the inductor itself.
+        If you see the same signal everywhere, also with the loop far away, the cable is picking up noise: shorten it
+        and use coax. A change is worth keeping when it lowers the peak to about half (6 dB).
+        Use this only on low-voltage boards.
+      </solution>
+    </build>
+  </practice>
+</lesson>

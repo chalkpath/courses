@@ -1,0 +1,466 @@
+<lesson
+  title="Active filters"
+  goal="After this you can design a second-order Sallen-Key low-pass with standard parts and choose an op-amp that is
+    fast enough."
+>
+  <video
+    id="gEeF8sEQTEc"
+    focus="First-order low-pass and high-pass filters with an op-amp, and what the op-amp adds to a plain RC filter."
+  />
+  <video id="I9pc29rCdEM" focus="How to choose the parts of a Sallen-Key filter." />
+  <video id="DEV7l66D6Ys" focus="How filters with more than one pole are built from Sallen-Key stages." />
+  <video id="JXcbbBMrLYE" focus="Butterworth, Chebyshev, elliptic and Bessel responses compared." optional />
+  <video id="DOcswpeB9ts" focus="A closer analysis of the Sallen-Key circuit." optional />
+
+  <skill id="set-cutoff" can="set the cutoff frequency of a filter" />
+  <skill id="filter-slope" can="calculate how much a filter weakens signals" />
+  <skill id="corner-shape" can="predict the corner shape from Q" />
+  <skill id="sallen-key-circuit" can="explain and draw a Sallen-Key filter" />
+  <skill id="filter-parts" can="choose parts for a real filter" />
+
+  <notes>
+    An RC filter has a weak corner, and any load changes it. An <b>active filter</b> adds an op-amp.
+    The op-amp isolates the load and lets you shape the corner without inductors.
+
+    <b>Order.</b> Each order adds 20 dB per decade of slope above the cutoff frequency $f_c$.
+    Second order: 40 dB per decade.
+
+    <b>Q</b> describes the shape at the corner:
+
+    <ul>
+      <li>$Q$ = 0.5: soft, already −6 dB at $f_0$</li>
+      <li>$Q$ = 0.707: <b>Butterworth</b>, flat, −3 dB at $f_0$</li>
+      <li>$Q$ above 1: a clear peak, and ringing on steps</li>
+    </ul>
+
+    <b>Sallen-Key low-pass, gain 1, equal resistors $R$ (Ω).</b>
+    $C_1$ goes from the output back to the middle point, $C_2$ from the + input to ground (F):
+
+    $$f_0 = \frac{1}{2\pi R\sqrt{C_1 C_2}} \qquad Q = \frac{1}{2}\sqrt{\frac{C_1}{C_2}}$$
+
+    So Butterworth needs $C_1 = 2C_2$. The standard pair 22 nF and 10 nF gives $Q$ = 0.74, which is close enough.
+
+    <circuit title="Sallen-Key low-pass with gain 1, 22 nF and 10 nF">
+      <part type="terminal" label="Vin" at="0,4" />
+      <part type="resistor" label="R" from="0,4" to="4,4" />
+      <part type="junction" at="4,4" />
+      <part type="resistor" label="R" from="4,4" to="8,4" />
+      <part type="junction" at="8,4" />
+      <wire path="8,4 11,4" />
+      <part type="capacitor" label="C2 10 nF" from="8,4" to="8,8" />
+      <part type="ground" at="8,8" />
+      <part type="opamp" flip at="14,5" />
+      <wire path="11,6 11,8 14,8" />
+      <wire path="14,5 14,8" />
+      <wire path="4,1 4,4" />
+      <part type="capacitor" label="C1 22 nF" from="4,1" to="14,1" />
+      <wire path="14,1 14,5" />
+      <part type="junction" at="14,5" />
+      <wire path="14,5 16,5" />
+      <part type="terminal" label="Vout" at="16,5" />
+    </circuit>
+
+    <b>Design order:</b> choose the capacitors first (few values exist), then calculate $R$.
+    Keep $R$ between 1 kΩ and 100 kΩ. Use C0G or film capacitors: other ceramics change value with voltage.
+
+    A second-order Butterworth low-pass attenuates by
+
+    $$A = 10\log_{10}\left(1 + (f/f_c)^4\right)\ \text{dB}$$
+
+    <b>Op-amp speed.</b> Rule of thumb for gain 1: GBW at least 100 times $f_c$.
+    A slow op-amp shifts the corner and lets high frequencies leak through $C_1$.
+
+    <b>Common mistake:</b> swapping $C_1$ and $C_2$. The cutoff stays, but the corner becomes very soft.
+  </notes>
+
+  <practice>
+    <circuit-task id="amplifier-with-corner" skill="set-cutoff" frequencies="10 to 100k">
+      The simplest active filter is an inverting amplifier with a capacitor across the feedback resistor.
+      Choose R2 and C1: a gain of 10 (20 dB) at low frequency and a corner at about 1 kHz. R1 stays 10 kΩ.
+      <circuit>
+        <part type="ac-source" name="V1" value="0.1" frequency="1k" from="0,2" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="resistor" name="R1" value="10k" from="0,2" to="4,2" />
+        <part type="junction" at="4,2" />
+        <wire path="4,2 5,2" />
+        <wire path="4,-2 4,2" />
+        <part type="junction" at="4,0" />
+        <part type="capacitor" name="C1" value="10n" from="4,0" to="8,0" />
+        <part type="resistor" name="R2" value="10k" from="4,-2" to="8,-2" />
+        <wire path="8,-2 8,3" />
+        <part type="junction" at="8,0" />
+        <part type="opamp" name="U1" label="U1" rails="-10.5, 10.5" at="8,3" />
+        <wire path="5,4 5,6" />
+        <part type="ground" at="5,6" />
+        <part type="junction" at="8,3" />
+        <wire path="8,3 11,3" />
+        <part type="terminal" label="Vout" at="11,3" />
+      </circuit>
+      <probe at="Vout" name="Vout" />
+      <adjust part="R2" min="1k" max="1M" series="E12" solution="100k" />
+      <adjust part="C1" min="100p" max="1u" series="E12" solution="1.5n" />
+      <goal voltage="Vout" take="gain" frequency="10" min="19.5" max="20.5">20 dB at 10 Hz (within 0.5 dB)</goal>
+      <goal voltage="Vout" take="gain" frequency="1k" min="16.5" max="17.5">
+        About 3 dB less at 1 kHz: 16.5 dB to 17.5 dB
+      </goal>
+      <goal voltage="Vout" take="gain" frequency="11k" max="0">Only 0 dB or less at 11 kHz</goal>
+      <hint>
+        First the gain, with C1 left out.
+        Then the corner: it lies where the reactance of C1 equals the resistor next to it.
+      </hint>
+    </circuit-task>
+
+    <sketch
+      id="sketch-second-order"
+      skill="filter-slope"
+      answer="-10 * log10(1 + (x / 1000)^4)"
+      handles="10, 100, 500, 1k, 3k, 10k"
+      tolerance="2.5"
+    >
+      The dashed curve is a simple RC low-pass with its corner at 1 kHz.
+      Draw a <b>second-order Butterworth</b> low-pass with the same corner.
+      <x label="Frequency" min="10" max="10k" unit="Hz" log />
+      <y label="Gain" min="-50" max="10" unit="dB" />
+      <curve label="RC filter" y="-10 * log10(1 + (x / 1000)^2)" />
+      <hint>Which point do both curves share? How steep is each one after it?</hint>
+      <solution>
+        Both are 3 dB down at 1 kHz. Then the second order falls 40 dB per decade instead of 20 dB.
+        Below the corner it is even flatter: at 500 Hz it has lost only 0.3 dB, the RC filter 1 dB.
+      </solution>
+    </sketch>
+
+    <calculate id="butterworth-attenuation" skill="filter-slope" answer="10 * log10(1 + fourthPower)" unit="dB">
+      <let name="f" values="2.5k, 4k, 10k" />
+      <let name="fourthPower" value="(f / 1000)^4" />
+      A second-order Butterworth low-pass has its cutoff at 1 kHz.
+      By how many <b>decibels</b> does it weaken a disturbance at {f | Hz}? Give a positive number.
+      <hint>How many times above the cutoff is the disturbance? Use the attenuation formula of the notes.</hint>
+      <solution>
+        Ratio: {f | Hz} / 1 kHz = {f / 1000}. To the fourth power: {fourthPower | 3 digits}.
+
+        A = 10 × log₁₀(1 + {fourthPower | 3 digits}) = <b>{answer | dB}</b>.
+
+        A single RC filter would give only {10 * log10(1 + (f / 1000)^2) | dB}.
+      </solution>
+    </calculate>
+
+    <point-at id="tap-corner-capacitor" skill="sallen-key-circuit" answer="C1">
+      Near the corner frequency, one capacitor brings energy from the output back into the filter and holds the gain up.
+      Click it.
+      <circuit>
+        <part type="ac-source" name="V1" value="1" frequency="1k" from="0,4" to="0,8" />
+        <part type="ground" at="0,8" />
+        <part type="resistor" name="R1" value="10k" from="0,4" to="4,4" />
+        <part type="junction" at="4,4" />
+        <part type="resistor" name="R2" value="10k" from="4,4" to="8,4" />
+        <part type="junction" at="8,4" />
+        <wire path="8,4 11,4" />
+        <part type="capacitor" name="C2" value="10n" from="8,4" to="8,8" />
+        <part type="ground" at="8,8" />
+        <part type="opamp" name="U1" label="U1" rails="-10.5, 10.5" flip at="14,5" />
+        <wire path="11,6 11,8 14,8" />
+        <wire path="14,5 14,8" />
+        <wire path="4,1 4,4" />
+        <part type="capacitor" name="C1" value="22n" from="4,1" to="14,1" />
+        <wire path="14,1 14,5" />
+        <part type="junction" at="14,5" />
+        <wire path="14,5 16,5" />
+        <part type="terminal" label="Vout" at="16,5" />
+      </circuit>
+      <feedback if="C2">C2 goes to ground. It takes signal away at high frequency.</feedback>
+      <feedback if="R1">A resistor only lets the signal through. Look for a path from the output.</feedback>
+      <feedback if="R2">A resistor only lets the signal through. Look for a path from the output.</feedback>
+      <solution>
+        C1 goes from the output back to the middle point. A larger C1 gives more help near the corner, so a higher Q.
+        C2 goes to ground and only weakens the signal.
+      </solution>
+    </point-at>
+
+    <calculate id="q-from-capacitors" skill="corner-shape" answer="0.5 * rootRatio">
+      <let name="C1" values="10n, 22n, 47n" />
+      <let name="rootRatio" value="sqrt(C1 / 4.7n)" />
+      A gain-1 Sallen-Key low-pass has equal resistors, $C_1$ = {C1 | F} and $C_2$ = 4.7 nF. What is its <b>Q</b>?
+      <hint>With equal resistors, only the ratio of the capacitors counts.</hint>
+      <solution>
+        Ratio: {C1 | F} / 4.7 nF = {C1 / 4.7n | 3 digits}. Square root: {rootRatio | 3 digits}.
+
+        Q = 0.5 × {rootRatio | 3 digits} = <b>{answer | 2}</b>. Butterworth is 0.71.
+        <if check="C1 < 15n">This is very close.</if>
+        <if check="C1 >= 15n">This is higher, so the response has a peak before it falls.</if>
+      </solution>
+    </calculate>
+
+    <sketch
+      id="sketch-peak"
+      skill="corner-shape"
+      answer="-10 * log10((1 - x / 1000 * (x / 1000))^2 + (x / 1000 / 2)^2)"
+      handles="100, 300, 1k, 3k, 10k"
+      tolerance="3"
+    >
+      A second-order low-pass has $f_0$ = 1 kHz and Q = 2. Draw its gain. At $f_0$ the gain of such a filter equals Q.
+      <x label="Frequency" min="100" max="10k" unit="Hz" log />
+      <y label="Gain" min="-50" max="20" unit="dB" />
+      <curve label="0 dB" y="0" />
+      <hint>Convert the factor 2 into dB. Far above the corner, Q makes no difference.</hint>
+      <solution>
+        The curve starts at 0 dB, rises to a peak of 6 dB at 1 kHz and then falls 40 dB per decade, like every
+        second-order filter. On a step such a filter rings.
+      </solution>
+    </sketch>
+
+    <draw-circuit id="draw-sallen-key" skill="sallen-key-circuit" frequencies="10 to 100k">
+      Draw the <b>Sallen-Key low-pass with gain 1</b> from memory.
+      You get both resistors (10 kΩ), C1 = 22 nF, C2 = 10 nF and the op-amp.
+      <circuit>
+        <part type="ac-source" name="V1" value="1" frequency="1k" from="0,4" to="0,8" />
+        <part type="ground" at="0,8" />
+        <wire path="0,4 2,4" />
+        <part type="terminal" label="Vin" at="1,4" />
+        <part type="terminal" label="Vout" at="15,5" />
+      </circuit>
+      <box>
+        <part type="opamp" name="U1" rails="-10.5, 10.5" />
+        <part type="resistor" name="R1" value="10k" />
+        <part type="resistor" name="R2" value="10k" />
+        <part type="capacitor" name="C1" value="22n" />
+        <part type="capacitor" name="C2" value="10n" />
+      </box>
+      <probe at="Vout" name="Vout" />
+      <goal voltage="Vout" take="gain" frequency="50" min="-0.2" max="0.2">Gain 1 (0 dB) at 50 Hz</goal>
+      <goal voltage="Vout" take="gain" frequency="1070" min="-3.5" max="-2">
+        Sharp corner: only 2 to 3.5 dB lost at 1.07 kHz
+      </goal>
+      <goal voltage="Vout" take="gain" frequency="10k" max="-36">Second order: at least 36 dB lost at 10 kHz</goal>
+      <hint>
+        Start with a follower. Two resistors in series lead to its + input.
+        One capacitor goes to ground, the other to the output.
+      </hint>
+      <solution>
+        <circuit>
+          <part type="resistor" name="R1" value="10k" from="2,4" to="5,4" />
+          <part type="resistor" name="R2" value="10k" from="5,4" to="8,4" />
+          <part type="capacitor" name="C2" value="10n" from="8,4" to="8,7" />
+          <part type="ground" at="8,7" />
+          <wire path="8,4 10,4" />
+          <part type="opamp" name="U1" rails="-10.5, 10.5" flip at="13,5" />
+          <wire path="10,6 10,8 13,8" />
+          <wire path="13,5 13,8" />
+          <wire path="5,2 5,4" />
+          <part type="capacitor" name="C1" value="22n" from="5,2" to="9,2" />
+          <wire path="9,2 13,2 13,5 15,5" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <calculate id="resistor-for-cutoff" skill="set-cutoff" answer="1 / (2 * pi * f0 * sqrt(22n * 10n))" unit="Ω">
+      <let name="f0" values="500, 1k, 3.4k, 5k" />
+      You have $C_1$ = 22 nF and $C_2$ = 10 nF. The gain-1 Sallen-Key low-pass must have $f_0$ = {f0 | Hz}.
+      Which <b>resistance</b> do both resistors need?
+      <hint>The square root of the product of the two capacitors acts like one capacitor in a normal RC filter.</hint>
+      <solution>
+        √(22 nF × 10 nF) = 14.83 nF.
+
+        R = 1 / (2π × {f0 | Hz} × 14.83 nF) = <b>{answer | Ω}</b>. Take the nearest E24 value.
+        The cutoff then moves by at most a few percent, less than the capacitor tolerance.
+      </solution>
+    </calculate>
+
+    <circuit-task id="tune-speech-filter" skill="filter-parts" frequencies="100 to 100k">
+      Design a speech filter: speech up to 3.4 kHz passes, everything far above is removed. All four parts are free.
+      Mind the shape: a peak is not allowed.
+      <circuit>
+        <part type="ac-source" name="V1" value="1" frequency="1k" from="0,4" to="0,8" />
+        <part type="ground" at="0,8" />
+        <part type="resistor" name="R1" value="10k" from="0,4" to="4,4" />
+        <part type="junction" at="4,4" />
+        <part type="resistor" name="R2" value="10k" from="4,4" to="8,4" />
+        <part type="junction" at="8,4" />
+        <wire path="8,4 11,4" />
+        <part type="capacitor" name="C2" value="10n" from="8,4" to="8,8" />
+        <part type="ground" at="8,8" />
+        <part type="opamp" name="U1" label="U1" rails="-10.5, 10.5" flip at="14,5" />
+        <wire path="11,6 11,8 14,8" />
+        <wire path="14,5 14,8" />
+        <wire path="4,1 4,4" />
+        <part type="capacitor" name="C1" value="10n" from="4,1" to="14,1" />
+        <wire path="14,1 14,5" />
+        <part type="junction" at="14,5" />
+        <wire path="14,5 16,5" />
+        <part type="terminal" label="Vout" at="16,5" />
+      </circuit>
+      <probe at="Vout" name="Vout" />
+      <adjust part="R1" min="1k" max="100k" series="E12" solution="3.3k" />
+      <adjust part="R2" min="1k" max="100k" series="E12" solution="3.3k" />
+      <adjust part="C1" min="1n" max="100n" series="E12" solution="22n" />
+      <adjust part="C2" min="1n" max="100n" series="E12" solution="10n" />
+      <goal voltage="Vout" take="gain" frequency="1k" min="-0.3" max="0.3">Flat at 1 kHz (within 0.3 dB)</goal>
+      <goal voltage="Vout" take="gain" frequency="2k" max="0.4">No peak: at most 0.4 dB at 2 kHz</goal>
+      <goal voltage="Vout" take="gain" frequency="3.4k" min="-3.5" max="-2.5">−2.5 dB to −3.5 dB at 3.4 kHz</goal>
+      <goal voltage="Vout" take="gain" frequency="34k" max="-38">−38 dB or less at 34 kHz</goal>
+      <hint>
+        Follow the design order of the notes: the capacitors first, for the shape.
+        Then equal resistors for the frequency.
+      </hint>
+    </circuit-task>
+
+    <choose id="soft-corner" skill="corner-shape">
+      A Sallen-Key low-pass was designed as Butterworth with 22 nF and 10 nF.
+      On the bench it follows the design far above the cutoff, but at the cutoff frequency it is already down by about 9
+      dB instead of 3 dB. What happened?
+      <option correct>
+        The two capacitors were swapped during assembly
+        <why>
+          The product is the same, so the frequency stays.
+          But Q falls from 0.74 to 0.34, and at the cutoff the gain equals Q: −9.4 dB.
+        </why>
+      </option>
+      <option>
+        Both capacitors are 20 % smaller than printed
+        <why>The ratio, and so Q, would not change. The whole curve would move to a higher frequency.</why>
+      </option>
+      <option>
+        Both resistors are ten times too large
+        <why>The cutoff would move down by a factor of ten. Far above the cutoff the curve would then not match.</why>
+      </option>
+      <option>
+        The op-amp has far too little bandwidth
+        <why>
+          This shows at high frequencies first, where the filter stops attenuating well. There the curve is correct.
+        </why>
+      </option>
+      <hint>The frequency is right and the shape is wrong. Which quantity sets only the shape?</hint>
+    </choose>
+
+    <build id="sallen-key-sim" skill="corner-shape" simulator="filt-vcvs-lopass.txt">
+      This simulated Sallen-Key filter uses another common choice: equal resistors (10 kΩ), equal capacitors (0.159 µF),
+      and an amplifier gain that sets Q. The input sweeps from 20 Hz to 800 Hz. With gain K, Q = 1/(3 − K).
+      <step>Calculate the cutoff frequency from R and C. Calculate K from 5.86 kΩ and 10 kΩ, then Q.</step>
+      <step>Read the output peak at low frequency, near 100 Hz and near 400 Hz. The input peak is 5 V.</step>
+      <step>Convert the output at 100 Hz and at 400 Hz to decibels relative to the low frequencies.</step>
+      <step>Change the 5.86 kΩ to 10 kΩ. Calculate the new Q and watch the shape near the cutoff.</step>
+      <step>Change it to 20 kΩ, then a little more. What does the output do, and why?</step>
+      <result unit="V" min="5" max="6.2">
+        With 5.86 kΩ: what is the output peak near 100 Hz?
+        <low>
+          You are already above 100 Hz, where the output falls quickly. Read the peak when the sweep passes 100 Hz.
+        </low>
+        <high>About 7.9 V is the value at low frequency. Read it when the sweep passes 100 Hz.</high>
+      </result>
+      <result unit="V" min="0.4" max="0.65">
+        With 5.86 kΩ: what is the output peak near 400 Hz?
+        <low>You are above 400 Hz. Every doubling of the frequency costs another factor of 4.</low>
+        <high>You are below 400 Hz. A single RC filter would give about 1.9 V here, this one much less.</high>
+      </result>
+      <result>
+        What happens a little above 20 kΩ?
+        <option correct>
+          The circuit makes its own sine, up to the supply
+          <why>Q has no limit when the gain reaches 3. The filter has become an oscillator.</why>
+        </option>
+        <option>
+          The output goes to 0 V and stays there
+          <why>More gain cannot make the signal vanish. Wait a moment: the oscillation needs time to grow.</why>
+        </option>
+        <option>
+          The cutoff frequency moves far up
+          <why>The frequency comes from R and C. This resistor changes only gain and Q.</why>
+        </option>
+      </result>
+      <solution>
+        Cutoff 100 Hz, K = 1.586, Q = 0.707.
+        Low frequencies come out at about 7.9 V peak, 100 Hz at about 5.6 V (−3 dB), and 400 Hz at about 0.5 V (−24 dB).
+
+        With 10 kΩ, K = 2 and Q = 1: about 10 V at low frequency and a small peak of about 11.5 V near 70 Hz.
+        With 20 kΩ, K = 3: Q is infinite and the filter starts to oscillate by itself, up to the ±15 V limit of the
+        op-amp. This is why the gain-1 version is the safer first choice.
+      </solution>
+    </build>
+
+    <calculate
+      id="order-needed"
+      skill="filter-slope"
+      answer="ceil(log10(10^(A / 10) - 1) / (2 * log10(f / 1000)))"
+      tolerance="0"
+    >
+      <let name="f" values="3k, 5k, 10k" />
+      <let name="A" values="30, 40, 60" />
+      <let name="dBPerOrder" value="20 * log10(f / 1000)" />
+      A Butterworth low-pass has its cutoff at 1 kHz. A disturbance at {f | Hz} must be weakened by at least {A} dB.
+      Which <b>order</b> do you need? (A whole number.)
+      <hint>How many dB does each order give at this frequency? One order gives 20 dB for each factor of 10.</hint>
+      <solution>
+        Each order gives about 20 × log₁₀({f / 1000}) = {dBPerOrder | 1} dB at {f | Hz}.
+
+        {A} / {dBPerOrder | 1} = {A / dBPerOrder | 2}, so you need order <b>{answer}</b>.
+
+        One Sallen-Key stage gives two orders. An odd order needs one more simple RC stage.
+      </solution>
+    </calculate>
+
+    <circuit-task id="voice-band" skill="filter-parts" frequencies="10 to 100k">
+      Real job: a microphone stage for an intercom.
+      Gain about 10 for speech, but 60 Hz hum and hiss above 3.4 kHz must go down.
+      C1 blocks low frequencies, C2 removes high ones. Choose R2, C1 and C2.
+      <circuit>
+        <part type="ac-source" name="V1" value="50m" frequency="1k" from="0,2" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="capacitor" name="C1" value="1u" from="0,2" to="3,2" />
+        <part type="resistor" name="R1" value="10k" from="3,2" to="6,2" />
+        <part type="junction" at="6,2" />
+        <wire path="6,2 7,2" />
+        <wire path="6,-2 6,2" />
+        <part type="junction" at="6,0" />
+        <part type="capacitor" name="C2" value="1n" from="6,0" to="10,0" />
+        <part type="resistor" name="R2" value="10k" from="6,-2" to="10,-2" />
+        <wire path="10,-2 10,3" />
+        <part type="junction" at="10,0" />
+        <part type="opamp" name="U1" label="U1" rails="-10.5, 10.5" at="10,3" />
+        <wire path="7,4 7,6" />
+        <part type="ground" at="7,6" />
+        <part type="junction" at="10,3" />
+        <wire path="10,3 13,3" />
+        <part type="terminal" label="Vout" at="13,3" />
+      </circuit>
+      <probe at="Vout" name="Vout" />
+      <adjust part="C1" min="1n" max="1u" series="E12" solution="47n" />
+      <adjust part="R2" min="1k" max="1M" series="E12" solution="100k" />
+      <adjust part="C2" min="10p" max="10n" series="E12" solution="470p" />
+      <goal voltage="Vout" take="gain" frequency="1k" min="18.5" max="20.5">1 kHz: 18.5 dB to 20.5 dB</goal>
+      <goal voltage="Vout" take="gain" frequency="300" min="16" max="17.5">300 Hz: 16 dB to 17.5 dB</goal>
+      <goal voltage="Vout" take="gain" frequency="3.4k" min="16" max="17.5">3.4 kHz: 16 dB to 17.5 dB</goal>
+      <goal voltage="Vout" take="gain" frequency="60" max="7">60 Hz hum: at most 7 dB</goal>
+      <hint>
+        Each capacitor works together with one resistor. Which one is next to C1, and which one is next to C2?
+      </hint>
+    </circuit-task>
+
+    <choose id="choose-filter-opamp" skill="filter-parts">
+      You need a gain-1 Sallen-Key low-pass with a cutoff of 20 kHz on a single 5 V supply. The signal is 1 V to 4 V.
+      Which op-amp do you choose?
+      <option correct>
+        TLV9062: 10 MHz, 6.5 V/µs, rail to rail
+        <why>
+          The rule of thumb asks for 2 MHz, and it has five times that. The slew rate and both ranges fit as well.
+        </why>
+      </option>
+      <option>
+        MCP6002: 1 MHz, 0.6 V/µs, rail to rail
+        <why>
+          It is only 50 times faster than the cutoff. The corner shifts and high frequencies leak through.
+          The ranges are fine.
+        </why>
+      </option>
+      <option>
+        LM358: 0.7 MHz, 0.3 V/µs, inputs from ground
+        <why>
+          It is too slow for this cutoff. On 5 V its output also reaches only about 3.5 V, below the 4 V you need.
+        </why>
+      </option>
+      <option>
+        OPA333: 0.35 MHz, 0.16 V/µs, rail to rail
+        <why>Its strength is a tiny offset, not speed. It has less than a fifth of the bandwidth you need.</why>
+      </option>
+      <hint>Multiply the cutoff by 100. Then check slew rate and voltage ranges.</hint>
+    </choose>
+  </practice>
+</lesson>

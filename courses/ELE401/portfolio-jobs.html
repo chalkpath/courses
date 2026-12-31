@@ -1,0 +1,311 @@
+<lesson
+  title="Portfolio, interviews and the first job"
+  goal="After this you can present a project so that an engineer trusts it, answer typical circuit questions aloud,
+    and price a small job."
+>
+  <video
+    id="aODkA2mrimQ"
+    focus="How a working designer learned PCB design, what he thinks of courses and certificates, and why finished
+      boards count."
+  />
+  <video id="t1FOc1FpCfg" focus="What the owner of a design company looks for in a PCB job interview." />
+  <video id="lXSY6zxpBC4" focus="One op-amp interview question, solved aloud; pause it and answer first." />
+  <video
+    id="YlYM85tsi8o"
+    focus="Interview tips from an experienced design engineer; an old video, but the advice has aged well."
+    optional
+  />
+  <video id="mN_YGKt_ijk" focus="Five career tips for new electronics engineers." optional />
+
+  <skill id="show-proof" can="present a project with proof" />
+  <skill id="basic-circuits" can="solve basic circuit questions aloud" />
+  <skill id="decide-with-numbers" can="support a decision with numbers" />
+  <skill id="find-fault" can="find a fault with few measurements" />
+
+  <notes>
+    An employer asks one thing: "can this person finish a board that works?" A portfolio answers with proof.
+
+    <h3>One project page</h3>
+    <ol>
+      <li>The problem and three key requirements, with numbers.</li>
+      <li>Block diagram, then your <i>decisions</i>: "buck instead of LDO, because the LDO would lose 1.7 W".</li>
+      <li>Schematic (PDF), layout pictures, source files.</li>
+      <li><b>Measurements:</b> scope pictures with scales, a table of required against measured.</li>
+      <li><b>What went wrong</b> in revision A and how you found it.</li>
+    </ol>
+
+    Two finished and measured boards say more than ten renders. Mark clearly what you copied, and from where.
+
+    <h3>In the interview</h3>
+    Think aloud: say what you assume, draw, estimate, then calculate. Check the limits ("what if the load is open?").
+    "I do not know, but I would measure it like this" is a good answer.
+
+    Typical basics: loaded divider, RC time, LDO against buck, MOSFET losses, op-amp with feedback, why decouple, how to
+    debug a dead board.
+
+    <h3>Ways in</h3>
+    Repair and test technician, PCB designer, firmware for small devices, design work beside your present job, open
+    hardware. Each gives you real failures to learn from.
+
+    <b>Pricing:</b> hours × rate, plus a reserve, plus outside costs.
+    Write down what is included, how many revisions, and who owns the files.
+
+    <b>Common mistake:</b> waiting until you feel ready. Publish revision A.
+    Under a reserved title or a signature, the rules from the last lesson apply.
+  </notes>
+
+  <practice>
+    <choose id="portfolio-entry" skill="show-proof">
+      You have space for one line about your motor controller on your CV. Which one would convince a hardware lead?
+      <option correct>
+        12 V, 2 A motor controller: ±2 % speed, 4 layers, report online
+        <why>
+          It has numbers, a finished result and a link to proof.
+          It also invites a technical question that you can answer well.
+        </why>
+      </option>
+      <option>
+        Passionate about electronics, motors, robots and innovation
+        <why>Everybody can write this, and nothing in it can be checked.</why>
+      </option>
+      <option>
+        KiCad (expert), STM32 (expert), PID (expert), soldering (expert)
+        <why>A list of tools says nothing about results. "Expert" invites the hardest question of the day.</why>
+      </option>
+      <option>
+        Completed over 300 video lessons on electronics and control
+        <why>This shows patience, but the reader needs to see what you can build after them.</why>
+      </option>
+    </choose>
+
+    <calculate id="interview-divider" skill="basic-circuits" answer="Vin * Rparallel / (R + Rparallel)" unit="V">
+      <let name="Vin" values="5, 12" />
+      <let name="R" values="10k" />
+      <let name="RL" values="10k, 22k, 47k" />
+      <let name="Rparallel" value="R * RL / (R + RL)" />
+      Interview question: "Two {R | Ω} resistors divide {Vin | V} by two. Now I connect a {RL | Ω} load to the output.
+      What do I measure?" Try it in your head within one minute, then calculate.
+      <circuit>
+        <part type="battery" label="{Vin | V}" from="0,0" to="0,6" />
+        <wire path="0,0 4,0" />
+        <part type="resistor" label="R1 {R | Ω}" from="4,0" to="4,3" />
+        <part type="resistor" label="R2 {R | Ω}" from="4,3" to="4,6" />
+        <wire path="4,3 9,3" />
+        <part type="resistor" label="load {RL | Ω}" from="9,3" to="9,6" />
+        <wire path="0,6 9,6" />
+        <part type="junction" at="4,3" />
+        <part type="junction" at="4,6" />
+      </circuit>
+      <hint>The load is in parallel with the lower resistor.</hint>
+      <solution>
+        R2 in parallel with the load: {Rparallel | Ω}
+
+        $V$ = {Vin | V} × {Rparallel | Ω} / ({R | Ω} + {Rparallel | Ω}) = <b>{answer | V}</b>
+
+        A strong answer adds the general view: the divider is a source of {Vin / 2 | V} with an output resistance of 5
+        kΩ. That gives {Vin / 2 | V} × {RL | Ω} / ({RL | Ω} + 5 kΩ), the same result.
+      </solution>
+    </calculate>
+
+    <calculate id="interview-rc" skill="basic-circuits" answer="R * C * ln(3.3 / (3.3 - 2.31))" unit="s" tolerance="3%">
+      <let name="R" values="10k, 47k" />
+      <let name="C" values="100n, 1u" />
+      Interview question: "A reset pin has {R | Ω} to 3.3 V and {C | F} to ground.
+      The chip leaves reset when the pin reaches 70 % of 3.3 V. How long after power-up does that happen?"
+      <hint>
+        The capacitor charges towards 3.3 V. Solve the charging equation for the time at which it passes the threshold.
+      </hint>
+      <solution>
+        $v(t) = V(1-e^{-t/RC})$, so $t = -RC\,\ln(1-0.7)$ = 1.204 · RC
+
+        RC = {R | Ω} × {C | F} = {R * C | s}
+
+        $t$ = 1.204 × {R * C | s} = <b>{answer | s}</b>
+
+        Good extra remark: this assumes that the 3.3 V rail rises much faster than RC.
+        With a slow rail the delay is lost, and a supervisor chip is the better solution.
+      </solution>
+    </calculate>
+
+    <draw-circuit id="whiteboard-amplifier" skill="basic-circuits">
+      Interview question: "Here is a sensor that cannot give any current.
+      Draw me an amplifier with a gain of <b>11</b>, without looking anything up." Draw it and choose the resistors.
+      <circuit>
+        <part type="voltage-source" name="VIN" value="0.2" from="0,3" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="terminal" label="Vout" at="12,4" />
+      </circuit>
+      <box>
+        <part type="opamp" name="U1" />
+        <part type="resistor" name="R1" />
+        <part type="resistor" name="R2" />
+      </box>
+      <probe at="Vout" name="Vout" />
+      <goal voltage="Vout" min="2.16" max="2.24">Vout for 0.2 V in, 2.16 to 2.24 V</goal>
+      <goal voltage="Vout" when="VIN: -0.1" min="-1.12" max="-1.08">Vout for −0.1 V in, −1.12 to −1.08 V</goal>
+      <goal current="VIN" min="-1u">Current taken from the sensor (negative, it flows out), at most 1 µA</goal>
+      <hint>
+        The signal must go directly to an input of the op-amp, so that no resistor loads the sensor.
+        Then the gain is 1 + R2/R1.
+      </hint>
+      <solution>
+        <circuit>
+          <wire path="0,3 6,3" />
+          <part type="opamp" name="U1" flip at="9,4" />
+          <wire path="9,4 12,4" />
+          <part type="resistor" name="R2" value="10k" from="10,4" to="10,7" />
+          <wire path="6,5 6,7 10,7" />
+          <part type="resistor" name="R1" value="1k" from="6,7" to="6,10" />
+          <part type="ground" at="6,10" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <calculate id="interview-ldo" skill="decide-with-numbers" answer="(Vin - 3.3) * I" unit="W">
+      <let name="Vin" values="5, 12, 24" />
+      <let name="I" values="50m, 0.2" />
+      Interview question: "You need 3.3 V at {I | A} from {Vin | V}. LDO or buck?"
+      Calculate the power lost in a linear regulator, then give your decision.
+      <hint>The linear regulator carries the full load current, and it drops the difference between the voltages.</hint>
+      <solution>
+        $P = (V_{in}-V_{out})\,I$ = ({Vin} − 3.3) V × {I | A} = <b>{answer | W}</b>
+
+        A SOT-23 package on a small board has roughly 200 °C/W, so this would heat it by about {answer * 200 | 0} °C.
+        <if check="answer > 0.5">
+          That is too much. Choose a buck converter, or a linear regulator in a large package if low noise is essential.
+        </if>
+        <if check="answer <= 0.5 and answer > 0.2">
+          That is hot, but possible in a larger package such as SOT-223. A buck is worth it when it runs from a battery.
+        </if>
+        <if check="answer <= 0.2">That is fine. The linear regulator is cheaper, smaller and quieter.</if>
+
+        The interviewer wants to hear this reasoning: number, heat, then the choice and its cost.
+      </solution>
+    </calculate>
+
+    <choose id="dead-board" skill="find-fault">
+      Interview question: "I give you a board that worked yesterday. Today it does nothing. What do you do first?"
+      Which answer is the strongest?
+      <option correct>
+        Ask what changed, look at it, then measure the rails from the input on
+        <why>
+          It starts with free information, then goes along the power path. Each measurement cuts the problem in half.
+        </why>
+      </option>
+      <option>
+        Replace the microcontroller, since it is the most complex part
+        <why>
+          Complex does not mean likely. Without a measurement this is a guess, and it can destroy evidence and pads.
+        </why>
+      </option>
+      <option>
+        Flash the firmware again, because software fails most often
+        <why>If a rail is missing, flashing fails too and teaches you nothing. Check the power first.</why>
+      </option>
+      <option>
+        Heat the whole board with hot air, to repair any weak joints
+        <why>It may hide the fault for a day. You also lose the chance to find out what was wrong.</why>
+      </option>
+    </choose>
+
+    <find-fault id="interview-fault" skill="find-fault">
+      Practical test: "The input PIN is high, but the LED is dark. Here is a voltmeter.
+      Tell me what is broken, and use as few measurements as you can."
+      Say aloud what you expect before each measurement.
+      <circuit>
+        <part type="voltage-source" name="PIN" value="3.3" from="0,7" to="0,10" />
+        <part type="ground" at="0,10" />
+        <part type="resistor" name="RB" value="2.2k" from="0,7" to="4,7" />
+        <wire path="4,7 7,7" />
+        <part type="npn" name="Q1" value="200" at="7,7" />
+        <part type="ground" at="8,8" />
+        <part type="supply" name="V9" value="9" at="8,0" />
+        <part type="resistor" value="680" label="RC 680 Ω" from="8,0" to="8,3" />
+        <part type="led" name="D1" value="2" from="8,3" to="8,6" />
+      </circuit>
+      <fault part="RB" is="open">
+        The pin has 3.3 V and the base has 0 V. No base current, so no collector current.
+      </fault>
+      <fault part="Q1" is="open">
+        The base stands at 3.3 V. A working transistor holds it near 0.7 V, so its base-emitter junction is not there.
+      </fault>
+      <fault part="V9" is="open">
+        The base has its normal 0.7 V, so Q1 is ready.
+        But there is 0 V at the top of RC: the 9 V supply does not arrive.
+      </fault>
+      <fault part="D1" is="open">
+        The base is normal. The full 9 V stand on the anode and nearly 0 V on the cathode.
+        No current flows through the LED.
+      </fault>
+      <hint>The base voltage divides the circuit in two halves. Measure it first.</hint>
+    </find-fault>
+
+    <build id="project-page" skill="show-proof">
+      Publish one project page and let a stranger test it.
+      <step>Choose your best finished build of this course. The PCB module project is a good candidate.</step>
+      <step>Write the page with the five parts from the notes, in at most 600 words and 6 pictures.</step>
+      <step>Add a table: requirement, limit, measured value, pass or fail. Include at least one honest failure.</step>
+      <step>
+        Put the source files, the PDF schematic and the BOM in a public repository with a licence and a README.
+      </step>
+      <step>Explain the project aloud in two minutes and record it. Listen once.</step>
+      <step>
+        Send the link to a forum or an engineer and ask one precise question: "what would you change in revision B?"
+      </step>
+      <result unit="s" min="60" max="150">
+        How long is your recording? Type seconds, for example 110 s.
+        <low>Did you say the problem, one decision and one measurement? Each of them deserves about half a minute.</low>
+        <high>Cut the history. Say the problem, one decision with its reason, and one measurement.</high>
+      </result>
+      <result min="3" max="30">
+        How many numbers with units do you say in the recording?
+        <low>Replace words such as "efficient" or "small" with what you measured.</low>
+        <high>Nobody can follow so many. Keep the three that show the result.</high>
+      </result>
+      <result>
+        What did the reviewer answer?
+        <option correct>
+          At least one remark that names a part, a net or a value
+          <why>This is a technical review. Answer it and add the result to the page.</why>
+        </option>
+        <option>
+          Only general words, such as "looks nice"
+          <why>Ask a narrower question, for example: "Is C7 close enough to U2?", and link the schematic directly.</why>
+        </option>
+        <option>
+          Nothing yet
+          <why>Ask in a second place, or ask one person directly. Come back when you have an answer.</why>
+        </option>
+      </result>
+      <solution>
+        A reader should find the key numbers within 30 seconds and the schematic within two clicks.
+        Your recording stays under 2.5 minutes and contains at least three numbers with units.
+        Useful reviews name parts or nets ("C7 is far from U2").
+        If you get only "looks nice", your question was too general, or the schematic is hard to find.
+        Two or three technical comments are a success: answer them and add the results to the page.
+      </solution>
+    </build>
+
+    <calculate id="quote" skill="decide-with-numbers" answer="workWithReserve + 180" unit="USD" tolerance="0.5%">
+      <let name="hours" values="40, 60" />
+      <let name="rate" values="20, 35" />
+      <let name="workWithReserve" value="hours * rate * 1.25" />
+      A small company asks for a sensor board. You estimate {hours} hours of work at a rate of {rate} USD per hour.
+      You add a reserve of 25 % on the work, because estimates are always too low. Prototypes and parts cost 180 USD.
+      Which price do you quote, in USD?
+      <hint>The reserve covers your hours. The outside costs are added after it.</hint>
+      <solution>
+        Work: {hours} h × {rate} USD = {hours * rate} USD
+
+        With reserve: {hours * rate} × 1.25 = {workWithReserve} USD
+
+        Plus outside costs: {workWithReserve} + 180 = <b>{answer} USD</b>
+
+        Write into the quote: one prototype round, one correction round, what is <i>not</i> included (certification,
+        enclosure), and payment in parts.
+        Decide too if the job needs a registered professional who takes responsibility.
+        If it does, that person's fee belongs in the price.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

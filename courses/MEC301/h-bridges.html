@@ -1,0 +1,581 @@
+<lesson
+  title="H-bridges and motor drivers"
+  goal="After this you can choose a motor driver, set its current limit, and say where the motor current flows at
+    every moment."
+>
+  <video id="6HUs4ERsVkE" focus="How four switches reverse a motor, and what driver chips and modules add." />
+  <video
+    id="6R_3jHeimiE"
+    focus="Why the motor current must have a path when the switch opens, with the voltages worked out."
+  />
+  <video id="JPPTRj0KWbg" focus="A MOSFET driver in practice, compared with the old L298N." />
+  <video id="-M_pQDIOcNo" focus="Two ways to apply PWM to an H-bridge: bipolar and unipolar drive." optional />
+
+  <skill id="control-switches" can="control the switches of an H-bridge" />
+  <skill id="current-path" can="follow the motor current" />
+  <skill id="prevent-shorts" can="prevent a short of the supply" />
+  <skill id="bridge-losses" can="calculate losses and heat in a driver" />
+  <skill id="driver-limits" can="keep a driver within its limits" />
+  <skill id="test-bridge" can="check a bridge by measuring" />
+
+  <notes>
+    <b>An H-bridge connects each motor terminal to the supply or to ground, so the motor can go forward, reverse, coast
+    or brake.</b>
+
+    <circuit title="H-bridge with four switches around a motor">
+      <part type="supply" label="VM" at="5,0" />
+      <wire path="2,0 8,0" />
+      <part type="switch" label="S1" from="2,0" to="2,3" />
+      <part type="switch" label="S2" from="2,3" to="2,6" />
+      <part type="switch" label="S3" from="8,0" to="8,3" />
+      <part type="switch" label="S4" from="8,3" to="8,6" />
+      <part type="motor" label="motor" from="2,3" to="8,3" />
+      <wire path="2,6 8,6" />
+      <part type="ground" at="5,6" />
+    </circuit>
+
+    <table>
+      <tr><th>Switches on</th><th>Motor</th></tr>
+      <tr><td>S1 + S4</td><td>forward</td></tr>
+      <tr><td>S3 + S2</td><td>reverse</td></tr>
+      <tr><td>none</td><td>coast: current dies fast through the diodes</td></tr>
+      <tr><td>S2 + S4</td><td>brake: motor shorted, current dies slowly</td></tr>
+    </table>
+
+    <b>Never S1 + S2 or S3 + S4.</b> That shorts the supply (shoot-through). Driver chips add dead time to prevent it.
+
+    <b>Flyback path.</b> The winding is an inductor, so its current cannot stop at once.
+    If all switches open, it flows through the diodes <i>back into the supply</i>.
+    During PWM, alternating drive and brake (slow decay) gives smoother current than drive and coast.
+
+    <b>Braking pumps energy back.</b> The supply voltage rises unless the capacitors or a clamp can take it.
+
+    <table>
+      <tr><th>Driver</th><th>Supply</th><th>Current per motor</th><th>Loss</th></tr>
+      <tr><td>L298N</td><td>up to 46 V</td><td>2 A</td><td>1.8 to 3.2 V drop at 1 A</td></tr>
+      <tr><td>TB6612</td><td>4.5 to 13.5 V</td><td>1.2 A avg, 3.2 A peak</td><td>0.5 Ω</td></tr>
+      <tr><td>DRV8871</td><td>6.5 to 45 V</td><td>3.6 A peak</td><td>0.565 Ω</td></tr>
+    </table>
+
+    DRV8871 current limit: $I_{TRIP}$ (A) = 64 ÷ $R_{ILIM}$ (kΩ).
+
+    Heat in a MOSFET driver is $P = I^2 R$, with $R$ the sum of the two switches that are on.
+    Then $T_J = T_A + P\,\theta_{JA}$.
+
+    <b>Common mistake:</b> choosing a driver by its peak number. Average current is set by heat.
+    Start and stall current must stay below the peak, or be cut by a current limit.
+  </notes>
+
+  <practice>
+    <signals id="bridge-truth-table" skill="control-switches" look="table">
+      A driver chip has two inputs.
+      <b>00</b> = coast, <b>01</b> = reverse, <b>10</b> = forward, <b>11</b> = brake with the two lower switches.
+      Fill in which switches are on.
+      S1 is top left, S2 bottom left, S3 top right, S4 bottom right, and forward means current from left to right.
+      <row label="IN1" given="0011" />
+      <row label="IN2" given="0101" />
+      <row label="S1" answer="0010" />
+      <row label="S2" answer="0101" />
+      <row label="S3" answer="0100" />
+      <row label="S4" answer="0011" />
+      <hint>For each column, decide first which motor terminal is at the supply and which is at ground.</hint>
+      <solution>
+        No column has S1 and S2 on together, or S3 and S4.
+        The two control bits cannot ask for a short, which is a good reason to use a driver chip and not four separate
+        signals.
+      </solution>
+    </signals>
+
+    <draw-circuit id="draw-the-bridge" skill="control-switches">
+      Draw an H-bridge from memory with four switches. The motor and the 12 V supply are fixed.
+      S1 is the upper and S2 the lower switch of the <b>left</b> motor terminal, S3 the upper and S4 the lower one of
+      the <b>right</b> terminal.
+      <circuit>
+        <part type="voltage-source" name="V1" value="12" from="0,0" to="0,8" />
+        <part type="ground" at="0,8" />
+        <part type="motor" name="M1" value="6" from="6,4" to="10,4" />
+      </circuit>
+      <box>
+        <part type="switch" name="S1" />
+        <part type="switch" name="S2" />
+        <part type="switch" name="S3" />
+        <part type="switch" name="S4" />
+      </box>
+      <probe at="6,4" name="Left" />
+      <probe at="10,4" name="Right" />
+      <goal current="M1" when="S1: on, S2: off, S3: off, S4: on" min="1.9" max="2.1">
+        S1 and S4 closed: 2 A from left to right
+      </goal>
+      <goal current="M1" when="S1: off, S2: on, S3: on, S4: off" min="-2.1" max="-1.9">
+        S2 and S3 closed: 2 A the other way
+      </goal>
+      <goal voltage="6,4" when="S1: on, S2: off, S3: on, S4: off" min="11.9" max="12.1">
+        Only S1 and S3 closed: both terminals at 12 V, measured at the left one
+      </goal>
+      <goal current="V1" when="S1: on, S2: off, S3: on, S4: off" min="-10m">
+        Only S1 and S3 closed: no current from the supply
+      </goal>
+      <hint>Each motor terminal needs a way up to 12 V and a way down to ground.</hint>
+      <solution>
+        <circuit>
+          <wire path="0,0 10,0" />
+          <part type="switch" name="S1" from="6,0" to="6,4" />
+          <part type="switch" name="S2" from="6,4" to="6,8" />
+          <part type="switch" name="S3" from="10,0" to="10,4" />
+          <part type="switch" name="S4" from="10,4" to="10,8" />
+          <wire path="0,8 10,8" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <calculate id="l298-loss" skill="bridge-losses" answer="2.55 / Vbat * 100" unit="%">
+      <let name="Vbat" values="6, 7.4, 9, 12" />
+      An L298N at 1 A drops about 1.35 V in the high transistor and 1.2 V in the low one (typical).
+      The battery is {Vbat | V}. What percentage of the battery voltage never reaches the motor?
+      <hint>The motor current passes through both transistors in series.</hint>
+      <solution>
+        Total drop: 1.35 + 1.2 = 2.55 V. Share: 2.55 ÷ {Vbat} = <b>{answer | 1} %</b>.
+
+        The motor gets {Vbat - 2.55 | 2} V, and the chip makes 2.55 W of heat.
+        A TB6612 at 1 A drops only about 0.5 V ({0.5 / Vbat * 100 | 1} %).
+        At low battery voltage the old bipolar driver is a poor choice.
+      </solution>
+    </calculate>
+
+    <lab-task id="h-bridge-lab" skill="prevent-shorts" lab="motors/h-bridge@1">
+      Try the switch combinations. Find forward, reverse, coast and brake, and find which combinations short the supply.
+      Then switch to PWM: watch where the motor current goes while S1 is off, and find out what the dead time is for.
+    </lab-task>
+
+    <choose id="slow-decay-path" skill="current-path">
+      The motor is driven with S1 and S4 on. The PWM off phase turns S1 off and S2 on, while S4 stays on.
+      Where does the motor current flow during the off phase?
+      <circuit>
+        <part type="supply" label="VM" at="5,0" />
+        <wire path="2,0 8,0" />
+        <part type="switch" label="S1" from="2,0" to="2,3" />
+        <part type="switch" label="S2" from="2,3" to="2,6" />
+        <part type="switch" label="S3" from="8,0" to="8,3" />
+        <part type="switch" label="S4" from="8,3" to="8,6" />
+        <part type="motor" label="motor" from="2,3" to="8,3" />
+        <wire path="2,6 8,6" />
+        <part type="ground" at="5,6" />
+      </circuit>
+      <option correct>
+        In a loop through S4, the ground rail and S2, still in the same direction through the motor
+        <why>
+          The inductance keeps the current going the same way. Only small voltages oppose it, so it falls slowly.
+          This is slow decay.
+        </why>
+      </option>
+      <option>
+        Back into the supply through the upper diodes, so the supply capacitor charges
+        <why>That happens when all switches open (coast, fast decay). Here S2 and S4 offer a much easier path.</why>
+      </option>
+      <option>
+        Nowhere, because with S1 off the current through the motor stops at once
+        <why>An inductor current cannot stop at once. With no path, the voltage would rise until something breaks.</why>
+      </option>
+      <option>
+        Through S2 and S4 but in the opposite direction, because the motor now brakes
+        <why>
+          It reverses only later, if the off phase is long enough for the current to reach zero and the back EMF to take
+          over.
+        </why>
+      </option>
+    </choose>
+
+    <point-at id="fast-decay-diodes" skill="current-path" answer="D2, D3">
+      S1 and S4 were on, so current flowed through the motor from left to right.
+      Now <b>all four switches open</b> at the same moment. Click the diodes that carry the motor current now.
+      <circuit>
+        <part type="supply" label="VM" at="8,0" />
+        <wire path="1,0 15,0" />
+        <wire path="1,8 15,8" />
+        <part type="ground" at="8,8" />
+        <part type="switch" name="S1" label="S1" from="4,0" to="4,4" />
+        <part type="switch" name="S2" label="S2" from="4,4" to="4,8" />
+        <part type="switch" name="S3" label="S3" from="12,0" to="12,4" />
+        <part type="switch" name="S4" label="S4" from="12,4" to="12,8" />
+        <part type="diode" name="D1" label="D1" from="1,4" to="1,0" />
+        <part type="diode" name="D2" label="D2" from="1,8" to="1,4" />
+        <part type="diode" name="D3" label="D3" from="15,4" to="15,0" />
+        <part type="diode" name="D4" label="D4" from="15,8" to="15,4" />
+        <wire path="1,4 4,4" />
+        <wire path="12,4 15,4" />
+        <part type="motor" name="M1" label="motor" from="4,4" to="12,4" />
+      </circuit>
+      <hint>
+        The current in the winding keeps its direction. It leaves the motor at the right: where can it go from there?
+      </hint>
+      <feedback if="D1">
+        D1 points from the left terminal to the supply. The current has to come into the left terminal, not leave it.
+      </feedback>
+      <feedback if="D4">
+        D4 would carry current from ground into the right terminal. The motor current leaves this terminal.
+      </feedback>
+      <feedback if="S4">S4 is open now. That is why the current needs another way.</feedback>
+      <feedback if="S1">S1 is open now. The left terminal gets its current from another place.</feedback>
+      <solution>
+        The current leaves the right terminal, goes up through D3 into the supply, and comes back from ground through D2
+        to the left terminal.
+        The winding now works against the full supply voltage, so the current dies fast, and its energy goes into the
+        supply capacitor.
+      </solution>
+    </point-at>
+
+    <sketch
+      id="fast-decay-sketch"
+      skill="current-path"
+      answer="max(0, 8 * exp(-x / 1m) - 6)"
+      handles="0, 100u, 200u, 300u, 500u, 1m"
+      tolerance="0.15"
+    >
+      A motor winding (2 Ω, 2 mH) carries 2 A.
+      At time 0 all switches open and the current flows through the diodes back into a 12 V supply.
+      The motor stands still. Draw the current. The dashed curve shows the slow decay with the two lower switches on.
+      Ignore the diode drops.
+      <x label="Time" min="0" max="1m" unit="s" />
+      <y label="Current" min="0" max="2.5" unit="A" />
+      <curve label="slow decay" y="2 * exp(-x / 1m)" />
+      <hint>
+        The current heads for −12 V ÷ 2 Ω with the time constant L/R. Can it go below zero through the diodes?
+      </hint>
+      <solution>
+        The current falls as if it wanted to reach −6 A, so it is at zero after 0.29 ms.
+        There the diodes block and it stays at zero. Slow decay still has 0.75 A left after 1 ms.
+        Slow decay gives small ripple, fast decay gives quick control.
+      </solution>
+    </sketch>
+
+    <calculate id="set-current-limit" skill="driver-limits" answer="64k / Itrip" unit="Ω">
+      <let name="Itrip" values="1, 1.5, 2, 2.5, 3" />
+      You use a DRV8871 and want to limit the motor current to {Itrip | A}.
+      $I_{TRIP}$ in amperes is 64 divided by $R_{ILIM}$ in kilohms.
+      What resistor value do you calculate, in ohms, before you choose a standard part?
+      <hint>Rearrange the formula, and watch the kilo.</hint>
+      <solution>
+        $R_{ILIM}$ = 64 ÷ {Itrip} = <b>{answer | Ω}</b>.
+
+        The factor 64 can be anything from 59 to 69, so the real limit is between {59 / (64 / Itrip) | 2} A and
+        {69 / (64 / Itrip) | 2} A. Take the next higher standard resistor if the limit must not be exceeded.
+        The minimum allowed is 15 kΩ.
+      </solution>
+    </calculate>
+
+    <calculate id="duty-with-losses" skill="bridge-losses" answer="Vavg / Vsupply * 100" unit="%" repeat="3">
+      <let name="Vsupply" values="12, 24" />
+      <let name="Vmotor" values="5, 6, 9" />
+      <let name="Imotor" values="0.5, 1, 1.5" />
+      <let name="Vavg" value="Vmotor + Imotor * 0.6" />
+      A MOSFET bridge with 0.6 Ω in the current path (both switches that are on) runs from {Vsupply | V}.
+      The off phase is slow decay through the lower switches, so the current always passes 0.6 Ω.
+      The motor needs an average of {Vmotor | V} at {Imotor | A}. What <b>duty cycle</b> in percent do you set?
+      <hint>The bridge must make the motor voltage and also its own loss.</hint>
+      <solution>
+        Loss in the bridge: {Imotor} × 0.6 = {Imotor * 0.6 | 2} V.
+        Needed average: {Vmotor} + {Imotor * 0.6 | 2} = {Vavg | 2} V.
+
+        $D$ = {Vavg | 2} ÷ {Vsupply} = <b>{answer | 1} %</b>.
+      </solution>
+    </calculate>
+
+    <signals id="half-bridge-dead-time" skill="prevent-shorts" look="timing">
+      S1 and S2 are the upper and lower switch of one half-bridge. Each column is 100 ns.
+      S1 follows IN, S2 follows the opposite of IN.
+      A switch turns <b>off at once</b>, but turns <b>on 200 ns later</b> than asked.
+      IN was 0 for a long time before the first column. Draw S1 and S2.
+      <row label="IN" given="0000111111110000" />
+      <row label="S1" answer="0000001111110000" />
+      <row label="S2" answer="1111000000000011" />
+      <solution>
+        At each edge there are two columns where both switches are off.
+        In this time the motor current flows through a diode.
+        Without it, the slow turn-off of one MOSFET would overlap with the turn-on of the other, and the supply would be
+        shorted twice in every PWM period.
+      </solution>
+    </signals>
+
+    <logic
+      id="lower-left-logic"
+      skill="control-switches"
+      inputs="EN, DIR, PWM"
+      answer="EN & !(DIR & PWM)"
+      max-letters="3"
+    >
+      You build the gate logic yourself. <code>EN</code> = 0 turns everything off.
+      With <code>DIR</code> = 1 (forward) the left side is switched by PWM: S1 is on while <code>PWM</code> = 1 and
+      <b>S2</b> while <code>PWM</code> = 0. With <code>DIR</code> = 0 (reverse) S2 is on all the time.
+      Write the expression for <b>S2</b> with at most 3 letters.
+      <hint>When is S2 off while the bridge is enabled? Write that first.</hint>
+      <solution>
+        S2 is off only when the bridge is off, or when S1 must be on (forward and PWM high).
+        The same pattern with DIR inverted gives S4. This is slow decay: in the off phase both lower switches are on.
+      </solution>
+    </logic>
+
+    <circuit-task id="high-side-pmos" skill="control-switches">
+      One corner of a discrete bridge: a 3.3 V pin turns on the upper P-channel MOSFET <code>Q1</code> through the
+      transistor <code>Q2</code>. The resistor <code>M1</code> is the motor.
+      Choose <code>R1</code> (gate pull-up) and <code>R2</code> (base), so that Q1 switches fully, Q2 carries 4 to 10
+      mA, and the pin gives 0.4 to 2 mA: enough base current even if Q2 has a low gain.
+      A small <code>R1</code> also makes Q1 turn off fast.
+      <circuit>
+        <part type="supply" value="12" label="12 V" at="8,0" />
+        <wire path="5,0 12,0" />
+        <part type="resistor" name="R1" value="100k" from="5,0" to="5,3" />
+        <wire path="5,3 11,3" />
+        <part type="pmos" name="Q1" value="2" k="10" at="11,3" />
+        <wire path="12,0 12,2" />
+        <part type="motor" name="M1" value="8" from="12,4" to="12,8" />
+        <wire path="5,3 5,5" />
+        <part type="npn" name="Q2" value="150" at="4,6" />
+        <wire path="5,7 5,8" />
+        <part type="voltage-source" name="PIN" value="3.3" from="-2,6" to="-2,8" />
+        <part type="resistor" name="R2" value="220k" from="-2,6" to="2,6" />
+        <wire path="2,6 4,6" />
+        <wire path="-2,8 12,8" />
+        <part type="ground" at="5,8" />
+      </circuit>
+      <probe at="5,3" name="Gate" />
+      <probe at="12,4" name="Motor" />
+      <adjust part="R1" min="100" max="100k" series="E12" solution="2.2k" />
+      <adjust part="R2" min="100" max="220k" series="E12" solution="3.3k" />
+      <goal voltage="12,4" when="PIN: 3.3" min="11.7">Pin high: motor voltage at least 11.7 V</goal>
+      <goal voltage="5,3" when="PIN: 3.3" max="0.3">Pin high: gate below 0.3 V, so Q2 is saturated</goal>
+      <goal current="Q2" when="PIN: 3.3" min="4m" max="10m">Pin high: collector current of Q2, 4 to 10 mA</goal>
+      <goal current="R2" when="PIN: 3.3" min="400u" max="2m">Pin high: pin current 0.4 to 2 mA</goal>
+      <goal current="M1" when="PIN: 0" max="1m">Pin low: motor current below 1 mA</goal>
+      <hint>When Q2 is on, almost the full 12 V is across R1. Then look at how much base current Q2 needs.</hint>
+    </circuit-task>
+
+    <find-fault id="bridge-with-fault" skill="test-bridge">
+      The controller asks for <b>forward</b>: S1 and S4 are on, S2 and S3 are off, as drawn.
+      The motor (6 Ω at standstill) gives no proper torque. Each MOSFET has 0.3 Ω when it is on. Find the fault.
+      <circuit>
+        <part type="voltage-source" name="V1" value="12" from="0,0" to="0,10" />
+        <wire path="0,0 12,0" />
+        <wire path="0,10 12,10" />
+        <part type="ground" at="0,10" />
+        <part type="resistor" value="0.3" label="0.3 Ω" from="5,0" to="5,2" />
+        <part type="switch" name="S1" closed from="5,2" to="5,5" />
+        <part type="switch" name="S2" from="5,5" to="5,8" />
+        <part type="resistor" value="0.3" label="0.3 Ω" from="5,8" to="5,10" />
+        <part type="resistor" value="0.3" label="0.3 Ω" from="12,0" to="12,2" />
+        <part type="switch" name="S3" from="12,2" to="12,5" />
+        <part type="switch" name="S4" closed from="12,5" to="12,8" />
+        <part type="resistor" value="0.3" label="0.3 Ω" from="12,8" to="12,10" />
+        <part type="motor" name="M1" value="6" from="5,5" to="12,5" />
+      </circuit>
+      <fault part="S1" is="open">
+        Nothing connects the motor to the supply, so both terminals sit at 0 V. S1 does not turn on.
+      </fault>
+      <fault part="S4" is="open">
+        Both motor terminals are at 12 V. The supply arrives, but there is no way to ground: S4 does not turn on.
+      </fault>
+      <fault part="M1" is="open">
+        The left terminal is at exactly 12 V and the right one at exactly 0 V.
+        The switches are fine, but no current makes a drop in them: the winding or a brush is open.
+      </fault>
+      <fault part="S2" is="short">
+        The left terminal is pulled to half the supply, because S1 and the failed S2 fight each other.
+        This is shoot-through: about 20 A, and S1 will die next.
+      </fault>
+      <hint>Measure both motor terminals first. Which voltages should they have?</hint>
+    </find-fault>
+
+    <calculate id="braking-pumps-the-supply" skill="driver-limits" answer="sqrt(Vsupply^2 + 2 * Ebrake / C)" unit="V">
+      <let name="Vsupply" values="12, 24" />
+      <let name="C" values="470u, 1m, 2.2m" />
+      <let name="Ebrake" values="50m, 0.1, 0.2" />
+      <let name="Ebefore" value="0.5 * C * Vsupply^2" />
+      A motor brakes and pushes {Ebrake | J} back into its {Vsupply | V} supply line.
+      The power supply cannot take energy back, so everything goes into the {C | F} capacitor at the bridge.
+      To what <b>voltage</b> does the line rise?
+      <hint>Add the energies, not the voltages. The capacitor was already charged.</hint>
+      <solution>
+        Before: ½CV² = ½ × {C | F} × {Vsupply}² = {Ebefore | J}. After: {Ebefore + Ebrake | J}.
+
+        $V = \sqrt{2E/C}$ = <b>{answer | V}</b>.
+
+        <if check="answer > 45">
+          That is above the 45 V limit of a DRV8871. Add capacitance or a brake resistor, or brake more slowly.
+        </if>
+        <if check="answer <= 45">
+          A DRV8871 (45 V) survives this.
+          Check also the voltage rating of the capacitor and of everything else on this line.
+        </if>
+      </solution>
+    </calculate>
+
+    <code-task id="drive-function" skill="control-switches">
+      Write <code>drive(speed)</code> for a DRV8871, with <code>speed</code> from −255 (reverse) to 255 (forward).
+      Use <b>slow decay</b>: for forward keep IN1 at 255 and put 255 − speed on IN2, so the bridge changes between drive
+      and brake. For reverse swap the pins. Speed 0 is brake (both 255). Values outside the range are limited.
+      <code>analogWrite(pin, value)</code>, <code>IN1</code> and <code>IN2</code> exist.
+      <hidden>
+        #define IN1 5
+        #define IN2 6
+        int pwm[20];
+        void analogWrite(uint8_t pin, int value) { pwm[pin] = value; }
+      </hidden>
+      <start>
+        void drive(int speed) {
+          analogWrite(IN1, speed);
+          analogWrite(IN2, 0);
+        }
+      </start>
+      <test before="drive(200);" call="pwm[IN1]" expect="255">Forward 200: IN1 stays high.</test>
+      <test before="drive(200);" call="pwm[IN2]" expect="55">Forward 200: IN2 is low for 200 of 255 parts.</test>
+      <test before="drive(-100);" call="pwm[IN1]" expect="155">Reverse 100: IN1.</test>
+      <test before="drive(-100);" call="pwm[IN2]" expect="255">Reverse 100: IN2.</test>
+      <test before="drive(0);" call="pwm[IN1] + pwm[IN2]" expect="510">Zero is brake: both high.</test>
+      <test before="drive(400);" call="pwm[IN2]" expect="0">Too large: full speed, not a negative PWM.</test>
+      <test before="drive(-1000);" call="pwm[IN1]" expect="0">Too small: full reverse.</test>
+      <hint>Limit first, then decide the direction. In reverse the speed is already negative.</hint>
+      <solution>
+        <pre>
+          void drive(int speed) {
+            if (speed > 255) speed = 255;
+            if (speed < -255) speed = -255;
+            if (speed >= 0) {
+              analogWrite(IN1, 255);
+              analogWrite(IN2, 255 - speed);
+            } else {
+              analogWrite(IN1, 255 + speed);
+              analogWrite(IN2, 255);
+            }
+          }
+        </pre>
+        One input stays high and the other one gets inverted PWM.
+        If IN2 stayed low instead, the bridge would change between drive and coast: more ripple and a speed that depends
+        strongly on the load.
+      </solution>
+    </code-task>
+
+    <calculate id="driver-temperature" skill="bridge-losses" answer="TA + tempRise" unit="°C">
+      <let name="I" values="1, 1.5, 1.8" />
+      <let name="TA" values="25, 40, 50" />
+      <let name="tempRise" value="I^2 * 0.565 * 41.1" />
+      A DRV8871 carries {I | A} continuously. Both switches together have 0.565 Ω and $\theta_{JA}$ is 41.1 °C/W.
+      The air is at {TA} °C. Estimate the junction temperature in °C. Ignore switching loss.
+      <hint>Resistive heat first, then the thermal version of Ohm's law.</hint>
+      <solution>
+        $P = I^2R$ = {I}² × 0.565 = {I^2 * 0.565 | W}.
+
+        Rise: {I^2 * 0.565 | 3} × 41.1 = {tempRise | 1} °C.
+
+        $T_J$ = {TA} + {tempRise | 1} = <b>{answer | 0} °C</b>.
+
+        MOSFET resistance grows with temperature, so the true value is higher.
+        <if check="answer > 100">With a 150 °C limit this is too close. Add copper area or choose a bigger driver.</if>
+        <if check="answer <= 100">There is margin to the 150 °C limit.</if>
+        The 41.1 °C/W is for a good multilayer test board, not for a small module.
+      </solution>
+    </calculate>
+
+    <choose id="choose-motor-driver" skill="driver-limits">
+      Design decision. A 12 V gearmotor runs at 1.2 A and stalls at 5.5 A. It must survive a jam.
+      Which driver do you choose?
+      <option correct>
+        DRV8871 with a resistor that limits the current to about 2.5 A
+        <why>
+          It takes 12 V and the running current. Its limiter cuts start and jam current far below 5.5 A.
+          Starting torque is limited to about 45 % of stall, which you must accept.
+        </why>
+      </option>
+      <option>
+        TB6612 with one channel, because its 3.2 A peak covers the running current
+        <why>
+          The running current is at its average limit, a stall is far above its peak, and it has no adjustable current
+          limit.
+        </why>
+      </option>
+      <option>
+        L298N, because its large heatsink allows the motor to stall for longer
+        <why>
+          It is rated for 2 A per channel, so a 5.5 A stall is far outside.
+          It would also waste about 3 V of the 12 V all the time.
+        </why>
+      </option>
+      <option>
+        A single MOSFET and a diode, because it has the lowest resistance
+        <why>
+          It can carry the current, but it has no current limit, and it can only turn the motor in one direction and
+          cannot brake it.
+        </why>
+      </option>
+    </choose>
+
+    <build id="brake-and-coast" skill="test-bridge">
+      Drive a small gearmotor in both directions with a TB6612 board and an Arduino or STM32.
+      Compare its losses and its stopping modes. Motor supply: 6 V bench supply, 1 A current limit. Clamp the motor.
+      <step>
+        Wire VM to 6 V, VCC to the logic supply, all grounds together, and STBY to VCC. Put 100 µF or more at VM.
+      </step>
+      <step>
+        Connect AIN1, AIN2 and PWMA to three pins.
+        Write functions for forward, reverse, coast (both inputs low) and brake (both inputs high).
+      </step>
+      <step>
+        Run at 100 % duty with a load on the shaft (press lightly with a cloth).
+        Measure motor current, the VM voltage at the board, and the voltage across AO1 and AO2.
+      </step>
+      <step>Calculate the total on-resistance: (VM − motor voltage) ÷ current.</step>
+      <step>Run at full speed, then coast. Time how long it takes to stop. Repeat with brake.</step>
+      <step>
+        Change direction at full speed and watch the current on the supply.
+        Then add a 200 ms brake before the change and compare.
+      </step>
+      <result unit="Ω" min="0.3" max="1.2">
+        Total on-resistance of the bridge: (VM − motor voltage) ÷ current
+        <low>
+          Much too low: you probably measured VM and the motor voltage at different moments, or the current was too
+          small for a good reading. Load the shaft more.
+        </low>
+        <high>
+          Long or thin wires and breadboard contacts are inside your measurement.
+          Read VM directly at the board pins, and the motor voltage at AO1 and AO2.
+        </high>
+      </result>
+      <result min="1.1" max="30">
+        Stopping time with coast, divided by stopping time with brake
+        <low>
+          Brake was not faster.
+          Check that both inputs are high and PWMA is high too, and that no load rubs on the shaft.
+        </low>
+        <high>
+          More than 30 times is hard to time by hand. Film it, or use a small flywheel so that both times are longer.
+        </high>
+      </result>
+      <result>
+        What does the supply current do when you reverse at full speed without a brake pause?
+        <option correct>
+          It jumps clearly above the start current, or the supply reaches its limit
+          <why>The back EMF now adds to the supply voltage, so up to twice the voltage drives the winding.</why>
+        </option>
+        <option>
+          It is the same as at a normal start from rest
+          <why>
+            At a normal start there is no back EMF. In a reversal it helps the supply.
+            Reverse at full speed, and look at the peak and not at the average.
+          </why>
+        </option>
+        <option>
+          It goes to zero while the motor changes direction
+          <why>
+            The current is largest at this moment. A slow meter can miss it, so watch the limit lamp of the supply.
+          </why>
+        </option>
+      </result>
+      <solution>
+        The resistance comes out near 0.5 Ω, up to about 0.7 Ω with a warm chip and wiring.
+        Brake stops the motor clearly faster than coast.
+        The difference is small if a high-ratio gearbox has a lot of friction, so remove any load for this test.
+        A sudden reversal draws up to twice the stall current, because back EMF then adds to the supply: the supply may
+        hit its current limit. If nothing moves, check STBY first.
+        If the board resets, the motor pulls the logic supply down: separate the wires and add capacitance.
+      </solution>
+    </build>
+  </practice>
+</lesson>

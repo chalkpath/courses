@@ -1,0 +1,266 @@
+<lesson
+  title="Soldering through-hole and SMD"
+  goal="After this you can make reliable through-hole and surface-mount joints, recognise a bad one and repair it,
+    without harming your lungs."
+>
+  <video
+    id="vIT4ra6Mo0s"
+    focus="The classic lesson on what solder and flux do, what wetting is, and how to control heat."
+  />
+  <video
+    id="EW9Y8rDm4kE"
+    focus="Watch the order of actions for 0805 parts first, then small chips. The 100-pin chip is for later."
+  />
+  <video
+    id="Z38WsZFmq8E"
+    focus="How wick and pump remove solder, and why joints on large copper areas are difficult."
+  />
+  <video id="EGdlM48eDbA" focus="What is in solder smoke and cheap ways to keep it away from you." optional />
+
+  <skill id="solder-safely" can="solder safely in the right order" />
+  <skill id="repair-joint" can="recognise and repair a bad joint" />
+  <skill id="joint-resistance" can="use resistance to judge a joint" />
+
+  <notes>
+    Solder is not glue. It must <b>wet</b> hot, clean metal: it flows and joins with the surface.
+    Flux is the chemical that removes oxide so this can happen.
+
+    <b>Through-hole joint, 1 to 3 seconds:</b> heat pad <i>and</i> lead together, feed solder into the joint (not onto
+    the tip), remove the solder, then the iron. Good: a smooth hollow cone that covers the pad. Bad: a ball.
+
+    <b>SMD part:</b> tin one pad, hold the part with tweezers, melt that pad, let it cool, solder the other end, then
+    return to the first.
+
+    <table>
+      <tr><th>Alloy</th><th>Melts at</th><th>Tip setting to start with</th></tr>
+      <tr><td>Sn63Pb37 (leaded)</td><td>183 °C</td><td>320 to 350 °C</td></tr>
+      <tr><td>SAC305 (lead-free)</td><td>217 to 220 °C</td><td>350 to 380 °C</td></tr>
+    </table>
+
+    If the solder does not flow, use a wider tip or more flux before you use more heat. Heat lifts pads.
+
+    <b>Safety.</b> Smoke is mostly flux, and it can cause asthma: use an extractor, or a fan that pulls smoke away.
+    Leaded solder does not boil at these temperatures, but it stays on skin: wash your hands, no food on the bench.
+    Wear glasses: cut leads and hot flux fly. Never solder a powered circuit or a lithium cell.
+
+    <table>
+      <tr><th>Tier</th><th>Tools</th></tr>
+      <tr>
+        <td>Starter</td>
+        <td>temperature-controlled iron, chisel tip 2 mm, 0.6 mm rosin-core solder, brass wool, wick</td>
+      </tr>
+      <tr>
+        <td>Solid</td>
+        <td>known-brand station with quick tips, flux pen, fine tweezers, magnifier, smoke extractor</td>
+      </tr>
+      <tr><td>Later</td><td>hot air, microscope</td></tr>
+    </table>
+  </notes>
+
+  <practice>
+    <order id="through-hole-order" skill="solder-safely">
+      Order the actions for one through-hole joint.
+      <item>Clean the tip and put a little fresh solder on it</item>
+      <item>Touch the pad and the lead at the same time with the tip</item>
+      <item>Feed solder into the joint until it flows around the lead</item>
+      <item>Take the solder wire away</item>
+      <item>Take the iron away and keep the part still until the joint is solid</item>
+      <solution>
+        A clean, tinned tip transfers heat well.
+        The metal must be hot before the solder arrives, or the solder only sits on top.
+        If the iron leaves before the wire, the wire freezes into the joint.
+        Movement during cooling makes a weak, disturbed joint.
+      </solution>
+    </order>
+
+    <order id="smd-order" skill="solder-safely">
+      Order the actions to fit one 0805 resistor by hand.
+      <item>Put flux on both bare pads</item>
+      <item>Put a small amount of solder on one pad only</item>
+      <item>Melt that solder while you slide the part in with tweezers</item>
+      <item>Remove the iron, wait, and check that the part is flat and straight</item>
+      <item>Solder the second end with fresh solder</item>
+      <item>Go back and add fresh solder to the first end</item>
+      <hint>You have only two hands: one for the iron and one for the tweezers.</hint>
+      <solution>
+        If both pads get solder first, the part cannot lie flat.
+        The first end only holds the part, and its flux is burnt after the move, so it needs a refresh at the end.
+        Never pull on the part before the first joint is solid: it can take the pad with it.
+      </solution>
+    </order>
+
+    <choose id="ball-on-pin" skill="repair-joint">
+      The circuit works only when you press on a connector.
+      Under a magnifier one pin has a round solder ball around it, with a thin dark ring between the ball and the pad.
+      What is the correct repair?
+      <option correct>
+        Add flux, then heat the pad and the pin together until it flows
+        <why>
+          The solder wetted the pin but not the pad. The dark ring is the gap.
+          Flux removes the oxide, and heat on the pad lets the solder spread.
+        </why>
+      </option>
+      <option>
+        Add more solder on top until the ball covers the ring
+        <why>This hides the gap. The solder still does not join the pad, so the fault comes back.</why>
+      </option>
+      <option>
+        Raise the tip to 450 °C and hold it on the pin for 10 s
+        <why>The pin was already hot enough. Too much heat burns the flux and can lift the pad from the board.</why>
+      </option>
+      <option>
+        Press the connector down and fix it with hot glue
+        <why>
+          Glue can hold a part, but it makes no electrical joint.
+          The contact will fail again with temperature or vibration.
+        </why>
+      </option>
+      <hint>Which of the two metal parts did the solder not wet?</hint>
+    </choose>
+
+    <match id="defect-causes" skill="repair-joint">
+      Match what you see to the most likely cause.
+      <pair>Solder joins two neighbouring pins of a chip <with>Too much solder and not enough flux</with></pair>
+      <pair>Rough, cracked surface on one joint <with>The part moved while the solder was cooling</with></pair>
+      <pair>Copper pad comes off the board <with>Too much heat for too long, or force on the part</with></pair>
+      <pair>Small resistor stands up on one end <with>One end melted first and pulled the part up</with></pair>
+      <pair>
+        Solder will not stick to the tip, which is black
+        <with>Oxidised tip that was left hot without solder on it</with>
+      </pair>
+      <solution>
+        Each defect points to one of four causes: heat, flux, amount of solder, or movement.
+        Note that lead-free joints often look a little dull even when they are good, so judge the shape (smooth,
+        concave, no gap) before the shine.
+      </solution>
+    </match>
+
+    <choose id="solder-safety" skill="solder-safely">
+      Select every correct statement about soldering safely.
+      <option correct>
+        The smoke is mostly from flux and can cause asthma over time
+        <why>Rosin smoke is a known cause of occupational asthma. Lead-free solder makes this smoke too.</why>
+      </option>
+      <option correct>
+        With leaded solder the main lead risk is eating it from dirty hands
+        <why>
+          Lead boils far above 1000 °C, so there is very little vapour at 350 °C.
+          It gets into the body from fingers and dust. Wash hands, and keep children away from the bench.
+        </why>
+      </option>
+      <option>
+        A fan that blows the smoke into your face is enough ventilation
+        <why>
+          It moves the smoke through your breathing zone.
+          The air must carry it away from you, ideally through a filter or outside.
+        </why>
+      </option>
+      <option>
+        Lead-free solder needs no extraction because the lead is gone
+        <why>
+          The harmful part of the smoke is the flux, and lead-free work is hotter, which often makes more smoke.
+        </why>
+      </option>
+      <option>
+        You need no glasses because the board is at low voltage
+        <why>The risk is not voltage. Cut leads and drops of hot flux or solder can hit an eye.</why>
+      </option>
+    </choose>
+
+    <calculate id="bad-joint-heat" skill="joint-resistance" answer="I * I * R" unit="W">
+      <let name="I" values="1, 2, 3" />
+      <let name="R" values="0.2, 0.5" />
+      A cold joint on a motor connector has {R | Ω} instead of a few milliohms. The motor takes {I} A.
+      How much power heats this single joint?
+      <hint>You know current and resistance.</hint>
+      <solution>
+        $P = I^2R$ = ({I} A)² × {R | Ω} = <b>{answer | W}</b>. A good joint of 5 mΩ would take {I * I * 5m | W}.
+        <if check="answer >= 1">More than 1 W in one small joint can melt solder or brown the board.</if>
+        <if check="answer < 1">The joint gets warm, its resistance rises with time, and it slowly fails.</if>
+        It also loses {I * R | V}.
+        On a powered low-voltage board, a millivolt reading across a connector finds such a joint.
+      </solution>
+    </calculate>
+
+    <find-fault id="dry-joint-hunt" skill="joint-resistance">
+      A lamp module comes back from a customer: dark, or much too weak.
+      J1 and J2 are its two solder joints, drawn as resistors because a joint is one: 10 mΩ when it is good.
+      Measure while it is powered with 6 V, and find the bad joint and what is wrong with it.
+      <circuit>
+        <part type="battery" value="6" label="6 V" from="0,0" to="0,8" />
+        <part type="ground" at="0,8" />
+        <part type="resistor" name="J1" value="10m" from="0,0" to="5,0" />
+        <wire path="5,0 8,0" />
+        <part type="lamp" name="H1" value="12" from="8,0" to="8,4" />
+        <part type="resistor" name="J2" value="10m" from="8,4" to="8,8" />
+        <wire path="8,8 0,8" />
+      </circuit>
+      <fault part="J1" is="wrong" value="4">
+        J1 takes 1.5 V, so its resistance is far above 10 mΩ.
+        A cold joint still conducts, but it steals voltage from the lamp and gets warm.
+      </fault>
+      <fault part="J2" is="wrong" value="4">
+        The lower side of the lamp should be at 0 V, and it is at 1.5 V.
+        The bad joint is in the return path, which many people forget to measure.
+      </fault>
+      <fault part="J1" is="open">There are 6 V before J1 and nothing after it. The solder never joined the pad.</fault>
+      <fault part="J2" is="open">
+        Both sides of the lamp are at 6 V: no current flows, and the break is between the lamp and 0 V.
+      </fault>
+      <hint>A good joint has almost the same voltage on both sides, whatever current flows.</hint>
+    </find-fault>
+
+    <build id="practice-board" skill="repair-joint">
+      Solder a practice board: 20 through-hole joints and 10 SMD resistors (0805 or 1206) from a cheap practice kit or
+      on perforated board.
+      <step>
+        Set up smoke removal, glasses and the iron stand. Set the tip for your alloy from the table in the notes.
+      </step>
+      <step>
+        Fit ten through-hole resistors, for example 1 kΩ. Bend the leads, solder, then cut them.
+        Hold the lead while you cut.
+      </step>
+      <step>
+        Look at every joint under a magnifier. Mark each one: good, too much, too little, not wetted.
+        Repair the bad ones with flux.
+      </step>
+      <step>Fit ten SMD resistors in the order from the exercise above.</step>
+      <step>Measure each resistor on its pads. Then measure from pad to lead of each through-hole joint.</step>
+      <step>Remove two through-hole parts with wick and refit them without damage to the pads.</step>
+      <result unit="Ω" min="945" max="1050">
+        What is the lowest reading among your 1 kΩ (5 %) resistors, measured on the pads?
+        <low>
+          Near 0 Ω is a solder bridge under or beside the part.
+          If you used another value, scale the reading to 1 kΩ first.
+        </low>
+        <high>
+          The lowest one is already too high: suspect the value, not the joint.
+          Check the colour bands or the printed code.
+        </high>
+      </result>
+      <result unit="Ω" min="0" max="0.3">
+        Largest resistance from pad to lead, after you subtract the reading with the probes touching each other?
+        <low>Press the probes together harder when you take the reading that you subtract.</low>
+        <high>
+          Scratch through old flux with the probe tip and measure again.
+          If it stays high, add flux and heat pad and lead together.
+        </high>
+      </result>
+      <result min="38" max="40">
+        How many of the 40 joints are good now, after your repairs?
+        <low>
+          Repair the rest: flux, heat on pad and lead together, then a little fresh solder.
+          Repairing is the skill you are training.
+        </low>
+        <high>There are 20 through-hole and 20 SMD joints on the board. Count again.</high>
+      </result>
+      <solution>
+        Every resistor reads its value within its tolerance, for example 0.95 to 1.05 kΩ for a 5 % part.
+        Pad to lead reads the same as touching the two probes together, usually 0.1 to 0.5 Ω.
+        No beep between neighbours that should be separate.
+        Each SMD resistor has two joints, so the board has 40 joints. Aim for 37 of 40 good at first look.
+        A resistor that reads open has one end without wetting; a reading near 0 Ω means a solder bridge.
+      </solution>
+    </build>
+  </practice>
+</lesson>

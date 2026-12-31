@@ -1,0 +1,342 @@
+<lesson
+  title="Transformers and mains supplies"
+  goal="After this you can choose the voltage, power rating and fuse of a mains transformer on paper, and explain what
+    isolates and what does not."
+>
+  <video
+    id="jcY4QN7awEc"
+    focus="How two coils on one core pass energy without a wire between them, and why this needs AC."
+  />
+  <video id="GJm-FOMeG4E" focus="Many short calculations with turns, voltage, current, power and efficiency." />
+  <video id="BM2u46g-zJk" focus="How to read a transformer datasheet and choose one for a power supply." optional />
+  <video
+    id="XBsQ3sZ45Fk"
+    focus="What an isolation transformer protects against, and what it does not. Watch only."
+    optional
+  />
+
+  <skill id="use-turns-ratio" can="use the turns ratio" />
+  <skill id="match-load" can="match a load to a source" />
+  <skill id="real-voltage" can="find the highest and lowest real voltage" />
+  <skill id="mains-isolation" can="tell what is isolated from mains" />
+  <skill id="winding-limits" can="explain the limits of a winding" />
+
+  <notes>
+    Two coils share one iron core.
+    AC in the first (primary) makes a changing magnetic flux, and the flux makes a voltage in the second (secondary):
+
+    <circuit title="Transformer with fused mains primary and loaded secondary">
+      <part type="terminal" label="mains" at="0,0" />
+      <part type="fuse" label="fuse" from="0,0" to="3,0" />
+      <wire path="3,0 5,0" />
+      <part type="inductor" label="primary Np" from="5,0" to="5,5" />
+      <wire path="5,5 0,5" />
+      <part type="terminal" label="mains" at="0,5" />
+      <part type="inductor" label="secondary Ns" from="9,0" to="9,5" />
+      <wire path="9,0 13,0" />
+      <part type="resistor" label="load" from="13,0" to="13,5" />
+      <wire path="13,5 9,5" />
+    </circuit>
+
+    $$\frac{V_p}{V_s} = \frac{N_p}{N_s} = n \qquad \frac{I_p}{I_s} = \frac{1}{n} \qquad Z_{seen} = n^2 Z_{load}$$
+
+    $N$ is the number of turns, $V$ and $I$ are RMS values, $Z$ impedance in ohms, $n$ the turns ratio.
+    Power stays the same (minus losses), so a transformer never makes energy.
+
+    <ul>
+      <li><b>DC does not pass.</b> It only heats the primary.</li>
+      <li><b>VA rating</b> is $V_s \times I_s$ in RMS. It sets the size.</li>
+      <li><b>Regulation</b>: without load the secondary is 5 to 30 % higher than printed. Small ones are worst.</li>
+      <li>After a bridge rectifier and capacitor: $V_{DC} \approx \sqrt{2}\,V_s - 1.4$ V.</li>
+    </ul>
+
+    <b>127 V and 220 V.</b> The primary has a tap or a switch for each. The ratio 220/127 is 1.73.
+    On the wrong tap you get 1.73 times too much, or too little.
+
+    <b>Isolation.</b> With separate windings no wire joins you to mains.
+    An <i>autotransformer</i> (most cheap 127/220 V converters) has one shared winding: <b>no isolation</b>.
+
+    <b>Example.</b> 220 V to 12 V at 2 A: $n$ = 18.3, 24 VA, primary current 0.11 A.
+
+    <b>You only calculate here.</b> For real projects buy a certified adapter or a closed supply.
+    The primary fuse, distances and earth of a mains design are regulated, and mistakes kill.
+  </notes>
+
+  <practice>
+    <calculate id="turns" skill="use-turns-ratio" answer="Np * Vs / Vp">
+      <let name="Vp" values="127, 220" />
+      <let name="Vs" values="9, 12, 24" />
+      <let name="Np" values="1k, 1.8k" />
+      An ideal transformer has {Np} turns on its {Vp} V primary. How many turns does it need for a {Vs} V secondary?
+      <hint>Every turn on the core has the same voltage.</hint>
+      <solution>
+        Each turn has {Vp} V / {Np} = {Vp / Np | V}.
+        $N_s = N_p V_s/V_p$ = {Np} × {Vs} / {Vp} = <b>{answer | 1} turns</b>.
+        In practice you add a few per cent to cover the losses in the copper.
+      </solution>
+    </calculate>
+
+    <lab-task id="transformer-lab" skill="winding-limits" lab="electronics/transformer@1">
+      Change the windings and the load of a mains transformer without any danger.
+      Discover what the load looks like from the primary side, which rating decides the size, and why a 127 V winding
+      cannot simply go on 220 V.
+    </lab-task>
+
+    <sketch
+      id="dc-stays-out"
+      skill="winding-limits"
+      answer="2 * sin(2 * pi * 60 * x)"
+      handles="0, 1/480, 2/480, 6.25m, 4/480, 5/480, 12.5m, 7/480, 1/60"
+      tolerance="0.5"
+    >
+      The dashed voltage is a source: a 60 Hz wave of 4 V peak on top of 5 V DC.
+      It feeds the primary of a good 2 to 1 transformer through a resistor, which keeps the DC current small and takes
+      almost nothing of the wave. It has been on for a long time. Draw the <b>secondary</b> voltage.
+      <x label="Time" min="0" max="1/60" unit="s" />
+      <y label="Voltage" min="-4" max="10" unit="V" />
+      <curve label="Source" y="5 + 4 * sin(2 * pi * 60 * x)" />
+      <hint>Which part of the source voltage keeps changing the magnetic flux?</hint>
+      <solution>
+        Only a changing flux makes a voltage in the secondary.
+        The 5 V DC give a constant current and a constant flux: they stay on the resistor and never reach the secondary.
+        The wave of 4 V peak becomes 2 V peak, around 0 V.
+        Audio and network transformers use this to separate the DC levels of two devices.
+      </solution>
+    </sketch>
+
+    <calculate id="primary-current" skill="use-turns-ratio" answer="Vs * Is / Vp" unit="A">
+      <let name="Vp" values="127, 220" />
+      <let name="Vs" values="12, 24" />
+      <let name="Is" values="1, 2.5" />
+      A transformer gives {Vs} V RMS at {Is} A RMS. The primary is at {Vp} V. Ignore losses.
+      What is the primary current?
+      <hint>The volt-amperes on both sides are equal.</hint>
+      <solution>
+        Secondary: {Vs} V × {Is} A = {Vs * Is | VA}. $I_p$ = {Vs * Is | VA} / {Vp} V = <b>{answer | A}</b>.
+        With 85 % efficiency it is about {answer / 0.85 | A}.
+        The fuse is a slow type (T) somewhat above this, as the transformer maker recommends, because the switch-on
+        current is many times higher for a few cycles.
+      </solution>
+    </calculate>
+
+    <calculate
+      id="regulation"
+      skill="real-voltage"
+      answer="Vs * (1 + regulation * (1 - loadCurrent))"
+      unit="V"
+      tolerance="1%"
+    >
+      <let name="Vs" values="9, 12, 24" />
+      <let name="regulation" values="0.1, 0.2, 0.3" />
+      <let name="loadCurrent" values="0.25, 0.5" />
+      A small transformer is printed "{Vs} V, 1 A": this is its voltage at full load.
+      Without load it gives {regulation * 100} % more. What is the secondary RMS voltage at {loadCurrent} A?
+      Treat the windings as one resistance in series with the secondary.
+      <hint>Between no load and 1 A the voltage falls in a straight line, like the voltage of a Thévenin source.</hint>
+      <solution>
+        Without load: {Vs} V × {1 + regulation} = {Vs * (1 + regulation) | V}.
+        At 1 A it loses {Vs * regulation | V}, so the winding resistance is {Vs * regulation | Ω}.
+        At {loadCurrent} A it loses {Vs * regulation * loadCurrent | V}: <b>{answer | V}</b>.
+        A supply must work at both ends of this line.
+      </solution>
+    </calculate>
+
+    <point-at id="touch-nothing-here" skill="mains-isolation" answer="F1, S1, LP">
+      On paper: a supply with a transformer, plugged in. Tap every part that has a <b>copper path to the mains</b>.
+      In a product these parts must be behind insulation.
+      <circuit>
+        <part type="terminal" label="mains" at="0,0" />
+        <part type="fuse" name="F1" label="F1" from="0,0" to="3,0" />
+        <part type="switch" name="S1" label="S1" from="3,0" to="6,0" />
+        <part type="inductor" name="LP" label="primary" from="6,0" to="6,6" />
+        <wire path="6,6 0,6" />
+        <part type="terminal" label="mains" at="0,6" />
+        <part type="inductor" name="LS" label="secondary" from="10,0" to="10,6" />
+        <wire path="10,0 14,0" />
+        <part type="lamp" name="H1" label="H1" from="14,0" to="14,6" />
+        <wire path="14,6 10,6" />
+      </circuit>
+      <hint>Follow the wires, not the magnetic field.</hint>
+      <feedback if="LS">
+        The secondary is a separate winding.
+        No wire joins it to the primary, and the insulation between them is what the safety test checks.
+      </feedback>
+      <feedback if="H1">
+        H1 is connected to the secondary only. In an autotransformer it would be on the mains.
+      </feedback>
+      <solution>
+        F1, S1 and the primary are joined to the mains by wire.
+        This does not change when S1 is open: the other mains wire still reaches the primary, and that wire can be live
+        too (in many 220 V homes in Brazil both wires are live).
+        The secondary side gets its energy through the core only.
+      </solution>
+    </point-at>
+
+    <choose id="wrong-tap" skill="winding-limits">
+      On paper: a device with a voltage switch is set to 127 V and is plugged into 220 V.
+      Its transformer hums loudly and then the primary fuse blows. Which explanation is correct?
+      <option correct>
+        The core saturates, so the primary current becomes huge
+        <why>
+          Too many volts per turn need more flux than the iron can carry.
+          The inductance collapses and the current rises far above normal, even without load.
+          The secondary also gives up to 1.73 times too much, which can destroy the circuit behind it.
+        </why>
+      </option>
+      <option>
+        The load takes 1.73 times less current, which upsets the core
+        <why>
+          Higher secondary voltage pushes more current into most loads, not less. A light load would not blow a fuse.
+        </why>
+      </option>
+      <option>
+        The frequency is wrong for the 127 V setting, so it hums
+        <why>Both mains voltages in Brazil are 60 Hz. The hum comes from the iron being driven too hard.</why>
+      </option>
+      <option>
+        The turns ratio changes to 220/127, so the output is zero
+        <why>The number of turns is fixed. With a fixed ratio the secondary follows the primary up, not to zero.</why>
+      </option>
+      <hint>What happens to the magnetic flux in the core when each turn gets 1.73 times its voltage?</hint>
+    </choose>
+
+    <choose id="auto-not-isolated" skill="mains-isolation">
+      Someone wants to repair a 127 V device and feeds it from a common 220 V to 127 V converter box "so that it is
+      isolated from mains". The box is an autotransformer. Is the person protected?
+      <option correct>
+        No, one winding is shared, so the output is still wired to mains
+        <why>
+          An autotransformer is one winding with a tap. Touching an output wire and earth can give a full mains shock.
+          If the shared connection breaks, the output can even rise to 220 V.
+        </why>
+      </option>
+      <option>
+        Yes, the lower voltage of 127 V cannot hurt a dry person
+        <why>127 V can drive about 100 mA through a body. It kills people every year.</why>
+      </option>
+      <option>
+        Yes, every transformer separates its input from its output
+        <why>
+          Only transformers with separate windings do.
+          Look for the isolation symbol and data, or measure with everything unplugged: input to output must be open.
+        </why>
+      </option>
+      <option>
+        No, because the box works only when it has an earth wire
+        <why>
+          The earth wire is not needed for its function. The problem is the direct copper path from input to output.
+        </why>
+      </option>
+      <hint>Follow the wire from the output terminal back to the wall socket.</hint>
+    </choose>
+
+    <build id="step-down-sim" skill="use-turns-ratio" simulator="transformerdown.txt">
+      Explore a step-down transformer in the simulator, the safe way to play with 120 V.
+      The source has 120 V RMS (170 V peak) at 60 Hz, the ratio is 10 to 1, and the load is 300 Ω.
+      <step>Predict the RMS values of the secondary voltage, the load current and the primary current.</step>
+      <step>
+        The left scope shows voltage and current of the source, the right one those of the load.
+        Point at the top of the load voltage, the load current and the source current.
+        Read the three peaks and divide them by 1.414.
+      </step>
+      <step>Change the load to 30 Ω. Predict the primary current, then read it.</step>
+      <step>
+        Calculate which resistance the source "sees" in both cases: primary voltage divided by primary current.
+      </step>
+      <step>
+        Keep the 30 Ω load.
+        Double-click the transformer and set its primary inductance to 1 H (the 1000 H of the example would hide the
+        effect for minutes). Then double-click the source, change its waveform to DC and its voltage to 120 V.
+        Watch the secondary.
+      </step>
+      <result unit="V" min="11.3" max="12.2">
+        RMS voltage of the 300 Ω load?
+        <low>Check the ratio in the transformer: 10 to 1, with the 120 V on the side with more turns.</low>
+        <high>About 17 V is the peak: divide by 1.414. 1200 V means that the ratio is turned round.</high>
+      </result>
+      <result unit="A" min="36m" max="42m">
+        RMS primary current with 30 Ω?
+        <low>About 4 mA is the value with 300 Ω. Did the new value reach the circuit?</low>
+        <high>About 55 mA is the peak. 0.39 A is the current of the load, not of the primary.</high>
+      </result>
+      <result unit="Ω" min="2850" max="3350">
+        Resistance that the source sees with 30 Ω?
+        <low>About 300 Ω means that you used the ratio once. It counts twice: for the voltage and for the current.</low>
+        <high>About 30 kΩ belongs to the 300 Ω load. If you divide 120 V by a current, use the RMS value.</high>
+      </result>
+      <result>
+        What did the secondary show some seconds after you changed the source to DC?
+        <option correct>
+          A short pulse, then 0 V, while the primary current stayed high
+          <why>
+            Only the change at the start passes. After that the flux no longer changes, and the DC heats the primary.
+          </why>
+        </option>
+        <option>
+          A steady 12 V DC, one tenth of the primary voltage
+          <why>The ratio is valid for a changing voltage only. If you saw this, the source was still on AC.</why>
+        </option>
+        <option>
+          Nothing at all, not even at the start, and no primary current
+          <why>The first moment is a change, so there is a pulse. No primary current would mean an open wire.</why>
+        </option>
+      </result>
+      <solution>
+        All values RMS.
+        With 300 Ω: about 12 V (17 V peak), 40 mA in the load and 4 mA in the primary, so the source sees about 30 kΩ
+        (10² × 300 Ω). With 30 Ω: about 11.6 V, 0.39 A, 39 mA, and about 3.1 kΩ.
+        The values are 3 to 4 % lower than in the ideal case, because of the 20 Ω in the primary and because not all of
+        the flux reaches the secondary.
+        With DC the secondary shows a pulse that fades within about 0.2 s of simulated time, while the primary current
+        climbs to 120 V / 20 Ω = 6 A: only a change passes, and DC just heats the primary.
+        If your output is 1200 V, the ratio is turned round.
+      </solution>
+    </build>
+
+    <circuit-task id="best-load" skill="match-load" time="0 to 5m">
+      An old audio amplifier behaves like 10 V peak behind RS = 800 Ω. RX is what it sees at its output.
+      Connected directly, the 8 Ω speaker gets almost nothing. Which RX takes the most power?
+      A transformer can then make the speaker look like RX: the next exercise calculates its turns ratio.
+      <circuit>
+        <part type="ac-source" name="V1" value="10" frequency="1k" from="0,0" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="resistor" name="RS" value="800" from="0,0" to="6,0" />
+        <part type="resistor" name="RX" value="8" from="6,0" to="6,6" />
+        <wire path="6,6 0,6" />
+      </circuit>
+      <probe at="0,0" name="Source" />
+      <probe at="6,0" name="Output" />
+      <adjust part="RX" min="8" max="20k" step="1" solution="800" />
+      <goal power="RX" take="average" min="15.5m">Average power in RX, at least 15.5 mW</goal>
+      <hint>You know this from the Thévenin lesson: when does a load get the maximum power?</hint>
+    </circuit-task>
+
+    <calculate id="matching" skill="match-load" answer="sqrt(Zseen / Zload)">
+      <let name="Zseen" values="800, 1.8k, 5k" />
+      <let name="Zload" values="4, 8" />
+      An audio amplifier stage works best with a load of {Zseen | Ω}. The speaker is {Zload} Ω.
+      What turns ratio (primary to secondary) makes the speaker look like {Zseen | Ω}?
+      <hint>Impedance changes with the square of the ratio.</hint>
+      <solution>
+        $n^2 = Z_{seen}/Z_{load}$ = {Zseen} / {Zload} = {Zseen / Zload | 0}. $n$ = <b>{answer | 1}</b> to 1.
+        The voltage falls by this factor and the current rises by it, so their quotient changes twice.
+      </solution>
+    </calculate>
+
+    <calculate id="capacitor-rating" skill="real-voltage" answer="worstVs * sqrt(2) - 1.4" unit="V">
+      <let name="Vs" values="9, 12, 15" />
+      <let name="regulation" values="0.1, 0.25" />
+      <let name="worstVs" value="Vs * 1.1 * (1 + regulation)" />
+      Design decision, on paper: a {Vs} V RMS transformer feeds a bridge rectifier (it loses 1.4 V) and a smoothing
+      capacitor. Mains can be 10 % high. Without load the secondary rises by another {regulation * 100} %.
+      What is the highest DC voltage on the capacitor?
+      <hint>Find the worst secondary RMS voltage first, then its peak.</hint>
+      <solution>
+        Worst RMS: {Vs} V × 1.1 × {1 + regulation} = {worstVs | V}. Peak: × 1.414 = {answer + 1.4 | V}.
+        Minus 1.4 V: <b>{answer | V}</b>. The simple estimate from the label gives {Vs * sqrt(2) - 1.4 | V}.
+        Choose a {nextUp(answer * 1.2, 16, 25, 35, 50)} V capacitor, and check that the regulator behind it accepts
+        {answer | V} too.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

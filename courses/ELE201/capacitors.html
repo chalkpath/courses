@@ -1,0 +1,362 @@
+<lesson
+  title="Capacitors"
+  goal="After this you can calculate charge, energy and voltage change of a capacitor, and choose its type and value
+    for a job."
+>
+  <video
+    id="rbCXKhhzBN0"
+    focus="What a capacitor is made of, what the insulator does, and how its voltage and current are related."
+  />
+  <video
+    id="ucEiEic-kZ4"
+    focus="Worked numbers for charge and for capacitors in parallel and in series. The charging times at the end
+      prepare the transients lesson."
+  />
+  <video id="2v8zBj7_sxg" focus="How film, ceramic and electrolytic parts differ in a real circuit." />
+  <video
+    id="2MQyQUkwmMk"
+    focus="Measurements of ceramic capacitors that lose capacitance when you put DC voltage on them."
+    optional
+  />
+
+  <skill id="charge-energy" can="calculate stored charge and energy" />
+  <skill id="combine-capacitors" can="combine capacitors in series and parallel" />
+  <skill id="voltage-change" can="link current, capacitance and voltage change" />
+  <skill id="steady-dc" can="analyse capacitor circuits at steady DC" />
+  <skill id="capacitor-type" can="choose the right capacitor type" />
+
+  <notes>
+    A capacitor stores charge on two plates. More charge means more voltage, so its <b>voltage cannot jump</b>.
+
+    $$Q = CV \qquad i = C\,\frac{dv}{dt} \qquad E = \tfrac{1}{2}CV^2$$
+
+    $Q$ is charge in coulombs, $C$ capacitance in farads, $V$ voltage, $i$ current in amperes, $dv/dt$ the speed of
+    voltage change in V/s, $E$ energy in joules. With a constant current: $\Delta V = I\,\Delta t / C$.
+
+    <ul>
+      <li>Parallel: $C = C_1 + C_2$. Series: $1/C = 1/C_1 + 1/C_2$. This is the opposite of resistors.</li>
+      <li>For steady DC a capacitor is an open circuit.</li>
+    </ul>
+
+    <b>Example.</b> 100 mA for 10 ms from 1000 µF: $\Delta V$ = 0.1 × 0.01 / 0.001 = 1 V.
+
+    <table>
+      <tr><th>Type</th><th>Good for</th><th>Watch out</th></tr>
+      <tr><td>Ceramic C0G</td><td>timing, filters</td><td>small values only</td></tr>
+      <tr><td>Ceramic X5R, X7R</td><td>supply pins of chips</td><td>loses capacitance with DC voltage</td></tr>
+      <tr><td>Aluminium electrolytic</td><td>bulk storage</td><td>polarity, ageing with heat, ±20 %</td></tr>
+      <tr><td>Film</td><td>audio, timing, mains-rated parts</td><td>large</td></tr>
+    </table>
+
+    Rated voltage: take 1.5 to 2 times the working voltage.
+
+    Common mistakes: an electrolytic connected backwards (it can burst); trusting the value printed on a small X5R part;
+    forgetting that a charged capacitor stays charged.
+    Everything here is 24 V or less in practice, higher voltages only on paper.
+  </notes>
+
+  <practice>
+    <calculate id="charge" skill="charge-energy" answer="C * V" unit="C" repeat="3">
+      <let name="C" values="100n, 2.2u, 47u, 470u" />
+      <let name="V" values="3.3, 5, 12" />
+      A {C | F} capacitor is charged to {V} V. How much charge does it hold?
+      <hint>One formula, but keep the prefix of the capacitance.</hint>
+      <solution>
+        $Q = CV$ = {C | F} × {V} V = <b>{answer | C}</b>.
+        At a constant 1 mA it would take {answer / 1m | s} to bring this charge in.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="voltage-from-current"
+      skill="voltage-change"
+      answer="(min(x, 0.02) - min(max(x - 0.04, 0), 0.01)) * 100"
+      handles="0, 10m, 20m, 30m, 40m, 50m, 60m"
+      tolerance="0.2"
+    >
+      A 10 µF capacitor starts empty.
+      A current source pushes 1 mA into it for 20 ms, then nothing for 20 ms, then pulls 1 mA out for 10 ms, then
+      nothing again. Draw the <b>voltage</b> on the capacitor.
+      <x label="Time" min="0" max="60m" unit="s" />
+      <y label="Voltage" min="-1" max="3" unit="V" />
+      <hint>How many volts per millisecond does 1 mA give? What does the voltage do when the current is zero?</hint>
+      <solution>
+        The slope is $I/C$ = 1 mA / 10 µF = 100 V/s, or 0.1 V per ms.
+        So it climbs to 2 V, stays there without current, and falls to 1 V.
+        Zero current means "no change", not "zero volts".
+      </solution>
+    </sketch>
+
+    <calculate id="network" skill="combine-capacitors" answer="Cseries + C3" unit="F">
+      <let name="C1" values="100n, 220n" />
+      <let name="C2" values="47n, 68n" />
+      <let name="C3" values="10n, 33n" />
+      <let name="Cseries" value="C1 * C2 / (C1 + C2)" />
+      C1 = {C1 | F} and C2 = {C2 | F} are in series. C3 = {C3 | F} is parallel to this pair.
+      What capacitance do you measure between the terminals?
+      <circuit>
+        <part type="terminal" label="1" at="0,0" />
+        <wire path="0,0 7,0" />
+        <part type="capacitor" label="C1 {C1 | F}" from="3,0" to="3,3" />
+        <part type="capacitor" label="C2 {C2 | F}" from="3,3" to="3,6" />
+        <part type="capacitor" label="C3 {C3 | F}" from="7,0" to="7,6" />
+        <wire path="7,6 0,6" />
+        <part type="terminal" label="2" at="0,6" />
+        <part type="junction" at="3,0" />
+        <part type="junction" at="3,6" />
+      </circuit>
+      <hint>Solve the series pair first. Its result must be smaller than each of the two.</hint>
+      <solution>
+        Series pair: $C_1C_2/(C_1+C_2)$ = {Cseries | F}. Add C3: {Cseries | F} + {C3 | F} = <b>{answer | F}</b>.
+      </solution>
+    </calculate>
+
+    <draw-circuit id="build-150n" skill="combine-capacitors" time="0 to 1m">
+      You need 150 nF and your box holds only three capacitors of 100 nF.
+      Connect all three between Vout and ground so that together they are 150 nF.
+      The test pushes a constant 1 mA in for 1 ms and reads the voltage at the end.
+      <circuit>
+        <part type="current-source" name="I1" value="1m" from="0,6" to="0,0" />
+        <part type="ground" at="0,6" />
+        <part type="terminal" label="Vout" at="12,0" />
+      </circuit>
+      <box>
+        <part type="capacitor" name="C1" value="100n" />
+        <part type="capacitor" name="C2" value="100n" />
+        <part type="capacitor" name="C3" value="100n" />
+      </box>
+      <probe at="Vout" name="Vout" />
+      <goal voltage="Vout" take="end" min="6.5" max="6.8">Vout after 1 ms, 6.5 to 6.8 V (this is 150 nF)</goal>
+      <hint>Two of them must give the missing 50 nF.</hint>
+      <solution>
+        <circuit>
+          <wire path="0,0 12,0" />
+          <part type="capacitor" name="C1" value="100n" from="5,0" to="5,6" />
+          <part type="capacitor" name="C2" value="100n" from="9,0" to="9,3" />
+          <part type="capacitor" name="C3" value="100n" from="9,3" to="9,6" />
+          <wire path="0,6 9,6" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <match id="choose-type" skill="capacitor-type">
+      Match each job to the most suitable capacitor.
+      <pair>100 nF beside the supply pin of a chip <with>Ceramic X7R, small SMD size</with></pair>
+      <pair>100 pF in a circuit whose frequency must not drift <with>Ceramic C0G (NP0)</with></pair>
+      <pair>2200 µF after a rectifier at 17 V <with>Aluminium electrolytic, 35 V</with></pair>
+      <pair>Connected across the 220 V mains input of a product <with>Film capacitor with X2 safety rating</with></pair>
+      <solution>
+        Small ceramics are fast and cheap, which chips need. C0G keeps its value with temperature and voltage.
+        Only electrolytics give thousands of microfarads at low cost, and 35 V leaves margin above 17 V.
+        Across mains only a certified X-class part is allowed, because it is tested to fail without fire.
+      </solution>
+    </match>
+
+    <point-at id="no-steady-current" skill="steady-dc" answer="R3, R4">
+      The supply has been on for a long time and nothing changes any more.
+      Tap every <b>resistor</b> that carries no current.
+      <circuit>
+        <part type="voltage-source" name="V1" value="12" from="0,0" to="0,6" />
+        <part type="resistor" name="R1" value="1k" from="0,0" to="4,0" />
+        <part type="resistor" name="R2" value="2.2k" from="4,0" to="4,6" />
+        <part type="resistor" name="R3" value="470" from="4,0" to="8,0" />
+        <part type="capacitor" label="C1" from="8,0" to="8,6" />
+        <part type="capacitor" label="C2" from="8,0" to="12,0" />
+        <part type="resistor" name="R4" value="1k" from="12,0" to="12,6" />
+        <wire path="0,6 12,6" />
+        <part type="ground" at="0,6" />
+        <part type="junction" at="4,0" />
+        <part type="junction" at="8,0" />
+        <part type="junction" at="4,6" />
+        <part type="junction" at="8,6" />
+      </circuit>
+      <hint>Replace each capacitor by a gap and look for closed loops.</hint>
+      <feedback if="R1">
+        R1 and R2 form a loop with the supply without any capacitor. Current flows there all the time.
+      </feedback>
+      <feedback if="R2">R2 is in the loop V1, R1, R2, which contains no capacitor.</feedback>
+      <feedback if="V1">V1 is not a resistor, and it feeds R1 and R2 all the time.</feedback>
+      <solution>
+        For steady DC both capacitors are open. R3 can only feed C1 and C2, and R4 is behind C2, so both carry nothing.
+        R3 has 0 V across it, so C1 is at the full voltage of R2: 8.25 V.
+      </solution>
+    </point-at>
+
+    <calculate id="current-from-slope" skill="voltage-change" answer="C * dV / dt" unit="A" repeat="3">
+      <let name="C" values="100p, 1n, 4.7n" />
+      <let name="dV" values="3.3, 5, 12" />
+      <let name="dt" values="20n, 100n" />
+      The input of a power transistor behaves like a {C | F} capacitor.
+      A driver must move it from 0 V to {dV} V in {dt | s}, at a steady speed. What current must the driver give?
+      <hint>The current of a capacitor depends on how fast its voltage changes.</hint>
+      <solution>
+        $dv/dt$ = {dV} V / {dt | s}. $i = C\,dv/dt$ = {C | F} × {dV} V / {dt | s} = <b>{answer | A}</b>.
+        <if check="answer > 0.02">A normal logic pin gives about 20 mA, so this needs a driver chip.</if>
+        <if check="answer <= 0.02">A normal logic pin can do this.</if>
+        After the edge the current is zero again.
+      </solution>
+    </calculate>
+
+    <choose id="dc-bias" skill="capacitor-type">
+      You put a 10 µF, 6.3 V, X5R, size 0402 capacitor on a 5 V rail.
+      The ripple is about three times larger than calculated.
+      The part is correctly soldered and measures 10 µF on your meter. What is the most likely reason?
+      <option correct>
+        At 5 V DC its real capacitance is only a few microfarads
+        <why>
+          X5R loses capacitance when DC voltage is applied, and tiny parts lose most, often 60 to 80 % near the rating.
+          Your meter tests at almost 0 V DC.
+          Use a larger case, a higher voltage rating or more parts, and read the DC bias curve.
+        </why>
+      </option>
+      <option>
+        It was soldered with reversed polarity and is damaged
+        <why>Ceramic capacitors have no polarity. This is a typical fault of electrolytics.</why>
+      </option>
+      <option>
+        The 6.3 V rating limits the current it can deliver
+        <why>The voltage rating is about insulation. The current is set by C and by how fast the voltage changes.</why>
+      </option>
+      <option>
+        A capacitor works only when its voltage is exactly the rating
+        <why>The rating is a maximum. Working below it is normal and necessary.</why>
+      </option>
+      <hint>What is different between the test on your meter and the work in the circuit?</hint>
+    </choose>
+
+    <find-fault id="shorted-capacitor" skill="steady-dc">
+      Two capacitors smooth the voltage of this 12 V divider.
+      It has been on for a while and the output on the right is wrong.
+      Predict both healthy voltages with the capacitors as gaps, then find the broken part.
+      <circuit>
+        <part type="voltage-source" value="12" label="12 V" from="0,0" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="resistor" value="10k" label="10 kΩ" from="0,0" to="4,0" />
+        <part type="capacitor" name="C1" value="1u" from="4,0" to="4,6" />
+        <part type="resistor" name="R2" value="10k" from="4,0" to="8,0" />
+        <part type="capacitor" name="C2" value="1u" from="8,0" to="8,6" />
+        <wire path="8,0 12,0" />
+        <part type="resistor" value="10k" label="10 kΩ" from="12,0" to="12,6" />
+        <wire path="0,6 12,6" />
+      </circuit>
+      <fault part="C1" is="short">
+        Healthy is 8 V on C1 and 4 V on C2. Here C1 is at 0 V, so nothing reaches the rest.
+        A ceramic capacitor that cracked because the board was bent often fails like this.
+      </fault>
+      <fault part="C2" is="short">
+        C1 is at 6 V and C2 at 0 V.
+        The first two resistors now share the 12 V, and their current ends in C2 as in a wire.
+      </fault>
+      <fault part="R2" is="open">
+        C1 charged up to the full 12 V, so no current leaves that point. Behind R2 there is nothing.
+        Compare: a shorted C2 would hold C1 at 6 V.
+      </fault>
+      <hint>A good capacitor changes nothing here. A shorted one is a wire to ground.</hint>
+    </find-fault>
+
+    <calculate id="stored-energy" skill="charge-energy" answer="0.5 * C * V * V" unit="J">
+      <let name="C" values="220u, 330u, 470u" />
+      <let name="V" values="180, 311" />
+      On paper: the main capacitor of a power supply is {C | F} and charged to {V} V. How much energy does it store?
+      <hint>The voltage counts twice.</hint>
+      <solution>
+        $E = \tfrac{1}{2}CV^2$ = 0.5 × {C | F} × ({V} V)² = <b>{answer | J}</b>.
+        The same capacitor at 12 V holds only {0.5 * C * 144 | J}.
+        High voltage and stored energy together can kill, even with the plug in your hand.
+        This is why you do not open such equipment.
+      </solution>
+    </calculate>
+
+    <build id="meter-check" skill="combine-capacitors">
+      Find out how honest capacitor values are.
+      You need a meter with a capacitance range, two 100 nF film or ceramic capacitors, one 470 µF 16 V (or higher)
+      electrolytic, a 9 V battery and a 1 kΩ resistor.
+      <step>Measure each capacitor alone, and note the difference from the printed value.</step>
+      <step>Put the two 100 nF parts in parallel, then in series. Predict, then measure.</step>
+      <step>
+        Find the minus stripe on the electrolytic. Connect battery +, then 1 kΩ, then the + leg.
+        The minus leg goes to battery −.
+      </step>
+      <step>Wait 5 seconds, then disconnect the battery and measure the voltage on the capacitor for one minute.</step>
+      <step>
+        Connect the 1 kΩ across the capacitor for 5 seconds. Measure again.
+        Only now touch the legs or use the capacitance range.
+      </step>
+      <result unit="F" min="165n" max="235n">
+        What do the two 100 nF parts measure in parallel?
+        <low>About 100 nF means that only one makes contact. About 50 nF means that they are in series.</low>
+        <high>
+          Set the meter to zero without a part first: long leads add capacitance.
+          Then check the printed value (104 means 100 nF).
+        </high>
+      </result>
+      <result unit="F" min="41n" max="59n">
+        And in series?
+        <low>A value near 0 means an open contact between the two parts.</low>
+        <high>About 100 nF means that one part is bridged by the breadboard row or a clip.</high>
+      </result>
+      <result unit="V" min="7" max="10">
+        Voltage on the electrolytic right after you disconnected the battery?
+        <low>
+          If it falls within seconds, check the polarity, and that the meter is on volts.
+          Then charge for 5 seconds again.
+        </low>
+        <high>Not possible with one 9 V battery: check the range of the meter.</high>
+      </result>
+      <result unit="V" min="0" max="0.15">
+        Voltage after 5 seconds with the 1 kΩ across it?
+        <low>A small negative reading only means swapped probes. Enter it without the sign.</low>
+        <high>
+          The resistor has no contact, or it is larger than 1 kΩ.
+          Do not use the capacitance range before this is near 0 V.
+        </high>
+      </result>
+      <solution>
+        Parallel about 200 nF, series about 50 nF. A 100 nF X7R part may be 10 % off, an electrolytic 20 %.
+        The charged capacitor shows about 9 V and falls slowly, because the 10 MΩ meter and its own leakage discharge
+        it. After the resistor it is below 0.1 V.
+        If the voltage falls within seconds, check the polarity and that the battery is disconnected but the meter is on
+        volts.
+      </solution>
+    </build>
+
+    <circuit-task id="ramp-timer" skill="voltage-change" time="0 to 10m">
+      A constant current into a capacitor makes a straight ramp: a simple timer.
+      The next stage already adds C2 = 680 nF.
+      Choose C1 from the E12 values so that Vout reaches <b>2.5 V after 10 ms</b>.
+      <circuit>
+        <part type="current-source" name="I1" value="1m" from="0,6" to="0,0" />
+        <part type="ground" at="0,6" />
+        <wire path="0,0 12,0" />
+        <wire path="0,6 9,6" />
+        <part type="capacitor" name="C1" value="1u" from="5,0" to="5,6" />
+        <part type="capacitor" name="C2" value="680n" from="9,0" to="9,6" />
+        <part type="junction" at="5,0" />
+        <part type="junction" at="9,0" />
+        <part type="junction" at="5,6" />
+        <part type="terminal" label="Vout" at="12,0" />
+      </circuit>
+      <probe at="Vout" name="Vout" />
+      <adjust part="C1" min="100n" max="100u" series="E12" solution="3.3u" />
+      <goal voltage="Vout" take="end" min="2.4" max="2.6">Vout after 10 ms, 2.4 to 2.6 V</goal>
+      <hint>Which total capacitance gives this ramp? C2 is already part of it.</hint>
+    </circuit-task>
+
+    <calculate id="hold-up" skill="voltage-change" answer="I * dt / dV" unit="F">
+      <let name="I" values="50m, 0.1" />
+      <let name="dt" values="5m, 10m" />
+      <let name="dV" values="0.5, 0.8" />
+      <let name="e6" list="100u, 220u, 330u, 470u, 680u, 1m, 1.5m, 2.2m, 3.3m, 4.7m" />
+      <let name="minLabel" value="I * dt / dV / 0.8" />
+      Design decision: when the supply disappears, your microcontroller needs {dt | s} to save its data.
+      It takes a constant {I | A}. Its voltage may fall by at most {dV | V}.
+      What is the smallest capacitance that works?
+      <hint>How much charge leaves the capacitor in that time?</hint>
+      <solution>
+        $C = I\,\Delta t/\Delta V$ = {I | A} × {dt | s} / {dV | V} = <b>{answer | F}</b>.
+        An electrolytic can be 20 % low, so you need at least {minLabel | F} on the label.
+        Choose {nextUp(minLabel, e6) | F}.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

@@ -1,0 +1,405 @@
+<lesson
+  title="First and second order response"
+  goal="After this you can read damping and natural frequency from a measured step response, and choose a gain that
+    gives the overshoot you accept."
+>
+  <video id="USH75nuHV6w" focus="Why engineers test with a step, and which numbers they read from the curve." />
+  <video
+    id="ZqzLugaRiJs"
+    focus="The names for the parts of the response: rise time, peak time, overshoot, settling time."
+  />
+  <video id="pzRTyxf31fw" focus="What the damping ratio and the natural frequency do to the curve." />
+  <video id="J8MeWZ3WJao" focus="More detail on second order systems and their formulas." optional />
+
+  <skill id="overshoot-damping" can="connect overshoot with the damping ratio" />
+  <skill id="settling-time" can="predict how fast a response settles" />
+  <skill id="reduce-ringing" can="reduce ringing in a circuit" />
+  <skill id="servo-gain" can="work out servo gain and damping" />
+
+  <notes>
+    <b>A step response is the fingerprint of a system. Two numbers, $\zeta$ and $\omega_n$, describe most of them.</b>
+
+    <b>First order:</b> no overshoot. 63% after $\tau$, and inside a ±2% band after about $4\tau$.
+
+    <b>Second order:</b>
+
+    $$T(s) = \frac{\omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2}$$
+
+    $\omega_n$ is the natural frequency in rad/s (written $\omega_0$ for circuits), $\zeta$ the damping ratio, without a
+    unit.
+
+    <table>
+      <tr><th>Quantity, for $\zeta < 1$</th><th>Formula</th></tr>
+      <tr><td>Poles</td><td>$-\zeta\omega_n \pm j\,\omega_n\sqrt{1-\zeta^2}$</td></tr>
+      <tr><td>Peak time (s)</td><td>$t_p = \dfrac{\pi}{\omega_n\sqrt{1-\zeta^2}}$</td></tr>
+      <tr><td>Overshoot (fraction)</td><td>$M = e^{-\pi\zeta/\sqrt{1-\zeta^2}}$</td></tr>
+      <tr><td>Settling time to ±2% (s)</td><td>$t_s \approx \dfrac{4}{\zeta\omega_n}$</td></tr>
+    </table>
+
+    Backwards, from a measured overshoot: $\zeta = \dfrac{-\ln M}{\sqrt{\pi^2 + (\ln M)^2}}$.
+
+    <b>Values worth remembering:</b> $\zeta = 0.5$ gives 16% overshoot, $0.7$ gives 4.6%, and $1$ gives none.
+
+    <b>Position servo with P control.</b> The plant from volts to shaft angle is $\dfrac{K}{s(\tau s + 1)}$.
+    With gain $K_p$ in V/rad:
+
+    $$\omega_n = \sqrt{\frac{K K_p}{\tau}} \qquad \zeta = \frac{1}{2\sqrt{K K_p \tau}}$$
+
+    More gain is faster, but it has <b>less</b> damping.
+
+    <b>Common mistake:</b> calculating overshoot from zero.
+    It counts from the final value: a peak of 5.8 V on the way to 5 V is 16%.
+  </notes>
+
+  <practice>
+    <choose id="compare-two-systems" skill="settling-time">
+      System A has poles at $-10 \pm j10$. System B has poles at $-10 \pm j50$. How do their step responses compare?
+      <option correct>
+        Both settle in about 0.4 s, but B overshoots much more
+        <why>
+          The real part (−10) sets how fast the ringing dies out: 4 ÷ 10 = 0.4 s for both.
+          The imaginary part sets the ringing frequency. B has $\zeta \approx 0.2$, A has $\zeta \approx 0.7$.
+        </why>
+      </option>
+      <option>
+        B settles about five times faster, because its poles are further out
+        <why>
+          Distance from zero is $\omega_n$.
+          It makes B <b>rise</b> faster, but settling depends on the real part, which is the same.
+        </why>
+      </option>
+      <option>
+        Both overshoot the same amount, because the real parts are equal
+        <why>
+          Overshoot depends on the <b>angle</b> of the poles, so on the ratio of the two parts.
+          The ratio is very different here.
+        </why>
+      </option>
+      <option>
+        A is unstable and B is stable, because B has a larger imaginary part
+        <why>
+          Stability depends only on the sign of the real part. It is negative in both systems, so both are stable.
+        </why>
+      </option>
+    </choose>
+
+    <sketch
+      id="draw-a-step-response"
+      skill="settling-time"
+      answer="1 - exp(-zeta * wn * x) * (cos(wd * x) + zeta * wn / wd * sin(wd * x))"
+      handles="0, 0.12, 0.2, 0.36, 0.54, 0.73, 1.1"
+      tolerance="0.08"
+    >
+      <let name="zeta" value="0.5" />
+      <let name="wn" value="10" />
+      <let name="wd" value="wn * sqrt(1 - zeta^2)" />
+      A system has $\zeta$ = 0.5 and $\omega_n$ = 10 rad/s.
+      Calculate the peak time and the overshoot, then draw its response to a step of size 1.
+      <x label="Time" min="0" max="1.1" unit="s" />
+      <y label="Output" min="0" max="1.5" />
+      <hint>Put the highest point in first. One half swing later the curve is a little below 1.</hint>
+      <solution>
+        The peak comes at $\pi/(10 \times 0.866)$ = 0.36 s and is 16% above the final value.
+        Half a swing later, at 0.73 s, it is 3% below. After $4/(0.5 \times 10)$ = 0.8 s it stays inside ±2%.
+      </solution>
+    </sketch>
+
+    <calculate id="peak-value" skill="overshoot-damping" answer="final * (1 + overshoot)" repeat="3">
+      <let name="zeta" values="0.3, 0.4, 0.5, 0.6" />
+      <let name="final" values="5, 12, 100" />
+      <let name="overshoot" value="(zeta < 1 ? 100 * exp(-pi * zeta / sqrt(1 - zeta * zeta)) : 0) / 100" />
+      A system with a damping ratio of {zeta} starts at 0 and settles at {final}.
+      What is the <b>highest value</b> it reaches after the step? Type a plain number.
+      <hint>The overshoot formula gives a fraction of the final value. The peak is more than that.</hint>
+      <solution>
+        $M = e^{-\pi \times {{zeta}}/\sqrt{1 - {{zeta}}^2}}$ = {overshoot | 3 digits}.
+
+        Peak: {final} × (1 + {overshoot | 3 digits}) = <b>{answer | 3 digits}</b>.
+
+        Parts must survive the peak, not the final value: a voltage rating, an end stop, a pressure limit.
+      </solution>
+    </calculate>
+
+    <lab-task id="shape-the-response" skill="overshoot-damping" lab="control/second-order@1">
+      Change the damping ratio and the natural frequency and watch the step response and the poles.
+      Find out: which of the two changes the overshoot? Which one changes only the time scale?
+      What is the smallest damping that keeps the overshoot under 5%?
+    </lab-task>
+
+    <calculate id="damping-from-overshoot" skill="overshoot-damping" answer="-lnM / hypot(pi, lnM)" tolerance="3%">
+      <let name="final" values="2, 5, 90" />
+      <let name="overshoot" values="8, 16, 25, 40" />
+      <let name="lnM" value="ln(overshoot / 100)" />
+      <let name="peak" value="final * (1 + overshoot / 100)" />
+      You record a step response.
+      The output settles at {final} (in the unit of the sensor) and its highest peak is {peak | 3 digits}.
+      What is the <b>damping ratio</b> ζ? Type a plain number.
+      <hint>First write the overshoot as a fraction of the final value.</hint>
+      <solution>
+        $M$ = ({peak | 3 digits} − {final}) ÷ {final} = {overshoot / 100}, and $\ln M$ = {lnM | 3 digits}.
+
+        $\zeta$ = {-lnM | 3 digits} ÷ √(π² + {-lnM | 3 digits}²) = {-lnM | 3 digits} ÷ {hypot(pi, lnM) | 3 digits} =
+        <b>{answer | 3 digits}</b>.
+      </solution>
+    </calculate>
+
+    <point-at id="damping-part" skill="reduce-ringing" answer="R1">
+      This circuit rings after a step at its input. You want <b>less overshoot without changing</b> $\omega_n$.
+      Which part do you change?
+      <circuit>
+        <part type="voltage-source" name="V1" label="step" from="0,0" to="0,6" />
+        <part type="resistor" name="R1" label="R1" from="0,0" to="4,0" />
+        <part type="inductor" name="L1" label="L1" from="4,0" to="8,0" />
+        <part type="capacitor" name="C1" label="C1" from="8,0" to="8,6" />
+        <wire path="8,0 10,0" />
+        <part type="terminal" label="Vout" at="10,0" />
+        <wire path="0,6 8,6" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <hint>Which parts store energy, and which one turns it into heat?</hint>
+      <feedback if="L1">A smaller L does raise ζ, but it also changes $\omega_n$.</feedback>
+      <feedback if="C1">
+        A larger C does raise ζ, but it also makes $\omega_n$ lower, so the whole response becomes slower.
+      </feedback>
+      <feedback if="V1">The size of the step scales the whole curve. The overshoot in percent stays the same.</feedback>
+      <solution>
+        $\omega_n = 1/\sqrt{LC}$ does not contain R.
+        The resistor only sets how fast the energy that swings between L and C is lost: $\zeta = \frac{R}{2}\sqrt{C/L}$.
+        In a servo, friction and the speed gain have this role.
+      </solution>
+    </point-at>
+
+    <calculate
+      id="frequency-from-record"
+      skill="settling-time"
+      answer="pi / (tp * sqrt(1 - zeta^2))"
+      unit="rad/s"
+      tolerance="3%"
+    >
+      <let name="overshoot" values="10, 20, 30" />
+      <let name="tp" values="20m, 50m, 0.12" />
+      <let name="zeta" value="-ln(overshoot / 100) / hypot(pi, ln(overshoot / 100))" />
+      In a measured step response the first peak comes {tp | s} after the step and is {overshoot}% above the final
+      value. What is the <b>natural frequency</b> $\omega_n$?
+      <hint>The overshoot gives ζ. Then use the formula for the peak time.</hint>
+      <solution>
+        ζ from {overshoot}% overshoot: {zeta | 3 digits}. $\sqrt{1 - \zeta^2}$ = {sqrt(1 - zeta^2) | 3 digits}.
+
+        $\omega_n = \dfrac{\pi}{t_p\sqrt{1-\zeta^2}}$ = 3.142 ÷ ({tp} × {sqrt(1 - zeta^2) | 3 digits}) =
+        <b>{answer | 3 digits} rad/s</b>.
+
+        Two readings from one curve gave the complete model: ζ and $\omega_n$.
+      </solution>
+    </calculate>
+
+    <circuit-task id="choose-damping-resistor" skill="reduce-ringing" time="450u to 2.5m">
+      The supply for a sensor comes through a coil and a capacitor. After switch-on the output shoots far above 5 V.
+      The sensor takes almost no current and breaks at 5.5 V.
+      Choose <code>R1</code> so that the output is fast <b>and</b> safe. The measurement starts 0.45 ms after switch-on.
+      <circuit>
+        <part type="voltage-source" name="V1" value="5" from="0,0" to="0,6" />
+        <part type="resistor" name="R1" value="10" from="0,0" to="4,0" />
+        <part type="inductor" name="L1" value="10m" from="4,0" to="8,0" />
+        <part type="capacitor" name="C1" value="1u" from="8,0" to="8,6" />
+        <wire path="8,0 10,0" />
+        <part type="terminal" label="Vout" at="10,0" />
+        <wire path="0,6 8,6" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <probe at="Vout" name="Vout" />
+      <adjust part="R1" min="10" max="1k" series="E12" solution="150" />
+      <goal voltage="Vout" take="highest" max="5.25">Highest output, at most 5.25 V</goal>
+      <goal voltage="Vout" take="lowest" min="4.9">From 0.45 ms on, the output is never below 4.9 V</goal>
+      <hint>
+        Which damping ratio gives only a few percent of overshoot? Calculate R from it and take a standard value.
+      </hint>
+    </circuit-task>
+
+    <calculate id="settling-time" skill="settling-time" answer="4 / (zeta * 2 * pi * fn)" unit="s" tolerance="3%">
+      <let name="zeta" values="0.4, 0.5, 0.7" />
+      <let name="fn" values="2, 5, 12" />
+      A robot axis has a damping ratio of {zeta} and a natural frequency of {fn} <b>Hz</b>.
+      How <b>long</b> after a step until it stays within ±2% of the target?
+      <hint>The formula wants the natural frequency in rad/s.</hint>
+      <solution>
+        $\omega_n$ = 2π × {fn} = {2 * pi * fn | 3 digits} rad/s.
+
+        $t_s \approx \dfrac{4}{\zeta\omega_n}$ = 4 ÷ ({zeta} × {2 * pi * fn | 3 digits}) = <b>{answer | s}</b>.
+
+        If you forget the 2π, the result is 6.3 times too long.
+      </solution>
+    </calculate>
+
+    <calculate id="servo-damping" skill="servo-gain" answer="1 / (2 * sqrt(KKpTau))">
+      <let name="K" values="20, 25, 40" />
+      <let name="Kp" values="0.8, 1.6, 3" />
+      <let name="tau" values="0.05, 0.08" />
+      <let name="KKpTau" value="K * Kp * tau" />
+      A position servo has the plant $\dfrac{{{K}}}{s({{tau}}s + 1)}$ from volts to radians and a P controller with
+      $K_p$ = {Kp} V/rad. What is the <b>damping ratio</b> ζ? Type a plain number.
+      <hint>Use the servo formulas in the notes, or write the closed loop and compare it with the standard form.</hint>
+      <solution>
+        $K K_p \tau$ = {K} × {Kp} × {tau} = {KKpTau}.
+
+        $\zeta$ = 1 ÷ (2 × √{KKpTau}) = <b>{answer | 3 digits}</b>.
+
+        The overshoot will be about {answer < 1 ? 100 * exp(-pi * answer / sqrt(1 - answer * answer)) : 0 | 3 digits}%.
+      </solution>
+    </calculate>
+
+    <build id="ringing-rlc" skill="overshoot-damping" simulator="blank">
+      A series R, L, C circuit follows the same equation as a servo, so you can study a servo response in a circuit
+      simulator. The output is the capacitor voltage.
+      <step>
+        Calculate first, for L = 10 mH, C = 1 µF and R = 40 Ω: $\omega_n = 1/\sqrt{LC}$,
+        $\zeta = \frac{R}{2}\sqrt{C/L}$, then the peak time and the peak voltage for a 5 V step.
+      </step>
+      <step>
+        Build it: a Square Wave Source (1-terminal) with max voltage 2.5 V, DC offset 2.5 V and 100 Hz, then R, L and C
+        in series, then a ground at the free end of C. Edit the inductor and set its series resistance to 0.
+      </step>
+      <step>Open Options, Other Options, and set the time step to 1 µs.</step>
+      <step>View the capacitor in a scope. Measure the highest voltage and the time from the step to that peak.</step>
+      <step>Change R until the overshoot is about 5%. Compare your R with the value you calculate for ζ = 0.7.</step>
+      <result unit="V" min="7.3" max="7.9">
+        Highest capacitor voltage with R = 40 Ω
+        <low>
+          There is more resistance in the loop than 40 Ω, or the time step is too coarse.
+          Set the series resistance of the inductor to 0 and the time step to 1 µs.
+        </low>
+        <high>
+          Too little damping, or the capacitor was still charged from the period before.
+          Check R and that the frequency is 100 Hz.
+        </high>
+      </result>
+      <result unit="s" min="290u" max="360u">
+        Time from the step to this peak
+        <low>Check L and C: 10 mH and 1 µF. Smaller values make everything faster.</low>
+        <high>Measure from the moment the source jumps to the first peak, not from peak to peak.</high>
+      </result>
+      <result unit="Ω" min="120" max="160">
+        R that gives about 5% overshoot
+        <low>With this R the peak is still above 5.5 V. 5% overshoot means a peak of 5.25 V.</low>
+        <high>Above 160 Ω the overshoot is less than 3%. Zoom in on the top of the curve.</high>
+      </result>
+      <solution>
+        $\omega_n$ = 10 000 rad/s and ζ = 0.2. The overshoot is 53%, so the peak is about 7.6 V, 0.32 ms after the step.
+        The ringing is gone after about 2 ms.
+
+        For ζ = 0.7 you need R = 2 × 0.7 × √(L/C) = 140 Ω, and the peak is then about 5.23 V.
+
+        If the peak is much lower than 7.6 V, there is extra resistance in the loop: check R, the inductor and the
+        source.
+        After each falling edge the capacitor rings around 0 V and swings to about −2.6 V: that is the same overshoot,
+        downwards. If it settles at −2.5 V and +2.5 V instead of 0 V and 5 V, the DC offset is missing.
+      </solution>
+    </build>
+
+    <sketch
+      id="four-times-the-gain"
+      skill="servo-gain"
+      answer="1 - exp(-5 * x) * (cos(wd * x) + 5 / wd * sin(wd * x))"
+      handles="0, 0.1, 0.16, 0.24, 0.36, 0.48, 0.7, 1"
+      tolerance="90m"
+    >
+      <let name="wd" value="5 / 0.35 * sqrt(1 - 0.35^2)" />
+      <let name="wdBefore" value="5 / 0.7 * sqrt(1 - 0.7^2)" />
+      The dashed curve is a position servo with P control: $\tau$ = 0.1 s and $\zeta$ = 0.7.
+      Now $K_p$ becomes <b>four times larger</b>. Calculate the new $\omega_n$ and $\zeta$ and draw the new response.
+      <x label="Time" min="0" max="1" unit="s" />
+      <y label="Angle" min="0" max="1.6" unit="rad" />
+      <curve label="old gain" y="1 - exp(-5 * x) * (cos(wdBefore * x) + 5 / wdBefore * sin(wdBefore * x))" />
+      <hint>
+        Both formulas contain $\sqrt{K_p}$, one above and one below the line.
+        What happens to the product $\zeta\omega_n$?
+      </hint>
+      <solution>
+        $\omega_n$ doubles from 7.1 to 14.3 rad/s and ζ halves to 0.35.
+        The first peak comes much earlier, at 0.24 s, but it is 31% too high.
+        $\zeta\omega_n$ = 5 is the same as before, so both curves settle in about 0.8 s.
+        The extra gain bought speed at the start and nothing at the end.
+      </solution>
+    </sketch>
+
+    <choose id="heavier-tool" skill="servo-gain">
+      A robot joint with P control had 5% overshoot.
+      After a heavier tool was mounted, the peak comes later <b>and</b> the overshoot is 20%.
+      Nobody touched the controller. What happened?
+      <option correct>
+        The time constant of the motor with load became larger, so $\omega_n$ and ζ both fell
+        <why>
+          More inertia means a larger τ. In the servo formulas τ is under the root of $\omega_n$ and also lowers ζ.
+          Lower $K_p$ or add damping for the new tool.
+        </why>
+      </option>
+      <option>
+        The gain of the motor became larger, so $\omega_n$ rose and ζ fell
+        <why>
+          A higher gain also gives more overshoot, but then the peak would come <b>earlier</b>. Here it comes later.
+        </why>
+      </option>
+      <option>
+        The friction of the joint became larger, so ζ rose and $\omega_n$ stayed
+        <why>More friction means more damping, so the overshoot would become smaller, not four times larger.</why>
+      </option>
+      <option>
+        The encoder now counts too slowly, so the whole time axis is stretched
+        <why>
+          A stretched time axis moves the peak but leaves the overshoot at 5%. Overshoot depends only on the shape.
+        </why>
+      </option>
+    </choose>
+
+    <circuit-task id="hot-plug-ringing" skill="reduce-ringing" time="0 to 300u">
+      You plug a board into 12 V.
+      The cable (10 µH) and the ceramic input capacitor (10 µF) ring, and the input goes far above 12 V.
+      The usual cure is a second, larger capacitor <code>CD</code> with a resistor <code>RD</code> in series.
+      Choose both: the peak must stay below 16 V, and the current into the plug below 16 A.
+      <circuit>
+        <part type="voltage-source" name="V1" value="12" from="0,0" to="0,6" />
+        <part type="resistor" value="50m" label="cable 50 mΩ" from="0,0" to="3,0" />
+        <part type="inductor" name="L1" value="10u" from="3,0" to="6,0" />
+        <part type="capacitor" name="C1" value="10u" from="6,0" to="6,6" />
+        <wire path="6,0 13,0" />
+        <part type="resistor" name="RD" value="10" from="10,0" to="10,3" />
+        <part type="electrolytic" name="CD" value="10u" from="10,3" to="10,6" />
+        <part type="resistor" name="RL" value="24" from="13,0" to="13,6" />
+        <wire path="0,6 13,6" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <probe at="8,0" name="Input" />
+      <adjust part="RD" min="0.1" max="10" series="E12" solution="1" />
+      <adjust part="CD" min="10u" max="470u" series="E12" solution="47u" />
+      <goal voltage="13,0" take="highest" max="16">Highest input voltage, at most 16 V</goal>
+      <goal current="L1" take="highest" max="16">Highest cable current, at most 16 A</goal>
+      <goal voltage="13,0" take="end" min="11.4" max="12.6">After 300 µs the input is at 11.4 to 12.6 V</goal>
+      <hint>
+        Damping works best when RD is close to $\sqrt{L/C}$.
+        A larger CD helps the peak but needs more charge at the start.
+      </hint>
+    </circuit-task>
+
+    <calculate id="highest-gain" skill="servo-gain" answer="1 / (4 * zeta^2 * K * tau)">
+      <let name="K" values="20, 25, 40" />
+      <let name="tau" values="0.04, 0.05, 0.1" />
+      <let name="zeta" values="0.5, 0.7, 1" />
+      Design decision. A pick-and-place axis has the plant $\dfrac{{{K}}}{s({{tau}}s + 1)}$ (V to rad) and P control.
+      The customer accepts
+      {zeta == 1 ? 'no overshoot at all' : zeta == 0.7 ? 'about 5% overshoot' : 'about 16% overshoot'}, so you need ζ =
+      {zeta}. What is the highest <b>$K_p$</b> in V/rad? Type a plain number.
+      <hint>Take the formula for ζ and get $K_p$ alone. Square both sides first.</hint>
+      <solution>
+        $\zeta = \dfrac{1}{2\sqrt{K K_p\tau}}$ gives $K_p = \dfrac{1}{4\zeta^2 K\tau}$.
+
+        $K_p$ = 1 ÷ (4 × {zeta}² × {K} × {tau}) = <b>{answer | 3 digits}</b>.
+
+        <if check="zeta == 1">At exactly ζ = 1 the settling time is about 12 τ = {12 * tau | s}.</if>
+        <if check="zeta != 1">
+          The settling time is then about 8 τ = {8 * tau | s}.
+          A higher gain does not make it shorter, because $\zeta\omega_n = 1/(2\tau)$ does not contain the gain.
+        </if>
+        To settle faster you need derivative action or a speed loop inside the position loop.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

@@ -1,0 +1,411 @@
+<lesson
+  title="Linear and rotational dynamics"
+  goal="After this you can calculate the force, torque and power needed to accelerate a load, also through a gearbox."
+>
+  <video id="xzA6IBWUEDE" focus="Force, mass and acceleration: the one law behind everything in this lesson." />
+  <video id="Z4jCfmoI_Zw" focus="Moment of inertia and how torque causes angular acceleration." />
+  <video id="-eflwvPJdJ0" focus="Why a gearbox divides the inertia that the motor feels by the ratio squared." />
+  <video id="Ic_wFYu8xVs" focus="More worked explanations of inertia, torque and angular acceleration." optional />
+
+  <skill id="find-force" can="find the force to accelerate a load" />
+  <skill id="find-torque" can="find the torque to accelerate a load" />
+  <skill id="moment-of-inertia" can="find and compare moments of inertia" />
+  <skill id="torque-and-power" can="connect torque, speed and power" />
+  <skill id="motion-profile" can="plan a move from rest to rest" />
+
+  <notes>
+    <b>Force changes speed. Torque changes rotational speed.</b> Without friction you need neither to keep moving.
+
+    <table>
+      <tr><th>Linear</th><th>Rotational</th></tr>
+      <tr><td>Mass $m$ (kg)</td><td>Moment of inertia $J$ (kg·m²)</td></tr>
+      <tr><td>Speed $v$ (m/s)</td><td>Angular speed $\omega$ (rad/s)</td></tr>
+      <tr><td>$F = ma$ (N)</td><td>$T = J\alpha$ (Nm)</td></tr>
+      <tr><td>$P = Fv$ (W)</td><td>$P = T\omega$ (W)</td></tr>
+      <tr><td>$E = \tfrac12 mv^2$ (J)</td><td>$E = \tfrac12 J\omega^2$ (J)</td></tr>
+    </table>
+
+    $a$ is acceleration (m/s²) and $\alpha$ is angular acceleration (rad/s²). Convert rpm first: $\omega = 2\pi n/60$.
+
+    <h3>Moment of inertia</h3>
+    It says how hard it is to change a rotation. Mass far from the axis counts with the <i>square</i> of its distance:
+
+    <ul>
+      <li>Small mass at radius $r$: $J = mr^2$</li>
+      <li>Solid disc or cylinder: $J = \tfrac12 mr^2$</li>
+      <li>Thin ring: $J = mr^2$</li>
+      <li>Rod turning about its end, length $L$: $J = \tfrac13 mL^2$</li>
+    </ul>
+
+    <h3>Through a gearbox</h3>
+    With a reduction $i$ (motor turns $i$ times per output turn), the motor feels
+
+    $$J_{total} = J_{motor} + \frac{J_{load}}{i^2}$$
+
+    Inertia is to mechanics what inductance is to circuits: $T = J\,d\omega/dt$ looks like $V = L\,di/dt$, and the
+    stored energy must go somewhere when you stop. A braking motor pushes it back into your supply.
+
+    <b>Common mistakes:</b> using diameter for radius (4 times wrong), and rpm for rad/s (about 10 times wrong).
+  </notes>
+
+  <practice>
+    <calculate id="cart-force" skill="find-force" answer="m * v / rampTime + friction" unit="N">
+      <let name="m" values="2, 5, 10" />
+      <let name="v" values="0.5, 1" />
+      <let name="rampTime" values="0.2, 0.5" />
+      <let name="friction" values="3, 8" />
+      A {m} kg carriage must go from rest to {v} m/s in {rampTime} s. Friction in the rails is {friction} N.
+      What force must the belt pull with?
+      <hint>The net force accelerates the mass. The belt must also beat friction.</hint>
+      <solution>
+        Acceleration: {v} / {rampTime} = {v / rampTime} m/s².
+
+        $F = ma$ = {m} × {v / rampTime} = {m * v / rampTime} N. Add friction: <b>{answer} N</b>.
+
+        At constant speed only the {friction} N of friction remains.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="sketch-speed-profile"
+      skill="motion-profile"
+      answer="0.5 * min(1, x / 0.2, (1 - x) / 0.2)"
+      handles="0, 0.1, 0.2, 0.5, 0.8, 0.9, 1"
+      tolerance="0.045"
+    >
+      An axis must move 0.4 m in 1 s, from rest to rest.
+      It speeds up evenly for 0.2 s, runs at constant speed, and slows down evenly for the last 0.2 s. Draw its speed.
+      <x label="Time" min="0" max="1" unit="s" />
+      <y label="Speed (m/s)" min="0" max="0.9" />
+      <hint>
+        The distance is the area under the speed curve.
+        The two slopes together are worth as much as one rectangle of 0.2 s.
+      </hint>
+      <solution>
+        The area is top speed × (1 s − 0.2 s) = 0.4 m, so the top speed is 0.5 m/s.
+        This <b>trapezoidal profile</b> is the most common way to move a machine axis.
+        The average speed of 0.4 m/s would not be enough, because the axis needs time to start and stop.
+      </solution>
+    </sketch>
+
+    <calculate id="power-torque" skill="torque-and-power" answer="P / omega" unit="Nm" repeat="3">
+      <let name="P" values="20, 50, 120, 250" />
+      <let name="n" values="300, 1.5k, 3k" />
+      <let name="omega" value="n * 2 * pi / 60" />
+      A motor delivers {P} W at {n} rpm. What torque does it give?
+      <hint>Power is torque times angular speed. Which unit must the speed have?</hint>
+      <solution>
+        $\omega$ = {n} × 2π / 60 = {omega | 1} rad/s.
+
+        $T = P/\omega$ = {P} / {omega | 1} = <b>{answer | Nm}</b>.
+
+        Quick check: $T \approx 9.55\,P/n$. The same power at a tenth of the speed gives ten times the torque.
+      </solution>
+    </calculate>
+
+    <calculate id="disc-inertia" skill="moment-of-inertia" answer="0.5 * m * (diameter / 2)^2" unit="kg·m²">
+      <let name="m" values="0.05, 0.2, 0.5" />
+      <let name="diameter" values="60m, 0.1" />
+      A solid aluminium wheel has a mass of {m * 1000 | g} and a diameter of {diameter | m}.
+      What is its moment of inertia about its axle, in kg·m²? (You can type a result like 4.7e-5.)
+      <hint>Watch the difference between diameter and radius.</hint>
+      <solution>
+        Radius: {diameter / 2} m. Mass: {m} kg.
+
+        $J = \tfrac12 mr^2$ = 0.5 × {m} × {diameter / 2}² = <b>{answer | scientific, 3 digits} kg·m²</b>.
+      </solution>
+    </calculate>
+
+    <choose id="double-diameter" skill="moment-of-inertia">
+      You double the diameter of a solid flywheel. The material and thickness stay the same.
+      How does its moment of inertia change?
+      <option correct>
+        It becomes 16 times larger
+        <why>
+          The area, and so the mass, is 4 times larger. The radius squared gives another factor of 4. Together: 16.
+        </why>
+      </option>
+      <option>
+        It becomes 4 times larger
+        <why>
+          This counts the radius squared but forgets that a wider disc of the same thickness also has 4 times the mass.
+        </why>
+      </option>
+      <option>
+        It becomes 2 times larger
+        <why>
+          Inertia is not proportional to size. The radius is squared in the formula, and the mass grows as well.
+        </why>
+      </option>
+      <option>
+        It becomes 8 times larger
+        <why>This would be right if the mass only doubled. The mass depends on the area, which grows 4 times.</why>
+      </option>
+    </choose>
+
+    <build id="build-race" skill="moment-of-inertia">
+      Show moment of inertia with two round objects and a tilted board.
+      <step>
+        Find a solid cylinder (a metal rod or a full glue stick) and a thin ring (a short piece of pipe or an empty tape
+        core).
+      </step>
+      <step>Tilt a board so that 1.00 m of length rises 87 mm. That is 5.0°.</step>
+      <step>Predict the time to roll 1 m from rest. For rolling without slipping: a = g sin(θ) / (1 + J/(m r²)).</step>
+      <step>Film each object with a phone and read the times. Repeat three times and take the average.</step>
+      <result unit="s" min="1.75" max="2.25">
+        Average time of the solid cylinder over 1 m
+        <low>
+          The board is steeper than 5°, or the cylinder got a push at the start.
+          Hold it with a ruler and lift the ruler away.
+        </low>
+        <high>
+          The board is flatter than 5°, or the surface is soft. A cylinder that rolls crooked also takes longer.
+        </high>
+      </result>
+      <result min="1.04" max="1.3">
+        Time of the ring divided by the time of the cylinder
+        <low>
+          The ring should be slower.
+          Look for a head start, a thick wall that makes the ring almost solid, or a cylinder that rubs.
+        </low>
+        <high>The ring rubs, wobbles or slips. Choose a wider ring and a harder surface.</high>
+      </result>
+      <solution>
+        Solid cylinder: J/(m r²) = 0.5, a = 0.570 m/s², time 1.87 s.
+        Thin ring: J/(m r²) = 1, a = 0.427 m/s², time 2.16 s, so the ratio is 1.15.
+        The solid one always wins, whatever its mass or size.
+        Times 5 to 10 % longer are normal because of rolling friction.
+        A thick-walled ring comes closer to the solid one but never beats it.
+      </solution>
+    </build>
+
+    <sketch
+      id="sketch-position"
+      skill="motion-profile"
+      answer="x < 0.2 ? 1.25 * x * x : x > 0.8 ? 0.4 - 1.25 * (1 - x)^2 : 0.05 + 0.5 * (x - 0.2)"
+      handles="0, 0.2, 0.35, 0.5, 0.65, 0.8, 1"
+      tolerance="25m"
+    >
+      The same move: 0.4 m in 1 s, speeding up for 0.2 s to 0.5 m/s and slowing down for the last 0.2 s.
+      Draw the <b>position</b>.
+      <x label="Time" min="0" max="1" unit="s" />
+      <y label="Position" min="0" max="0.5" unit="m" />
+      <hint>How far does the axis get during the first 0.2 s, with an average speed of half the top speed?</hint>
+      <solution>
+        The axis covers 5 cm while it speeds up, 30 cm at constant speed and 5 cm while it slows down.
+        Position is the integral of speed: curved where the speed changes, straight where it is constant.
+        The move is symmetric, so at half the time it is exactly in the middle.
+      </solution>
+    </sketch>
+
+    <calculate
+      id="profile-top-speed"
+      skill="motion-profile"
+      answer="distance / (totalTime - rampTime)"
+      unit="m/s"
+      repeat="3"
+    >
+      <let name="distance" values="0.1, 0.3, 0.6" />
+      <let name="totalTime" values="0.5, 0.8, 1.2" />
+      <let name="rampTime" values="0.1, 0.15" />
+      An axis must travel {distance} m in {totalTime} s from rest to rest.
+      It speeds up for {rampTime} s and slows down for {rampTime} s. What top speed does it need, in m/s?
+      <hint>
+        Draw the speed curve. Move the triangle at the end over to the start. How wide is the rectangle you get?
+      </hint>
+      <solution>
+        The area under the trapezoid is top speed × (total time − one ramp).
+
+        $v$ = {distance} / ({totalTime} − {rampTime}) = <b>{answer | 3} m/s</b>.
+
+        The acceleration is then {answer / rampTime | 2} m/s². Longer ramps need more top speed but less force.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="sketch-motor-force"
+      skill="find-force"
+      answer="x < 0.2 ? 13 : x < 0.8 ? 3 : -7"
+      handles="30m, 0.17, 0.25, 0.5, 0.75, 0.83, 0.97"
+      tolerance="1.6"
+    >
+      In that move (0.2 s ramps, 0.5 m/s) the carriage has a mass of 4 kg and the rails brake it with 3 N of friction.
+      Draw the force of the drive. Positive pushes forward.
+      <x label="Time" min="0" max="1" unit="s" />
+      <y label="Force of the drive" min="-16" max="16" unit="N" />
+      <hint>
+        Calculate the acceleration first.
+        Friction always acts against the movement: does it help or disturb while the axis brakes?
+      </hint>
+      <solution>
+        Acceleration is 0.5 / 0.2 = 2.5 m/s², so 10 N. Speeding up needs 10 + 3 = 13 N, constant speed 3 N.
+        Braking needs only 7 N, because friction does the other 3 N.
+        While the drive brakes, the motor works as a generator.
+      </solution>
+    </sketch>
+
+    <calculate id="hoist-force" skill="find-force" answer="m * (9.81 + v / rampTime)" unit="N">
+      <let name="m" values="5, 20, 50" />
+      <let name="v" values="0.3, 0.6" />
+      <let name="rampTime" values="0.1, 0.3" />
+      A small hoist lifts {m} kg. It must reach {v} m/s in {rampTime} s from rest.
+      What is the force in the rope while the load speeds up?
+      <hint>
+        Draw the free-body diagram of the load. The rope must hold the weight and, on top of that, accelerate the mass.
+      </hint>
+      <solution>
+        Acceleration: {v} / {rampTime} = {v / rampTime | 2} m/s².
+
+        $F = m(g+a)$ = {m} × (9.81 + {v / rampTime | 2}) = <b>{answer | 1} N</b>.
+
+        That is {(9.81 + v / rampTime) / 9.81 | 2} times the weight.
+        A jerky start loads the rope and the motor far more than the load itself.
+      </solution>
+    </calculate>
+
+    <calculate id="reflected-inertia" skill="moment-of-inertia" answer="20u + Jload / i^2" unit="kg·m²">
+      <let name="Jload" values="0.01, 0.02, 0.05" />
+      <let name="i" values="5, 10, 20" />
+      <let name="inertiaRatio" value="Jload / i^2 / 20u" />
+      A turntable with $J$ = {Jload} kg·m² is driven through a {i}:1 gearbox.
+      The motor's own inertia is 2.0 × 10⁻⁵ kg·m². What total inertia does the motor have to accelerate, in kg·m²?
+      <hint>The ratio acts twice: once on torque, once on speed.</hint>
+      <solution>
+        Load seen by the motor: {Jload} / {i}² = {Jload / i^2 | scientific, 3 digits} kg·m².
+
+        Add the motor: <b>{answer | scientific, 3 digits} kg·m²</b>.
+
+        The load is {inertiaRatio | 2 digits} times the motor inertia.
+        <if check="inertiaRatio > 10">Above about 10 a servo is hard to tune: use a higher ratio or a larger motor.</if>
+        <if check="inertiaRatio <= 10">Below about 10 a servo is usually easy to tune.</if>
+      </solution>
+    </calculate>
+
+    <choose id="power-too-big" skill="torque-and-power">
+      A colleague measures 0.2 Nm at 2000 rpm on a small motor and writes: "P = 0.2 × 2000 = 400 W".
+      The motor takes only 60 W from its supply. What went wrong?
+      <option correct>
+        The speed must be in rad/s, so the power is about 42 W
+        <why>2000 rpm = 209 rad/s, and 0.2 × 209 = 42 W. That fits an input of 60 W: about 70 % efficiency.</why>
+      </option>
+      <option>
+        The torque was measured wrongly, because 60 W cannot give 0.2 Nm
+        <why>60 W could give much more than 0.2 Nm at a low speed. Torque alone says nothing about power.</why>
+      </option>
+      <option>
+        The efficiency was forgotten, so 400 W must be multiplied by 0.15
+        <why>
+          Efficiency connects input and output power.
+          The output itself is torque times speed, and that product already has a wrong unit.
+        </why>
+      </option>
+      <option>
+        Stored energy in the rotor delivers the missing 340 W
+        <why>
+          At constant speed the stored energy does not change, so it cannot deliver anything.
+          No motor gives more than it takes for long.
+        </why>
+      </option>
+    </choose>
+
+    <calculate id="spin-up-torque" skill="find-torque" answer="J * omega / rampTime" unit="Nm" repeat="3">
+      <let name="J" values="500u, 2m" />
+      <let name="n" values="600, 1.5k, 3k" />
+      <let name="rampTime" values="0.5, 2" />
+      <let name="omega" value="n * 2 * pi / 60" />
+      A rotor with $J$ = {J | scientific, 3 digits} kg·m² must reach {n} rpm in {rampTime} s.
+      Ignoring friction, what constant torque is needed?
+      <hint>Convert to rad/s before anything else.</hint>
+      <solution>
+        $\omega$ = {n} × 2π / 60 = {omega | 1} rad/s.
+
+        $\alpha$ = {omega | 1} / {rampTime} = {omega / rampTime | 1} rad/s².
+
+        $T = J\alpha$ = <b>{answer | Nm}</b>.
+
+        The rotor then stores {0.5 * J * omega^2 | J}.
+        If the driver brakes it, that energy flows back into the supply capacitors.
+      </solution>
+    </calculate>
+
+    <build id="build-profile-sheet" skill="motion-profile">
+      Build a motion calculator in a spreadsheet. You will use it for every motor you choose later.
+      <step>Name cells for the inputs: distance 0.4 m, total time 1 s, ramp time 0.2 s, mass 4 kg, friction 3 N.</step>
+      <step>Calculate the top speed and the acceleration from these cells.</step>
+      <step>
+        Make a column for the time from 0 to 1 s in steps of 0.01 s.
+        Next to it, calculate the speed with MIN(): the smallest of the rising line, the top speed and the falling line.
+      </step>
+      <step>Position: old position + average of old and new speed × 0.01 s.</step>
+      <step>
+        Force: mass × change of speed / 0.01 s + friction. Power: force × speed. Leave the force empty in the first row.
+      </step>
+      <step>
+        Plot speed, position, force and power. Note the last position, the largest power and the smallest power.
+      </step>
+      <step>Change the ramp time to 0.333 s and note the largest power again.</step>
+      <result unit="m" min="0.398" max="0.402">
+        Position in the last row
+        <low>Check the top speed: it is distance / (total time − ramp time), not distance / total time.</low>
+        <high>Check the falling line: (total time − t) × acceleration.</high>
+      </result>
+      <result unit="W" min="6.3" max="6.7">
+        Largest power with 0.2 s ramps
+        <low>About 5 W: friction is missing. 1.5 W is the power at constant speed.</low>
+        <high>Friction must be added once, and the force is mass × acceleration, 10 N.</high>
+      </result>
+      <result unit="W" min="5.85" max="6.25">
+        Largest power with 0.333 s ramps
+        <low>Did the top speed change with the ramp time? It must rise to 0.6 m/s.</low>
+        <high>Check that the acceleration is calculated from the new top speed and the new ramp time: 1.8 m/s².</high>
+      </result>
+      <solution>
+        With 0.2 s ramps: 0.5 m/s, 13 N and 6.5 W at the end of the ramp, and about −3.5 W at the start of braking,
+        which flows back to the supply. With a third of the time for each ramp: 0.6 m/s, 10.2 N and 6.1 W in theory.
+        Your sheet shows a little less, because no row falls exactly on the corner.
+        The force falls more than the power: a smaller motor, but a faster one.
+      </solution>
+    </build>
+
+    <calculate id="belt-axis-torque" skill="find-torque" answer="(m * a + friction) * 0.04 / (2 * pi)" unit="Nm">
+      <let name="m" values="0.5, 1, 2.5" />
+      <let name="a" values="2, 5, 10" />
+      <let name="friction" values="2, 5" />
+      A 3D printer moves a {m} kg head with a belt. One turn of the motor moves the belt by 40 mm.
+      The head must accelerate with {a} m/s², and friction is {friction} N.
+      What torque must the motor give, if you ignore its own inertia?
+      <hint>In one turn the torque does the work T × 2π. The belt does the work force × 40 mm.</hint>
+      <solution>
+        Force: {m} × {a} + {friction} = {m * a + friction} N.
+
+        The belt runs at a radius of 40 mm / 2π = 6.37 mm.
+
+        $T$ = {m * a + friction} N × 6.37 mm = <b>{answer | Nm}</b>.
+
+        Double this for a safe choice, because the rotor of the motor must be accelerated too.
+      </solution>
+    </calculate>
+
+    <calculate id="peak-power" skill="torque-and-power" answer="torque * omega" unit="W">
+      <let name="J" values="2m, 5m" />
+      <let name="n" values="300, 600" />
+      <let name="time" values="0.1, 0.2" />
+      <let name="omega" value="n * 2 * pi / 60" />
+      <let name="torque" value="J * omega / time + 0.1" />
+      <let name="alpha" value="omega / time" />
+      Design decision. A pick-and-place axis has $J$ = {J} kg·m² at the gearbox output and 0.1 Nm of friction.
+      It must reach {n} rpm in {time} s with constant torque. What peak mechanical power is needed?
+      <hint>At which moment of the acceleration is the power highest?</hint>
+      <solution>
+        $\omega$ = {omega | 2} rad/s, $\alpha$ = {alpha | 1} rad/s².
+
+        Torque: {J} × {alpha | 1} + 0.1 = {torque | 3} Nm.
+
+        Power is highest at the end, when the speed is highest: {torque | 3} × {omega | 2} = <b>{answer | 1} W</b>.
+
+        With an 80 % efficient gearbox the motor must give {answer / 0.8 | 0} W for a moment.
+        Doubling the time would cut the acceleration part in half: ask whether {time} s is a real requirement.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

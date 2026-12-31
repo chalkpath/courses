@@ -1,0 +1,320 @@
+<lesson
+  title="Simulating with Falstad and LTspice"
+  goal="After this you can test a circuit in two simulators, and decide whether to trust the result."
+>
+  <video id="6M1pqnqkYuo" focus="How to draw, change values and read currents in Falstad." />
+  <video id="JRcyHuyb1V0" focus="The full LTspice path: draw, set values, run a transient simulation, measure." />
+  <video
+    id="ooO_jJTHURc"
+    focus="The same first steps on a Mac with LTspice 26. Older Mac versions had other menus."
+    optional
+  />
+  <video id="TTZnl7ZjFhA" focus="More Falstad: shortcuts, scopes, and saving a circuit as a link." optional />
+
+  <skill id="predict-loaded-divider" can="predict the output of a loaded divider" />
+  <skill id="simulator-setup" can="set up a simulation correctly" />
+  <skill id="check-limits" can="check a design at its limits" />
+  <skill id="compare-results" can="explain why results differ from a prediction" />
+
+  <notes>
+    A simulator solves Kirchhoff's laws for you, with the parts you described.
+    It answers "what would <i>this model</i> do?", not "what will my board do?".
+
+    <ul>
+      <li><b>Falstad</b> runs in the browser and moves while you change it. Use it for intuition.</li>
+      <li><b>LTspice</b> is free and uses manufacturers' models. Use it for numbers and real parts.</li>
+    </ul>
+
+    <b>Method:</b> 1. predict by hand, 2. simulate, 3. explain any difference, 4. build.
+
+    <table>
+      <tr><th>LTspice command</th><th>Question it answers</th></tr>
+      <tr><td>.op</td><td>What are the steady DC voltages and currents?</td></tr>
+      <tr><td>.tran 10m</td><td>What happens during the first 10 ms?</td></tr>
+      <tr><td>.dc V1 0 12 0.1</td><td>What happens as a source is swept?</td></tr>
+      <tr><td>.ac dec 100 1 1Meg</td><td>What happens at each frequency?</td></tr>
+    </table>
+
+    Rules that save hours:
+
+    <ul>
+      <li>Every circuit needs a ground symbol (node 0).</li>
+      <li>
+        Suffixes do not depend on capital letters. <b>1M is 1 milli.</b> Write 1Meg for a million. For micro write u.
+      </li>
+      <li>Set a maximum time step well below the fastest event, or the plot will miss it.</li>
+      <li>Ideal parts never burn. Check the power of each part yourself: $P = VI$, in watts.</li>
+    </ul>
+
+    Simulated wires have no resistance and capacitors have no losses unless you add them.
+    If the simulation is perfect and the board is not, first ask what the model leaves out.
+  </notes>
+
+  <practice>
+    <calculate id="predict-first" skill="predict-loaded-divider" answer="12 * Rparallel / (R1 + Rparallel)" unit="V">
+      <let name="R1" values="1k, 2.2k" />
+      <let name="R2" values="3.3k, 4.7k" />
+      <let name="Rparallel" value="R2 * 10k / (R2 + 10k)" />
+      Predict before you simulate: 12 V feeds R1 = {R1 | Ω} and R2 = {R2 | Ω} as a divider.
+      A 10 kΩ load is connected across R2. What is the output voltage?
+      <circuit>
+        <part type="voltage-source" label="12 V" from="0,0" to="0,6" />
+        <wire path="0,0 4,0" />
+        <part type="resistor" label="R1 {R1 | Ω}" from="4,0" to="4,3" />
+        <part type="resistor" label="R2 {R2 | Ω}" from="4,3" to="4,6" />
+        <part type="junction" at="4,3" />
+        <wire path="4,3 9,3" />
+        <part type="resistor" label="load 10 kΩ" from="9,3" to="9,6" />
+        <wire path="9,6 0,6" />
+        <part type="junction" at="4,6" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <hint>R2 and the load share the same two nodes.</hint>
+      <solution>
+        R2 parallel to 10 kΩ = {Rparallel | Ω, 4 digits}.
+        Output = 12 V × {Rparallel | Ω, 4 digits} / ({R1 | Ω} + {Rparallel | Ω, 4 digits}) = <b>{answer | V}</b>.
+        Now a simulator that shows another number tells you something: a typing error, a wrong wire, or a wrong idea.
+      </solution>
+    </calculate>
+
+    <circuit-task id="sweep-the-battery" skill="check-limits">
+      A simulator tests a design at its limits in seconds.
+      This divider measures a battery that moves between 10 V and 14.4 V. RIN is the input of the converter (100 kΩ).
+      Choose R1 and R2 so that all three limits hold. The checks change V1 for you.
+      <circuit>
+        <part type="voltage-source" name="V1" value="12" from="0,0" to="0,6" />
+        <part type="ground" at="0,6" />
+        <wire path="0,0 5,0" />
+        <part type="resistor" name="R1" value="10k" from="5,0" to="5,3" />
+        <part type="resistor" name="R2" value="10k" from="5,3" to="5,6" />
+        <part type="junction" at="5,3" />
+        <wire path="5,3 10,3" />
+        <part type="resistor" name="RIN" value="100k" from="10,3" to="10,6" />
+        <wire path="0,6 10,6" />
+      </circuit>
+      <probe at="10,3" name="To converter" />
+      <adjust part="R1" min="1k" max="1M" series="E12" solution="39k" />
+      <adjust part="R2" min="1k" max="1M" series="E12" solution="12k" />
+      <goal voltage="10,3" when="V1: 14.4" max="3.3">Output at 14.4 V, at most 3.3 V</goal>
+      <goal voltage="10,3" when="V1: 10" min="2">Output at 10 V, at least 2 V</goal>
+      <goal current="R1" when="V1: 14.4" max="500u">Current through R1 at 14.4 V, at most 0.5 mA</goal>
+      <hint>At which battery voltage is each limit hardest to keep? Do not forget RIN.</hint>
+    </circuit-task>
+
+    <choose id="mega-milli" skill="simulator-setup">
+      In LTspice you put a resistor with the value 1M across a 5 V source. The simulation reports 5000 A. Why?
+      <option correct>
+        LTspice reads M as milli, so the resistor is 0.001 Ω
+        <why>5 V / 0.001 Ω = 5000 A. LTspice ignores capital letters, so M and m are both milli. Write 1Meg.</why>
+      </option>
+      <option>
+        The ground symbol is missing, so the current is random
+        <why>A missing ground gives an error message or a floating node, not an exact 5000 A.</why>
+      </option>
+      <option>
+        The time step is too long, so the current is overestimated
+        <why>The current is constant here. The time step matters only when something changes quickly.</why>
+      </option>
+      <option>
+        The source has no series resistance, so it is unlimited
+        <why>An ideal source can give any current, but the resistor still sets it. A real 1 MΩ would give 5 µA.</why>
+      </option>
+    </choose>
+
+    <choose id="floating-node" skill="simulator-setup">
+      You draw a battery, a switch and a resistor in LTspice as one closed loop. LTspice refuses to give node voltages.
+      The loop is correctly wired. What is missing?
+      <option correct>
+        A ground symbol on one node
+        <why>
+          The simulator needs one node called 0 as the reference for all others.
+          Without it, each voltage could have any value.
+        </why>
+      </option>
+      <option>
+        A mains earth connection for the battery
+        <why>
+          Ground in a simulator is only a reference name. A real battery circuit works without any connection to earth.
+        </why>
+      </option>
+      <option>
+        A capacitor, so that the simulation has a time constant
+        <why>A resistive circuit is easy to solve. It simply reaches its values at once.</why>
+      </option>
+      <option>
+        A small resistor in each wire of the loop
+        <why>Ideal wires are normal in a simulator. They need no resistance to be solved.</why>
+      </option>
+      <hint>A voltage is always between two points. What is the second one?</hint>
+    </choose>
+
+    <calculate id="time-step" skill="simulator-setup" answer="1 / f / points" unit="s">
+      <let name="f" values="60, 1k, 20k" />
+      <let name="points" values="100, 200" />
+      You simulate a {f | Hz} sine wave and want at least {points} calculated points in each period.
+      What maximum time step do you set?
+      <hint>How long is one period?</hint>
+      <solution>
+        $T = 1/f$ = {1 / f | s}. Divide it into {points} steps: {1 / f | s} / {points} = <b>{answer | s}</b>.
+        A coarse step draws corners on a smooth wave and can miss short pulses.
+        A step that is far too small only wastes time.
+      </solution>
+    </calculate>
+
+    <build id="falstad-divider" skill="predict-loaded-divider" simulator="blank">
+      Build the loaded divider with 12 V, R1 = 1 kΩ, R2 = 3.3 kΩ and a 10 kΩ load. Look at what the load changes.
+      <step>
+        In the Draw menu choose a two-terminal voltage source, resistors, wires and a ground.
+        Connect them as in the first exercise. Double-click a part to change its value.
+      </step>
+      <step>Add a switch in series with the 10 kΩ load.</step>
+      <step>Predict the output with the switch open and with it closed.</step>
+      <step>Point at the output wire and read its voltage. Do it in both switch positions.</step>
+      <step>Point at R1 and read its power.</step>
+      <step>Change R1 to 100 Ω and R2 to 330 Ω. Repeat, and explain why the load now matters less.</step>
+      <result unit="V" min="9.15" max="9.27">
+        Output with the switch open (R1 = 1 kΩ, R2 = 3.3 kΩ)?
+        <low>About 8.55 V means that the load is still connected. 2.8 V means that R1 and R2 are swapped.</low>
+        <high>12 V means that R2 is not connected to ground, or the output is taken above R1.</high>
+      </result>
+      <result unit="V" min="8.5" max="8.6">
+        Output with the switch closed?
+        <low>Check the load value: 10k, not 1k.</low>
+        <high>9.21 V means that the load does not reach ground or the output. Look for a red dot at a wire end.</high>
+      </result>
+      <result unit="W" min="11.4m" max="12.4m">
+        Power in R1 with the switch closed?
+        <low>About 7.8 mW is the value with the switch open.</low>
+        <high>Point at R1, not at R2 or the source.</high>
+      </result>
+      <result unit="V" min="9.09" max="9.19">
+        Output with 100 Ω, 330 Ω and the load connected?
+        <low>If you still see 8.55 V, only one resistor was changed or the edit was not applied.</low>
+        <high>9.21 V is the value without the load. Close the switch.</high>
+      </result>
+      <solution>
+        Switch open: 9.21 V. Closed: 8.55 V, and R1 takes 11.9 mW.
+        With 100 Ω and 330 Ω: 9.21 V open and 9.14 V closed, but the divider now wastes 28 mA all the time.
+        If you see 0 V everywhere, look for a wire end that does not touch the part: the simulator marks it with a red
+        dot and writes "bad connection" in the corner.
+      </solution>
+    </build>
+
+    <sketch
+      id="load-sweep-sketch"
+      skill="predict-loaded-divider"
+      answer="12 * 3.3k / 4.3k * x / (x + 1000 * 3.3k / 4.3k)"
+      handles="10, 100, 300, 1k, 3k, 10k, 100k"
+      tolerance="0.7"
+    >
+      Predict a sweep before you run it. The divider is the same as before (12 V, R1 = 1 kΩ, R2 = 3.3 kΩ).
+      LTspice repeats the simulation while the load goes from 10 Ω to 100 kΩ. Draw the output voltage.
+      <x label="Load resistance" min="10" max="100k" unit="Ω" log />
+      <y label="Output" min="0" max="12" unit="V" />
+      <hint>
+        Find the output without a load and the Thévenin resistance.
+        What is the output when the load equals that resistance?
+      </hint>
+      <solution>
+        The Thévenin source is 9.21 V behind 767 Ω. With a load of 767 Ω you get half, 4.6 V.
+        A load ten times larger loses about 9 %, one ten times smaller leaves only about 9 %.
+        On a log axis this change takes about two decades.
+      </solution>
+    </sketch>
+
+    <build id="ltspice-divider" skill="compare-results">
+      Repeat the loaded divider in LTspice, then sweep the supply.
+      <step>Install LTspice from the Analog Devices site and open a new schematic.</step>
+      <step>
+        Place a voltage source (12), R1 (1k), R2 (3.3k), RL (10k) and the ground symbol.
+        Give the output wire a label: out.
+      </step>
+      <step>Add the command .op and run. Read V(out) and I(R1).</step>
+      <step>Replace it with .dc V1 0 12 0.1 and plot V(out) against the supply.</step>
+      <step>Change the source to SINE(0 12 60), use .tran 50m, and plot V(out).</step>
+      <step>Write one sentence about each result: does it agree with your prediction?</step>
+      <result unit="V" min="8.5" max="8.6">
+        V(out) from .op?
+        <low>Read the netlist: is R2 written as 3.3k and RL as 10k? A value without k is in ohms.</low>
+        <high>9.21 V means that RL is not connected to the net called out.</high>
+      </result>
+      <result unit="A" min="3.4m" max="3.5m">
+        Current in R1 from .op, without its sign?
+        <low>About 2.8 mA is the current without the load.</low>
+        <high>Check R1: 1k, not 1. A capital M would be read as milli.</high>
+      </result>
+      <result min="0.7" max="0.725">
+        Slope of V(out) in the .dc sweep, in volts per volt?
+        <low>Divide the change of V(out) by the change of V1, over the whole line.</low>
+        <high>0.767 is the slope without the load.</high>
+      </result>
+      <solution>
+        .op: V(out) = 8.553 V and I(R1) = 3.447 mA (the sign can be negative: it depends on how R1 was turned).
+        The sweep is a straight line with slope 0.713. The transient shows three periods with a peak of 8.55 V.
+        If the result is far off, look at the suffixes and at the ground symbol.
+      </solution>
+    </build>
+
+    <find-fault id="board-against-simulation" skill="compare-results">
+      Your simulation gives 8.61 V at the lower end of R1 and 7.83 V at the load RL. The real board does not agree.
+      R1 is checked and good. Measure, and find the part that differs from the simulated circuit.
+      <circuit>
+        <part type="voltage-source" value="12" label="12 V" from="0,0" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="resistor" value="1k" label="R1 1 kΩ" from="0,0" to="4,0" />
+        <part type="resistor" name="R2" value="3.3k" from="4,0" to="4,6" />
+        <part type="resistor" name="R3" value="1k" from="4,0" to="9,0" />
+        <part type="resistor" name="RL" value="10k" from="9,0" to="9,6" />
+        <wire path="0,6 9,6" />
+        <part type="junction" at="4,0" />
+        <part type="junction" at="4,6" />
+      </circuit>
+      <fault part="R2" is="open">
+        Both voltages are too high, and R3 and RL still share theirs in the ratio 1 to 10.
+        Less current flows through R1, because R2 takes none.
+      </fault>
+      <fault part="R2" is="wrong" value="330">
+        Both voltages are far too low, but R3 and RL still have the ratio 1 to 10.
+        The extra current goes through R2: it is 330 Ω, not 3.3 kΩ.
+      </fault>
+      <fault part="R3" is="open">
+        The left point is too high and RL gets nothing. The full voltage of that point is across R3.
+      </fault>
+      <fault part="R3" is="wrong" value="10k">
+        R3 now takes as much voltage as RL, so both have the same resistance. R3 is 10 kΩ.
+        The left point rises a little, because this branch takes less current.
+      </fault>
+      <hint>From the voltage across R1 you get the total current. Is it more or less than in the simulation?</hint>
+    </find-fault>
+
+    <calculate id="worst-corner" skill="check-limits" answer="Vin * R2 * 1.05 / Rtotal" unit="V" tolerance="1%">
+      <let name="Vin" values="5, 12, 24" />
+      <let name="R1" values="10k, 22k" />
+      <let name="R2" values="3.3k, 4.7k" />
+      <let name="Rtotal" value="R1 * 0.95 + R2 * 1.05" />
+      A simulation with perfect parts is one case only.
+      A divider from {Vin} V has R1 = {R1 | Ω} on top and R2 = {R2 | Ω} to ground, both ±5 %.
+      What is the highest output voltage that real parts can give, without a load?
+      <hint>Which way must each resistor be wrong to push the output up?</hint>
+      <solution>
+        The output is highest with R1 low ({R1 * 0.95 | Ω}) and R2 high ({R2 * 1.05 | Ω, 4 digits}): {Vin} V ×
+        {R2 * 1.05 | Ω, 4 digits} / {Rtotal | Ω, 4 digits} = <b>{answer | V}</b>.
+        With perfect parts it is {Vin * R2 / (R1 + R2) | V}.
+        Run the simulation at both corners before you trust a limit.
+      </solution>
+    </calculate>
+
+    <calculate id="resistor-rating" skill="check-limits" answer="2 * I * I * R" unit="W">
+      <let name="I" values="20m, 33m, 47m" />
+      <let name="R" values="150, 220, 330" />
+      Design decision: LTspice shows {I | A} through a {R} Ω resistor and no warning.
+      You use a resistor at half of its power rating at most. What is the minimum rating?
+      <hint>Find the real power, then add the margin.</hint>
+      <solution>
+        $P = I^2R$ = ({I | A})² × {R} Ω = {answer / 2 | W}. With a factor of 2: <b>{answer | W}</b>.
+        The next standard rating is {nextUp(answer, 0.125, 0.25, 0.5, 1, 2)} W.
+        The simulator never checks this: it does not know what burns.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

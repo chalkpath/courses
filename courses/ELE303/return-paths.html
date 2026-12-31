@@ -1,0 +1,406 @@
+<lesson
+  title="Ground planes and return paths"
+  goal="After this you can draw the return current of any signal on your board and spot the places where it is forced
+    into a detour."
+>
+  <video
+    id="8iz57vDKdh4"
+    focus="How a signal and its return travel together, and how the return path changes with frequency."
+  />
+  <video
+    id="icRzEZF3eZo"
+    focus="Eric Bogatin explains why the return current flows under the track. The most useful hour of this module."
+  />
+  <video
+    id="ySuUZEjARPY"
+    focus="Rick Hartley on grounding: a long classic talk about where the energy really travels on a board."
+    optional
+  />
+  <video
+    id="vALt6Sd9vlY"
+    focus="Rick Hartley and Robert Feranec discuss whether grounds should be separated."
+    optional
+  />
+
+  <skill id="current-spread" can="tell how far return current spreads" />
+  <skill id="plane-gaps" can="see what a plane gap does" />
+  <skill id="shared-ground" can="keep load current away from sensors" />
+  <skill id="ground-connections" can="plan ground planes and vias" />
+
+  <notes>
+    Current always flows in a loop. The trace is half of the circuit.
+    The <b>return path</b> is the other half, and it exists whether you drew it or not.
+
+    <ul>
+      <li>
+        <b>Low frequency (DC to a few kHz):</b> the return takes the path of least <i>resistance</i> and spreads over
+        the whole plane.
+      </li>
+      <li>
+        <b>High frequency (above roughly 100 kHz):</b> it takes the path of least <i>inductance</i>, in the plane
+        directly under the trace.
+      </li>
+    </ul>
+
+    For a trace at height $h$ above a plane, the share of the return current within a distance $\pm x$ of the trace
+    centre is about $\frac{2}{\pi}\arctan(x/h)$. A thin dielectric keeps the current close.
+
+    A detour makes the loop larger.
+    A larger loop has more inductance $L$, so it makes more noise, $V = L\,\Delta I/\Delta t$, and it radiates and
+    receives better.
+
+    <h3>Rules that follow</h3>
+    <ol>
+      <li>Give every signal layer a solid ground plane beside it.</li>
+      <li>Never route across a slot or a split in that plane.</li>
+      <li>When a signal changes layer, put a ground via next to the signal via. The return must change planes too.</li>
+      <li>
+        Do not split ground into "analog" and "digital" by habit.
+        Use one plane and separate the <i>parts</i>: power stage at one end, sensitive circuits at the other.
+      </li>
+    </ol>
+
+    DC still matters.
+    Amperes of motor current that share a narrow piece of ground with a sensor add an error of $I\cdot R$.
+
+    <b>Common mistake:</b> a row of vias whose clearances merge into one long slot.
+  </notes>
+
+  <practice>
+    <lab-task id="return-lab" skill="plane-gaps" lab="pcb/return-path@1">
+      Watch the return current itself.
+      Compare dc with high frequency for the same trace, then move the trace over the slot.
+      Discover why a multimeter says that the ground is perfect while the signal has a problem, and what a small copper
+      bridge changes.
+    </lab-task>
+
+    <sketch
+      id="spread-sketch"
+      skill="current-spread"
+      answer="200 / pi * atan(x / 200u)"
+      handles="0, 200u, 600u, 1.5m, 3m"
+      tolerance="7"
+    >
+      The return current of a fast signal flows in the plane below the trace.
+      Draw the share that flows within a distance ±x of the trace, for a plane <b>0.2 mm</b> below it.
+      The dashed curve is for a two-layer board, with the plane 1.5 mm below.
+      <x label="Distance ±x" min="0" max="3m" unit="m" />
+      <y label="Share of the return current" min="0" max="105" unit="%" />
+      <curve label="h = 1.5 mm" y="200 / pi * atan(x / 1.5m)" />
+      <hint>At x = h the share is 50 %, for any height.</hint>
+      <solution>
+        With 0.2 mm, half of the current is inside ±0.2 mm and 80 % is inside ±0.6 mm.
+        The current stays under its own trace, so a neighbour 1 mm away hardly notices it.
+        With 1.5 mm the same current spreads over several other traces.
+      </solution>
+    </sketch>
+
+    <calculate id="current-spread" skill="current-spread" answer="200 / pi * atan(x / h)" tolerance="3%">
+      <let name="x" values="600u, 1.5m, 3m" />
+      <let name="h" values="200u, 1.5m" />
+      A fast signal runs {h * 1000} mm above a solid ground plane
+      ({h < 1m ? 'a typical four-layer board' : 'a typical two-layer board'}).
+      What <b>percentage</b> of its return current flows within ±{x * 1000} mm of the trace centre? Type a plain number.
+      <hint>Set the calculator to radians, or divide the angle in degrees by 90.</hint>
+      <solution>
+        Share $= \dfrac{2}{\pi}\arctan\dfrac{x}{h}$, with x/h = {x * 1000} mm / {h * 1000} mm = {x / h}
+
+        arctan = {atan(x / h) | 3} rad, so the share is 0.6366 × {atan(x / h) | 3} = <b>{answer | 1} %</b>
+
+        Within ±3 mm, a 0.2 mm dielectric keeps 96 % of the current and a 1.5 mm board keeps 70 %.
+        This is the main reason why four layers are quieter than two.
+      </solution>
+    </calculate>
+
+    <choose id="slot" skill="plane-gaps">
+      An 8 MHz SPI clock crosses a 30 mm long slot in the ground plane below it.
+      A multimeter shows 0 Ω between the ground on both sides. What does the slot do?
+      <option correct>
+        It forces the return around the slot, so the loop and its noise grow
+        <why>
+          The meter tests DC, and for DC a detour of 30 mm is nothing.
+          The fast edges need the path directly below the trace.
+          The larger loop radiates, and it couples into every other signal that crosses the same slot.
+        </why>
+      </option>
+      <option>
+        It does nothing, because both sides are the same net at 0 Ω
+        <why>
+          0 Ω is a DC measurement.
+          At the frequencies inside a fast edge, inductance decides, and inductance depends on the shape of the loop.
+        </why>
+      </option>
+      <option>
+        It blocks the clock completely, since no return can cross the slot
+        <why>
+          The current still finds a way around the end of the slot, so the bus may even work.
+          That makes the fault hard to notice.
+        </why>
+      </option>
+      <option>
+        It helps, because it keeps the noise of the clock in one place
+        <why>A slot does not contain the field. It breaks the structure that was containing it.</why>
+      </option>
+    </choose>
+
+    <calculate id="loop-noise" skill="plane-gaps" answer="L * deltaI / deltaT" unit="V" tolerance="3%" repeat="3">
+      <let name="L" values="5n, 10n, 20n, 40n" />
+      <let name="deltaI" values="10m, 20m, 50m" />
+      <let name="deltaT" values="1n, 2n, 5n" />
+      A slot in the plane adds {L | H} to the return path of a digital output.
+      The current changes by {deltaI | A} in {deltaT | s}. How much noise voltage appears across this piece of ground?
+      <hint>
+        Which quantity describes a loop that is larger than it should be?
+        Multiply it by the speed of the current change.
+      </hint>
+      <solution>
+        $V = L\,\dfrac{\Delta I}{\Delta t}$ = {L | H} × {deltaI | A} / {deltaT | s} = <b>{answer | V}</b>
+
+        <if check="answer > 0.3">
+          This is a large part of the noise margin of 3.3 V logic.
+          Any other signal that crosses the same slot receives it too.
+        </if>
+        <if check="answer <= 0.3">A logic input survives this, but an amplifier for millivolts does not.</if>
+        A slower edge helps as much as a shorter slot: both are factors in the same formula.
+      </solution>
+    </calculate>
+
+    <point-at id="ground-chain" skill="shared-ground" answer="RG1, RG2">
+      The ground of a board is one long piece of copper. RG1, RG2 and RG3 are its sections.
+      The power connector is on the left, then comes the sensor, then the motor, then the microcontroller.
+      Which sections carry the <b>motor</b> current?
+      <circuit>
+        <part type="terminal" label="12 V" at="0,0" />
+        <wire path="0,0 10,0" />
+        <part type="terminal" label="0 V" at="0,4" />
+        <wire path="0,4 1,4" />
+        <part type="resistor" name="RG1" label="RG1" from="1,4" to="5,4" />
+        <wire path="5,4 6,4" />
+        <part type="resistor" name="RG2" label="RG2" from="6,4" to="10,4" />
+        <part type="resistor" name="RG3" label="RG3" from="10,4" to="14,4" />
+        <part type="resistor" name="RS" label="sensor" from="5,0" to="5,4" />
+        <part type="motor" name="M1" label="motor" from="10,0" to="10,4" />
+        <wire path="10,0 14,0" />
+        <part type="resistor" name="RU" label="MCU" from="14,0" to="14,4" />
+        <part type="junction" at="5,0" />
+        <part type="junction" at="10,0" />
+        <part type="junction" at="5,4" />
+        <part type="junction" at="10,4" />
+      </circuit>
+      <hint>The current must go back to the terminal it came from.</hint>
+      <feedback if="RG3">
+        RG3 carries only the current of the microcontroller. It is behind the motor, seen from the connector.
+      </feedback>
+      <feedback if="RS">This is the sensor, not a piece of ground.</feedback>
+      <feedback if="M1">The question is about the pieces of ground copper.</feedback>
+      <feedback if="RU">This is the microcontroller, not a piece of ground.</feedback>
+      <solution>
+        The motor current flows from the motor to the left, through RG2 and RG1.
+        Both sections drop a voltage, so the ground of the sensor moves by $I\cdot R_{G1}$ and the ground of the
+        microcontroller by $I\cdot(R_{G1}+R_{G2})$.
+        With the motor beside the power connector, its current would touch neither of them.
+      </solution>
+    </point-at>
+
+    <calculate id="shared-ground" skill="shared-ground" answer="I * R / (3.3 / 4096)" tolerance="3%">
+      <let name="R" values="10m, 20m" />
+      <let name="I" values="1, 2, 3" />
+      A temperature sensor and a motor driver share a piece of ground copper with {R | Ω} resistance.
+      The motor takes {I | A} DC. The ADC has 12 bits and a 3.3 V reference.
+      By how many ADC <b>counts</b> does the reading shift when the motor starts?
+      <hint>First find the voltage across the shared copper. Then compare it with one ADC step.</hint>
+      <solution>
+        Shift = $I R$ = {I | A} × {R | Ω} = {I * R | V}
+
+        One count = 3.3 V / 4096 = 0.806 mV
+
+        {I * R | V} / 0.806 mV = <b>{answer | 1} counts</b>
+
+        A plane would not remove this DC error completely, because DC spreads everywhere.
+        The cure is placement: put the power connector beside the motor driver, so that the motor current never crosses
+        the sensor corner.
+      </solution>
+    </calculate>
+
+    <circuit-task id="motor-return" skill="shared-ground">
+      The motor and a sensor share a board.
+      RG is the ground copper between the power connector (at the ground symbol) and the sensor corner.
+      S1 and S2 are two ways to route the ground side of the motor.
+      Measure the ground of the sensor with S1 closed, then choose the route that a good layout uses.
+      The motor must keep running.
+      <circuit>
+        <part type="voltage-source" name="V1" value="12" from="0,0" to="0,8" />
+        <part type="ground" at="0,8" />
+        <wire path="0,0 12,0" />
+        <part type="motor" name="M1" value="6" from="6,0" to="6,3" />
+        <part type="junction" at="6,0" />
+        <wire path="6,3 9,3" />
+        <part type="junction" at="6,3" />
+        <part type="switch" name="S2" from="6,3" to="6,6" />
+        <wire path="6,6 2,6 2,8" />
+        <wire path="0,8 4,8" />
+        <part type="junction" at="2,8" />
+        <part type="switch" name="S1" closed from="9,3" to="9,6" />
+        <wire path="9,6 9,8" />
+        <part type="resistor" name="RG" value="20m" from="4,8" to="8,8" />
+        <wire path="8,8 12,8" />
+        <part type="junction" at="9,8" />
+        <part type="resistor" name="RS" value="2.2k" from="12,0" to="12,8" />
+      </circuit>
+      <probe at="12,8" name="sensor ground" />
+      <adjust part="S1" solution="off" />
+      <adjust part="S2" solution="on" />
+      <goal voltage="12,8" min="-500u" max="500u">Ground of the sensor, at most 0.5 mV</goal>
+      <goal current="M1" min="1.9">Motor current, at least 1.9 A</goal>
+      <goal current="S1" min="-1m" max="1m">Current through S1, the route past the sensor, at most 1 mA</goal>
+      <hint>Which switch keeps the motor current out of RG?</hint>
+    </circuit-task>
+
+    <choose id="adc-grounds" skill="ground-connections">
+      An ADC chip has the pins AGND and DGND. The board also has a small microcontroller and a sensor connector.
+      What is the best ground for a normal four-layer board?
+      <option correct>
+        One solid plane, both pins into it, analog and digital parts apart
+        <why>
+          The digital returns stay under their own traces, so they do not wander into the analog area.
+          The pin names describe where the current comes from inside the chip. They do not ask for two planes.
+        </why>
+      </option>
+      <option>
+        Two planes joined at one point far away, near the power connector
+        <why>
+          Then every signal between the two halves crosses the gap, and its return makes the longest possible detour.
+        </why>
+      </option>
+      <option>
+        Two planes that never touch, one for AGND and one for DGND
+        <why>
+          The chip needs both pins at the same potential.
+          With separate planes the voltage between them can exceed its absolute maximum rating.
+        </why>
+      </option>
+      <option>
+        One plane, but DGND goes to it through a long and thin trace
+        <why>
+          The inductance of the thin trace lifts the digital ground inside the chip at every edge.
+          That is ground bounce by design.
+        </why>
+      </option>
+    </choose>
+
+    <match id="layer-change" skill="ground-connections">
+      Match each layout situation to the fix that keeps the return path short.
+      <pair>
+        A clock changes from the top to the bottom layer; both have a ground plane beside them
+        <with>Put a ground via right next to the signal via</with>
+      </pair>
+      <pair>
+        A clock changes to a layer whose neighbour is a 3.3 V plane
+        <with>Put a capacitor from 3.3 V to GND next to the signal via</with>
+      </pair>
+      <pair>
+        A row of connector vias has cut the plane into a slot
+        <with>Move the vias apart so that copper flows between them</with>
+      </pair>
+      <pair>A signal must cross a gap in the plane <with>Route it around the gap, or close the gap</with></pair>
+      <solution>
+        Ask the same question each time: "how does the return current get from here to there?"
+        Between two ground planes a via does it.
+        Between planes of different voltage only a capacitor can do it, and it does so less well.
+      </solution>
+    </match>
+
+    <calculate id="keep-away" skill="current-spread" answer="h * heightRatio" unit="m" tolerance="3%">
+      <let name="h" values="100u, 200u, 500u, 1.5m" />
+      <let name="percent" values="80, 90" />
+      <let name="heightRatio" value="tan(percent / 100 * pi / 2)" />
+      A noisy clock runs {h * 1000} mm above its ground plane.
+      A sensitive trace must lie outside the zone that holds {percent} % of the return current.
+      How far from the centre of the clock trace does this zone reach, on each side? Type the unit.
+      <hint>Turn the formula of the notes around: the arctan must give the wanted share of a right angle.</hint>
+      <solution>
+        $\dfrac{2}{\pi}\arctan\dfrac{x}{h}$ = {percent / 100}, so $\arctan(x/h)$ = {percent / 100} × 90° =
+        {percent * 0.9 | 0}°
+
+        $x = h\,\tan({{percent * 0.9 | 0}}°)$ = {h * 1000} mm × {heightRatio | 2} = <b>{answer * 1000 | 3 digits} mm</b>
+
+        The zone grows in proportion to the height.
+        A thinner dielectric lets you place traces closer together with the same coupling.
+        The common rule "keep three times the height away" comes from here: it covers 80 %.
+      </solution>
+    </calculate>
+
+    <calculate
+      id="stitching"
+      skill="ground-connections"
+      answer="299792458 / (f * sqrt(4.4)) / 20"
+      unit="m"
+      tolerance="3%"
+    >
+      <let name="f" values="500M, 1G, 2.4G" />
+      You join the ground areas of the top and inner layers with "stitching" vias.
+      Your rule: the spacing is at most 1/20 of the wavelength at the highest important frequency, {f | Hz}.
+      FR-4 has $\varepsilon_r = 4.4$. Choose the maximum spacing. Type the unit.
+      <hint>Find the wavelength inside the board first. Waves are slower in FR-4 than in air.</hint>
+      <solution>
+        Speed in the board: $v = c/\sqrt{\varepsilon_r}$ = 3.00 × 10⁸ / 2.098 = 1.43 × 10⁸ m/s
+
+        Wavelength: $\lambda = v/f$ = {20 * answer * 1000 | 3 digits} mm
+
+        Spacing: λ/20 = <b>{answer * 1000 | 3 digits} mm</b>
+
+        At this spacing the copper between two vias is too short to work as an antenna.
+        A dense via wall everywhere brings nothing more, and it can cut the inner planes.
+      </solution>
+    </calculate>
+
+    <build id="finger-trace" skill="plane-gaps">
+      Review the return paths of your own layout by hand. Professionals do this with coloured pens in a design review.
+      <step>In KiCad show only the ground layer, then add the signal layer next to it at low opacity.</step>
+      <step>
+        Choose the five most important nets: the fastest clock, the USB pair, the switching node or motor output, the
+        ADC input and the reset line.
+      </step>
+      <step>
+        Follow each one from driver to receiver.
+        Write down each place where the plane below is missing, and measure the length of the gap.
+      </step>
+      <step>For each via on these nets, measure the distance to the nearest ground via.</step>
+      <step>Fix what you found and repeat the check.</step>
+      <result min="0" max="0.5">
+        After your fixes: how many times do the clock and the USB pair cross a gap in the plane?
+        <low>A count cannot be negative.</low>
+        <high>
+          Look for a power trace on the ground layer. Move it, or let the signal go around the end of the gap.
+        </high>
+      </result>
+      <result unit="m" min="0" max="2m">
+        What is the largest distance from a signal via on these nets to the nearest ground via? Type the unit.
+        <low>A distance cannot be negative.</low>
+        <high>Put a ground via beside this signal via. If there is no space, move the signal via first.</high>
+      </result>
+      <result>
+        Where does the current of the motor or of the largest load flow back?
+        <option correct>
+          Directly to the power connector, away from the ADC input
+          <why>Then its voltage drop does not appear in your measurement.</why>
+        </option>
+        <option>
+          Through the ground under the sensor and the ADC input
+          <why>The drop of this current adds to the measured signal. Move the load, or move the connector.</why>
+        </option>
+        <option>
+          It has no return, because the supply trace brings it
+          <why>Every current returns to its source. Look for the path in the ground copper.</why>
+        </option>
+      </result>
+      <solution>
+        After the fixes, the clock and the USB pair cross no gap at all, and each of their vias has a ground via within
+        about 2 mm.
+        Typical first result on a two-layer board: 3 to 6 crossings, most of them made by power traces on the bottom
+        layer. If you cannot remove them, that is a real reason to pay for four layers.
+        Keep the list: it is an honest page for your portfolio.
+      </solution>
+    </build>
+  </practice>
+</lesson>

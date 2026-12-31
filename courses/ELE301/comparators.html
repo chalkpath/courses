@@ -1,0 +1,529 @@
+<lesson
+  title="Comparators and hysteresis"
+  goal="After this you can turn a slow or noisy analog voltage into one clean logic edge at the level you choose."
+>
+  <video id="y0Q0ERSP24A" focus="What a comparator does, shown with a small practical circuit." />
+  <video id="5-ohKRWeod4" focus="How positive feedback creates two thresholds, and how to calculate them." />
+  <video id="c59My7goiAE" focus="What noise does at a comparator input and how hysteresis removes the extra edges." />
+  <video id="iURc2C_QHbU" focus="When an op-amp may do the job of a comparator, and when not." optional />
+
+  <skill id="explain-hysteresis" can="explain how hysteresis stops extra edges" />
+  <skill id="find-thresholds" can="calculate the switching thresholds" />
+  <skill id="set-hysteresis" can="choose the right amount of hysteresis" />
+  <skill id="open-collector" can="use an open-collector output with a pull-up" />
+  <skill id="predict-output" can="predict the output from both inputs" />
+
+  <notes>
+    A comparator answers one question: is the + input higher than the − input? The output is only high or low.
+
+    <b>Open-collector output.</b> The LM393 can only pull its output <i>down</i>.
+    A <b>pull-up resistor</b> makes the high level.
+    This is useful: the pull-up may go to 3.3 V while the chip runs from 12 V.
+    The output is specified for 4 mA (at most 0.4 V low), so the pull-up must not be too small.
+
+    <b>The noise problem.</b> A slow signal with noise crosses the threshold many times. The output chatters.
+
+    <b>Hysteresis.</b> Feed a little of the output back to the <b>+ input</b>.
+    The threshold then moves away as soon as the output switches.
+    There are two thresholds: a high one for rising signals and a low one for falling signals.
+
+    For the circuit below, with the signal at the − input: $R_1$ from the supply $V_{CC}$, $R_2$ to ground, $R_3$ from
+    the output. Let $R_p = R_1 \parallel R_2$ (in parallel).
+    If the output swings between 0 V and $V_{CC}$ and the pull-up is much smaller than $R_3$:
+
+    $$V_{hys} = V_{TH} - V_{TL} = V_{CC}\,\frac{R_p}{R_p + R_3}$$
+
+    Low threshold: $R_3$ is in parallel with $R_2$. High threshold: $R_3$ is in parallel with $R_1$.
+
+    <circuit title="LM393 comparator with hysteresis through R3 and a pull-up">
+      <part type="supply" label="5 V" at="2,0" />
+      <part type="resistor" label="R1" from="2,0" to="2,4" />
+      <part type="resistor" label="R2" from="2,4" to="2,8" />
+      <part type="ground" at="2,8" />
+      <part type="junction" at="2,4" />
+      <wire path="2,4 5,4" />
+      <part type="junction" at="4,4" />
+      <wire path="4,2 4,4" />
+      <part type="resistor" label="R3" from="4,2" to="8,2" />
+      <wire path="8,2 8,5" />
+      <part type="opamp" label="LM393" flip at="8,5" />
+      <wire path="5,6 5,9" />
+      <part type="terminal" label="signal" at="5,9" />
+      <part type="junction" at="8,5" />
+      <wire path="8,5 13,5" />
+      <part type="supply" label="5 V" at="11,1" />
+      <part type="resistor" label="2.2 kΩ" from="11,1" to="11,5" />
+      <part type="junction" at="11,5" />
+      <part type="terminal" label="Vout" at="13,5" />
+    </circuit>
+
+    <b>Rule of thumb:</b> make the hysteresis 2 to 3 times the peak-to-peak noise.
+
+    <b>Input range.</b> At least one LM393 input must stay between 0 V and $V_{CC}$ − 2 V.
+
+    <b>Common mistakes:</b> no pull-up resistor (the output never goes high), and feedback to the wrong input, which
+    makes an amplifier.
+  </notes>
+
+  <practice>
+    <point-at id="tap-hysteresis" skill="explain-hysteresis" answer="R3">
+      Click the part that gives this comparator its <b>hysteresis</b>.
+      <circuit>
+        <part type="supply" value="5" label="5 V" at="2,0" />
+        <part type="resistor" name="R1" value="10k" from="2,0" to="2,4" />
+        <part type="resistor" name="R2" value="10k" from="2,4" to="2,8" />
+        <part type="ground" at="2,8" />
+        <part type="junction" at="2,4" />
+        <wire path="2,4 5,4" />
+        <part type="junction" at="4,4" />
+        <wire path="4,2 4,4" />
+        <part type="resistor" name="R3" value="100k" from="4,2" to="8,2" />
+        <wire path="8,2 8,5" />
+        <part type="opamp" name="U1" label="U1" rails="0, 5" flip at="8,5" />
+        <wire path="5,6 5,8" />
+        <part type="junction" at="8,5" />
+        <wire path="8,5 12,5" />
+        <part type="terminal" label="Vout" at="12,5" />
+        <part type="terminal" label="signal" at="5,8" />
+      </circuit>
+      <feedback if="R1">R1 and R2 set the middle of the threshold. Alone they give one fixed voltage.</feedback>
+      <feedback if="R2">R1 and R2 set the middle of the threshold. Alone they give one fixed voltage.</feedback>
+      <feedback if="U1">The comparator only compares. Without a path back it has one threshold.</feedback>
+      <solution>
+        R3 brings part of the output back to the + input. So the threshold depends on what the output did last.
+      </solution>
+    </point-at>
+
+    <circuit-task id="battery-warning" skill="find-thresholds">
+      A 12 V lead battery needs a warning. The comparator output must be <b>high at 11.2 V</b> and <b>low at 11.9 V</b>.
+      The + input has a fixed 2.5 V. Choose the divider.
+      It is connected to the battery day and night, so it may take only a little current.
+      <circuit>
+        <part type="battery" name="B1" value="12" from="0,0" to="0,8" />
+        <wire path="0,0 4,0" />
+        <wire path="0,8 4,8" />
+        <part type="ground" at="4,8" />
+        <part type="resistor" name="R1" value="10k" from="4,0" to="4,4" />
+        <part type="resistor" name="R2" value="10k" from="4,4" to="4,8" />
+        <part type="junction" at="4,4" />
+        <wire path="4,4 7,4" />
+        <part type="voltage-source" name="Vref" value="2.5" from="7,6" to="7,9" />
+        <part type="ground" at="7,9" />
+        <part type="opamp" name="U1" label="U1" rails="0, 5" at="10,5" />
+        <wire path="10,5 13,5" />
+        <part type="terminal" label="warning" at="13,5" />
+      </circuit>
+      <probe at="4,4" name="− input" />
+      <probe at="warning" name="warning" />
+      <adjust part="R1" min="1k" max="1M" series="E12" solution="120k" />
+      <adjust part="R2" min="1k" max="1M" series="E12" solution="33k" />
+      <goal voltage="warning" when="B1: 11.2" min="4.5">Battery at 11.2 V: the warning is high</goal>
+      <goal voltage="warning" when="B1: 11.9" max="0.5">Battery at 11.9 V: the warning is low</goal>
+      <goal current="R1" max="100u">At most 0.1 mA from the battery at 12 V</goal>
+      <hint>
+        The output changes when the divider gives exactly 2.5 V. Aim for the middle between the two battery voltages.
+      </hint>
+    </circuit-task>
+
+    <calculate id="smallest-pull-up" skill="open-collector" answer="(Vcc - 0.4) / 4m" unit="Ω">
+      <let name="Vcc" values="3.3, 5, 12" />
+      An LM393 output has a pull-up to {Vcc | V}.
+      The datasheet promises an output low of at most 0.4 V when it sinks 4 mA.
+      What is the <b>smallest pull-up resistor</b> that keeps this promise?
+      <hint>When the output is low, almost the full pull-up voltage is across the resistor.</hint>
+      <solution>
+        Voltage across the pull-up: {Vcc | V} − 0.4 V = {Vcc - 0.4 | V}.
+
+        R = {Vcc - 0.4 | V} / 4 mA = <b>{answer | Ω}</b>.
+        In practice take 2 to 10 times more: it saves current, and the edges are still fast.
+      </solution>
+    </calculate>
+
+    <calculate id="low-threshold" skill="find-thresholds" answer="Vcc * R23 / (10k + R23)" unit="V">
+      <let name="R3" values="47k, 100k, 220k" />
+      <let name="Vcc" values="5, 9" />
+      <let name="R23" value="10k * R3 / (10k + R3)" />
+      In the circuit of the notes $R_1$ = $R_2$ = 10 kΩ, $R_3$ = {R3 | Ω} and the supply is {Vcc | V}.
+      The output is <b>low</b> (take 0 V).
+      At what <b>voltage</b> must the falling signal arrive to switch the output high again?
+      <hint>With the output at 0 V, one more resistor goes from the + input to ground.</hint>
+      <solution>
+        R₃ now goes to 0 V, in parallel with R₂: 10 kΩ ∥ {R3 | Ω} = {R23 | Ω}.
+
+        Divider: {Vcc | V} × {R23 | Ω} / (10 kΩ + {R23 | Ω}) = <b>{Vcc * R3 / (10k + 2 * R3) | V}</b>.
+
+        By symmetry the high threshold is the same distance above {Vcc / 2 | V}.
+      </solution>
+    </calculate>
+
+    <signals id="timing-hysteresis" skill="explain-hysteresis" look="timing">
+      The circuit of the notes has the thresholds 2 V and 3 V, with the signal at the <b>− input</b>.
+      The first two rows tell you where the noisy signal is. Draw the output. It starts high.
+      <row label="signal above 3 V" given="00101100000100" />
+      <row label="signal above 2 V" given="01111111011110" />
+      <row label="output" answer="11000000111001" />
+      <hint>While the output is high, only one of the two thresholds counts. Which one?</hint>
+      <solution>
+        The output goes low when the signal passes 3 V.
+        Then only 2 V counts: the output stays low until the signal falls below it.
+        A single threshold at 3 V would make 6 edges here instead of 4.
+      </solution>
+    </signals>
+
+    <calculate id="high-threshold" skill="find-thresholds" answer="5 * R2 / (R2 + R13)" unit="V" repeat="3">
+      <let name="R1" values="10k, 22k" />
+      <let name="R2" values="10k, 15k" />
+      <let name="R3" values="47k, 100k, 220k" />
+      <let name="R13" value="R1 * R3 / (R1 + R3)" />
+      The circuit of the notes runs from 5 V with $R_1$ = {R1 | Ω}, $R_2$ = {R2 | Ω} and $R_3$ = {R3 | Ω}.
+      The output is <b>high</b> (take 5 V).
+      At what <b>voltage</b> must the rising signal arrive to switch the output low?
+      <hint>With the output at 5 V, one more resistor goes from 5 V to the + input.</hint>
+      <solution>
+        $R_3$ is in parallel with $R_1$: {R1 | Ω} ∥ {R3 | Ω} = {R13 | Ω}.
+
+        Divider: 5 V × {R2 | Ω} / ({R2 | Ω} + {R13 | Ω}) = <b>{answer | V}</b>.
+
+        Without $R_3$ it would be {5 * R2 / (R1 + R2) | V}. The high output pulls the threshold up.
+      </solution>
+    </calculate>
+
+    <choose id="multiple-edges" skill="explain-hysteresis">
+      A light sensor and a comparator count people at a door.
+      In slow evening light, one person is sometimes counted five times. The threshold is correct.
+      What is the best change to the comparator?
+      <option correct>
+        Add a resistor from the output to the + input
+        <why>
+          This gives hysteresis.
+          After the first edge the threshold moves away by more than the noise, so the noise cannot switch it back.
+        </why>
+      </option>
+      <option>
+        Add a resistor from the output to the − input
+        <why>
+          This is negative feedback. It turns the comparator into a poor amplifier with outputs between high and low.
+        </why>
+      </option>
+      <option>
+        Use a comparator with a faster response time
+        <why>A faster comparator follows the noise even better. You may count more false edges, not fewer.</why>
+      </option>
+      <option>
+        Move the threshold further away from the signal
+        <why>The signal still has to cross it slowly, with the same noise on top. And real people may be missed.</why>
+      </option>
+      <hint>The signal crosses slowly and trembles. What should happen to the threshold after the first crossing?</hint>
+    </choose>
+
+    <draw-circuit id="draw-schmitt" skill="set-hysteresis" time="20m to 40m">
+      Draw the comparator <b>with hysteresis</b> from memory.
+      The output drives 0 V and 5 V by itself, so no pull-up is needed.
+      The threshold point must move by 0.5 V to 1 V when the output switches, and stay near 2.5 V.
+      <circuit>
+        <part type="ac-source" name="V1" value="2" frequency="50" from="0,8" to="0,11" />
+        <part type="voltage-source" name="V2" value="2.5" from="0,11" to="0,14" />
+        <part type="ground" at="0,14" />
+        <wire path="0,8 2,8" />
+        <part type="terminal" label="signal" at="2,8" />
+        <part type="supply" value="5" label="5 V" at="5,0" />
+        <part type="terminal" label="threshold" at="5,4" />
+        <part type="terminal" label="Vout" at="14,5" />
+      </circuit>
+      <box>
+        <part type="opamp" name="U1" rails="0, 5" />
+        <part type="resistor" name="R1" />
+        <part type="resistor" name="R2" />
+        <part type="resistor" name="R3" />
+      </box>
+      <probe at="signal" name="signal" />
+      <probe at="threshold" name="threshold" />
+      <probe at="Vout" name="Vout" />
+      <goal voltage="threshold" take="peak-to-peak" min="0.5" max="1">The threshold moves by 0.5 V to 1 V</goal>
+      <goal voltage="threshold" take="highest" max="3.1">The high threshold is below 3.1 V</goal>
+      <goal voltage="threshold" take="lowest" min="1.9">The low threshold is above 1.9 V</goal>
+      <goal voltage="Vout" take="peak-to-peak" min="4.8">The output switches between 0 V and 5 V</goal>
+      <goal voltage="Vout" take="peak-to-peak" when="V1: 0.15" max="0.1">
+        A small signal, only 0.15 V up and down around 2.5 V, does not move the output
+      </goal>
+      <hint>Start with two resistors that make 2.5 V. The third one brings the output back. To which input?</hint>
+      <solution>
+        <circuit>
+          <part type="resistor" name="R1" value="10k" from="5,0" to="5,3" />
+          <wire path="5,3 5,4" />
+          <part type="resistor" name="R2" value="10k" from="5,4" to="5,7" />
+          <part type="ground" at="5,7" />
+          <part type="opamp" name="U1" rails="0, 5" flip at="11,5" />
+          <wire path="5,4 8,4" />
+          <wire path="7,2 7,4" />
+          <part type="resistor" name="R3" value="33k" from="7,2" to="11,2" />
+          <wire path="11,2 11,5 14,5" />
+          <wire path="2,8 8,8 8,6" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <choose id="never-high" skill="open-collector">
+      You replace a push-pull comparator (it drives its output high and low by itself) by an LM393 with the same pinout.
+      Now the output reads 0 V when it should be low, and a small random voltage when it should be high.
+      What is missing?
+      <option correct>
+        A resistor from the output to the logic supply
+        <why>
+          The LM393 output is a transistor to ground. When it is off, the pin floats.
+          Only a pull-up can make a high level.
+        </why>
+      </option>
+      <option>
+        A resistor from the output to ground
+        <why>This would make the floating output a clear 0 V. You would never see a high level at all.</why>
+      </option>
+      <option>
+        A larger voltage difference at the inputs
+        <why>The low state works, so the inputs decide correctly. A few millivolts are enough for that.</why>
+      </option>
+      <option>
+        A capacitor from the output to the supply
+        <why>A capacitor cannot hold a DC level. After a short time the pin would float again.</why>
+      </option>
+      <hint>What does the output transistor of an LM393 connect to, and what connects the pin to plus?</hint>
+    </choose>
+
+    <signals id="window-table" skill="predict-output" look="table">
+      Two LM393 comparators watch one voltage. Comparator A has the signal at its + input and 2 V at its − input.
+      Comparator B has 4 V at its + input and the signal at its − input.
+      1 means that the output <b>does not pull down</b>. Then both open-collector outputs are joined, with one pull-up.
+      The three columns are: signal at 1 V, at 3 V and at 5 V.
+      <row label="signal above 2 V" given="011" />
+      <row label="signal above 4 V" given="001" />
+      <row label="A" answer="011" />
+      <row label="B" answer="110" />
+      <row label="joined" answer="010" />
+      <hint>When one of the two pulls the wire down, can the other one lift it?</hint>
+      <solution>
+        The joined wire is high only when neither output pulls it down: only between 2 V and 4 V.
+        This is a window comparator.
+        It works only with open-collector outputs: two outputs that drive both levels would fight each other.
+      </solution>
+    </signals>
+
+    <find-fault id="fault-battery-monitor" skill="predict-output">
+      A monitor lights its LED while the 12 V supply is above about 10.3 V. The Zener diode gives the reference.
+      At 12 V the + input should be at 3.8 V, the − input at 3.3 V and the LED on. Something is broken.
+      Perhaps the LED is even on, but for the wrong reason. Parts without a number are good.
+      <circuit>
+        <part type="supply" value="12" label="12 V" at="1,0" />
+        <part type="resistor" value="100k" label="100 kΩ" from="1,0" to="1,4" />
+        <part type="junction" at="1,4" />
+        <part type="resistor" name="R2" value="47k" from="1,4" to="1,8" />
+        <part type="ground" at="1,8" />
+        <wire path="1,4 8,4" />
+        <part type="supply" value="12" label="12 V" at="4,8" />
+        <part type="resistor" value="2.2k" label="2.2 kΩ" from="4,8" to="8,8" />
+        <part type="junction" at="8,8" />
+        <wire path="8,6 8,8" />
+        <part type="zener" name="Z1" value="3.3" from="8,11" to="8,8" />
+        <part type="ground" at="8,11" />
+        <part type="opamp" name="U1" label="U1" rails="0.1, 10.5" flip at="11,5" />
+        <wire path="11,5 13,5" />
+        <part type="resistor" value="1k" label="1 kΩ" from="13,5" to="13,8" />
+        <part type="led" name="LED1" value="1.9" from="13,8" to="13,11" />
+        <part type="ground" at="13,11" />
+      </circuit>
+      <fault part="R2" is="open">
+        The + input is at the full 12 V. The LED is on, but it would stay on with an almost empty battery too.
+      </fault>
+      <fault part="R2" is="short">The + input is at 0 V, so the comparator thinks that the battery is empty.</fault>
+      <fault part="Z1" is="short">
+        The reference is at 0 V. Any battery voltage is higher, so the LED never goes off.
+      </fault>
+      <fault part="U1" is="open">
+        Both inputs are right and the + input is higher, so the output should be high. It is at 0 V: nothing drives it.
+      </fault>
+      <fault part="LED1" is="open">
+        The comparator decides correctly and its output is high.
+        No current flows: the full output voltage is across the LED.
+      </fault>
+      <hint>Check both inputs against the values in the text. Only then look at the output.</hint>
+    </find-fault>
+
+    <circuit-task id="unequal-thresholds" skill="find-thresholds" time="20m to 40m">
+      A pump empties a tank and runs while the comparator output is <b>low</b>.
+      It must start when the level signal rises above about <b>3 V</b> and stop when it falls below about <b>1.5 V</b>.
+      The slow sine stands for the level. Choose the three resistors. The comparator drives 0 V and 5 V by itself.
+      <circuit>
+        <part type="supply" value="5" label="5 V" at="2,0" />
+        <part type="resistor" name="R1" value="10k" from="2,0" to="2,4" />
+        <part type="resistor" name="R2" value="10k" from="2,4" to="2,8" />
+        <part type="ground" at="2,8" />
+        <part type="junction" at="2,4" />
+        <wire path="2,4 5,4" />
+        <part type="junction" at="4,4" />
+        <wire path="4,2 4,4" />
+        <part type="resistor" name="R3" value="100k" from="4,2" to="8,2" />
+        <wire path="8,2 8,5" />
+        <part type="opamp" name="U1" label="U1" rails="0, 5" flip at="8,5" />
+        <wire path="5,6 5,8" />
+        <part type="junction" at="8,5" />
+        <wire path="8,5 12,5" />
+        <part type="terminal" label="Vout" at="12,5" />
+        <part type="ac-source" name="V1" value="2.4" frequency="50" from="5,8" to="5,11" />
+        <part type="voltage-source" name="V2" value="2.5" from="5,11" to="5,14" />
+        <part type="ground" at="5,14" />
+      </circuit>
+      <probe at="5,8" name="signal" />
+      <probe at="4,4" name="threshold" />
+      <probe at="Vout" name="Vout" />
+      <adjust part="R1" min="1k" max="100k" series="E12" solution="10k" />
+      <adjust part="R2" min="1k" max="100k" series="E12" solution="6.8k" />
+      <adjust part="R3" min="1k" max="100k" series="E12" solution="10k" />
+      <goal voltage="4,4" take="highest" min="2.85" max="3.15">High threshold: 2.85 V to 3.15 V</goal>
+      <goal voltage="4,4" take="lowest" min="1.4" max="1.6">Low threshold: 1.4 V to 1.6 V</goal>
+      <hint>
+        Write the threshold for both output levels. With the output low, only R1 pulls up.
+        With the output high, R1 and R3 pull up together. Compare the two.
+      </hint>
+    </circuit-task>
+
+    <calculate id="feedback-resistor" skill="set-hysteresis" answer="5k * (5 / (3 * noise) - 1)" unit="Ω">
+      <let name="noise" values="40m, 60m, 0.1" />
+      The circuit of the notes runs from 5 V with $R_1$ = $R_2$ = 10 kΩ.
+      The signal carries {noise | V} peak-to-peak of noise. You want a hysteresis of 3 times that.
+      What value of $R_3$ do you calculate?
+      <hint>
+        Replace the divider by its Thévenin resistance.
+        The output swing of 5 V is divided between this resistance and the unknown one.
+      </hint>
+      <solution>
+        Hysteresis: 3 × {noise | V} = {3 * noise | V}. Divider resistance: 10 kΩ ∥ 10 kΩ = 5 kΩ.
+
+        From {3 * noise | V} = 5 V × 5 kΩ / (5 kΩ + R₃):
+
+        R₃ = 5 kΩ × (5 V / {3 * noise | V} − 1) = <b>{answer | Ω}</b>.
+        Take the next smaller standard value: it gives slightly more hysteresis.
+      </solution>
+    </calculate>
+
+    <calculate id="signal-to-plus" skill="set-hysteresis" answer="5 * R1 / R2" unit="V">
+      <let name="R1" values="1k, 2.2k, 4.7k" />
+      <let name="R2" values="47k, 100k" />
+      <let name="shift" value="2.5 * R1 / R2" />
+      Here the signal goes to the <b>+ input</b> through $R_1$ = {R1 | Ω}, and $R_2$ = {R2 | Ω} brings back the output,
+      which swings between 0 V and 5 V. The − input has a fixed 2.5 V.
+      How large is the <b>hysteresis</b>, measured at the signal?
+      <circuit>
+        <part type="terminal" label="signal" at="0,5" />
+        <part type="resistor" label="R1" from="0,5" to="4,5" />
+        <part type="junction" at="4,5" />
+        <wire path="4,5 5,5" />
+        <part type="terminal" label="2.5 V" at="3,3" />
+        <wire path="3,3 5,3" />
+        <part type="opamp" at="8,4" />
+        <wire path="4,5 4,7" />
+        <part type="resistor" label="R2" from="4,7" to="8,7" />
+        <wire path="8,4 8,7" />
+        <part type="junction" at="8,4" />
+        <wire path="8,4 11,4" />
+        <part type="terminal" label="Vout" at="11,4" />
+      </circuit>
+      <hint>
+        At the moment of switching, the + input is at exactly 2.5 V.
+        Calculate the signal for that moment twice: once with the output at 0 V, once at 5 V.
+      </hint>
+      <solution>
+        Output at 0 V: 2.5 V across $R_2$ gives {2.5 / R2 | A}.
+        It also flows through $R_1$, so the signal must be {shift | V} <b>above</b> 2.5 V.
+
+        Output at 5 V: the same current flows the other way. The signal must be {shift | V} <b>below</b> 2.5 V.
+
+        Hysteresis: 2 × {shift | V} = <b>{answer | V}</b>, the output swing times $R_1/R_2$.
+        This version does not invert the signal.
+      </solution>
+    </calculate>
+
+    <build id="schmitt-sim" skill="set-hysteresis" simulator="amp-schmitt.txt">
+      This simulation compares a slow sine with fast noise on it. The threshold comes from 10 V through 10 kΩ and 10 kΩ.
+      A 100 kΩ resistor brings the ±15 V output back to the + input.
+      <step>
+        Calculate both thresholds. The divider alone is 5 V with 5 kΩ behind it.
+        The output pulls this point through 100 kΩ, once from +15 V and once from −15 V.
+      </step>
+      <step>Read the two levels of the threshold in the scope traces and compare.</step>
+      <step>Double-click the 100 kΩ resistor and make it 10 MΩ. Watch the output edges for some seconds.</step>
+      <step>Set it to 33 kΩ. Predict the new thresholds first.</step>
+      <step>
+        Find the smallest hysteresis that still gives one clean edge per crossing.
+        Compare it with the 2 V peak-to-peak noise.
+      </step>
+      <result unit="V" min="5.35" max="5.6">
+        With 100 kΩ: what is the higher threshold?
+        <low>If you read about 4 V, that is the lower one. It belongs to the output at −15 V.</low>
+        <high>
+          Check that the resistor is 100 kΩ and not 33 kΩ. A smaller value moves the thresholds further apart.
+        </high>
+      </result>
+      <result unit="V" min="3.95" max="4.15">
+        With 100 kΩ: what is the lower threshold?
+        <low>Check that the resistor is 100 kΩ and not 33 kΩ. A smaller value moves the thresholds further apart.</low>
+        <high>
+          If you read about 5 V, there is almost no hysteresis: the resistor is still 10 MΩ.
+          About 5.5 V is the higher threshold.
+        </high>
+      </result>
+      <result>
+        What does the output do with 10 MΩ?
+        <option correct>
+          It makes several edges at each crossing
+          <why>The threshold hardly moves, so the noise can cross it again and again.</why>
+        </option>
+        <option>
+          It never switches any more
+          <why>The comparator still compares. Wait for the next crossing of the slow sine.</why>
+        </option>
+        <option>
+          It gives one clean edge, only later
+          <why>
+            That is what a small resistor does: more hysteresis, later edges. With 10 MΩ look closely at the crossing.
+          </why>
+        </option>
+      </result>
+      <solution>
+        With 100 kΩ: 5.48 V and 4.05 V, so 1.43 V of hysteresis.
+        With 10 MΩ there is almost none, and the output shows bursts of extra edges at each crossing.
+        With 33 kΩ: about 6.3 V and 2.4 V, and only one edge per crossing.
+
+        The hysteresis must be close to the noise size or larger.
+        A little less can work here, because the sine moves on during one noise cycle: 100 kΩ (1.43 V) still gives one
+        edge, 150 kΩ (0.97 V) does not.
+      </solution>
+    </build>
+
+    <choose id="choose-level-output" skill="open-collector">
+      A battery monitor compares voltages between 2 V and 9 V. It runs from 12 V.
+      The result goes to a microcontroller pin that must never see more than 3.3 V. Which design do you choose?
+      <option correct>
+        LM393 on 12 V, pull-up of 10 kΩ to 3.3 V
+        <why>
+          On 12 V the inputs work up to 10 V. The open collector lets the pull-up alone decide the high level: 3.3 V.
+        </why>
+      </option>
+      <option>
+        LM393 on 12 V, pull-up of 10 kΩ to 12 V
+        <why>The comparison is right, but the high level is 12 V. That can destroy the microcontroller pin.</why>
+      </option>
+      <option>
+        LM393 on 3.3 V, pull-up of 10 kΩ to 3.3 V
+        <why>
+          The output level is safe, but the inputs work only up to about 1.3 V. It cannot compare 2 V to 9 V directly.
+        </why>
+      </option>
+      <option>
+        LM358 on 12 V, output directly to the pin
+        <why>
+          An op-amp drives its output high by itself, to more than 10 V here. It is also slow to leave its limits.
+        </why>
+      </option>
+      <hint>Check two things separately: the input range at this supply, and what sets the high level.</hint>
+    </choose>
+  </practice>
+</lesson>

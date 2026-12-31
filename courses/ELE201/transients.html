@@ -1,0 +1,432 @@
+<lesson
+  title="RC and RL transients"
+  goal="After this you can predict any voltage or current in an RC or RL circuit after a switch changes, and choose R
+    and C for a wanted delay."
+>
+  <video
+    id="NKDF110GEwU"
+    focus="Where the exponential curve comes from: the differential equation of the RC circuit and its solution."
+  />
+  <video
+    id="PLQrPqYlPmI"
+    focus="Charging and discharging with numbers, and what one, two and five time constants mean."
+  />
+  <video id="VTRKByvwVWw" focus="One worked example of the RL circuit and one of the RC circuit, side by side." />
+  <video
+    id="COdQmA9g9S8"
+    focus="MIT lecture on capacitors and first-order systems: why digital circuits have delays."
+    optional
+  />
+
+  <skill id="time-constant" can="find the time constant" />
+  <skill id="seen-resistance" can="find the resistance a capacitor sees" />
+  <skill id="predict-voltage" can="predict the voltage after some time" />
+  <skill id="first-final-values" can="find the first and final values" />
+  <skill id="time-to-value" can="calculate the time to reach a value" />
+  <skill id="choose-parts" can="choose parts for a wanted speed" />
+
+  <notes>
+    After a switch changes, every voltage and current in a circuit with one capacitor or one inductor follows the same
+    curve:
+
+    $$x(t) = x_\infty + (x_0 - x_\infty)\,e^{-t/\tau}$$
+
+    $x_0$ is the value just after the switch, $x_\infty$ the value after a long time, $t$ time in seconds, and $\tau$
+    (tau) the time constant in seconds:
+
+    $$\tau = RC \qquad\text{or}\qquad \tau = L/R$$
+
+    $R$ is the Thévenin resistance that the capacitor or inductor sees.
+
+    <circuit title="Capacitor charging through a switch and a resistor">
+      <part type="voltage-source" label="Vs" from="0,0" to="0,5" />
+      <part type="switch" label="S1" from="0,0" to="3,0" />
+      <part type="resistor" label="R" from="3,0" to="7,0" />
+      <part type="capacitor" label="C" from="7,0" to="7,5" />
+      <wire path="7,5 0,5" />
+      <part type="ground" at="0,5" />
+      <part type="junction" at="7,0" />
+      <wire path="7,0 10,0" />
+      <part type="terminal" label="v(t)" at="10,0" />
+    </circuit>
+
+    <b>Recipe</b>
+
+    <ol>
+      <li>Before the switch: find capacitor voltage or inductor current. It cannot jump.</li>
+      <li>After a long time: capacitor = open, inductor = wire. Find $x_\infty$.</li>
+      <li>Turn sources to zero, find $R$, then $\tau$.</li>
+    </ol>
+
+    <table>
+      <tr><th>Time</th><th>Part of the change that is done</th></tr>
+      <tr><td>$1\tau$</td><td>63 %</td></tr>
+      <tr><td>$2.2\tau$</td><td>89 %</td></tr>
+      <tr><td>$3\tau$</td><td>95 %</td></tr>
+      <tr><td>$5\tau$</td><td>99 %</td></tr>
+    </table>
+
+    Time to reach a value $x$: $t = \tau \ln\dfrac{x_\infty - x_0}{x_\infty - x}$.
+
+    <b>Example.</b> 10 kΩ and 100 nF: $\tau$ = 1 ms. From 0 V towards 5 V, it reaches 3.16 V after 1 ms.
+
+    Common mistakes: using only the resistor that is drawn next to the capacitor, when others count too; expecting the
+    capacitor <i>current</i> to be continuous (only its voltage is).
+  </notes>
+
+  <practice>
+    <calculate id="time-constant" skill="time-constant" answer="R * C" unit="s" repeat="3">
+      <let name="R" values="1k, 4.7k, 22k, 100k, 1M" />
+      <let name="C" values="220p, 10n, 100n, 4.7u" />
+      A {C | F} capacitor charges through {R | Ω}. What is the time constant?
+      <hint>Multiply, and add the powers of ten: kilo times nano is micro.</hint>
+      <solution>
+        $\tau = RC$ = {R | Ω} × {C | F} = <b>{answer | s}</b>.
+        After five of these, {5 * R * C | s}, the change is practically finished.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="charge-discharge-sketch"
+      skill="predict-voltage"
+      answer="x <= 5m ? 5 * (1 - exp(-x / 1m)) : 5 * (1 - exp(-5)) * exp(-(x - 5m) / 1m)"
+      handles="0, 1m, 2m, 3.5m, 5m, 6m, 7m, 8.5m, 10m"
+      tolerance="0.35"
+    >
+      A 100 nF capacitor starts at 0 V. At $t$ = 0 its 10 kΩ resistor is connected to 5 V.
+      At $t$ = 5 ms the same resistor is switched to 0 V. Draw the capacitor voltage.
+      <x label="Time" min="0" max="10m" unit="s" />
+      <y label="Voltage" min="-0.5" max="6" unit="V" />
+      <hint>How long is one time constant? Mark the 63 % point of the way up and of the way down.</hint>
+      <solution>
+        $\tau$ = 10 kΩ × 100 nF = 1 ms. On the way up it reaches 3.16 V after 1 ms and 4.3 V after 2 ms.
+        On the way down 63 % of the change is done after 1 ms, so 1.8 V is left.
+        Both curves are steep first and flat at the end.
+      </solution>
+    </sketch>
+
+    <calculate id="charge-voltage" skill="predict-voltage" answer="V * (1 - remaining)" unit="V">
+      <let name="V" values="5, 12" />
+      <let name="R" values="10k, 22k" />
+      <let name="t" values="10m, 30m" />
+      <let name="remaining" value="exp(-t / (R * 1u))" />
+      A 1 µF capacitor at 0 V is connected to {V} V through {R | Ω}. What is its voltage after {t | s}?
+      <hint>Calculate the time constant, then see how many of them have passed.</hint>
+      <solution>
+        $\tau = RC$ = {R | Ω} × 1 µF = {R * 1u | s}, so $t/\tau$ = {t / (R * 1u) | 3}.
+        $v = V(1 - e^{-t/\tau})$ = {V} V × (1 − {remaining | 4}) = <b>{answer | V}</b>.
+      </solution>
+    </calculate>
+
+    <calculate id="reset-delay" skill="time-to-value" answer="R * C * tauCount" unit="s">
+      <let name="R" values="10k, 47k" />
+      <let name="C" values="100n, 1u" />
+      <let name="Vth" values="1.65, 2.3" />
+      <let name="tauCount" value="ln(3.3 / (3.3 - Vth))" />
+      A reset pin is held low by a capacitor of {C | F} that charges from 3.3 V through {R | Ω}.
+      The chip starts when the pin passes {Vth} V. How long after power-on does it start?
+      <hint>You know the final value, the start value and the value to reach. Solve for time with a logarithm.</hint>
+      <solution>
+        $\tau$ = {R * C | s}.
+        $t = \tau\ln\frac{3.3}{3.3-V_{th}}$ = {R * C | s} × ln(3.3 / {3.3 - Vth | 2}) = {R * C | s} × {tauCount | 3} =
+        <b>{answer | s}</b>. This assumes that the supply rises much faster than {R * C | s}.
+      </solution>
+    </calculate>
+
+    <circuit-task id="design-the-delay" skill="choose-parts" time="0 to 20m">
+      Design the power-on delay of a chip. RIN is its reset input (1 MΩ).
+      The chip starts at 2.0 V, and this may not happen in the first 20 ms, while the supply settles.
+      But do not make the delay much longer than needed. The plot ends at 20 ms.
+      <circuit>
+        <part type="voltage-source" name="V1" value="3.3" from="0,0" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="resistor" name="R1" value="1k" from="0,0" to="5,0" />
+        <part type="capacitor" name="C1" value="1u" from="5,0" to="5,6" />
+        <wire path="5,0 10,0" />
+        <part type="resistor" name="RIN" value="1M" from="10,0" to="10,6" />
+        <wire path="0,6 10,6" />
+        <part type="junction" at="5,0" />
+        <part type="junction" at="5,6" />
+      </circuit>
+      <probe at="10,0" name="Reset pin" />
+      <adjust part="R1" min="100" max="1M" series="E12" solution="27k" />
+      <adjust part="C1" min="1n" max="10u" series="E12" solution="1u" />
+      <goal voltage="10,0" take="end" min="1.6" max="2">Pin after 20 ms, 1.6 to 2.0 V</goal>
+      <goal current="R1" take="highest" max="200u">Largest current through R1, at most 0.2 mA</goal>
+      <hint>The current is largest at the first moment. That limit decides R1. Then find C1 from the time.</hint>
+    </circuit-task>
+
+    <calculate id="first-instant" skill="first-final-values" answer="Vs / (R1 + parallel)" unit="A">
+      <let name="Vs" values="5, 12" />
+      <let name="R1" values="1k, 2.2k" />
+      <let name="R2" values="1k, 3.3k" />
+      <let name="R3" values="2.2k, 4.7k" />
+      <let name="parallel" value="R2 * R3 / (R2 + R3)" />
+      The capacitor is empty when S1 closes. R1 = {R1 | Ω}, R2 = {R2 | Ω}, R3 = {R3 | Ω}.
+      What current flows through R1 in the <b>first instant</b>?
+      <circuit>
+        <part type="voltage-source" label="{Vs} V" from="0,0" to="0,6" />
+        <part type="switch" label="S1" from="0,0" to="3,0" />
+        <part type="resistor" label="R1 {R1 | Ω}" from="3,0" to="7,0" />
+        <part type="resistor" label="R3 {R3 | Ω}" from="7,0" to="7,6" />
+        <part type="resistor" label="R2 {R2 | Ω}" from="7,0" to="12,0" />
+        <part type="capacitor" label="C1 1 µF" from="12,0" to="12,6" />
+        <wire path="12,6 0,6" />
+        <part type="junction" at="7,0" />
+        <part type="junction" at="7,6" />
+      </circuit>
+      <hint>An empty capacitor has 0 V across it. What else has 0 V across it?</hint>
+      <solution>
+        At $t$ = 0 the empty capacitor acts like a wire, so R2 and R3 are in parallel: {parallel | Ω}.
+        $I$ = {Vs} V / ({R1 | Ω} + {parallel | Ω}) = <b>{answer | A}</b>.
+        After a long time the capacitor is open and only R1 and R3 count: {Vs / (R1 + R3) | A}.
+        With these two values and $\tau$ you know the whole curve.
+      </solution>
+    </calculate>
+
+    <calculate id="hidden-resistor" skill="seen-resistance" answer="Rth * C" unit="s">
+      <let name="R1" values="10k, 22k" />
+      <let name="R2" values="10k, 47k" />
+      <let name="C" values="100n, 1u" />
+      <let name="Rth" value="R1 * R2 / (R1 + R2)" />
+      R1 = {R1 | Ω}, R2 = {R2 | Ω}, C = {C | F}. The switch closes. What is the time constant of the voltage on C?
+      <circuit>
+        <part type="voltage-source" label="12 V" from="0,0" to="0,5" />
+        <part type="switch" label="S1" from="0,0" to="3,0" />
+        <part type="resistor" label="R1 {R1 | Ω}" from="3,0" to="7,0" />
+        <part type="resistor" label="R2 {R2 | Ω}" from="7,0" to="7,5" />
+        <wire path="7,0 12,0" />
+        <part type="capacitor" label="C {C | F}" from="12,0" to="12,5" />
+        <wire path="12,5 0,5" />
+        <part type="junction" at="7,0" />
+        <part type="junction" at="7,5" />
+      </circuit>
+      <hint>Replace everything except C by its Thévenin equivalent.</hint>
+      <solution>
+        Set the source to 0 V (a wire). From the capacitor, R1 and R2 are then in parallel: {Rth | Ω}.
+        $\tau$ = {Rth | Ω} × {C | F} = <b>{answer | s}</b>.
+        The final voltage is the divider value {12 * R2 / (R1 + R2) | V}, not 12 V.
+        When the switch opens again, only R2 is left, and $\tau$ becomes {R2 * C | s}.
+      </solution>
+    </calculate>
+
+    <find-fault id="steady-state-fault" skill="first-final-values">
+      The supply was switched on long ago, so the capacitor should have finished charging. But the voltages do not fit.
+      Predict the healthy final values first, then find the broken part.
+      <circuit>
+        <part type="voltage-source" value="12" label="12 V" from="0,0" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="resistor" value="10k" label="R1 10 kΩ" from="0,0" to="5,0" />
+        <part type="resistor" name="R2" value="10k" from="5,0" to="5,6" />
+        <part type="resistor" name="R3" value="10k" from="5,0" to="10,0" />
+        <part type="capacitor" name="C1" value="1u" from="10,0" to="10,6" />
+        <wire path="0,6 10,6" />
+        <part type="junction" at="5,0" />
+        <part type="junction" at="5,6" />
+      </circuit>
+      <fault part="C1" is="short">
+        R3 has 4 V across it, so a steady current flows into C1.
+        A good capacitor takes none in the steady state: C1 is a short.
+      </fault>
+      <fault part="R3" is="open">
+        The divider gives its healthy 6 V, but the capacitor stays at 0 V. It never got any charge, because R3 is open.
+      </fault>
+      <fault part="R2" is="open">
+        Both points are at 12 V. Without R2 there is no divider, and C1 charges to the full supply voltage.
+      </fault>
+      <hint>After a long time no current flows into a good capacitor. What is then the voltage across R3?</hint>
+    </find-fault>
+
+    <sketch
+      id="coil-current-sketch"
+      skill="first-final-values"
+      answer="0.5 * (1 - exp(-x / 0.01))"
+      handles="0, 5m, 10m, 20m, 30m, 50m"
+      tolerance="35m"
+    >
+      A solenoid valve has 0.24 H and 24 Ω. At $t$ = 0 it is connected to 12 V. Draw its current.
+      <x label="Time" min="0" max="50m" unit="s" />
+      <y label="Current" min="-50m" max="0.7" unit="A" />
+      <hint>Find the final current with the coil as a wire, then the time constant.</hint>
+      <solution>
+        The final current is 12 V / 24 Ω = 0.5 A, and $\tau = L/R$ = 10 ms.
+        So 0.32 A after 10 ms, 0.43 A after 20 ms, 0.48 A after 30 ms.
+        The start slope is $V/L$ = 50 A/s: an ideal coil would go on like this for ever, the resistance bends the curve.
+      </solution>
+    </sketch>
+
+    <calculate id="relay-pull-in" skill="time-to-value" answer="-ln(0.3) * L / R" unit="s">
+      <let name="L" values="0.2, 0.5" />
+      <let name="R" values="240, 400" />
+      A 12 V relay coil has {R} Ω and {L | H}. The contact moves when the current reaches 70 % of its final value.
+      How long does this take after switch-on? Ignore the movement itself.
+      <hint>70 % is a little more than one time constant.</hint>
+      <solution>
+        Final current: 12 V / {R} Ω = {12 / R | A}. $\tau = L/R$ = {L | H} / {R} Ω = {L / R | s}.
+        From $0.7 = 1 - e^{-t/\tau}$: $t = \tau \ln(1/0.3)$ = 1.204 × {L / R | s} = <b>{answer | s}</b>.
+        Real relays need several milliseconds more for the metal to move.
+      </solution>
+    </calculate>
+
+    <lab-task id="rc-lab" skill="predict-voltage" lab="electronics/rc-transient@1">
+      Change R and C and watch the voltage and the current.
+      Discover that only their product sets the speed, while R alone sets the largest current.
+      Then discharge the capacitor and find what is left after one time constant.
+      At the end, design a reset delay with the logic threshold: the voltage at which the chip starts.
+    </lab-task>
+
+    <draw-circuit id="draw-power-on-reset" skill="choose-parts" time="0 to 10m">
+      From memory: draw a reset circuit from R1 and C1.
+      RESET must be at 0 V when the 3.3 V supply appears, rise slowly, and be high after 10 ms. Choose the values too.
+      <circuit>
+        <part type="voltage-source" name="V1" value="3.3" from="0,0" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="terminal" label="RESET" at="10,3" />
+      </circuit>
+      <box>
+        <part type="resistor" name="R1" />
+        <part type="capacitor" name="C1" />
+      </box>
+      <probe at="RESET" name="RESET" />
+      <goal voltage="RESET" take="lowest" max="50m">RESET starts at 0 V</goal>
+      <goal voltage="RESET" take="end" min="2.8">RESET after 10 ms, at least 2.8 V</goal>
+      <goal voltage="RESET" take="average" max="2.1">
+        Average over the 10 ms at most 2.1 V, so it does not rise too fast
+      </goal>
+      <hint>
+        Which of the two parts has 0 V across it in the first instant? RESET must be measured across that one.
+      </hint>
+      <solution>
+        <circuit>
+          <wire path="0,0 5,0" />
+          <part type="resistor" name="R1" value="4.7k" from="5,0" to="5,3" />
+          <part type="capacitor" name="C1" value="1u" from="5,3" to="5,6" />
+          <wire path="5,6 0,6" />
+          <wire path="5,3 10,3" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <calculate id="probe-changes-it" skill="seen-resistance" answer="parallel * (C + 15p)" unit="s">
+      <let name="R" values="100k, 470k, 1M" />
+      <let name="C" values="22p, 47p, 100p" />
+      <let name="parallel" value="R * 10M / (R + 10M)" />
+      A sensor node charges {C | F} through {R | Ω} from a 3.3 V source.
+      You connect a scope probe that behaves like 10 MΩ parallel to 15 pF. What time constant do you see on the screen?
+      <circuit>
+        <part type="voltage-source" label="3.3 V" from="0,0" to="0,6" />
+        <part type="resistor" label="{R | Ω}" from="0,0" to="5,0" />
+        <part type="capacitor" label="{C | F}" from="5,0" to="5,6" />
+        <wire path="5,0 14,0" />
+        <part type="resistor" label="10 MΩ" from="10,0" to="10,6" />
+        <part type="capacitor" label="15 pF" from="14,0" to="14,6" />
+        <wire path="14,6 0,6" />
+        <part type="junction" at="5,0" />
+        <part type="junction" at="10,0" />
+        <part type="junction" at="5,6" />
+        <part type="junction" at="10,6" />
+      </circuit>
+      <hint>The probe is parallel to the capacitor. It changes R and C.</hint>
+      <solution>
+        $C$ = {C | F} + 15 pF = {C + 15p | F}. $R$ = {R | Ω} ∥ 10 MΩ = {parallel | Ω}. $\tau$ = <b>{answer | s}</b>.
+        Without the probe it is {R * C | s}.
+        The probe makes the circuit look slower than it is, and most when the capacitance is small.
+      </solution>
+    </calculate>
+
+    <build id="stopwatch" skill="time-constant">
+      Measure a time constant with a watch.
+      You need a 9 V battery, a 10 kΩ resistor, a 1000 µF 16 V electrolytic capacitor, a breadboard and a multimeter.
+      <step>Measure R, and C if your meter can. Calculate the time constant.</step>
+      <step>Short the empty capacitor with the 10 kΩ for a minute, so that it starts at 0 V.</step>
+      <step>
+        Wire battery +, 10 kΩ, capacitor +, and capacitor − to battery −. Check the polarity twice.
+        Leave one battery wire open.
+      </step>
+      <step>Put the meter across the capacitor. Connect the battery and start the watch at the same moment.</step>
+      <step>Write down the voltage every 5 s for 60 s.</step>
+      <step>Plot it in a spreadsheet. Read the time at 63 % of the battery voltage.</step>
+      <result unit="s" min="7.5" max="13">
+        After how many seconds did the voltage reach 63 % of the battery voltage?
+        <low>
+          The capacitor was not empty at the start, or its value is smaller than printed.
+          About 1 s means 1 kΩ or 100 µF.
+        </low>
+        <high>
+          Check that R is 10 kΩ and not more.
+          An old capacitor can also have more leakage, so that it never reaches the final value you expect: use the
+          measured battery voltage.
+        </high>
+      </result>
+      <result min="0.93" max="1.01">
+        Divide the voltage after 60 s by the battery voltage. What is the ratio?
+        <low>
+          The capacitor leaks (often after reversed polarity), or R is much larger than 10 kΩ.
+          Disconnect the battery, check the polarity, and use another capacitor.
+        </low>
+        <high>It cannot be more than the battery voltage. Measure the battery again, connected.</high>
+      </result>
+      <result>
+        You repeat the test with 5 V instead of 9 V. What happens to the time until 63 %?
+        <option correct>
+          It stays the same, because only R and C set it
+          <why>With less voltage the current is smaller, but the charge to bring in is smaller by the same factor.</why>
+        </option>
+        <option>
+          It gets longer, because less voltage pushes less current
+          <why>True for the current, but the capacitor also needs less charge to reach 63 % of 5 V.</why>
+        </option>
+        <option>
+          It gets shorter, because 63 % of 5 V is less than 63 % of 9 V
+          <why>The target is lower, but the current is lower too. The two effects cancel.</why>
+        </option>
+      </result>
+      <solution>
+        Calculated: 10 s. With exactly 9 V: 5.69 V after 10 s, 7.78 V after 20 s, 8.94 V after 50 s.
+        The measured time constant is often between 8 and 12 s, because the capacitor has ±20 %.
+        If the voltage stops well below the battery voltage, the capacitor leaks (often after reversed polarity) or the
+        battery is weak.
+      </solution>
+    </build>
+
+    <circuit-task id="faster-valve" skill="choose-parts" time="0 to 20m">
+      A valve coil (L1 = 50 mH, wire resistance RW = 10 Ω) needs 1 A. From 10 V it opens too slowly.
+      Use the old trick: a higher supply V1 and a series resistor RS.
+      Reach the same final current sooner, but keep the heat in RS bearable.
+      The average over the first 20 ms shows how fast the current came.
+      <circuit>
+        <part type="voltage-source" name="V1" value="11" from="0,0" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="resistor" name="RS" value="1" from="0,0" to="5,0" />
+        <part type="resistor" name="RW" value="10" from="5,0" to="10,0" />
+        <part type="inductor" name="L1" value="50m" from="10,0" to="10,6" />
+        <wire path="10,6 0,6" />
+      </circuit>
+      <probe at="5,0" name="Coil voltage" />
+      <adjust part="V1" min="5" max="48" step="1" solution="20" />
+      <adjust part="RS" min="1" max="100" series="E12" solution="10" />
+      <goal current="L1" take="end" min="0.95" max="1.05">Coil current after 20 ms, 0.95 to 1.05 A</goal>
+      <goal current="L1" take="average" min="0.86">Average coil current in the first 20 ms, at least 0.86 A</goal>
+      <goal power="RS" take="end" max="12">Heat in RS, at most 12 W</goal>
+      <hint>
+        What happens to $L/R$ when you add series resistance? Then choose V1 so that the final current is still 1 A.
+      </hint>
+    </circuit-task>
+
+    <calculate id="bleeder" skill="choose-parts" answer="60 / (C * ln(V0 / 50))" unit="Ω">
+      <let name="V0" values="180, 311" />
+      <let name="C" values="220u, 330u" />
+      <let name="standardR" value="nextDown(60 / (C * ln(V0 / 50)), 68k, 82k, 100k, 120k, 150k, 180k, 220k)" />
+      Design decision, on paper only: a product has a {C | F} capacitor at {V0} V.
+      After it is unplugged, the voltage must fall below 50 V within 60 s.
+      What is the largest bleeder resistor you may put across the capacitor?
+      <hint>Discharging ends at 0 V. Solve the exponential for R.</hint>
+      <solution>
+        $50 = V_0 e^{-t/RC}$ gives $R = \dfrac{t}{C\ln(V_0/50)}$ = 60 s / ({C | F} × {ln(V0 / 50) | 3}) =
+        <b>{answer | Ω}</b>. The next lower E12 value is {standardR | Ω}.
+        While the product runs it takes $V^2/R$ = {V0 * V0 / standardR | W} all the time, and it must be rated for {V0}
+        V. With real tolerances (C +20 %) choose one or two steps lower.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

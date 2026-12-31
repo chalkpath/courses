@@ -1,0 +1,457 @@
+<lesson
+  title="System integration and machine safety"
+  goal="After this you can explain how a machine is made to stop safely, start up a new cabinet in the right order,
+    and remove noise problems caused by wiring."
+>
+  <video
+    id="IxCAOOO3fDc"
+    focus="Why safety circuits use two channels, and how a safety relay checks buttons, light curtains and outputs."
+  />
+  <video
+    id="tTwzJuAAf2A"
+    focus="How ISO 13849 goes from a danger to a required performance level, and then to a checked design."
+  />
+  <video id="3kJPOxTG6iQ" focus="The emergency stop categories and when to choose one or the other." />
+  <video id="UgwHIpQkaK8" focus="The first steps of testing a control panel before it leaves the workshop." optional />
+  <video
+    id="Q54Q-Ta7_04"
+    focus="How to connect motor cable shields and ground wires on variable frequency drives."
+    optional
+  />
+
+  <skill id="fit-protection" can="choose protection that fits the danger" />
+  <skill id="two-channels" can="build a stop with two channels" />
+  <skill id="welded-contact" can="find a dangerous welded contact" />
+  <skill id="stopping-time" can="calculate safely with the stopping time" />
+  <skill id="safe-reset" can="make a reset that cannot be cheated" />
+  <skill id="cabinet-startup" can="get a new cabinet working safely" />
+
+  <notes>
+    <b>Where people can be badly hurt, the machine must still stop when one part of the stopping system has failed.</b>
+    First remove the danger, then guard it, then warn about it.
+
+    <h3>Stop categories (IEC 60204-1)</h3>
+    <table>
+      <tr><th>Category</th><th>What happens</th></tr>
+      <tr><td>0</td><td>power off at once, the machine coasts or brakes mechanically</td></tr>
+      <tr><td>1</td><td>controlled braking, then power off</td></tr>
+      <tr><td>2</td><td>controlled braking, power stays on</td></tr>
+    </table>
+
+    An emergency stop must be category <b>0 or 1</b>. Resetting the button must not start the machine.
+
+    <h3>Required performance level (ISO 13849-1)</h3>
+    PL a is lowest, PL e highest. S = injury (1 light, 2 serious). F = exposure (1 rare, 2 often).
+    P = avoiding it (1 possible, 2 hardly).
+
+    <table>
+      <tr><th></th><th>F1 P1</th><th>F1 P2</th><th>F2 P1</th><th>F2 P2</th></tr>
+      <tr><td><b>S1</b></td><td>a</td><td>b</td><td>b</td><td>c</td></tr>
+      <tr><td><b>S2</b></td><td>c</td><td>d</td><td>d</td><td>e</td></tr>
+    </table>
+
+    PL d and e normally need two channels and monitoring.
+    In Brazil, NR-12 covers machine safety and NR-10 electrical work. A qualified person must approve a real design.
+
+    <circuit title="Two contacts in series switch a 24 V motor">
+      <part type="battery" label="24 V" from="0,0" to="0,9" />
+      <wire path="0,0 5,0" />
+      <part type="switch" label="K1 contact" from="5,0" to="5,3" />
+      <part type="switch" label="K2 contact" from="5,3" to="5,6" />
+      <part type="motor" label="motor" from="5,6" to="5,9" />
+      <wire path="5,9 0,9" />
+      <part type="ground" at="5,9" />
+    </circuit>
+
+    <h3>Cabinet noise</h3>
+    <ul>
+      <li>Bond all metal to protective earth (PE) with short, wide connections.</li>
+      <li>Use shielded motor cable. Clamp its shield all around, at the drive <b>and</b> the motor.</li>
+      <li>Keep motor and signal cables about 20 cm apart. Cross them at 90°.</li>
+      <li>Put a diode across DC coils and an RC snubber (resistor and capacitor in series) across AC coils.</li>
+    </ul>
+
+    <h3>Start-up order</h3>
+    Check without power, then supplies, then inputs, then outputs, then safety, then slow motion, then automatic.
+
+    <b>Common mistake:</b> using a normal PLC input and program as the emergency stop.
+    One stuck output keeps the motor on.
+  </notes>
+
+  <practice>
+    <match id="stop-category-match" skill="fit-protection">
+      Match each machine with the stop that fits it.
+      <pair>A small fan that stops by itself in half a second <with>Category 0: remove power at once</with></pair>
+      <pair>
+        A heavy spindle that would coast for 40 s without power
+        <with>Category 1: brake with the drive, then remove power</with>
+      </pair>
+      <pair>
+        A robot that pauses in normal work and must hold its position
+        <with>Category 2: stop under control, keep power on</with>
+      </pair>
+      <solution>
+        Without power a heavy spindle coasts for a long time, so braking first is safer.
+        Category 2 keeps the motor energised, so it is allowed for normal stops but never as the emergency stop.
+      </solution>
+    </match>
+
+    <draw-circuit id="draw-two-contacts" skill="two-channels">
+      Draw the power side of a two-channel stop. <code>K1</code> and <code>K2</code> are the contacts of two contactors.
+      The motor must stop when <b>either</b> of them opens, even if the other one is welded shut.
+      <circuit>
+        <part type="voltage-source" name="V1" value="24" from="0,0" to="0,9" />
+        <part type="ground" at="0,9" />
+        <part type="motor" name="M1" value="24" from="8,6" to="8,9" />
+        <part type="ground" at="8,9" />
+      </circuit>
+      <box>
+        <part type="switch" name="K1" />
+        <part type="switch" name="K2" />
+      </box>
+      <probe at="8,6" name="Motor" />
+      <goal current="M1" when="K1: on, K2: on" min="0.95" max="1.05">Both closed: the motor gets 1 A</goal>
+      <goal current="M1" when="K1: off, K2: on" max="1m">K1 opens, K2 is welded shut: no current</goal>
+      <goal current="M1" when="K1: on, K2: off" max="1m">K2 opens, K1 is welded shut: no current</goal>
+      <hint>
+        If one contact alone must be able to interrupt the current, how do the two have to stand in the circuit?
+      </hint>
+      <solution>
+        <circuit>
+          <wire path="0,0 8,0" />
+          <part type="switch" name="K1" from="8,0" to="8,3" />
+          <part type="switch" name="K2" from="8,3" to="8,6" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <choose id="required-level" skill="fit-protection">
+      A worker enters a robot cell once per week, for ten minutes, to clean it. The robot can crush an arm.
+      It moves so fast that nobody could get away. The door switch must prevent motion.
+      Which performance level is required?
+      <option correct>
+        PL d, because S2, F1 and P2
+        <why>
+          A crushed arm is serious (S2). Once per week is rare (F1). The robot is too fast to avoid (P2).
+          The table gives d.
+        </why>
+      </option>
+      <option>
+        PL b, because S1, F1 and P2
+        <why>S1 is for light injuries that heal fully, such as a bruise. A crushed arm is S2.</why>
+      </option>
+      <option>
+        PL c, because S2, F1 and P1
+        <why>P1 means the person has a real chance to avoid the danger. Here the robot is too fast for that.</why>
+      </option>
+      <option>
+        PL e, because S2, F2 and P2
+        <why>
+          F2 means frequent or long exposure, for example loading a part in every cycle.
+          A short visit once per week is F1.
+        </why>
+      </option>
+      <hint>Decide S, F and P one at a time, then use the table in the notes.</hint>
+    </choose>
+
+    <calculate id="cat1-delay" skill="stopping-time" answer="1.25 * speed / deceleration" unit="s">
+      <let name="speed" values="1.5, 2, 2.4" />
+      <let name="deceleration" values="3, 4, 5" />
+      A linear axis runs at up to {speed} m/s.
+      On an emergency stop, the drive brakes at {deceleration} m/s² and then a safety relay with a delay removes the
+      power (stop category 1). You add 25 % to the braking time. What <b>delay</b> do you set?
+      <hint>How long does it take to brake from full speed to zero?</hint>
+      <solution>
+        Braking time: {speed} ÷ {deceleration} = {speed / deceleration | s}.
+
+        With 25 % extra: 1.25 × {speed / deceleration | s} = <b>{answer | s}</b>
+
+        Too short: power goes away while the axis still moves, and it coasts.
+        Too long: if the drive fails to brake, the axis is driven for longer.
+        Measure the real stopping time during start-up.
+      </solution>
+    </calculate>
+
+    <point-at id="one-weak-part" skill="welded-contact" answer="K3">
+      Somebody used two safety relays, <code>K1</code> and <code>K2</code>, and believes that this circuit has two
+      channels. A stop opens K1 and K2, so the coil of <code>K3</code> loses its voltage.
+      Click the contact that keeps the motor running if <b>it alone</b> is welded shut.
+      <circuit>
+        <part type="battery" name="V1" label="24 V" from="0,0" to="0,9" />
+        <wire path="0,0 10,0" />
+        <wire path="0,9 10,9" />
+        <part type="ground" at="0,9" />
+        <part type="switch" name="K1" label="K1" from="5,0" to="5,3" />
+        <part type="switch" name="K2" label="K2" from="5,3" to="5,6" />
+        <part type="resistor" name="C3" label="coil of K3" from="5,6" to="5,9" />
+        <part type="switch" name="K3" label="K3" from="10,0" to="10,4" />
+        <part type="motor" name="M1" label="motor" from="10,4" to="10,9" />
+      </circuit>
+      <hint>
+        For each contact, imagine that it cannot open. Does another contact still break the path of the motor current?
+      </hint>
+      <feedback if="K1">If K1 is welded, K2 still opens the coil circuit, and K3 drops out.</feedback>
+      <feedback if="K2">If K2 is welded, K1 still opens the coil circuit, and K3 drops out.</feedback>
+      <feedback if="C3">
+        This is a coil, not a contact. If it burns out, K3 opens and the motor stops: a safe failure.
+      </feedback>
+      <solution>
+        All motor current passes one single contact. The two relays only control its coil, so a welded K3 defeats both.
+        Two channels must go all the way from the button to the power: two contactors in series, with their feedback
+        contacts monitored.
+      </solution>
+    </point-at>
+
+    <find-fault id="welded-contact" skill="welded-contact">
+      The stop button is <b>pressed</b>: its contacts <code>S1</code> and <code>S2</code> are open, so both coils should
+      have 0 V and both power contacts <code>K1</code> and <code>K2</code> should be open.
+      The two 100 kΩ resistors only monitor the point between the power contacts, which should show 12 V.
+      The self-test reports an error. Find the contact that did not open.
+      <circuit>
+        <part type="voltage-source" name="V1" value="24" from="0,0" to="0,9" />
+        <wire path="0,0 14,0" />
+        <wire path="0,9 14,9" />
+        <part type="ground" at="0,9" />
+        <part type="switch" name="S1" from="3,0" to="3,3" />
+        <part type="resistor" value="480" label="coil K1" from="3,3" to="3,9" />
+        <part type="switch" name="S2" from="7,0" to="7,3" />
+        <part type="resistor" value="480" label="coil K2" from="7,3" to="7,9" />
+        <part type="switch" name="K1" from="11,0" to="11,3" />
+        <part type="switch" name="K2" from="11,3" to="11,6" />
+        <part type="motor" value="24" label="motor" from="11,6" to="11,9" />
+        <part type="resistor" value="100k" label="100 kΩ" from="14,0" to="14,3" />
+        <wire path="11,3 14,3" />
+        <part type="resistor" value="100k" label="100 kΩ" from="14,3" to="14,9" />
+      </circuit>
+      <fault part="S1" is="short">
+        The first coil still has 24 V although the button is pressed. The button contact or its cable is shorted.
+        The second channel still stops the machine, but now nothing is left in reserve.
+      </fault>
+      <fault part="S2" is="short">
+        The second coil still has 24 V. Channel 2 is stuck, and only channel 1 protects you now.
+      </fault>
+      <fault part="K1" is="short">
+        Both coils are off, but the point between the contacts is at the full 24 V: K1 is welded.
+        The motor is off only because K2 opened.
+      </fault>
+      <fault part="K2" is="short">
+        Both coils are off, and the middle point is pulled to 0 V through the motor: K2 is welded.
+        K1 alone holds the motor off.
+      </fault>
+      <hint>
+        Measure both coils, then the point between K1 and K2.
+        Which contact would pull this point up, and which one down?
+      </hint>
+    </find-fault>
+
+    <signals id="reset-timing" skill="safe-reset" look="timing">
+      After an emergency stop somebody must press reset <b>anew</b>.
+      Reset moves nothing: it only sets <b>READY</b>, and then the separate start button works again.
+      <b>OK</b> = 1: the stop circuit is healthy. READY turns on when RESET changes from 0 to 1 while OK is 1.
+      READY turns off at once when OK is 0. A reset button that is held down must not count. Draw <b>READY</b>.
+      It starts at 0.
+      <row label="OK" given="1111001111111011" />
+      <row label="RESET" given="0100011100100000" />
+      <row label="READY" answer="0111000000111000" />
+      <hint>Mark each place where RESET rises. Is OK 1 in the same column?</hint>
+      <solution>
+        In column 6 somebody presses reset too early and keeps it pressed.
+        When the stop is released in column 7, there is no new edge, so READY stays 0.
+        Without this rule a reset button that is taped down would cancel every stop by itself.
+        Many safety relays react when the button is <b>released</b> (1 to 0), which has the same effect.
+        ISO 13849-1 asks for such a monitored change of the signal, and for a separate start command.
+      </solution>
+    </signals>
+
+    <code-task id="reset-in-c" skill="safe-reset">
+      Write the same rule in C for the normal control program (the safety relay stays in hardware).
+      <code>scan()</code> runs in every cycle and sets <code>run_ok</code> from <code>ok</code> and <code>reset</code>.
+      <code>run_ok</code> is the READY bit: it allows a start, it does not start the motor.
+      Use <code>old</code> for the reset value of the last cycle. All four variables exist.
+      <hidden>
+        bool ok = 0, reset = 0, run_ok = 0, old = 0;
+        void scan(void);
+        void cycle(bool o, bool r) { ok = o; reset = r; scan(); }
+      </hidden>
+      <start>
+        void scan(void) {
+          run_ok = ok && (reset || run_ok);
+        }
+      </start>
+      <test before="cycle(1, 0); cycle(1, 0);" call="run_ok" expect="0">
+        A healthy circuit alone gives no permission.
+      </test>
+      <test before="cycle(1, 0); cycle(1, 1); cycle(1, 0);" call="run_ok" expect="1">
+        Reset gives the permission, and it stays after the button is released.
+      </test>
+      <test before="cycle(1, 0); cycle(1, 1); cycle(0, 0);" call="run_ok" expect="0">The stop turns it off.</test>
+      <test before="cycle(1, 0); cycle(1, 1); cycle(0, 0); cycle(1, 0);" call="run_ok" expect="0">
+        Releasing the stop does not bring the permission back.
+      </test>
+      <test before="cycle(0, 0); cycle(0, 1); cycle(1, 1); cycle(1, 1);" call="run_ok" expect="0">
+        Reset was pressed too early and is still held.
+      </test>
+      <hint>The starter reacts to the level of the button. You need the moment when it changes.</hint>
+      <solution>
+        <pre>
+          void scan(void) {
+            bool pressed = reset && !old;
+            old = reset;
+            run_ok = ok && (pressed || run_ok);
+          }
+        </pre>
+        It is the seal-in rung again, with an edge in place of the start contact.
+        <code>old</code> must be updated in every cycle, also while the stop is active, or an early press would look new
+        later.
+      </solution>
+    </code-task>
+
+    <order id="startup-order" skill="cabinet-startup">
+      A new machine cabinet arrives. It has a 24 V supply, a PLC, sensors, drives and an emergency stop.
+      Put the start-up steps in a safe order.
+      <item>With power off: check wiring, tight screws, earth bonding and short circuits</item>
+      <item>Switch on the control supply only and measure 24 V</item>
+      <item>Trigger every sensor by hand and check its PLC input</item>
+      <item>Switch each output one at a time, with motor power still off</item>
+      <item>Test the emergency stop and guards, and confirm both channels open</item>
+      <item>Enable motor power and move each axis alone at low speed</item>
+      <item>Run the automatic cycle slowly without parts, then at full speed</item>
+      <solution>
+        Each step uses only things already proven. Inputs come before outputs because outputs depend on them.
+        The safety functions are proven before anything can move with force.
+      </solution>
+    </order>
+
+    <choose id="encoder-noise" skill="cabinet-startup">
+      An encoder counts correctly while the machine stands still.
+      As soon as the variable frequency drive runs, the position jumps.
+      The motor cable is unshielded and lies in the same duct as the encoder cable for 8 m. What do you do <b>first</b>?
+      <option correct>
+        Separate the cables and use a shielded motor cable, clamped at both ends
+        <why>
+          The drive switches hundreds of volts in less than a microsecond.
+          Over 8 m side by side, this couples into the encoder wires.
+          Distance and a shield that returns the noise to the drive treat the cause.
+        </why>
+      </option>
+      <option>
+        Disconnect the protective earth of the motor to break the ground loop
+        <why>
+          Never do this. If insulation fails, the motor housing becomes live and can kill.
+          It also makes the noise worse, because the noise current loses its short return path.
+        </why>
+      </option>
+      <option>
+        Average the encoder position over 100 samples in the PLC program
+        <why>
+          False counts are added for ever, so averaging cannot remove them. It also adds delay to the position loop.
+        </why>
+      </option>
+      <option>
+        Connect the encoder shield with a long thin wire to the nearest screw
+        <why>
+          A long thin wire has a high impedance at high frequency, so the shield hardly works.
+          It needs a clamp around the shield, and the motor cable is still the source.
+        </why>
+      </option>
+      <hint>Where does the noise start, and how does it get into the signal?</hint>
+    </choose>
+
+    <build id="two-channel-stop" skill="two-channels" simulator="blank">
+      Build a two-channel stop in the simulator at 24 V DC.
+      Then weld one contact and see why the second channel matters.
+      <step>Place a 24 V DC source with its minus side on ground.</step>
+      <step>
+        Channel 1: from +24 V through a closed switch (the first contact of the stop button) to the coil of relay K1,
+        then to ground.
+      </step>
+      <step>Channel 2: the same with a second closed switch and relay K2.</step>
+      <step>
+        Double-click K1 and choose Create New Model.
+        Give it a name, set the coil resistance to 480 Ω and leave the on current at 20 mA.
+        Then double-click K2 and select the same model.
+      </step>
+      <step>
+        Load: from +24 V through the normally open contact of K1, then the normally open contact of K2, then a 100 Ω
+        resistor (the motor) to ground.
+      </step>
+      <step>
+        Press stop by opening both switches: click the white bar in the middle of each one. Note the load current.
+        Close both again.
+      </step>
+      <step>
+        Weld K1: connect a wire across its contact. Press stop again.
+        Measure the load current and the voltage at the point between K1 and K2.
+      </step>
+      <result unit="A" min="0.23" max="0.25">
+        Load current with both switches closed
+        <low>
+          A relay did not pull in, or the contacts are on the normally closed side. Each coil needs at least 20 mA.
+        </low>
+        <high>The coils are probably included. Read the current of the 100 Ω resistor alone.</high>
+      </result>
+      <result unit="V" min="23" max="25">
+        Voltage between the two contacts with K1 welded and stop pressed
+        <low>The wire must bridge the contact of K1, the one next to +24 V, and not its coil.</low>
+        <high>The supply should be 24 V. Check its value.</high>
+      </result>
+      <result>
+        What does the operator notice about the welded K1?
+        <option correct>
+          Nothing: start and stop still work
+          <why>
+            That makes the first fault dangerous.
+            Only a monitored feedback contact brings it to light before the second fault comes.
+          </why>
+        </option>
+        <option>
+          The motor cannot be stopped any more
+          <why>K2 still opens. If your load current did not go to 0, both contacts are bridged.</why>
+        </option>
+        <option>
+          The motor cannot be started any more
+          <why>A welded contact is closed, so it never prevents a start.</why>
+        </option>
+      </result>
+      <solution>
+        With both switches closed, each coil takes 50 mA and the load 240 mA. Stop brings the load to 0 mA.
+        With K1 welded, stop still gives 0 mA because K2 opens. But the point between the contacts stays at 24 V.
+        That is the hidden fault: the machine still works, and the next failure would be dangerous.
+        A safety relay detects this and refuses to restart, if a normally closed contact of K1 and of K2 is wired back
+        to its feedback input. If the load never turns on, check that you used the normally open side of each contact.
+      </solution>
+    </build>
+
+    <calculate id="light-curtain-distance" skill="stopping-time" answer="(2k * T + reach) / 1000" unit="m">
+      <let name="T" values="0.12, 0.15, 0.18" />
+      <let name="d" values="14, 30" />
+      <let name="reach" value="8 * (d - 14)" />
+      A light curtain protects a press. The total time from breaking a beam to standstill is {T | s}.
+      The curtain detects objects of {d} mm or larger.
+      For a person reaching straight in, the basic formula of ISO 13855 is
+
+      $$S = K\,T + 8\,(d - 14\ \text{mm})$$
+
+      with K = 2000 mm/s, T in seconds and d in mm. How far from the danger must the curtain stand?
+      Give the <b>minimum distance</b>.
+      <hint>
+        Calculate in millimetres.
+        The result has two parts: hand movement during the stop, and how far a finger gets in before it is seen.
+      </hint>
+      <solution>
+        Hand movement while the press stops: 2000 × {T} = {2k * T | 0} mm.
+
+        Reach before detection: 8 × ({d} − 14) = {reach} mm.
+
+        S = <b>{2k * T + reach | 0} mm</b>
+
+        Design choice: round up when you mount it, and measure the stopping time again every year, because worn brakes
+        make it longer.
+        <if check="d == 30">A 14 mm curtain would save 128 mm of space.</if>
+        <if check="d != 30">A cheaper 30 mm curtain would have to stand 128 mm further away.</if>
+        A real design follows the current edition of the standard, which adds extra terms, for example for reaching over
+        the curtain.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

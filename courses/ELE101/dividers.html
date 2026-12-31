@@ -1,0 +1,555 @@
+<lesson
+  title="Voltage dividers and loading"
+  goal="After this you can design a two-resistor divider and predict how far its output drops when something is
+    connected to it."
+>
+  <video
+    id="EQtwsWJuUPs"
+    focus="Two resistors in series give a fixed fraction of the input. At about 3:00 the spoken 91 mV should be 910 mV."
+  />
+  <video
+    id="xSRe_4TQbuo"
+    focus="Uses, rules of thumb and the loading trap. The part from 10:56 to 17:29 uses Thévenin and Norton, which
+      come in lesson 7: watch it again then."
+  />
+  <video id="aQ8q1G0kXZg" focus="The same divider calculated without a load and with a load." />
+  <video id="iEX5BKJJpiI" focus="A slower explanation, if the formula still feels like magic." optional />
+
+  <symbol tex="V_{in}" name="Input voltage" unit="V" about="Across both resistors together." />
+  <symbol tex="V_{out}" name="Output voltage" unit="V" about="From the middle point to ground." />
+  <symbol tex="R_1" name="Upper resistor" unit="Ω" about="From the input to the output." />
+  <symbol
+    tex="R_2"
+    name="Lower resistor"
+    unit="Ω"
+    about="From the output to ground. The output is the voltage across it."
+  />
+  <symbol
+    tex="R_L"
+    name="Load"
+    unit="Ω"
+    about="What is connected to the output, in parallel with the lower resistor."
+  />
+
+  <skill id="find-output" can="find the output of a divider" />
+  <skill id="choose-resistors" can="choose resistors for a wanted voltage" />
+  <skill id="loaded-divider" can="predict the output with a load" />
+  <skill id="source-resistance" can="keep the source resistance low enough" />
+  <skill id="recognise-parts" can="see which resistor does what" />
+
+  <notes>
+    <b>Two resistors in series share the voltage in proportion to their resistance.</b>
+
+    <circuit title="Two resistors as a voltage divider on 12 V">
+      <part type="battery" label="12 V" from="0,0" to="0,6" />
+      <wire path="0,0 4,0" />
+      <part type="resistor" label="R1 10 kΩ" from="4,0" to="4,3" />
+      <part type="resistor" label="R2 4.7 kΩ" from="4,3" to="4,6" />
+      <wire path="4,6 0,6" />
+      <part type="junction" at="4,3" />
+      <part type="ground" at="4,6" />
+      <wire path="4,3 7,3" />
+      <part type="terminal" label="Vout" at="7,3" />
+    </circuit>
+
+    $$V_{out} = V_{in} \frac{R_2}{R_1 + R_2}$$
+
+    $R_2$ is the resistor from the output to ground. All voltages are measured from ground.
+
+    <formula
+      title="Voltage divider without a load"
+      tex="V_{out} = V_{in} \frac{R_2}{R_1 + R_2}"
+      notice="Make both resistors ten times larger: the output stays the same. Only their ratio counts, as long as
+        there is no load."
+    >
+      <quantity tex="V_{out}" min="0" max="24" is="Vin * R2 / (R1 + R2)" />
+      <quantity tex="V_{in}" min="1" max="24" value="12" is="Vout * (R1 + R2) / R2" />
+      <quantity tex="R_1" min="100" max="100k" value="10k" log is="Vout < Vin ? R2 * (Vin - Vout) / Vout : 0/0" />
+      <quantity tex="R_2" min="100" max="100k" value="4.7k" log is="Vout < Vin ? R1 * Vout / (Vin - Vout) : 0/0" />
+    </formula>
+
+    <b>Loading.</b> Anything connected to the output is a <b>load</b> $R_L$, in parallel with $R_2$.
+    Use $R_2 \parallel R_L$ in place of $R_2$: the output always drops.
+
+    <formula
+      title="The same divider with a load"
+      tex="V_{out} = V_{in} \frac{R_2 \parallel R_L}{R_1 + R_2 \parallel R_L}"
+      notice="Move $R_L$ from 1 MΩ down. The output holds for a long time, then it falls: that happens when $R_L$
+        comes near $R_1 \parallel R_2$."
+    >
+      <quantity tex="V_{out}" min="0" max="24" is="Vin / (1 + R1 / R2 + R1 / RL)" />
+      <quantity tex="V_{in}" min="1" max="24" value="12" />
+      <quantity tex="R_1" min="100" max="100k" value="10k" log />
+      <quantity tex="R_2" min="100" max="100k" value="4.7k" log />
+      <quantity tex="R_L" min="100" max="1M" value="10k" log />
+    </formula>
+
+    <b>Source resistance.</b>
+    Seen from its output, a divider behaves like its unloaded voltage behind a series resistance of $R_1 \parallel R_2$.
+    (Lesson 7 shows why.)
+
+    <b>Rule of thumb:</b> make $R_L$ at least 10 times $R_1 \parallel R_2$, and the output drops less than about 10%.
+    For 1%, you need about 100 times.
+
+    <b>The trade:</b> small resistors hold the output well but waste current, $V_{in} / (R_1 + R_2)$.
+    Large ones save current but give a weak output.
+
+    <b>Example.</b> 12 V, $R_1$ = 10 kΩ, $R_2$ = 4.7 kΩ: 12 × 4.7 ÷ 14.7 = 3.84 V.
+    With a 10 kΩ load, $R_2$ becomes 3.20 kΩ and the output is 2.91 V.
+
+    A <b>potentiometer</b> is one resistor with a sliding contact: a divider that you can turn.
+
+    <b>Common mistake:</b> using a divider as a power supply. The output changes with every change of load current.
+    Dividers are for <i>signals</i>.
+  </notes>
+
+  <practice>
+    <calculate id="unloaded-output" skill="find-output" answer="Vin * R2 / (R1 + R2)" unit="V" repeat="3">
+      <let name="Vin" values="5, 9, 12" />
+      <let name="R1" values="4.7k, 10k, 22k" />
+      <let name="R2" values="2.2k, 3.3k, 6.8k" />
+      Nothing is connected to the output. Find <b>Vout</b>.
+      <circuit>
+        <part type="battery" label="{Vin} V" from="0,0" to="0,6" />
+        <wire path="0,0 4,0" />
+        <part type="resistor" label="R1 {R1 | Ω}" from="4,0" to="4,3" />
+        <part type="resistor" label="R2 {R2 | Ω}" from="4,3" to="4,6" />
+        <wire path="4,6 0,6" />
+        <part type="junction" at="4,3" />
+        <part type="ground" at="4,6" />
+        <wire path="4,3 7,3" />
+        <part type="terminal" label="Vout" at="7,3" />
+      </circuit>
+      <hint>Which resistor is between the output and ground? What fraction of the total is it?</hint>
+      <solution>
+        $V_{out} = V_{in} \dfrac{R_2}{R_1 + R_2}$ = {Vin} V × {R2 | Ω} ÷ {R1 + R2 | Ω} = <b>{answer | V}</b>.
+      </solution>
+    </calculate>
+
+    <lab-task id="load-the-divider" skill="loaded-divider" lab="electronics/divider@1">
+      Set up a divider without a load, then connect a load and make it smaller and smaller.
+      Find out: how large must the load be, compared with the divider resistors, before you can forget about it?
+    </lab-task>
+
+    <draw-circuit id="draw-a-divider" skill="choose-resistors">
+      Make <b>5 V</b> (within 3%) from the 12 V battery, with nothing connected to the output.
+      Draw the divider, bring its output to the terminal <b>Vout</b>, and choose the values so that it wastes between
+      0.5 mA and 1.5 mA. S1 is closed and shows the current.
+      <circuit>
+        <part type="battery" value="12" label="12 V" from="0,0" to="0,6" />
+        <wire path="0,0 1,0" />
+        <part type="switch" name="S1" closed from="1,0" to="4,0" />
+        <part type="ground" at="0,6" />
+        <part type="terminal" label="Vout" at="9,3" />
+      </circuit>
+      <box>
+        <part type="resistor" name="R1" />
+        <part type="resistor" name="R2" />
+      </box>
+      <probe at="Vout" name="Vout" />
+      <goal voltage="Vout" min="4.85" max="5.15">Vout is 4.85 V to 5.15 V</goal>
+      <goal current="S1" min="500u" max="1.5m">Current through S1: 0.5 mA to 1.5 mA</goal>
+      <hint>
+        The current gives you the total resistance: any value in a wide range is fine.
+        The ratio of the two voltages gives you the ratio of the two resistors.
+      </hint>
+      <solution>
+        <circuit>
+          <wire path="4,0 6,0" />
+          <part type="resistor" name="R1" value="6.8k" from="6,0" to="6,3" />
+          <part type="resistor" name="R2" value="4.7k" from="6,3" to="6,6" />
+          <wire path="6,3 9,3" />
+          <wire path="6,6 0,6" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <sketch
+      id="output-against-r2"
+      skill="find-output"
+      answer="10 * x / (x + 10k)"
+      handles="0, 5k, 10k, 20k, 30k, 50k"
+      tolerance="0.4"
+    >
+      A divider has 10 V at the input and $R_1$ = 10 kΩ on top.
+      Draw the output when $R_2$ (output to ground) goes from 0 Ω to 50 kΩ.
+      <x label="R2" min="0" max="50k" unit="Ω" />
+      <y label="Output" min="0" max="10" unit="V" />
+      <hint>Three easy points: R2 = 0, R2 = R1, and R2 = twice R1. Is it a straight line?</hint>
+      <solution>
+        The output rises quickly at first and then flattens, because R2 is also in the total below the fraction.
+        At R2 = R1 it is one half, at 2 × R1 two thirds. It never reaches 10 V.
+        A sensor used as R2 therefore gives a curve, not a line.
+      </solution>
+    </sketch>
+
+    <calculate id="find-r1" skill="choose-resistors" answer="R2 * (Vin - Vout) / Vout" unit="Ω">
+      <let name="Vin" values="9, 12, 24" />
+      <let name="Vout" values="2.5, 3.3, 5" />
+      <let name="R2" values="3.3k, 10k" />
+      You need {Vout} V from {Vin} V, with no load. R2 (output to ground) is {R2 | Ω}.
+      What <b>resistance</b> must R1 have? Give the exact value, not the standard one.
+      <hint>
+        The same current flows in both resistors.
+        You know the voltage and the resistance of R2, so you know that current.
+      </hint>
+      <solution>
+        Current in R2: {Vout} V ÷ {R2 | Ω} = {Vout / R2 | A, 4 digits}. The same current is in R1.
+
+        Voltage across R1: {Vin} − {Vout} = {Vin - Vout | V}.
+
+        $R_1$ = {Vin - Vout | V} ÷ {Vout / R2 | A, 4 digits} = <b>{answer | Ω}</b>.
+      </solution>
+    </calculate>
+
+    <point-at id="upside-down" skill="recognise-parts" answer="Ra, Rb">
+      Drawings are not always polite. Here <b>ground is at the top</b>. The output is at Vout.
+      Tap every resistor that belongs to $R_2$ in the divider formula.
+      <circuit>
+        <part type="battery" label="12 V" from="0,9" to="0,0" />
+        <wire path="0,0 9,0" />
+        <part type="ground" at="9,0" />
+        <part type="resistor" name="Ra" from="5,0" to="5,3" />
+        <part type="resistor" name="Rb" from="5,3" to="5,6" />
+        <part type="resistor" name="Rc" from="5,6" to="5,9" />
+        <wire path="5,9 0,9" />
+        <wire path="5,6 9,6" />
+        <part type="terminal" label="Vout" at="9,6" />
+      </circuit>
+      <hint>Up and down in the drawing mean nothing. Find ground, then follow the path from Vout to it.</hint>
+      <feedback if="Rc">
+        Rc is between the output and the plus side of the battery (look at the + sign). In the formula that is R1.
+      </feedback>
+      <solution>
+        R2 is everything between the output and ground: Ra and Rb in series.
+        Rc goes to plus, so it is R1, although it is drawn at the bottom.
+      </solution>
+    </point-at>
+
+    <calculate id="loaded-output" skill="loaded-divider" answer="Vin * parallel / total" unit="V">
+      <let name="Vin" values="9, 12" />
+      <let name="R1" values="4.7k, 10k" />
+      <let name="R2" values="4.7k, 10k" />
+      <let name="RL" values="2.2k, 10k, 47k" />
+      <let name="parallel" value="R2 * RL / (R2 + RL)" />
+      <let name="total" value="R1 + parallel" />
+      Now a load RL is connected. Find the <b>output voltage</b> with the load in place.
+      <circuit>
+        <part type="battery" label="{Vin} V" from="0,0" to="0,6" />
+        <wire path="0,0 4,0" />
+        <part type="resistor" label="R1 {R1 | Ω}" from="4,0" to="4,3" />
+        <part type="resistor" label="R2 {R2 | Ω}" from="4,3" to="4,6" />
+        <wire path="4,6 0,6" />
+        <part type="junction" at="4,3" />
+        <part type="ground" at="4,6" />
+        <wire path="4,3 8,3" />
+        <part type="resistor" label="RL {RL | Ω}" from="8,3" to="8,6" />
+        <wire path="8,6 4,6" />
+        <part type="junction" at="4,6" />
+      </circuit>
+      <hint>Two resistors go from the output to ground now. Combine them first.</hint>
+      <solution>
+        $R_2 \parallel R_L$ = {parallel | Ω, 4 digits}.
+
+        $V_{out}$ = {Vin} V × {parallel | Ω, 4 digits} ÷ {total | Ω, 4 digits} = <b>{answer | V}</b>.
+        Without the load it was {Vin * R2 / (R1 + R2) | V}.
+      </solution>
+    </calculate>
+
+    <circuit-task id="five-to-three" skill="choose-resistors">
+      A 5 V chip sends a signal to a 3.3 V chip. The divider must give <b>3.1 V to 3.4 V</b> when the signal is at 5 V.
+      The 5 V supply can rise to 5.5 V, and then the input must not get more than <b>3.6 V</b>.
+      The current must stay at 1 mA or less.
+      <circuit>
+        <part type="voltage-source" name="V1" value="5" from="0,0" to="0,6" />
+        <wire path="0,0 4,0" />
+        <part type="resistor" name="R1" value="1k" from="4,0" to="4,3" />
+        <part type="resistor" name="R2" value="1k" from="4,3" to="4,6" />
+        <wire path="4,6 0,6" />
+        <part type="ground" at="0,6" />
+        <wire path="4,3 8,3" />
+        <part type="terminal" label="Vout" at="8,3" />
+      </circuit>
+      <probe at="Vout" name="Vout" />
+      <adjust part="R1" min="100" max="100k" series="E12" solution="5.6k" />
+      <adjust part="R2" min="100" max="100k" series="E12" solution="10k" />
+      <goal voltage="Vout" when="V1: 5" min="3.1" max="3.4">Signal at 5 V: Vout is 3.1 V to 3.4 V</goal>
+      <goal voltage="Vout" when="V1: 5.5" max="3.6">Signal at 5.5 V: Vout is at most 3.6 V</goal>
+      <goal current="R1" when="V1: 5" max="1m">Current at 5 V: at most 1 mA</goal>
+      <hint>The strict condition is the one at 5.5 V. Which fraction R2 ÷ (R1 + R2) does it allow at most?</hint>
+    </circuit-task>
+
+    <calculate id="knob-range" skill="find-output" answer="Vin * (Rbottom + 10k) / (Rtop + Rbottom + 10k)" unit="V">
+      <let name="Vin" values="5, 12" />
+      <let name="Rtop" values="4.7k, 10k" />
+      <let name="Rbottom" values="2.2k, 3.3k" />
+      A 10 kΩ potentiometer has a fixed resistor at each end, so that the knob cannot reach 0 V or the full supply.
+      From top to bottom in series: {Vin} V, {Rtop | Ω}, the potentiometer, {Rbottom | Ω}, ground.
+      What is the <b>highest voltage</b> at the sliding contact?
+      <hint>The highest voltage is with the slider at the upper end. What is then between the slider and ground?</hint>
+      <solution>
+        At the upper end, the whole 10 kΩ is below the slider: $R_2$ = 10 kΩ + {Rbottom | Ω} = {Rbottom + 10k | Ω}.
+
+        $V$ = {Vin} V × {Rbottom + 10k | Ω} ÷ {Rtop + Rbottom + 10k | Ω} = <b>{answer | V}</b>.
+
+        At the lower end it is {Vin} V × {Rbottom | Ω} ÷ {Rtop + Rbottom + 10k | Ω} =
+        {Vin * Rbottom / (Rtop + Rbottom + 10k) | V}.
+      </solution>
+    </calculate>
+
+    <find-fault id="wrong-reading" skill="recognise-parts">
+      This circuit measures a 12 V battery: a divider (R1, R2), then R3 and R4 in front of a chip input.
+      The display shows nonsense. The battery is good, and R1 was measured outside the circuit: it is good too.
+      Find the bad part.
+      <circuit>
+        <part type="battery" value="12" label="12 V" from="0,0" to="0,4" />
+        <wire path="0,0 1,0" />
+        <part type="resistor" value="10k" label="R1 10 kΩ" from="1,0" to="4,0" />
+        <wire path="4,0 8,0" />
+        <part type="resistor" name="R2" value="10k" from="6,0" to="6,4" />
+        <part type="resistor" name="R3" value="10k" from="8,0" to="11,0" />
+        <wire path="11,0 15,0" />
+        <part type="resistor" name="R4" value="10k" from="13,0" to="13,4" />
+        <part type="terminal" label="input" at="15,0" />
+        <wire path="13,4 0,4" />
+        <part type="ground" at="0,4" />
+      </circuit>
+      <fault part="R2" is="open">
+        The output of the first divider is far too high, but R3 and R4 still divide it correctly.
+        Only R2 can pull that point down, and it does not.
+        This fault is dangerous: the chip input gets much more than it should.
+      </fault>
+      <fault part="R2" is="short">
+        The point between R1 and R2 is at 0 V, so the full 12 V is across R1.
+        R1 carries current, and R2 has current but no voltage: it is shorted.
+      </fault>
+      <fault part="R3" is="open">
+        There is a voltage before R3 and 0 V after it, and the point before R3 sits at exactly 6 V, as if nothing were
+        connected. No current reaches R4: R3 is open.
+      </fault>
+      <fault part="R4" is="open">
+        Both ends of R3 are at 6 V.
+        That is half of 12 V, as if R1 and R2 were alone, so no current flows through R3 and R4: R4 is open.
+        A shorted R3 would also give two equal voltages, but only 4 V, because R4 would still take current.
+      </fault>
+      <hint>First calculate the healthy voltages: R2 has R3 + R4 in parallel. Then measure on both sides of R3.</hint>
+    </find-fault>
+
+    <calculate id="meter-as-load" skill="loaded-divider" answer="Vin * parallel / total" unit="V" repeat="3">
+      <let name="Vin" values="9, 12" />
+      <let name="R" values="470k, 1M, 2.2M" />
+      <let name="Rmeter" values="1M, 10M" />
+      <let name="parallel" value="R * Rmeter / (R + Rmeter)" />
+      <let name="total" value="R + parallel" />
+      A divider has two equal resistors of {R | Ω} on {Vin} V.
+      You measure its output with a voltmeter that has an input resistance of {Rmeter | Ω}.
+      What <b>voltage</b> does the meter show?
+      <hint>The meter is a resistor from the output to ground.</hint>
+      <solution>
+        Lower part: {R | Ω} ∥ {Rmeter | Ω} = {parallel | Ω, 4 digits}.
+
+        $V$ = {Vin} V × {parallel | Ω, 4 digits} ÷ {total | Ω, 4 digits} = <b>{answer | V}</b>.
+        Without the meter it is {Vin / 2} V. The meter is not broken: it changes what it measures.
+      </solution>
+    </calculate>
+
+    <build id="divider-in-simulator" skill="loaded-divider" simulator="voltdivide.txt">
+      The simulator shows two dividers on a 10 V supply. The left one has two 10 kΩ resistors, the right one has four.
+      See what a load does.
+      <step>Read the output of the left divider, then the three outputs of the right one.</step>
+      <step>
+        Predict the left output with a 10 kΩ load.
+        Then draw a wire from the joint between the two left resistors into the free space on their left, and a 10 kΩ
+        resistor down from the end of that wire.
+      </step>
+      <step>
+        Join the lower end of the load with a wire to the lower end of the bottom resistor. Read the new output.
+      </step>
+      <step>Double-click the load and change it to 1 MΩ, then to 1 kΩ. Note each output.</step>
+      <result unit="V" min="3.3" max="3.37">
+        Left output with the 10 kΩ load
+        <low>A lower output means a load below 10 kΩ. Double-click the load and check its value.</low>
+        <high>
+          If it is still 5 V, one end of the load is open: the simulator marks it with a red dot.
+          The free end of the short line beside the number is not a connection point, start at the joint between the
+          resistors.
+        </high>
+      </result>
+      <result unit="V" min="0.82" max="0.85">
+        Left output with the 1 kΩ load
+        <low>Check that the load is 1 kΩ and not 100 Ω or a wire.</low>
+        <high>About 3.3 V belongs to 10 kΩ, about 5 V to 1 MΩ. Set the load to 1k and read again.</high>
+      </result>
+      <result>
+        What happened to the output of the right divider when you loaded the left one?
+        <option correct>
+          It did not change
+          <why>
+            Both dividers are connected to an ideal 10 V supply.
+            It holds its voltage, so one branch does not feel the other.
+          </why>
+        </option>
+        <option>
+          It dropped by the same amount
+          <why>
+            The load is in parallel with one resistor of the left divider only. Look at the numbers on the right again.
+          </why>
+        </option>
+        <option>
+          It rose to balance the left one
+          <why>Nothing balances here: each branch gets its own 10 V. Look at the numbers on the right again.</why>
+        </option>
+      </result>
+      <solution>
+        Without a load: 5 V on the left, and 7.5 V, 5 V and 2.5 V on the right.
+        With 10 kΩ the left output drops to 3.33 V, with 1 MΩ it is 4.98 V, with 1 kΩ only 0.83 V.
+        A load of 100 times the divider resistors is almost invisible, a load of one tenth destroys the voltage.
+      </solution>
+    </build>
+
+    <calculate
+      id="weakest-allowed-source"
+      skill="source-resistance"
+      answer="RL * dropPercent / (100 - dropPercent)"
+      unit="Ω"
+      tolerance="1%"
+    >
+      <let name="RL" values="10k, 47k, 100k, 1M" />
+      <let name="dropPercent" values="2, 5, 10" />
+      A chip input has a resistance of {RL | Ω}. Connecting it may lower the divider output by at most {dropPercent}%.
+      What is the largest <b>source resistance</b> ($R_1 \parallel R_2$) that you may use?
+      <hint>
+        The source resistance and the input are themselves a divider. The input must keep the rest of the voltage.
+      </hint>
+      <solution>
+        The source resistance takes {dropPercent}% of the voltage and the input keeps {100 - dropPercent}%.
+        In series, resistances share like voltages:
+
+        $R_1 \parallel R_2$ = {RL | Ω} × {dropPercent} ÷ {100 - dropPercent} = <b>{answer | Ω}</b>.
+      </solution>
+    </calculate>
+
+    <circuit-task id="sensor-in-a-divider" skill="choose-resistors">
+      RS is a temperature sensor: <b>10 kΩ</b> when cold and <b>1 kΩ</b> when hot.
+      Choose R1 so that the output uses a wide range: at least <b>3.7 V</b> when cold and at most <b>1.3 V</b> when hot.
+      Try a very small and a very large R1 first and see what goes wrong.
+      <circuit>
+        <part type="voltage-source" value="5" label="5 V" from="0,0" to="0,6" />
+        <wire path="0,0 4,0" />
+        <part type="resistor" name="R1" value="10k" from="4,0" to="4,3" />
+        <part type="resistor" name="RS" value="4.7k" from="4,3" to="4,6" />
+        <wire path="4,6 0,6" />
+        <part type="ground" at="0,6" />
+        <wire path="4,3 8,3" />
+        <part type="terminal" label="Vout" at="8,3" />
+      </circuit>
+      <probe at="Vout" name="Vout" />
+      <adjust part="R1" min="100" max="100k" series="E12" solution="3.3k" />
+      <goal voltage="Vout" when="RS: 10k" min="3.7">Cold (RS = 10 kΩ): at least 3.7 V</goal>
+      <goal voltage="Vout" when="RS: 1k" max="1.3">Hot (RS = 1 kΩ): at most 1.3 V</goal>
+      <hint>
+        Each goal gives one limit for R1. The best value lies between the smallest and the largest sensor resistance.
+      </hint>
+    </circuit-task>
+
+    <circuit-task id="hold-the-output" skill="source-resistance">
+      The load RL changes between <b>100 kΩ</b> and <b>2.2 kΩ</b>.
+      The output must stay between <b>4.5 V and 5.4 V</b> all the time, and the supply may give at most <b>20 mA</b>.
+      Find standard values for R1 and R2. When it works, compare the current you waste with the current the load gets.
+      <circuit>
+        <part type="voltage-source" value="12" label="12 V" from="0,0" to="0,6" />
+        <wire path="0,0 4,0" />
+        <part type="resistor" name="R1" value="4.7k" from="4,0" to="4,3" />
+        <part type="resistor" name="R2" value="3.3k" from="4,3" to="4,6" />
+        <wire path="4,3 8,3" />
+        <part type="resistor" name="RL" value="100k" from="8,3" to="8,6" />
+        <wire path="8,6 0,6" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <probe at="6,3" name="Vout" />
+      <adjust part="R1" min="100" max="100k" series="E12" solution="470" />
+      <adjust part="R2" min="100" max="100k" series="E12" solution="330" />
+      <goal voltage="6,3" when="RL: 100k" max="5.4">RL = 100 kΩ: at most 5.4 V</goal>
+      <goal voltage="6,3" when="RL: 2.2k" min="4.5">RL = 2.2 kΩ: at least 4.5 V</goal>
+      <goal current="R1" when="RL: 2.2k" max="20m">RL = 2.2 kΩ: supply current at most 20 mA</goal>
+      <hint>
+        Keep the ratio near 5 V and make both resistors smaller together.
+        How large may R1 ∥ R2 be so that a 2.2 kΩ load costs less than about 10%?
+      </hint>
+    </circuit-task>
+
+    <draw-circuit id="two-references" skill="choose-resistors">
+      A circuit that watches a voltage needs two limits: <b>VH = 5.0 V</b> and <b>VL = 2.5 V</b>, both within 3%.
+      Make them from 12 V with a single chain of three resistors, and waste 1 mA or less.
+      <circuit>
+        <part type="voltage-source" value="12" label="12 V" from="0,0" to="0,9" />
+        <wire path="0,0 1,0" />
+        <part type="switch" name="S1" closed from="1,0" to="4,0" />
+        <part type="ground" at="0,9" />
+        <part type="terminal" label="VH" at="9,3" />
+        <part type="terminal" label="VL" at="9,6" />
+      </circuit>
+      <box>
+        <part type="resistor" name="R1" />
+        <part type="resistor" name="R2" />
+        <part type="resistor" name="R3" />
+      </box>
+      <probe at="VH" name="VH" />
+      <probe at="VL" name="VL" />
+      <goal voltage="VH" min="4.85" max="5.15">VH is 4.85 V to 5.15 V</goal>
+      <goal voltage="VL" min="2.425" max="2.575">VL is 2.425 V to 2.575 V</goal>
+      <goal current="S1" max="1m">Current through S1 at most 1 mA</goal>
+      <hint>
+        The same current flows through all three. How many volts does each one take?
+        Their resistances have the same ratio as these voltages.
+      </hint>
+      <solution>
+        <circuit>
+          <wire path="4,0 6,0" />
+          <part type="resistor" name="R1" value="27k" from="6,0" to="6,3" />
+          <part type="resistor" name="R2" value="10k" from="6,3" to="6,6" />
+          <part type="resistor" name="R3" value="10k" from="6,6" to="6,9" />
+          <wire path="6,3 9,3" />
+          <wire path="6,6 9,6" />
+          <wire path="6,9 0,9" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <choose id="battery-monitor" skill="source-resistance">
+      A microcontroller input must measure a car battery of up to <b>14.4 V</b>.
+      The input allows 3.3 V at most and needs a source resistance of 10 kΩ or less.
+      The divider is always connected, so it should waste less than 1 mA.
+      Which pair (R1 on top, R2 to ground) do you choose?
+      <option correct>
+        R1 = 47 kΩ, R2 = 12 kΩ
+        <why>
+          Output: 14.4 × 12 ÷ 59 = 2.93 V, safe with some margin. Source resistance: 47 ∥ 12 = 9.6 kΩ.
+          Current: 14.4 V ÷ 59 kΩ = 0.24 mA. All three pass.
+        </why>
+      </option>
+      <option>
+        R1 = 33 kΩ, R2 = 12 kΩ
+        <why>
+          Output: 14.4 × 12 ÷ 45 = 3.84 V, over the 3.3 V limit.
+          It looks right at 12 V (3.2 V), but a charging battery reaches 14.4 V.
+        </why>
+      </option>
+      <option>
+        R1 = 100 kΩ, R2 = 22 kΩ
+        <why>
+          The output (2.60 V) is safe, but the source resistance is 100 ∥ 22 = 18 kΩ.
+          The input would not get a correct reading.
+        </why>
+      </option>
+      <option>
+        R1 = 470 Ω, R2 = 120 Ω
+        <why>
+          The ratio is right, but the current is 14.4 V ÷ 590 Ω = 24 mA all day.
+          It drains the battery, and R1 turns 0.28 W into heat.
+        </why>
+      </option>
+      <hint>Check three things for each pair: the highest output, the source resistance and the current.</hint>
+    </choose>
+  </practice>
+</lesson>

@@ -1,0 +1,427 @@
+<lesson
+  title="Units, prefixes and scientific notation"
+  goal="After this you can read values like 4.7 kΩ, 22 µF and 8 MHz, and calculate with them without losing a zero."
+>
+  <video id="bXkewQ7WEdI" focus="Scientific notation: write any number as a value times a power of ten." />
+  <video id="TY4Yoyur3X4" focus="Move between two prefixes by comparing their powers of ten." />
+  <video
+    id="lv7Fcgtp69A"
+    focus="Engineering notation: use only powers that are multiples of three, because each one has a prefix."
+  />
+
+  <skill id="convert-prefix" can="change a value to another prefix" />
+  <skill id="compare-values" can="compare values with different prefixes" />
+  <skill id="powers-of-ten" can="read and write powers of ten" />
+  <skill id="read-markings" can="read the value marked on a part" />
+  <skill id="period-frequency" can="change between period and frequency" />
+  <skill id="calculate-prefixes" can="calculate with prefixes" />
+
+  <notes>
+    <b>A prefix is a short name for a power of ten.</b>
+    Electronics uses very large and very small values, so we never write long rows of zeros.
+
+    <table>
+      <tr><th>Prefix</th><th>Symbol</th><th>Power</th><th>Example</th></tr>
+      <tr><td>giga</td><td>G</td><td>$10^{9}$</td><td>2.4 GHz</td></tr>
+      <tr><td>mega</td><td>M</td><td>$10^{6}$</td><td>8 MHz</td></tr>
+      <tr><td>kilo</td><td>k</td><td>$10^{3}$</td><td>4.7 kΩ</td></tr>
+      <tr><td>(none)</td><td></td><td>$10^{0}$</td><td>5 V</td></tr>
+      <tr><td>milli</td><td>m</td><td>$10^{-3}$</td><td>20 mA</td></tr>
+      <tr><td>micro</td><td>µ</td><td>$10^{-6}$</td><td>10 µF</td></tr>
+      <tr><td>nano</td><td>n</td><td>$10^{-9}$</td><td>100 nF</td></tr>
+      <tr><td>pico</td><td>p</td><td>$10^{-12}$</td><td>22 pF</td></tr>
+    </table>
+
+    <b>Units you will see now</b> (each gets its own lesson later): volt V (electrical push), ampere A (flow), ohm Ω
+    (resistance to flow), farad F (size of a capacitor, a part that stores charge), hertz Hz (times per second).
+
+    <b>Scientific notation:</b> one digit before the point, $4.7 \times 10^{-5}$.
+    <b>Engineering notation:</b> a power that is a multiple of 3, $47 \times 10^{-6}$, so 47 µ.
+
+    <b>Powers of ten:</b> $10^3$ = 1000. A negative power is a division: $10^{-3}$ = 1 ÷ 1000 = 0.001.
+    To multiply, add the exponents (the small raised numbers). To divide, subtract them.
+
+    <b>Shortcuts:</b> k × m = 1. 1 ÷ k = m. 1 ÷ M = µ.
+
+    <b>Typing answers here:</b> <code>4.7k</code>, <code>20 mA</code> and <code>0.02</code> all work.
+
+    <b>Common mistakes:</b> m is milli and M is mega: a factor of $10^9$ apart. Micro is µ (often typed u), not m.
+  </notes>
+
+  <practice>
+    <match id="same-value" skill="convert-prefix">
+      Match the values that are equal.
+      <pair>0.0047 A <with>4.7 mA</with></pair>
+      <pair>4700 Ω <with>4.7 kΩ</with></pair>
+      <pair>0.000 047 F <with>47 µF</with></pair>
+      <pair>0.047 µF <with>47 nF</with></pair>
+      <pair>4 700 000 Ω <with>4.7 MΩ</with></pair>
+      <solution>
+        Move the decimal point three places for each step in the prefix table.
+        To a smaller prefix (µ to n) the number gets larger: 0.047 µ = 47 n.
+      </solution>
+    </match>
+
+    <point-at id="equal-capacitors" skill="compare-values" answer="C1, C3, C5">
+      Three people wrote this drawing, each in their own style.
+      You have a bag of <b>100 nF</b> capacitors, the most common value in electronics.
+      Tap every capacitor in the drawing that you can take from this bag.
+      (The two parallel lines are the symbol of a capacitor.)
+      <circuit>
+        <part type="battery" label="5 V" from="0,0" to="0,4" />
+        <wire path="0,0 20,0" />
+        <wire path="0,4 20,4" />
+        <part type="capacitor" name="C1" label="C1 0.1 µF" from="4,0" to="4,4" />
+        <part type="capacitor" name="C2" label="C2 0.01 µF" from="8,0" to="8,4" />
+        <part type="capacitor" name="C3" label="C3 100 000 pF" from="12,0" to="12,4" />
+        <part type="capacitor" name="C4" label="C4 1000 pF" from="16,0" to="16,4" />
+        <part type="capacitor" name="C5" label="C5 100 nF" from="20,0" to="20,4" />
+      </circuit>
+      <hint>Write all five in nF first.</hint>
+      <feedback if="C2">C2 is 0.01 × 1000 = 10 nF. From µ to n the point moves three places, not four.</feedback>
+      <feedback if="C4">C4 is 1000 ÷ 1000 = 1 nF, one hundred times too small.</feedback>
+      <solution>
+        0.1 µF = 0.1 × 1000 nF = 100 nF, and 100 000 pF ÷ 1000 = 100 nF.
+        In nF the five parts are 100, 10, 100, 1 and 100.
+      </solution>
+    </point-at>
+
+    <calculate
+      id="convert-capacitors"
+      skill="convert-prefix"
+      answer="conversion == 0 ? nanofarads : conversion == 1 ? microfarads : nanofarads * 1000"
+      repeat="3"
+    >
+      <let name="digits" values="1, 2.2, 4.7, 6.8" />
+      <let name="exponent" values="0, 1, 2" />
+      <let name="conversion" values="0, 1, 2" />
+      <let name="nanofarads" value="digits * 10^exponent" />
+      <let name="microfarads" value="nanofarads / 1000" />
+      A part list says
+      <b><if check="conversion == 0">{microfarads}</if><if check="conversion == 1">{nanofarads}</if><if check="conversion != 0 and conversion != 1">{nanofarads}</if>
+      {conversion == 0 ? 'µF' : conversion == 1 ? 'nF' : 'nF'}</b>.
+      The shop sorts its capacitors in {conversion == 0 ? 'nF' : conversion == 1 ? 'µF' : 'pF'}.
+      How many <b>{conversion == 0 ? 'nF' : conversion == 1 ? 'µF' : 'pF'}</b> is that?
+      Type only the number, without a prefix.
+      <hint>Is the new unit larger or smaller? A smaller unit needs a larger number.</hint>
+      <solution>
+        <if check="conversion == 0">× 1000, because nano is 1000 times smaller than
+        micro</if><if check="conversion == 1">÷ 1000, because micro is 1000 times larger than
+        nano</if><if check="conversion != 0 and conversion != 1">× 1000, because pico is 1000 times smaller than
+        nano</if>.
+
+        <if check="conversion == 0">{microfarads}</if>
+        <if check="conversion == 1">{nanofarads}</if>
+        <if check="conversion != 0 and conversion != 1">{nanofarads}</if>
+        {conversion == 0 ? 'µF' : conversion == 1 ? 'nF' : 'nF'} = <b>{answer}
+        {conversion == 0 ? 'nF' : conversion == 1 ? 'µF' : 'pF'}</b>.
+      </solution>
+    </calculate>
+
+    <point-at id="largest-resistor" skill="compare-values" answer="R3">
+      Less current flows through a larger resistance. (A box is the symbol of a resistor.)
+      Tap the resistor with the <b>largest</b> resistance.
+      <circuit>
+        <part type="battery" label="5 V" from="0,0" to="0,4" />
+        <wire path="0,0 20,0" />
+        <wire path="0,4 20,4" />
+        <part type="resistor" name="R1" label="R1 8200 Ω" from="4,0" to="4,4" />
+        <part type="resistor" name="R2" label="R2 56 kΩ" from="8,0" to="8,4" />
+        <part type="resistor" name="R3" label="R3 0.47 MΩ" from="12,0" to="12,4" />
+        <part type="resistor" name="R4" label="R4 390 kΩ" from="16,0" to="16,4" />
+        <part type="resistor" name="R5" label="R5 0.082 MΩ" from="20,0" to="20,4" />
+      </circuit>
+      <hint>Bring all five to kΩ.</hint>
+      <feedback if="R1">R1 has the largest number, but no prefix. It is only 8.2 kΩ, the smallest one here.</feedback>
+      <feedback if="R4">R4 is 390 kΩ. Change R3 to kΩ too and compare again.</feedback>
+      <feedback if="R5">R5 has the prefix mega, but 0.082 MΩ is only 82 kΩ.</feedback>
+      <solution>
+        In kΩ: 8.2, 56, 470, 390 and 82. The number in front means nothing before the prefixes are equal.
+      </solution>
+    </point-at>
+
+    <calculate
+      id="convert-both-ways"
+      skill="convert-prefix"
+      answer="conversion == 0 ? inLargeUnit : conversion == 1 ? inSmallUnit : conversion == 2 ? inLargeUnit : inSmallUnit"
+      repeat="3"
+    >
+      <let name="digits" values="1.5, 3.3, 5.6, 8.2" />
+      <let name="exponent" values="1, 2" />
+      <let name="conversion" values="0, 1, 2, 3" />
+      <let name="inSmallUnit" value="digits * 10^exponent" />
+      <let name="inLargeUnit" value="inSmallUnit / 1000" />
+      Write
+      <b><if check="conversion == 0">{inSmallUnit}</if><if check="conversion == 1">{inLargeUnit}</if><if check="conversion == 2">{inSmallUnit}</if><if check="conversion != 0 and conversion != 1 and conversion != 2">{inLargeUnit}</if>
+      {conversion == 0 ? 'kΩ' : conversion == 1 ? 'MΩ' : conversion == 2 ? 'µA' : 'mA'}</b> in
+      {conversion == 0 ? 'MΩ' : conversion == 1 ? 'kΩ' : conversion == 2 ? 'mA' : 'µA'}.
+      Type only the number, without a prefix. Try it in your head.
+      <hint>Decide first if the number must get larger or smaller. Then move the point three places.</hint>
+      <solution>
+        <if check="conversion == 0">÷ 1000: mega is larger, so the number gets smaller</if><if check="conversion == 1">×
+        1000: kilo is smaller, so the number gets larger</if><if check="conversion == 2">÷ 1000: milli is larger, so the
+        number gets smaller</if><if check="conversion != 0 and conversion != 1 and conversion != 2">× 1000: micro is
+        smaller, so the number gets larger</if>.
+
+        <if check="conversion == 0">{inSmallUnit}</if>
+        <if check="conversion == 1">{inLargeUnit}</if>
+        <if check="conversion == 2">{inSmallUnit}</if>
+        <if check="conversion != 0 and conversion != 1 and conversion != 2">{inLargeUnit}</if>
+        {conversion == 0 ? 'kΩ' : conversion == 1 ? 'MΩ' : conversion == 2 ? 'µA' : 'mA'} = <b>{answer}
+        {conversion == 0 ? 'MΩ' : conversion == 1 ? 'kΩ' : conversion == 2 ? 'mA' : 'µA'}</b>.
+      </solution>
+    </calculate>
+
+    <circuit-task id="set-microamps" skill="calculate-prefixes">
+      A 5 V battery pushes a current through R1. Amperes = volts ÷ ohms. Now 5 V ÷ 10 kΩ = 0.5 mA flows.
+      A battery sensor may use only <b>50 µA</b>. Change <code>R1</code> until the current is right.
+      Calculate first, then move the slider only once.
+      <circuit>
+        <part type="battery" name="V1" value="5" from="0,0" to="0,4" />
+        <wire path="0,0 5,0" />
+        <part type="resistor" name="R1" value="10k" from="5,0" to="5,4" />
+        <wire path="0,4 5,4" />
+        <part type="ground" at="0,4" />
+      </circuit>
+      <adjust part="R1" min="100" max="10M" series="E12" solution="100k" />
+      <goal current="R1" min="48u" max="52u">Current through R1, 48 to 52 µA</goal>
+      <hint>
+        By which factor must the current become smaller? The resistance must become larger by the same factor.
+      </hint>
+    </circuit-task>
+
+    <calculate id="calculator-display" skill="powers-of-ten" answer="mantissa * 10^(exponent + 6)" repeat="3">
+      <let name="mantissa" values="1.5, 3.3, 4.7, 8.2" />
+      <let name="exponent" values="-7, -5, -4, -2" />
+      Your calculator shows a current of <b>{mantissa}E{exponent}</b> ampere.
+      E means "times ten to the power", so this is {mantissa} × $10^{{{exponent}}}$ A. How many <b>µA</b> is that?
+      Type only the number, without a prefix.
+      <hint>Micro is $10^{-6}$. How far is your exponent from −6, and in which direction?</hint>
+      <solution>
+        $10^{{{exponent}}} = 10^{{{exponent + 6}}} \times 10^{-6}$, so the number in front of µ is {mantissa} ×
+        $10^{{{exponent + 6}}}$ = <b>{answer} µA</b>.
+      </solution>
+    </calculate>
+
+    <match id="part-markings" skill="read-markings">
+      A printed point is easy to lose.
+      So on many parts and drawings the prefix letter stands where the point should be, and R means "ohm, no prefix".
+      Match the markings.
+      <pair>4k7 <with>4.7 kΩ</with></pair>
+      <pair>2R2 <with>2.2 Ω</with></pair>
+      <pair>1M5 <with>1.5 MΩ</with></pair>
+      <pair>3n3 <with>3.3 nF</with></pair>
+      <pair>6p8 <with>6.8 pF</with></pair>
+      <solution>
+        Read the letter twice: as the decimal point and as the prefix.
+        You can type <code>4k7</code> as an answer in this course too.
+      </solution>
+    </match>
+
+    <calculate id="clock-period" skill="period-frequency" answer="1 / frequency" unit="s" repeat="3">
+      <let name="frequency" values="1M, 2M, 4M, 8M, 10M, 12M, 16M, 20M, 25M, 40M, 50M, 80M, 100M" />
+      A processor clock ticks at {frequency | Hz}: {frequency / 1e6} million times per second.
+      How much <b>time</b> passes from one tick to the next? (Divide one second by the number of ticks.)
+      <hint>One divided by mega gives micro. Then move to the next prefix if the number is below 1.</hint>
+      <solution>
+        1 s ÷ ({frequency / 1e6} × $10^6$) = {1 / (frequency / 1e6) | 4 digits} × $10^{-6}$ s = <b>{answer | s}</b>.
+      </solution>
+    </calculate>
+
+    <calculate id="period-to-frequency" skill="period-frequency" answer="1 / period" unit="Hz" repeat="3">
+      <let name="period" values="40n, 62.5n, 125n, 500n, 2.5u, 4u, 20u, 50u, 125u, 200u, 2m, 4m, 20m" />
+      The other direction. A signal repeats every {period | s}. How many times per second does it repeat?
+      This is its <b>frequency</b>, in hertz.
+      <hint>One divided by milli gives kilo, one divided by micro gives mega, one divided by nano gives giga.</hint>
+      <solution>1 ÷ {period | s} = <b>{answer | Hz}</b>.</solution>
+    </calculate>
+
+    <sketch id="current-falls" skill="calculate-prefixes" answer="5 / x" handles="1k, 2k, 4k, 5k, 10k" tolerance="250u">
+      A resistor is connected to 5 V. Amperes = volts ÷ ohms.
+      Draw the <b>current</b> for resistances from 1 kΩ to 10 kΩ.
+      Work out each point in your head: volts ÷ kilo-ohms gives milliamperes.
+      <x label="Resistance" min="1k" max="10k" unit="Ω" />
+      <y label="Current" min="0" max="6m" unit="A" />
+      <hint>Start with 5 V ÷ 1 kΩ. What happens to the current when the resistance doubles?</hint>
+      <solution>
+        5, 2.5, 1.25, 1 and 0.5 mA.
+        Double the resistance gives half the current, so the curve falls steeply first and then slowly.
+        It never reaches zero.
+      </solution>
+    </sketch>
+
+    <calculate id="kilo-times-milli" skill="calculate-prefixes" answer="I * R" unit="V" repeat="3">
+      <let name="I" values="1.5m, 2.2m, 350u, 40u" />
+      <let name="R" values="1k, 4.7k, 10k, 22k" />
+      Amperes times ohms gives volts. (Next module: this is Ohm's law.) A flow of {I | A} goes through {R | Ω}.
+      How many <b>volts</b> is that?
+      <hint>Multiply the numbers. Then add the exponents of the two prefixes.</hint>
+      <solution>
+        {I | A} × {R | Ω} =
+        <if check="I < 1m">{I * 1e6} × $10^{-6}$</if>
+        <if check="I >= 1m">{I * 1e3} × $10^{-3}$</if>
+        × {R / 1000} × $10^3$ = <b>{answer | V}</b>.
+      </solution>
+    </calculate>
+
+    <calculate id="divide-prefixes" skill="calculate-prefixes" answer="V / R" unit="A" repeat="3">
+      <let name="V" values="3.3, 5, 9, 12" />
+      <let name="R" values="2.2k, 10k, 47k, 1M" />
+      Volts divided by ohms gives amperes. {V} V stand across {R | Ω}. What <b>current</b> flows?
+      <hint>1 ÷ k = m and 1 ÷ M = µ. Divide the numbers and take the prefix from this.</hint>
+      <solution>
+        <if check="R < 1e6">
+          {V} ÷ {R / 1000} = {V / (R / 1000) | 4 digits}, and V ÷ kΩ gives mA: <b>{answer | A}</b>.
+        </if>
+        <if check="R >= 1e6">
+          {V} ÷ {R / 1e6} = {V / (R / 1e6) | 4 digits}, and V ÷ MΩ gives µA: <b>{answer | A}</b>.
+        </if>
+      </solution>
+    </calculate>
+
+    <circuit-task id="nano-and-micro" skill="calculate-prefixes">
+      Two resistors hang on a 3 V coin cell for years, so their currents must be tiny.
+      Set <code>R1</code> for <b>2 µA</b> and <code>R2</code> for <b>300 nA</b>.
+      Amperes = volts ÷ ohms, so ohms = volts ÷ amperes.
+      <circuit>
+        <part type="battery" name="V1" value="3" from="0,0" to="0,4" />
+        <wire path="0,0 9,0" />
+        <part type="resistor" name="R1" value="100k" from="4,0" to="4,4" />
+        <part type="resistor" name="R2" value="100k" from="9,0" to="9,4" />
+        <wire path="0,4 9,4" />
+        <part type="ground" at="0,4" />
+      </circuit>
+      <adjust part="R1" min="10k" max="100M" series="E12" solution="1.5M" />
+      <adjust part="R2" min="10k" max="100M" series="E12" solution="10M" />
+      <goal current="R1" min="1.9u" max="2.1u">Current through R1, 1.9 to 2.1 µA</goal>
+      <goal current="R2" min="290n" max="310n">Current through R2, 290 to 310 nA</goal>
+      <hint>Write 300 nA in µA. Then use: V ÷ µA gives MΩ.</hint>
+    </circuit-task>
+
+    <order id="small-to-large" skill="compare-values">
+      Put these currents in order, the smallest first.
+      <item>900 pA</item>
+      <item>15 nA</item>
+      <item>0.2 µA</item>
+      <item>450 nA</item>
+      <item>0.03 mA</item>
+      <item>0.002 A</item>
+      <solution>
+        In nanoamperes they are 0.9, 15, 200, 450, 30 000 and 2 000 000.
+        Bringing all values to the same prefix is the safe way to compare them.
+      </solution>
+    </order>
+
+    <calculate id="capacitor-code" skill="read-markings" answer="digits * 10^zeros * 1p" unit="F" repeat="3">
+      <let name="digits" values="10, 22, 47, 68" />
+      <let name="zeros" values="1, 2, 3, 4" />
+      A small yellow capacitor is marked <b>{digits}{zeros}</b>.
+      The first two digits are a number, the third says how many zeros follow, and the result is in <b>pF</b>.
+      What is its <b>capacitance</b>? Use the best prefix.
+      <hint>Write the number with its zeros first. Then go from pico to a larger prefix.</hint>
+      <solution>
+        {digits} with {zeros} {zeros > 1 ? 'zeros' : 'zero'}: {digits * 10^zeros} pF = <b>{answer | F}</b>.
+      </solution>
+    </calculate>
+
+    <choose id="lost-factor" skill="calculate-prefixes">
+      A colleague calculates the current of 3.3 V across 10 kΩ and writes <b>0.33 A</b>.
+      A resistor of the usual size would burn at this current, but the real one stays cold. What went wrong?
+      <option correct>
+        The kilo was lost: V ÷ kΩ gives mA, so it is 0.33 mA
+        <why>
+          3.3 ÷ 10 = 0.33 is right. But the 10 stands for 10 000, so the result is 1000 times smaller: 0.33 mA.
+          A result that would burn the part is a good reason to look at the prefixes.
+        </why>
+      </option>
+      <option>
+        The kilo was lost: V ÷ kΩ gives µA, so it is 0.33 µA
+        <why>One divided by kilo is milli. You get micro from volts divided by <i>mega</i>-ohms.</why>
+      </option>
+      <option>
+        The division was upside down, so it is 3.03 A
+        <why>Amperes are volts ÷ ohms, so 3.3 ÷ 10 is the right way round. 3.03 A would be even more impossible.</why>
+      </option>
+      <option>
+        It must be multiplied, so it is 33 kA
+        <why>Volts × ohms does not give amperes. And 33 kA is the size of a lightning strike.</why>
+      </option>
+    </choose>
+
+    <build id="prefix-spreadsheet" skill="powers-of-ten">
+      Make a small spreadsheet that changes any number to engineering notation.
+      You will use it for the rest of the course. (Google Sheets, LibreOffice or Excel.)
+      <step>In A1 type the test value 0.000047.</step>
+      <step>
+        In B1 find the exponent, a multiple of three: <code>=3*INT(LOG10(ABS(A1))/3)</code>.
+        LOG10 finds the power of ten of a number. The last lesson of this module explains it.
+      </step>
+      <step>In C1 find the number in front: <code>=A1/10^B1</code>.</step>
+      <step>Copy the row down and test 4700, 0.02, 0.0000000001 and 2400000000.</step>
+      <result min="-6.01" max="-5.99">
+        What does B show for 0.000047?
+        <low>
+          Your exponent is too far down. The formula must divide by 3 <i>inside</i> INT and multiply by 3 outside.
+        </low>
+        <high>
+          Is there a minus sign? 0.000047 is smaller than 1. If B is −5 or −4, the "3*INT( ... /3)" is missing.
+        </high>
+      </result>
+      <result min="2.39" max="2.41">
+        What does C show for 2400000000?
+        <low>Below 2.4 the exponent is too large. Count the zeros you typed: eight.</low>
+        <high>If you see 24 or 240, a zero is wrong. If you see 2400000000, C does not divide by 10^B.</high>
+      </result>
+      <result>
+        How do you write 0.0000000001 F with a prefix, from the result in your sheet?
+        <option correct>100 pF <why>C shows 100 and B shows −12, which is pico.</why></option>
+        <option>10 pF <why>C shows 100, not 10. Count the zeros after the point: nine, then the 1.</why></option>
+        <option>100 nF <why>B shows −12. Nano is −9, one thousand times larger.</why></option>
+        <option>1 nF <why>1 nF is 0.000000001 F, ten times more.</why></option>
+      </result>
+      <solution>
+        0.000047 gives 47 and exponent −6 (47 µ). 4700 gives 4.7 and 3. 0.02 gives 20 and −3.
+        0.0000000001 gives 100 and −12 (100 p). 2400000000 gives 2.4 and 9.
+        If a value shows as 0, make the column wider or show more decimals.
+        If your program uses a decimal comma, type 0,000047.
+      </solution>
+    </build>
+
+    <calculate id="battery-life" skill="calculate-prefixes" answer="capacity / averageCurrent" unit="h">
+      <let name="capacity" values="0.16, 0.225, 0.62" />
+      <let name="averageCurrent" values="5u, 12u, 25u, 60u" />
+      A coin cell holds {capacity | Ah}: it can give that many amperes for one hour, or less current for more hours.
+      Your sensor takes {averageCurrent | A} on average. For how many <b>hours</b> does the cell last?
+      Then decide: is it more than two years?
+      <hint>Ampere-hours divided by amperes leaves hours. Milli divided by micro gives kilo.</hint>
+      <solution>
+        {capacity | Ah} ÷ {averageCurrent | A} = <b>{answer | 3 digits} h</b>.
+
+        One year has 8760 h, so this is {answer / 8760 | 2 digits} years: {answer > 2 * 8760 ? 'more' : 'less'} than
+        two. Above about ten years the cell's own ageing is the limit, not your circuit.
+      </solution>
+    </calculate>
+
+    <calculate
+      id="current-budget"
+      skill="calculate-prefixes"
+      answer="20u - processorCurrent - clockCurrent - otherCurrent"
+      unit="A"
+    >
+      <let name="processorCurrent" values="6u, 8.5u" />
+      <let name="clockCurrent" values="350n, 800n" />
+      <let name="otherCurrent" values="1.5u, 2.2u" />
+      <let name="usedMicroamps" value="(20u - (20u - processorCurrent - clockCurrent - otherCurrent)) * 1e6" />
+      You design a battery sensor that may take <b>20 µA</b> in total while it sleeps.
+      The processor takes {processorCurrent | A}, the clock chip {clockCurrent | A} and the other parts together
+      {otherCurrent * 1e3} mA. How much <b>current</b> is left for the sensor chip?
+      <hint>Only add or subtract values with the same prefix. Change all of them to µA first.</hint>
+      <solution>
+        In µA: {processorCurrent * 1e6} + {clockCurrent * 1e6} + {otherCurrent * 1e6} = {usedMicroamps} µA.
+
+        Left: 20 − {usedMicroamps} = <b>{answer | A}</b>. A sensor chip that sleeps at 5 µA fits.
+        One that takes 0.05 mA (50 µA) does not.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

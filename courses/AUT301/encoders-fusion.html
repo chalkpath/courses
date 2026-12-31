@@ -1,0 +1,480 @@
+<lesson
+  title="Encoders, IMUs and sensor fusion"
+  goal="After this you can turn encoder edges into distance and speed, and combine a gyroscope with an accelerometer
+    to get a steady angle."
+>
+  <video
+    id="o1Oev-B7ScM"
+    focus="How the two encoder channels show direction, how to read them, and the mistakes to avoid."
+  />
+  <video
+    id="RZd6XDx5VXo"
+    focus="What accelerometers and gyroscopes measure, and why neither gives a good angle alone."
+  />
+  <video
+    id="whSw42XddsU"
+    focus="How the complementary filter blends the two sensors to estimate the attitude of a drone."
+  />
+  <video id="BUW2OdAtzBw" focus="The derivation of the complementary filter and its C code on an STM32." optional />
+  <video id="6qV3YjFppuc" focus="What sensor fusion means in larger systems such as vehicles." optional />
+
+  <skill id="read-direction" can="read the direction from two channels" />
+  <skill id="counts-to-motion" can="turn encoder counts into movement" />
+  <skill id="reliable-signal" can="get a reliable encoder signal" />
+  <skill id="encoder-limits" can="work out what an encoder must handle" />
+  <skill id="combine-sensors" can="combine a gyroscope with an accelerometer" />
+  <skill id="tune-filter" can="choose the filter time constant" />
+
+  <notes>
+    <h3>Quadrature encoder</h3>
+    Two square waves, A and B, are a quarter period apart. Which one leads gives the direction.
+    Counting every edge of both gives 4 counts per pulse:
+
+    $$C = 4\cdot PPR \qquad \text{rpm} = \frac{\Delta n}{C\,\Delta t}\cdot 60$$
+
+    $PPR$ is pulses per revolution (check the datasheet: some makers print the number after multiplying by 4),
+    $\Delta n$ is the change in count and $\Delta t$ the time (s).
+    With a gearbox $i$ on the output side, one wheel turn gives $C\cdot i$ counts.
+
+    An <b>incremental</b> encoder only knows changes, so it needs a home switch.
+    An <b>absolute</b> encoder knows its angle at power-up.
+
+    <h3>IMU</h3>
+    An <b>IMU</b> holds an accelerometer and a gyroscope.
+
+    <ul>
+      <li>
+        Accelerometer: feels gravity, so it gives tilt, $\theta_{acc} = \operatorname{atan2}(a_x, a_z)$.
+        No drift, but noisy, and wrong while the robot accelerates.
+      </li>
+      <li>
+        Gyroscope: gives rotation speed $\omega$ in °/s.
+        Smooth and fast, but adding it up lets a small offset grow into <b>drift</b>.
+      </li>
+    </ul>
+
+    <h3>Complementary filter</h3>
+    Trust the gyro for fast changes and the accelerometer for slow ones:
+
+    $$\theta = \alpha(\theta_{old}+\omega\Delta t)+(1-\alpha)\,\theta_{acc}\qquad \tau=\frac{\alpha\,\Delta t}{1-\alpha}$$
+
+    With $\alpha=0.98$ and $\Delta t$ = 10 ms, $\tau$ = 0.49 s: slower than that the accelerometer decides.
+
+    <b>Common mistakes:</b> mixing degrees with radians, and counting encoder edges in an interrupt at a rate that needs
+    a hardware timer.
+  </notes>
+
+  <practice>
+    <order id="quadrature-sequence" skill="read-direction">
+      Channel A leads channel B. Starting with both low, put the states in the order you see them.
+      <item>A = 0, B = 0</item>
+      <item>A = 1, B = 0</item>
+      <item>A = 1, B = 1</item>
+      <item>A = 0, B = 1</item>
+      <hint>If A leads, which channel must change first? Only one channel may change at a time.</hint>
+      <solution>
+        Only one channel changes at each step.
+        If the shaft turns the other way you see the same states in reverse order.
+        A jump of two channels at once is impossible, so a decoder that sees it knows it missed an edge.
+      </solution>
+    </order>
+
+    <signals id="count-direction" skill="read-direction" look="timing">
+      A leads B when the shaft turns forward: the states AB run 00, 10, 11, 01. All edges are counted.
+      Mark every column where the count has just gone <b>UP</b> compared with the column before, and every column where
+      it has gone <b>DOWN</b>. Column 1 is the start.
+      <row label="A" given="011000011100" />
+      <row label="B" given="001110110110" />
+      <row label="UP" answer="011101000111" />
+      <row label="DOWN" answer="000000111000" />
+      <hint>
+        Write the pair AB under each column.
+        Then look up in which direction the list 00, 10, 11, 01 runs from one column to the next.
+      </hint>
+      <solution>
+        The states are 00, 10, 11, 01, 01, 00, 01, 11, 10, 11, 01, 00.
+        Four steps forward with a pause, three back, three forward: the count ends at +4.
+        In a pause nothing changes and nothing is counted.
+      </solution>
+    </signals>
+
+    <calculate id="distance-per-count" skill="counts-to-motion" answer="pi * diameter / (4 * PPR * ratio)" unit="m">
+      <let name="PPR" values="7, 11, 13" />
+      <let name="ratio" values="30, 50" />
+      <let name="diameter" values="65m, 80m" />
+      A gear motor has an encoder with {PPR} pulses per revolution on the motor shaft and a {ratio}:1 gearbox.
+      The wheel is {diameter | m} in diameter. You count every edge of both channels.
+      How far does the robot move per count, in metres?
+      <hint>How many counts come from one full turn of the wheel? How far does the robot roll in that turn?</hint>
+      <solution>
+        Counts per wheel turn: 4 × {PPR} × {ratio} = {4 * PPR * ratio}.
+
+        Distance per turn: π × {diameter | m} = {pi * diameter | m, 4 digits}.
+
+        Per count: <b>{answer | m}</b>. The real accuracy is worse: wheel slip and gearbox play are larger than this.
+      </solution>
+    </calculate>
+
+    <code-task id="decoder-code" skill="read-direction">
+      Write <code>encoder(ab)</code>. It is called at every edge with the new state: bit 1 is A, bit 0 is B.
+      Forward is 00, 10, 11, 01 and counts +1 for each step in <code>count</code>. Backward counts −1.
+      No change, or both channels at once, counts 0.
+      <start>
+        int count = 0;
+        uint8_t last = 0;
+
+        void encoder(uint8_t ab) {
+          if ((ab & 2) != (last & 2)) count++;
+          last = ab;
+        }
+      </start>
+      <test before="encoder(2); encoder(3); encoder(1); encoder(0);" call="count" expect="4">
+        One full cycle forward.
+      </test>
+      <test before="encoder(1); encoder(3); encoder(2); encoder(0);" call="count" expect="-4">
+        One full cycle backward.
+      </test>
+      <test before="encoder(2); encoder(0); encoder(2); encoder(0); encoder(2);" call="count" expect="1">
+        A contact that bounces adds nothing.
+      </test>
+      <test before="encoder(3);" call="count" expect="0">An impossible jump is not counted.</test>
+      <hint>
+        Four old states times four new states: 16 cases.
+        Make an index from both, <code>last * 4 + ab</code>, and look the answer up in a table.
+      </hint>
+      <solution>
+        <pre>
+          int count = 0;
+          uint8_t last = 0;
+
+          void encoder(uint8_t ab) {
+            static const int8_t table[16] = {
+               0, -1,  1,  0,
+               1,  0,  0, -1,
+              -1,  0,  0,  1,
+               0,  1, -1,  0
+            };
+            count += table[last * 4 + ab];
+            last = ab;
+          }
+        </pre>
+        The table needs no decisions, so it always takes the same short time.
+        Bounce on one contact runs one step forward and one step back, and the errors cancel.
+        In a real program, count the impossible jumps too: they show that you miss edges.
+      </solution>
+    </code-task>
+
+    <calculate id="speed-from-counts" skill="counts-to-motion" answer="turns / dt * 60" unit="rpm" repeat="3">
+      <let name="counts" values="240, 480, 36" />
+      <let name="PPR" values="500, 600" />
+      <let name="dt" values="10m, 20m" />
+      <let name="turns" value="counts / (4 * PPR)" />
+      An encoder with {PPR} PPR is read with all four edges. The count grows by {counts} in {dt | s}.
+      What is the speed in rpm?
+      <hint>Turn counts into revolutions, then seconds into minutes.</hint>
+      <solution>
+        Counts per revolution: 4 × {PPR} = {4 * PPR}. Turns: {counts} / {4 * PPR} = {turns}.
+
+        Per second: {turns / dt}. Times 60: <b>{answer} rpm</b>.
+
+        One count more or less changes the result by {60 / (4 * PPR * dt)} rpm.
+        At low speed, measure the time between edges instead.
+      </solution>
+    </calculate>
+
+    <circuit-task id="encoder-pullup" skill="reliable-signal" time="0 to 5u">
+      The output of an industrial encoder is a transistor to ground (S1).
+      It can only pull low, so a pull-up resistor RP must pull high. The cable has 2.2 nF. Each half period lasts 5 µs.
+      The scope shows the moment after S1 has opened. Choose RP.
+      <circuit>
+        <part type="voltage-source" name="V1" value="5" from="0,0" to="0,6" />
+        <wire path="0,0 4,0" />
+        <part type="resistor" name="RP" value="10k" from="4,0" to="4,3" />
+        <part type="switch" name="S1" from="4,3" to="4,6" />
+        <wire path="4,3 11,3" />
+        <part type="capacitor" name="CC" value="2.2n" from="8,3" to="8,6" />
+        <part type="terminal" label="to timer" at="11,3" />
+        <wire path="0,6 8,6" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <probe at="to timer" name="Signal" />
+      <adjust part="RP" min="100" max="100k" series="E12" solution="1.2k" />
+      <goal voltage="to timer" take="end" when="S1: off" min="3.5">
+        Signal 5 µs after S1 opens, at least 3.5 V (a sure high)
+      </goal>
+      <goal current="RP" take="end" when="S1: on" max="5m">Current through S1 when it is closed, at most 5 mA</goal>
+      <hint>A small resistor charges the cable quickly but costs current when S1 is closed. Find both limits.</hint>
+    </circuit-task>
+
+    <build id="build-encoder" skill="reliable-signal">
+      Read a cheap rotary encoder module (KY-040, 20 pulses per turn) and find out how trustworthy the count is.
+      <step>
+        Connect A (CLK), B (DT) and GND to a microcontroller, with pull-ups on A and B.
+        If the module has its own pull-ups, also connect its + pin to the logic supply of the microcontroller (3.3 V or
+        5 V).
+      </step>
+      <step>
+        Write a table decoder: on each edge, combine the old AB and new AB into a 4-bit index and look up +1, -1 or 0.
+      </step>
+      <step>Mark the start position. Turn exactly 5 turns clockwise, slowly. Note the count without its sign.</step>
+      <step>Turn 5 turns back and note the count. Then repeat as fast as you can.</step>
+      <step>Swap A and B and see what changes.</step>
+      <result min="390" max="410">
+        Count after 5 slow turns, without the sign
+        <low>
+          About 100 or 200: you count only one or two edges per pulse.
+          About 300: your encoder has 15 pulses per turn, and 300 is right for it: multiply your count by 20 / 15 before
+          you enter it.
+        </low>
+        <high>
+          Bounce is counted as movement.
+          Check that the table gives 0 for impossible jumps, and add 10 nF from A and B to ground.
+        </high>
+      </result>
+      <result min="-4" max="4">
+        Count after turning slowly back to the mark
+        <low>
+          You lose edges in one direction.
+          Handle both edges of both channels, and look at the contacts with an oscilloscope if you have one.
+        </low>
+        <high>
+          You lose edges in one direction.
+          Handle both edges of both channels, and look at the contacts with an oscilloscope if you have one.
+        </high>
+      </result>
+      <result>
+        What changed when you swapped A and B?
+        <option correct>
+          Only the sign: clockwise now counts down
+          <why>Swapping the channels swaps which one leads. That is the easiest way to correct a wrong direction.</why>
+        </option>
+        <option>
+          The count per turn became half as large
+          <why>All four edges still arrive. Check the wiring if you really lost half of them.</why>
+        </option>
+        <option>
+          The count stopped, because the table no longer fits
+          <why>The table works for both directions. A count of zero means that one channel is not connected.</why>
+        </option>
+      </result>
+      <solution>
+        Slow: 5 turns give 400 counts (4 × 20 × 5) and return to 0. Swapping A and B only changes the sign.
+        Errors only at high speed mean that your loop misses edges: use an interrupt or a timer in encoder mode.
+        Mechanical contacts bounce. Optical and magnetic encoders do not, and that is why machines use them.
+      </solution>
+    </build>
+
+    <code-task id="wrap-code" skill="counts-to-motion">
+      A timer in encoder mode counts from 0 to 65535 and then starts at 0 again.
+      When the shaft turns backward, it goes from 0 to 65535.
+      Write <code>moved(now, last)</code>: the signed movement between two readings.
+      The shaft never moves more than 30000 counts between them.
+      <start>
+        long moved(uint16_t now, uint16_t last) {
+          return (long)now - (long)last;
+        }
+      </start>
+      <test call="moved(1200, 1000)" expect="200">Forward.</test>
+      <test call="moved(1000, 1200)" expect="-200">Backward.</test>
+      <test call="moved(50, 65500)" expect="86">Forward over the end.</test>
+      <test call="moved(65500, 50)" expect="-86">Backward over zero.</test>
+      <hint>
+        Do the subtraction in 16 bits without a sign, so that it wraps exactly like the timer.
+        Then read the result as a number with a sign.
+      </hint>
+      <solution>
+        <pre>
+          long moved(uint16_t now, uint16_t last) {
+            return (int16_t)(now - last);
+          }
+        </pre>
+        50 − 65500 is −65450. In 16 bits that is the same as 86.
+        The cast makes values above 32767 negative, which is right as long as the movement stays below half of the
+        range. Add the results to a <code>long</code> and the position never wraps.
+      </solution>
+    </code-task>
+
+    <calculate id="arm-bits" skill="encoder-limits" answer="ceil(log2(steps))" unit="bits" tolerance="0">
+      <let name="length" values="0.3, 0.5, 0.8" />
+      <let name="maxStep" values="200u, 500u, 1m" />
+      <let name="steps" value="2 * pi * length / maxStep" />
+      A robot arm is {length} m long, with an absolute encoder in its joint.
+      One step of the encoder may move the tip by at most {maxStep | m}. How many bits does the encoder need at least?
+      <hint>How long is the circle that the tip would draw? How many steps must fit on it?</hint>
+      <solution>
+        Circle: 2π × {length} m = {2 * pi * length | 3} m.
+        Steps: {2 * pi * length | 3} m / {maxStep | m} = {ceil(steps)}.
+
+        2^{answer - 1} = {2^(answer - 1)} is too few, 2^{answer} = {2^answer} is enough: <b>{answer} bits</b>.
+
+        An encoder on the motor side of a gearbox needs fewer bits, but it cannot see the play of the gears.
+      </solution>
+    </calculate>
+
+    <lab-task id="lab-sensor-fusion" skill="combine-sensors" lab="signals/sensor-fusion@1">
+      Try each sensor alone first and describe its error in one word. Then combine them.
+      Find out what happens to the filter when somebody changes the loop rate and forgets α.
+    </lab-task>
+
+    <calculate
+      id="fusion-step"
+      skill="combine-sensors"
+      answer="alpha * gyroAngle + (1 - alpha) * accAngle"
+      unit="°"
+      tolerance="0.1%"
+    >
+      <let name="gyro" values="30, -45" />
+      <let name="accAngle" values="12, 7" />
+      <let name="alpha" values="0.95, 0.98" />
+      <let name="gyroAngle" value="10 + gyro * 0.01" />
+      One step of a complementary filter with $\alpha$ = {alpha} and $\Delta t$ = 10 ms.
+      The old angle is 10.00°, the gyro reads {gyro} °/s and the accelerometer angle is {accAngle}°.
+      What is the new angle in degrees? Give at least two decimals.
+      <hint>First predict with the gyro only. Then blend in a little of the accelerometer.</hint>
+      <solution>
+        Gyro prediction: 10 + ({gyro}) × 0.01 = {gyroAngle}°.
+
+        Blend: {alpha} × {gyroAngle} + {1 - alpha} × {accAngle} = {alpha * gyroAngle} + {(1 - alpha) * accAngle} =
+        <b>{answer | 3}°</b>.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="sketch-offset-error"
+      skill="tune-filter"
+      answer="2 * (1 - exp(-x))"
+      handles="0, 0.5, 1, 2, 3, 4"
+      tolerance="0.4"
+    >
+      The robot stands still, but its gyro reads 2 °/s too much. The dashed line is the error of the gyro alone.
+      Draw the error of a complementary filter with $\tau$ = 1 s and a good accelerometer.
+      <x label="Time" min="0" max="4" unit="s" />
+      <y label="Error of the angle (°)" min="0" max="8" />
+      <curve label="Gyro alone" y="2 * x" />
+      <hint>
+        At the start nothing has been corrected yet. Later the accelerometer pulls back as fast as the gyro runs away.
+      </hint>
+      <solution>
+        The error stops at offset × τ = 2 °/s × 1 s = 2°. So the filter turns an endless drift into a constant error.
+        Two ways make it smaller: measure the offset at start-up and subtract it, or use a shorter τ and accept more
+        noise.
+      </solution>
+    </sketch>
+
+    <calculate id="alpha-for-tau" skill="tune-filter" answer="tau / (tau + dt)" tolerance="0.01%" repeat="3">
+      <let name="tau" values="0.5, 1, 2, 3" />
+      <let name="dt" values="2m, 5m, 10m" />
+      Your loop runs every {dt | s}. You want a complementary filter with a time constant of {tau} s.
+      What $\alpha$ do you write in the code? Give four decimals.
+      <hint>Solve the formula for τ in the notes for α.</hint>
+      <solution>
+        From $\tau = \alpha\Delta t/(1-\alpha)$ follows $\alpha = \tau/(\tau+\Delta t)$.
+
+        α = {tau} / ({tau} + {dt}) = <b>{answer | 4}</b>.
+
+        Better: let the code calculate α from τ and Δt. Then a new loop rate does not change the filter.
+      </solution>
+    </calculate>
+
+    <code-task id="fusion-code" skill="combine-sensors">
+      This complementary filter keeps <code>angle</code> in degrees.
+      The gyro gives °/s, the accelerometer gives <code>ax</code> and <code>az</code> in g.
+      While the board stands still at 30°, the code shows almost 0. Find the mistake.
+      Also hold the old angle, moved on by the gyro only, when the total acceleration is not between 0.8 g and 1.2 g.
+      <start>
+        float angle = 0;
+
+        void update(float gyro, float ax, float az, float dt) {
+          float acc = atan2(ax, az);
+          angle = 0.98 * (angle + gyro * dt) + 0.02 * acc;
+        }
+      </start>
+      <test before="update(100, 0, 1, 0.01);" call="angle" expect="0.98" tolerance="1m">
+        Level, one step of 100 °/s for 10 ms.
+      </test>
+      <test
+        before="for (int i = 0; i < 500; i++) update(0, 0.5, 0.866, 0.01);"
+        call="angle"
+        expect="30"
+        tolerance="0.1"
+      >
+        Standing still at 30°.
+      </test>
+      <test before="angle = 10; update(0, 1, 1, 0.01);" call="angle" expect="10" tolerance="1m">
+        A hard push of 1 g does not count as tilt.
+      </test>
+      <test before="angle = 10; update(50, 1, 1, 0.01);" call="angle" expect="10.5" tolerance="1m">
+        During the push the gyro still counts.
+      </test>
+      <hint>
+        Which unit does <code>atan2()</code> return?
+        For the total acceleration you need the length of the vector (ax, az).
+      </hint>
+      <solution>
+        <pre>
+          float angle = 0;
+
+          void update(float gyro, float ax, float az, float dt) {
+            float g = sqrt(ax * ax + az * az);
+            angle += gyro * dt;
+            if (g < 0.8 || g > 1.2) return;
+            float acc = atan2(ax, az) * 180 / 3.14159;
+            angle = 0.98 * angle + 0.02 * acc;
+          }
+        </pre>
+        <code>atan2()</code> returns radians, so 30° became 0.52.
+        The second part is a cheap trick from real flight controllers: when the total is far from 1 g, the accelerometer
+        is measuring motion, not gravity.
+        A slow push of 0.3 g still gets through, because the total is then only 1.04 g.
+      </solution>
+    </code-task>
+
+    <choose id="robot-leans" skill="tune-filter">
+      A balancing robot reports the right angle when it stands still.
+      Each time it speeds up, the reported angle is wrong by several degrees for a moment, then it recovers.
+      What do you change?
+      <option correct>
+        Raise α, so the gyro decides for longer and brief acceleration matters less
+        <why>
+          While speeding up, the accelerometer measures gravity plus the motion, so its angle is wrong.
+          A higher α gives a longer time constant that rides through it.
+        </why>
+      </option>
+      <option>
+        Lower α, so the accelerometer corrects the gyro drift more quickly
+        <why>Drift would show as a slow error while standing still. A lower α lets in even more of the false tilt.</why>
+      </option>
+      <option>
+        Subtract a constant offset from the accelerometer angle in software
+        <why>
+          The angle is right at rest, so there is no constant offset. The error only exists during acceleration.
+        </why>
+      </option>
+      <option>
+        Integrate the accelerometer as well, so both sensors have the same units
+        <why>
+          The accelerometer already gives an angle from the direction of gravity.
+          Integrating it gives velocity, plus drift.
+        </why>
+      </option>
+    </choose>
+
+    <calculate id="edge-rate" skill="encoder-limits" answer="4 * PPR * rpm / 60" unit="Hz">
+      <let name="PPR" values="500, 1k, 2.5k" />
+      <let name="rpm" values="1.5k, 3k" />
+      <let name="edgeTime" value="1 / (4 * PPR * rpm / 60)" />
+      Design decision. A servo motor turns at up to {rpm} rpm with a {PPR} PPR encoder.
+      How many counts per second arrive when you count all four edges?
+      <hint>Revolutions per second times counts per revolution.</hint>
+      <solution>
+        {rpm} rpm = {rpm / 60} revolutions per second. Counts per revolution: {4 * PPR}.
+
+        {rpm / 60} × {4 * PPR} = <b>{answer | Hz}</b>, one edge every {edgeTime | s}.
+
+        An interrupt takes roughly 1 to 5 µs with its overhead, so it would eat
+        {edgeTime > 15u ? 'a large part' : 'most or all'} of the processor time.
+        Use a timer in encoder mode: the hardware counts and the processor only reads the result.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

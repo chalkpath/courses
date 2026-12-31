@@ -1,0 +1,501 @@
+<lesson
+  title="Sizing a motor and gearbox"
+  goal="After this you can turn a motion requirement into a torque, speed and inertia, and choose a motor and gear
+    ratio that fit."
+>
+  <video id="64Ky4mJE7bU" focus="Practical ways to find out how much torque and speed a project really needs." />
+  <video id="4MaGqSQfYOk" focus="The four numbers of motor sizing: peak torque, RMS torque, inertia ratio and speed." />
+  <video id="-eflwvPJdJ0" focus="How a gearbox changes the inertia that the motor feels." />
+  <video
+    id="tWlQY4POGrM"
+    focus="A bench experiment that compares many gear ratios with the calculated best one."
+    optional
+  />
+
+  <skill id="load-torque" can="find the torque that a motion needs" />
+  <skill id="gear-ratio" can="calculate what a gearbox changes" />
+  <skill id="speed-up-brake" can="speed up and brake safely" />
+  <skill id="rms-torque" can="check if a motor will overheat" />
+  <skill id="choose-motor" can="choose a motor that fits" />
+
+  <notes>
+    <b>Work from the load back to the motor: what force and speed does the load need, and what does the gearbox turn
+    that into?</b>
+
+    For a gear ratio $N$ (motor turns per load turn) with efficiency $\eta$:
+
+    $$T_m = \frac{T_L}{N\eta} \qquad \omega_m = N\,\omega_L \qquad J_{ref} = \frac{J_L}{N^2}$$
+
+    $T$ is torque (N·m), $\omega$ speed (rad/s), $J$ moment of inertia (kg·m²).
+    $J_{ref}$ is the load inertia as the motor feels it.
+
+    <b>Check four things</b>
+
+    <ol>
+      <li><b>Speed.</b> The motor reaches $\omega_m$ <i>under load</i>.</li>
+      <li>
+        <b>Peak torque.</b>
+        Acceleration plus friction plus gravity:
+        $T_{peak} = (J_m + J_{ref}/\eta)\,\alpha_m + T_{friction} + T_{gravity}$, all as felt at the motor, with
+        $\alpha_m$ the motor acceleration in rad/s².
+      </li>
+      <li>
+        <b>RMS torque.</b> Heat follows torque squared: $T_{rms} = \sqrt{\sum T_i^2 t_i / t_{cycle}}$.
+        It must stay below the continuous torque.
+      </li>
+      <li><b>Inertia ratio</b> $J_{ref}/J_m$. Below about 10:1 is a common target. Near 1:1 for very dynamic axes.</li>
+    </ol>
+
+    The ratio that gives the fastest acceleration of a pure inertia is $N = \sqrt{J_L/J_m}$.
+    This is <b>inertia matching</b>.
+
+    <b>Example.</b> $J_L$ = 4 × 10⁻⁴ kg·m², $J_m$ = 82 g·cm² = 8.2 × 10⁻⁶ kg·m². Direct ratio: 49:1, bad.
+    With $N$ = 5: 2:1, good.
+
+    Units: 1 kg·m² = 10⁷ g·cm². 1 kg·cm of torque = 0.098 N·m.
+
+    <b>Common mistake:</b> sizing for steady running only.
+    In fast machines most of the torque is for acceleration, and often the motor's own rotor takes a large part of it.
+
+    Add margin: about 1.5 to 2 on torque for a servo or DC motor, 2 for a stepper, because a stepper loses steps with no
+    warning.
+  </notes>
+
+  <practice>
+    <order id="sizing-order" skill="choose-motor">
+      Put the steps of a sizing job in a sensible order.
+      <item>Write the motion profile of the load: distance, time, cycle, mass</item>
+      <item>Calculate the load torque and speed, including acceleration</item>
+      <item>Choose a gear ratio so that the needed speed fits the motor speed range</item>
+      <item>Add the inertia of a candidate motor and recalculate the peak torque</item>
+      <item>Check RMS torque, inertia ratio and speed margin against the datasheet</item>
+      <item>Choose a driver and supply for the peak current of that motor</item>
+      <solution>
+        The motor is chosen near the end, because its own rotor inertia changes the answer.
+        That makes sizing a loop: if a check fails, go back to the ratio or take another motor.
+        The driver comes last because it depends on the motor current.
+      </solution>
+    </order>
+
+    <sketch
+      id="speed-profile"
+      skill="speed-up-brake"
+      answer="0.75 * min(1, x / 0.2, (0.6 - x) / 0.2)"
+      handles="0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6"
+      tolerance="60m"
+    >
+      A slide must move <b>0.3 m in 0.6 s</b> and stand still at both ends.
+      It speeds up for one third of the time, moves at constant speed for one third, and brakes for one third.
+      Draw its speed.
+      <x label="Time" min="0" max="0.6" unit="s" />
+      <y label="Speed" min="0" max="1" unit="m/s" />
+      <hint>The area under the curve is the distance. How high must this shape be to have an area of 0.3 m?</hint>
+      <solution>
+        The area of the trapezoid is top speed × 0.4 s, so the top speed is 0.75 m/s.
+        The average is only 0.5 m/s: with this profile the top speed is always 1.5 times the average.
+        The motor must reach the top speed, not the average.
+      </solution>
+    </sketch>
+
+    <calculate
+      id="profile-acceleration"
+      skill="speed-up-brake"
+      answer="4.5 * distance / moveTime^2"
+      unit="m/s²"
+      repeat="3"
+    >
+      <let name="distance" values="0.1, 0.2, 0.3, 0.6" />
+      <let name="moveTime" values="0.3, 0.6, 0.9" />
+      An axis moves {distance | m} in {moveTime | s} from rest to rest: one third of the time speeding up, one third at
+      constant speed, one third braking. What <b>acceleration</b> does it need?
+      <hint>First the top speed from the distance. Then: in how much time must it be reached?</hint>
+      <solution>
+        Top speed: 1.5 × {distance} ÷ {moveTime} = {1.5 * distance / moveTime | 3} m/s.
+
+        It is reached in {moveTime} ÷ 3 = {moveTime / 3 | 1} s, so $a$ = <b>{answer | 2} m/s²</b>.
+
+        Half the time for the same move needs four times the acceleration.
+      </solution>
+    </calculate>
+
+    <calculate id="through-the-gearbox" skill="gear-ratio" answer="TL / (N * eta)" unit="N·m" repeat="3">
+      <let name="TL" values="0.5, 1, 2, 4" />
+      <let name="N" values="10, 20, 50" />
+      <let name="eta" values="0.7, 0.85" />
+      A load needs {TL} N·m. The gearbox has a ratio of {N}:1 and an efficiency of {eta * 100} %.
+      What <b>torque</b> must the motor give at constant speed?
+      <hint>The ratio helps the motor, the losses do not.</hint>
+      <solution>
+        $T_m = \dfrac{T_L}{N\eta}$ = {TL} ÷ ({N} × {eta}) = <b>{answer | N·m}</b>.
+
+        The price is speed: for 60 rpm at the load the motor must turn at {60 * N} rpm.
+      </solution>
+    </calculate>
+
+    <calculate id="robot-wheel-torque" skill="load-torque" answer="totalForce * radius / 2" unit="N·m">
+      <let name="mass" values="2, 3, 5" />
+      <let name="accel" values="0.5, 1" />
+      <let name="radius" values="0.03, 0.04" />
+      <let name="totalForce" value="mass * (9.81 * sin(10 * pi / 180) + accel)" />
+      A robot of {mass} kg with two driven wheels (radius {radius * 1000} mm) must accelerate at {accel} m/s² while it
+      climbs a 10° ramp. Ignore rolling friction. What torque must <b>each</b> wheel give, in N·m?
+      <hint>
+        Total force along the ramp: gravity part plus acceleration part.
+        Then use the wheel radius, then share between the wheels.
+      </hint>
+      <solution>
+        Gravity along the ramp: {mass} × 9.81 × sin 10° = {mass * 9.81 * sin(10 * pi / 180) | N}.
+        Acceleration: {mass} × {accel} = {mass * accel | N}. Total: {totalForce | N}.
+
+        Per wheel: {totalForce | N} × {radius} m ÷ 2 = <b>{answer | N·m}</b>, or {answer / 0.0981 | 2} kg·cm.
+
+        If this may last more than a few seconds, keep it under 25 % of stall: choose a gearmotor with a stall torque of
+        at least {4 * answer / 0.0981 | 1} kg·cm.
+      </solution>
+    </calculate>
+
+    <calculate id="inertia-ratio" skill="gear-ratio" answer="JL / N^2 / 8.2u">
+      <let name="m" values="0.3, 0.5, 1" />
+      <let name="r" values="0.05, 0.08" />
+      <let name="N" values="1, 3, 5" />
+      <let name="JL" value="0.5 * m * r^2" />
+      A 17HS19-2004S1 stepper (rotor inertia 82 g·cm²) turns a solid disc of {m} kg and {r * 1000} mm radius
+      <if check="N == 1">directly, with no gearbox</if><if check="N != 1">through a {N}:1 belt reduction</if>.
+      What is the inertia ratio, load to motor?
+      <hint>A solid disc has J = ½ m r². The reduction acts squared. Use the same inertia unit for both.</hint>
+      <solution>
+        Disc: ½ × {m} × {r}² = {JL | scientific, 3 digits} kg·m² = {JL * 1e7 | 0} g·cm².
+
+        At the motor: {JL * 1e7 | 0} ÷ {N}² = {JL / N^2 * 1e7 | 0} g·cm².
+
+        Ratio: {JL / N^2 * 1e7 | 0} ÷ 82 = <b>{answer | 1} : 1</b>.
+
+        <if check="answer > 10">
+          Too high for quick moves: the load will drive the motor, overshoot and make it lose steps.
+          Use more reduction or accept slow ramps.
+        </if>
+        <if check="answer <= 10">Below 10:1, so it is easy to control.</if>
+      </solution>
+    </calculate>
+
+    <calculate id="vertical-screw" skill="load-torque" answer="mass * 11.81 * p / (2 * pi * eta)" unit="N·m">
+      <let name="mass" values="2, 5, 8" />
+      <let name="p" values="2m, 5m, 8m" />
+      <let name="eta" values="0.4, 0.9" />
+      A vertical axis lifts {mass} kg with a {eta == 0.9 ? 'ball screw' : 'sliding (trapezoidal) screw'} that moves
+      {p * 1000} mm per turn, with an efficiency of {eta * 100} %. It starts upwards with 2 m/s².
+      What <b>torque</b> goes into the screw? Ignore the inertia of the screw.
+      <hint>
+        Find the force first: weight plus acceleration. In one turn the work of the torque becomes force times lead.
+      </hint>
+      <solution>
+        Force: {mass} × (9.81 + 2) = {mass * 11.81 | 1} N.
+
+        $T = \dfrac{F\,p}{2\pi\eta}$ = {mass * 11.81 | 1} × {p} ÷ (2π × {eta}) = <b>{answer | N·m}</b>.
+
+        <if check="eta == 0.9">
+          A ball screw runs backwards easily: without power the load falls, so this axis needs a motor with a brake.
+        </if>
+        <if check="eta != 0.9">
+          The poor efficiency has one good side: below about 50 % the screw holds the load without power.
+        </if>
+      </solution>
+    </calculate>
+
+    <calculate id="best-gear-ratio" skill="gear-ratio" answer="sqrt(JL / Jm)">
+      <let name="JL" values="2k, 5k, 12k, 30k" />
+      <let name="Jm" values="10.8, 54, 82" />
+      <let name="motorSpeed" value="300 * sqrt(JL / Jm)" />
+      A pure inertia load of {JL} g·cm² must accelerate as fast as possible. The motor's rotor inertia is {Jm} g·cm².
+      Ignore friction and gearbox inertia. What gear ratio is best?
+      <hint>At the best ratio the motor feels a load inertia equal to its own.</hint>
+      <solution>
+        Set $J_L/N^2 = J_m$, so $N = \sqrt{J_L/J_m}$ = √({JL} ÷ {Jm}) = <b>{answer | 1}</b>.
+
+        Now check speed: at a load speed of 300 rpm the motor turns at {motorSpeed | 0} rpm.
+        <if check="motorSpeed > 1000">
+          A stepper has little torque left there, so you would use a servo or a lower ratio.
+        </if>
+        <if check="motorSpeed <= 1000">That is possible even for a stepper.</if>
+        The optimum is flat: a ratio 30 % away costs only a few percent of acceleration.
+      </solution>
+    </calculate>
+
+    <lab-task id="motor-sizing-lab" skill="choose-motor" lab="motors/motor-sizing@1">
+      Choose a motor and a gear ratio for a turntable.
+      Discover why the ratio with the lowest torque can still be wrong, and what forces you to take a larger motor: the
+      peak torque, the heat or the speed.
+    </lab-task>
+
+    <sketch
+      id="torque-over-the-move"
+      skill="rms-torque"
+      answer="0.015 + (x < 0.2 ? 0.045 : x > 0.4 ? -0.045 : 0)"
+      handles="50m, 0.15, 0.25, 0.35, 0.45, 0.55"
+      tolerance="6m"
+    >
+      A motor makes a move of three equal parts: speed up, constant speed, brake.
+      Changing its speed takes 45 mN·m, and friction takes 15 mN·m all the time. Draw the <b>motor torque</b>.
+      There are two points in each part.
+      <x label="Time" min="0" max="0.6" unit="s" />
+      <y label="Motor torque" min="-60m" max="80m" unit="N·m" />
+      <hint>Which way does friction push while the axis brakes: does it help the motor or work against it?</hint>
+      <solution>
+        60 mN·m while it speeds up, 15 mN·m at constant speed, and −30 mN·m while it brakes, because friction does part
+        of the braking. Speeding up is the worst case for the peak.
+        All three parts heat the winding, whatever their sign.
+      </solution>
+    </sketch>
+
+    <calculate id="acceleration-torque" skill="load-torque" answer="(8.2u + reflectedLoad) * jointAccel * N" unit="N·m">
+      <let name="N" values="5, 10, 20" />
+      <let name="jointAccel" values="20, 50" />
+      <let name="reflectedLoad" value="4m / (N^2 * 0.9)" />
+      A robot joint has an inertia of 0.004 kg·m².
+      A motor with a rotor inertia of 82 g·cm² drives it through a {N}:1 gearbox with 90 % efficiency.
+      The joint must accelerate at {jointAccel} rad/s². There is no gravity load.
+      What torque does the <b>motor</b> need, in N·m?
+      <hint>
+        The motor accelerates N times faster than the joint. It must accelerate its own rotor and the reflected load.
+      </hint>
+      <solution>
+        Motor acceleration: {jointAccel} × {N} = {jointAccel * N} rad/s².
+
+        Reflected load, with losses: 0.004 ÷ ({N}² × 0.9) = {reflectedLoad | scientific, 3 digits} kg·m².
+        Rotor: 8.2 × 10⁻⁶ kg·m².
+
+        $T$ = ({reflectedLoad | scientific, 3 digits} + 8.2 × 10⁻⁶) × {jointAccel * N} = <b>{answer | N·m}</b>.
+
+        The rotor itself takes {8.2u / (8.2u + reflectedLoad) * 100 | 0} % of this.
+        As the ratio grows, this share grows, until more gearing makes the axis slower and not faster.
+      </solution>
+    </calculate>
+
+    <code-task id="when-to-brake" skill="speed-up-brake">
+      Make the ramp of a stepper axis. <code>next_speed(v, left)</code> is called every millisecond.
+      It gets the speed in steps/s and the steps that are left, and returns the new speed.
+      One call changes the speed by <code>TICK</code> (20 steps/s), up to the top speed <code>VMAX</code> (8000).
+      The acceleration <code>ACC</code> is 20 000 steps/s².
+      Brake as soon as the steps that are left are not more than the braking distance. The speed is never negative.
+      <hidden>
+        #define TICK 20L
+        #define ACC 20000L
+        #define VMAX 8000L
+        long next_speed(long v, long left);
+        long move(long steps) {
+          long v = 0, pos = 0;
+          int ms = 0;
+          do { v = next_speed(v, steps - pos / 1000); pos += v; ms++; } while (v > 0 && ms < 8000);
+          return pos / 1000;
+        }
+      </hidden>
+      <start>
+        long next_speed(long v, long left) {
+          if (left <= 0) return 0;
+          return v + TICK;
+        }
+      </start>
+      <test call="next_speed(0, 5000)" expect="20">Start of a long move.</test>
+      <test call="next_speed(7990, 5000)" expect="8k">It never goes above the top speed.</test>
+      <test call="next_speed(8000, 1600)" expect="7980">At 8000 steps/s the braking distance is 1600 steps.</test>
+      <test call="next_speed(8000, 1601)" expect="8k">One step earlier it still drives on.</test>
+      <test call="next_speed(10, 0)" expect="0">It ends at 0, not below.</test>
+      <test call="move(6000)" expect="6k" tolerance="5">
+        A whole move of 6000 steps ends within 5 steps of its target.
+      </test>
+      <test call="move(500)" expect="500" tolerance="5">A short move that never reaches the top speed.</test>
+      <hint>
+        The braking distance is the speed squared divided by twice the acceleration.
+        Compare it with the steps that are left, and limit the result in both cases.
+      </hint>
+      <solution>
+        <pre>
+          long next_speed(long v, long left) {
+            if (v * v / (2 * ACC) >= left) {
+              v -= TICK;
+              return v < 0 ? 0 : v;
+            }
+            v += TICK;
+            return v > VMAX ? VMAX : v;
+          }
+        </pre>
+        The function needs no plan and no table: at each moment it asks if it can still stop in time.
+        So short moves become triangles by themselves. The numbers must be long, because 8000² does not fit in 16 bits.
+      </solution>
+    </code-task>
+
+    <calculate
+      id="rms-torque"
+      skill="rms-torque"
+      answer="sqrt((60^2 * 0.2 + 15^2 * 0.5 + 40^2 * 0.2) / (0.9 + restTime)) * 1m"
+      unit="N·m"
+    >
+      <let name="restTime" values="0.3, 0.6, 1.5, 2.1" />
+      Design check.
+      In each cycle a motor gives 60 mN·m for 0.2 s (accelerate), 15 mN·m for 0.5 s (move), 40 mN·m for 0.2 s (brake),
+      and then rests for {restTime | s}. What is the RMS torque, in N·m?
+      Can a maxon RE 25 with 26.3 mN·m of continuous torque do this all day?
+      <hint>
+        Square each torque, multiply by its time, add, divide by the whole cycle including the rest, then take the root.
+      </hint>
+      <solution>
+        Sum of $T^2 t$: 60² × 0.2 + 15² × 0.5 + 40² × 0.2 = 720 + 112.5 + 320 = 1152.5 (mN·m)²·s.
+
+        Cycle: 0.9 + {restTime} = {0.9 + restTime | 1} s.
+        $T_{rms}$ = √(1152.5 ÷ {0.9 + restTime | 1}) = <b>{answer | N·m}</b>.
+
+        <if check="answer > 0.0263">
+          This is above 26.3 mN·m, so the winding would slowly overheat.
+          Rest longer, accelerate more gently, or take a bigger motor.
+        </if>
+        <if check="answer <= 0.0263">This is below 26.3 mN·m, so it is allowed, but with little margin.</if>
+        The simple average of the torques would hide this, because heat follows the square.
+      </solution>
+    </calculate>
+
+    <code-task id="rms-from-log" skill="rms-torque">
+      A drive has logged the torque of one work cycle.
+      Write <code>rms(torque, time, n)</code>: the RMS value of <code>n</code> parts, where part <code>i</code> had
+      <code>torque[i]</code> for <code>time[i]</code> seconds. <code>sqrt</code> exists.
+      The starter calculates the average and would hide an overload.
+      <start>
+        float rms(const float *torque, const float *time, int n) {
+          float sum = 0, total = 0;
+          for (int i = 0; i < n; i++) {
+            sum += torque[i] * time[i];
+            total += time[i];
+          }
+          return sum / total;
+        }
+      </start>
+      <test before="float t[] = {10, 10}; float d[] = {1, 3};" call="rms(t, d, 2)" expect="10" tolerance="0.01">
+        A constant torque is its own RMS value.
+      </test>
+      <test
+        before="float t[] = {60, 15, 40, 0}; float d[] = {0.2, 0.5, 0.2, 0.6};"
+        call="rms(t, d, 4)"
+        expect="27.72"
+        tolerance="0.05"
+      >
+        The cycle with a rest of 0.6 s.
+      </test>
+      <test before="float t[] = {30, -30}; float d[] = {1, 1};" call="rms(t, d, 2)" expect="30" tolerance="0.01">
+        Braking torque is negative, but it heats too.
+      </test>
+      <hint>What does heat depend on: torque or its square? And what undoes the square at the end?</hint>
+      <solution>
+        <pre>
+          float rms(const float *torque, const float *time, int n) {
+            float sum = 0, total = 0;
+            for (int i = 0; i < n; i++) {
+              sum += torque[i] * torque[i] * time[i];
+              total += time[i];
+            }
+            return sqrt(sum / total);
+          }
+        </pre>
+        The average of 30 and −30 is zero, although the winding gets hot in both parts.
+        The square removes the sign and gives large torques the weight they have for the heat.
+      </solution>
+    </code-task>
+
+    <circuit-task id="brake-resistor" skill="speed-up-brake">
+      A big axis brakes, and its drive (<code>IM</code>) pushes <b>5 A</b> into the 24 V line.
+      The supply cannot take current back, because of its diode <code>D1</code>.
+      A chopper closes <code>S1</code> to burn the energy in <code>RB</code>, a power resistor for more than 100 W.
+      Choose <code>RB</code> so that the line stays between 25 and 30 V while braking: above 30 V parts fail, and below
+      25 V the supply starts to heat the resistor too.
+      <circuit>
+        <part type="voltage-source" name="V1" value="24" from="0,0" to="0,6" />
+        <part type="diode" name="D1" value="0.7" from="0,0" to="4,0" />
+        <wire path="4,0 12,0" />
+        <part type="switch" name="S1" closed from="8,0" to="8,3" />
+        <part type="resistor" name="RB" value="47" from="8,3" to="8,6" />
+        <part type="current-source" name="IM" value="5" from="12,6" to="12,0" />
+        <wire path="0,6 12,6" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <probe at="5,0" name="Line" />
+      <adjust part="RB" min="1" max="100" series="E12" solution="5.6" />
+      <goal voltage="12,0" when="IM: 5, S1: on" max="30">Braking with 5 A, S1 closed: line at most 30 V</goal>
+      <goal voltage="12,0" when="IM: 5, S1: on" min="25">Braking with 5 A, S1 closed: line at least 25 V</goal>
+      <goal voltage="12,0" when="IM: -5, S1: off" min="22.5">Driving with 5 A, S1 open: line at least 22.5 V</goal>
+      <hint>While S1 is closed, all the braking current goes through one part.</hint>
+    </circuit-task>
+
+    <build id="size-an-axis" skill="choose-motor">
+      Make a reusable sizing spreadsheet and test it on a real case: a belt axis for a small plotter or 3D printer.
+      <step>
+        Inputs: carriage mass 1 kg, acceleration 3 m/s², speed 0.3 m/s, friction 2 N, GT2 pulley with 20 teeth (40 mm of
+        travel per turn), motor 17HS19-2004S1 (0.59 N·m holding torque, 82 g·cm²).
+      </step>
+      <step>Calculate the pulley radius: travel per turn ÷ 2π.</step>
+      <step>Calculate force, load torque, motor speed in rpm and motor acceleration in rad/s².</step>
+      <step>Add the torque that the rotor needs for itself. Add a safety factor of 2.</step>
+      <step>Calculate the reflected inertia of the carriage (mass × radius²) and the inertia ratio.</step>
+      <step>Find the torque of this motor at your speed in its torque curve. Decide: accept or change something.</step>
+      <step>Change the acceleration to 10 m/s² and see what limits you.</step>
+      <result unit="m" min="6.3m" max="6.45m">
+        Pulley radius
+        <low>You probably divided by 4π or took half of the radius. Radius = 40 mm ÷ 2π.</low>
+        <high>12.7 mm is the diameter. The formula travel ÷ 2π already gives the radius.</high>
+      </result>
+      <result unit="N·m" min="69m" max="74m">
+        Total torque with the safety factor of 2, at 3 m/s²
+        <low>
+          Look for the missing part: friction (2 N), the torque for the rotor (about 4 mN·m) or the factor of 2.
+        </low>
+        <high>
+          If it is 1000 times too large, the radius is in millimetres.
+          Otherwise check the rotor inertia: 82 g·cm² = 8.2 × 10⁻⁶ kg·m².
+        </high>
+      </result>
+      <result min="4.7" max="5.2">
+        Inertia ratio, carriage to rotor
+        <low>
+          The reflected inertia is mass × radius², with the radius and not the diameter, and with the full mass of 1 kg.
+        </low>
+        <high>A ratio near 20 means that you used the diameter in place of the radius.</high>
+      </result>
+      <solution>
+        Radius 6.37 mm. Force 5 N, load torque 31.8 mN·m. Speed 450 rpm.
+        Motor acceleration 471 rad/s², so the rotor needs 3.9 mN·m. Total 35.7 mN·m, or 71 mN·m with the safety factor.
+        Reflected inertia 405 g·cm², ratio 4.9:1.
+        A 0.59 N·m NEMA 17 still has several times this torque at 450 rpm on 24 V, so it is accepted.
+        At 10 m/s² the total is 89 mN·m, or 178 mN·m with the factor: still possible, but now read the torque curve with
+        care. If your torque is 1000 times off, you kept the radius in millimetres.
+      </solution>
+    </build>
+
+    <choose id="pick-the-motor" skill="choose-motor">
+      Design decision.
+      After the gearbox your axis asks for this at the motor, with all margins included: 3000 rpm, peak torque 0.15 N·m,
+      RMS torque 0.04 N·m. All four motors fit the space. Which one do you order?
+      <option correct>
+        Continuous 0.05 N·m, peak 0.20 N·m, up to 4000 rpm
+        <why>
+          All three numbers are covered.
+          The margins are already in the requirement, so a bigger motor would only add weight and rotor inertia.
+        </why>
+      </option>
+      <option>
+        Continuous 0.035 N·m, peak 0.30 N·m, up to 6000 rpm
+        <why>
+          The peak and the speed look generous, but the RMS torque is above its continuous torque.
+          The winding slowly overheats, perhaps only after half an hour.
+        </why>
+      </option>
+      <option>
+        Continuous 0.12 N·m, peak 0.14 N·m, up to 4500 rpm
+        <why>It would stay cool, but it cannot give 0.15 N·m. The axis falls behind in every acceleration.</why>
+      </option>
+      <option>
+        Continuous 0.08 N·m, peak 0.40 N·m, up to 2500 rpm
+        <why>
+          Torque is plentiful, but it never reaches 3000 rpm.
+          A lower gear ratio could save it, but then all torques change and the sizing starts again.
+        </why>
+      </option>
+    </choose>
+  </practice>
+</lesson>

@@ -1,0 +1,470 @@
+<lesson
+  title="Vectors, matrices and systems of equations"
+  goal="After this you can write a circuit as a matrix equation, solve it by hand or in Python, and read what its
+    eigenvalues say about time."
+>
+  <video
+    id="kYB8IZa5AuE"
+    focus="A matrix is a machine that moves space. Its columns show where the basic arrows land."
+  />
+  <video id="eDb6iugi6Uk" focus="Solve a system of equations by hand by removing one unknown at a time." />
+  <video
+    id="PFDu9oVAE-g"
+    focus="Eigenvectors keep their direction, and eigenvalues say how much they stretch. The control module needs this."
+  />
+  <video id="uQhTuRlWMxw" focus="When a system has one solution, and what it means when it has none." optional />
+  <video id="XkY2DOUCWMU" focus="Why matrix multiplication works the way it does: one move after another." optional />
+
+  <skill id="multiply-matrix" can="multiply a matrix by a vector" />
+  <skill id="matrix-entries" can="link matrix entries to circuit parts" />
+  <skill id="solve-nodes" can="solve equations for unknown node voltages" />
+  <skill id="singular-system" can="recognise a system without a single answer" />
+  <skill id="eigenvalues-time" can="find time constants from eigenvalues" />
+
+  <notes>
+    <b>A matrix equation is a tidy way to write many equations that must be true together.</b>
+
+    A <b>vector</b> is a list of numbers, for example all node voltages. A <b>matrix</b> is a table of numbers.
+    Matrix times vector: each row of the matrix is multiplied with the vector, term by term, and added.
+
+    $$
+    \begin{bmatrix} a & b \\ c & d \end{bmatrix}\begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} ax + by \\ cx + dy \end{bmatrix}
+    $$
+
+    <b>Nodal analysis as a matrix:</b> $G\,v = i$. The conductance of a resistor is $1/R$, in siemens (S).
+
+    <ul>
+      <li>Diagonal: the sum of all conductances at that node.</li>
+      <li>Off the diagonal: <b>minus</b> the conductance between the two nodes.</li>
+      <li>Right side: the currents that sources push into each node.</li>
+    </ul>
+
+    <circuit title="Battery feeding a four-resistor ladder with two nodes">
+      <part type="battery" label="Vs" from="0,0" to="0,4" />
+      <part type="resistor" label="R1" from="0,0" to="5,0" />
+      <part type="junction" at="5,0" />
+      <part type="resistor" label="R3" from="5,0" to="5,4" />
+      <part type="resistor" label="R2" from="5,0" to="10,0" />
+      <part type="resistor" label="R4" from="10,0" to="10,4" />
+      <wire path="10,0 13,0" />
+      <part type="terminal" label="V2" at="13,0" />
+      <wire path="0,4 10,4" />
+      <part type="junction" at="5,4" />
+      <part type="ground" at="5,4" />
+    </circuit>
+
+    <b>Two unknowns:</b> the determinant is $D = ad - bc$. For right-hand sides $p$ and $q$:
+
+    $$x = \frac{dp - bq}{D} \qquad y = \frac{aq - cp}{D}$$
+
+    If $D = 0$ the matrix is <b>singular</b>: there is no single answer.
+
+    <b>Eigenvalues.</b> If $A x = \lambda x$, then $A$ only stretches $x$, by the factor $\lambda$.
+    For $\dot x = A x$ (the dot means $d/dt$) every part of the response is $e^{\lambda t}$.
+    For a 2×2 matrix solve $\lambda^2 - (a+d)\lambda + D = 0$.
+    Negative $\lambda$ dies out with time constant $1/|\lambda|$. Positive $\lambda$ grows.
+
+    <b>Common mistake:</b> changing the order. $AB$ and $BA$ are usually different.
+  </notes>
+
+  <practice>
+    <calculate id="matrix-times-vector" skill="multiply-matrix" answer="(R1 + R3) * I1 - R3 * I2" unit="V" repeat="3">
+      <let name="R1" values="100, 220" />
+      <let name="R3" values="470, 1k" />
+      <let name="I1" values="5m, 10m" />
+      <let name="I2" values="1m, 2m" />
+      Two loops of a circuit share the resistor $R_3$. The loop equations give the source voltages:
+
+      $$
+      \begin{bmatrix} V_1 \\ V_2 \end{bmatrix} = \begin{bmatrix} {{R1 + R3}} & -{{R3}} \\ -{{R3}} & {{330 + R3}} \end{bmatrix}\begin{bmatrix} I_1 \\ I_2 \end{bmatrix}
+      $$
+
+      The matrix is in ohms, $I_1$ = {I1 | A} and $I_2$ = {I2 | A}. What is <b>$V_1$</b>?
+      <hint>Only the first row is needed. Multiply term by term, then add.</hint>
+      <solution>
+        $V_1$ = {R1 + R3} × {I1 | A} − {R3} × {I2 | A} = {(R1 + R3) * I1} − {R3 * I2} = <b>{answer | V}</b>.
+      </solution>
+    </calculate>
+
+    <lab-task id="move-the-plane" skill="singular-system" lab="maths/linear-map@1">
+      First move the grid with a matrix and see what the determinant measures.
+      Then switch to the circuit equations: each loop is a line, and the solution is where they cross.
+      Find out what a determinant of zero looks like in both pictures.
+    </lab-task>
+
+    <point-at id="diagonal-entry" skill="matrix-entries" answer="R2, R4">
+      You write $G\,v = i$ for this circuit. Node 1 is the point between R1, R2 and R3.
+      Node 2 is the point between R2 and R4.
+      Tap every resistor whose conductance is in the <b>diagonal entry of node 2</b>.
+      <circuit>
+        <part type="battery" name="V1" value="9" from="0,0" to="0,4" />
+        <part type="resistor" name="R1" value="1k" label="R1 1 kΩ" from="0,0" to="5,0" />
+        <part type="resistor" name="R3" value="1k" from="5,0" to="5,4" />
+        <part type="resistor" name="R2" value="1k" from="5,0" to="10,0" />
+        <part type="resistor" name="R4" value="1k" from="10,0" to="10,4" />
+        <wire path="0,4 10,4" />
+        <part type="ground" at="5,4" />
+      </circuit>
+      <hint>Put a finger on node 2. Which parts does it touch?</hint>
+      <feedback if="R1">R1 touches node 1 and the battery, not node 2.</feedback>
+      <feedback if="R3">R3 goes from node 1 to ground. It belongs to the diagonal entry of node 1.</feedback>
+      <feedback if="V1">The battery is a source. It goes to the right side of the equation.</feedback>
+      <solution>
+        The diagonal entry is the sum of all conductances that touch the node: $1/R_2 + 1/R_4$.
+        R2 appears a second time, with a minus sign, outside the diagonal, because it connects node 2 to node 1.
+      </solution>
+    </point-at>
+
+    <calculate id="two-by-two" skill="solve-nodes" answer="(d * p + 2 * b) / (a * d - b^2)" unit="V" repeat="3">
+      <let name="a" values="3, 5" />
+      <let name="b" values="1, 2" />
+      <let name="d" values="4, 6" />
+      <let name="p" values="10, 20" />
+      A circuit with two nodes gives (matrix in mS, currents in mA, so the voltages are in V):
+
+      $$
+      \begin{bmatrix} {{a}} & -{{b}} \\ -{{b}} & {{d}} \end{bmatrix}\begin{bmatrix} V_1 \\ V_2 \end{bmatrix} = \begin{bmatrix} {{p}} \\ 2 \end{bmatrix}
+      $$
+
+      What is <b>$V_1$</b>?
+      <hint>Find the determinant first. Two minus signs in one product give a plus.</hint>
+      <solution>
+        $D$ = {a} × {d} − (−{b})(−{b}) = {a * d - b^2}.
+
+        $V_1 = \dfrac{dp - bq}{D}$ = ({d} × {p} + {b} × 2) ÷ {a * d - b^2} = <b>{answer | V}</b>.
+      </solution>
+    </calculate>
+
+    <calculate id="two-node-circuit" skill="solve-nodes" answer="Vs / R1 / R2 / D" unit="V">
+      <let name="Vs" values="9, 12" />
+      <let name="R1" values="1k, 2.2k" />
+      <let name="R2" values="1k, 3.3k" />
+      <let name="R3" values="2.2k, 4.7k" />
+      <let name="R4" values="1k, 4.7k" />
+      <let name="G11" value="1 / R1 + 1 / R2 + 1 / R3" />
+      <let name="G22" value="1 / R2 + 1 / R4" />
+      <let name="D" value="G11 * G22 - 1 / R2^2" />
+      Node 1 joins R1, R2 and R3. Node 2 joins R2 and R4.
+      Write the 2×2 conductance matrix and find the <b>voltage at node 2</b>.
+      <circuit>
+        <part type="battery" label="{Vs} V" from="0,0" to="0,4" />
+        <part type="resistor" label="R1 {R1 | Ω}" from="0,0" to="5,0" />
+        <part type="junction" at="5,0" />
+        <part type="resistor" label="R3 {R3 | Ω}" from="5,0" to="5,4" />
+        <part type="resistor" label="R2 {R2 | Ω}" from="5,0" to="10,0" />
+        <part type="resistor" label="R4 {R4 | Ω}" from="10,0" to="10,4" />
+        <wire path="10,0 13,0" />
+        <part type="terminal" label="V2" at="13,0" />
+        <wire path="0,4 10,4" />
+        <part type="junction" at="5,4" />
+        <part type="ground" at="5,4" />
+      </circuit>
+      <hint>The battery and R1 push Vs/R1 into node 1. Working in mS and mA keeps the numbers small.</hint>
+      <solution>
+        In mS and mA:
+
+        $$
+        \begin{bmatrix} {{G11 * 1e3 | 3 digits}} & -{{1e3 / R2 | 3 digits}} \\ -{{1e3 / R2 | 3 digits}} & {{G22 * 1e3 | 3 digits}} \end{bmatrix}\begin{bmatrix} V_1 \\ V_2 \end{bmatrix} = \begin{bmatrix} {{Vs / R1 * 1e3 | 3 digits}} \\ 0 \end{bmatrix}
+        $$
+
+        $D$ = {G11 * 1e3 | 3 digits} × {G22 * 1e3 | 3 digits} − {1e3 / R2 | 3 digits}² = {D * 1e6 | 3 digits}.
+
+        $V_2$ = {1e3 / R2 | 3 digits} × {Vs / R1 * 1e3 | 3 digits} ÷ {D * 1e6 | 3 digits} = <b>{answer | V}</b>.
+        Small differences come from the rounded numbers shown here.
+      </solution>
+    </calculate>
+
+    <draw-circuit id="circuit-from-matrix" skill="matrix-entries">
+      Go the other way: from the matrix to the circuit. I1 pushes 1 mA into node V1 and I2 pushes 0.5 mA into node V2.
+      Draw the three resistors that give this matrix (in mS), and choose their values:
+
+      $$G = \begin{bmatrix} 1.10 & -1.00 \\ -1.00 & 1.455 \end{bmatrix}$$
+
+      The goals test your circuit with both sources and with I1 alone.
+      <circuit>
+        <part type="current-source" name="I1" value="1m" from="0,6" to="0,0" />
+        <part type="ground" at="0,6" />
+        <wire path="0,0 3,0" />
+        <part type="terminal" label="V1" at="3,0" />
+        <part type="current-source" name="I2" value="500u" from="15,6" to="15,0" />
+        <part type="ground" at="15,6" />
+        <wire path="12,0 15,0" />
+        <part type="terminal" label="V2" at="12,0" />
+      </circuit>
+      <box>
+        <part type="resistor" name="R1" />
+        <part type="resistor" name="R2" />
+        <part type="resistor" name="R3" />
+      </box>
+      <probe at="V1" name="V1" />
+      <probe at="V2" name="V2" />
+      <goal voltage="V1" min="3.19" max="3.32">V1 with both sources, 3.19 to 3.32 V</goal>
+      <goal voltage="V2" min="2.53" max="2.63">V2 with both sources, 2.53 to 2.63 V</goal>
+      <goal voltage="V1" when="I2: 0" min="2.37" max="2.48">V1 with I1 alone, 2.37 to 2.48 V</goal>
+      <goal voltage="V2" when="I2: 0" min="1.63" max="1.7">V2 with I1 alone, 1.63 to 1.70 V</goal>
+      <hint>
+        The entry off the diagonal gives the resistor between the nodes.
+        What is left of each diagonal entry goes to ground.
+      </hint>
+      <solution>
+        <circuit>
+          <part type="resistor" name="R1" value="10k" from="3,0" to="3,3" />
+          <wire path="3,3 3,6" />
+          <part type="ground" at="3,6" />
+          <wire path="3,0 6,0" />
+          <part type="resistor" name="R2" value="1k" from="6,0" to="9,0" />
+          <wire path="9,0 12,0" />
+          <part type="resistor" name="R3" value="2.2k" from="12,0" to="12,3" />
+          <wire path="12,3 12,6" />
+          <part type="ground" at="12,6" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <find-fault id="broken-ladder" skill="matrix-entries">
+      Use the matrix as a tool.
+      For the healthy circuit it gives 3.6 V at node 1 (above R3) and 1.8 V at node 2 (above R4). One part is broken.
+      Measure, then ask: which entry of $G$ must have changed?
+      An open resistor has the conductance 0, a shorted one has an extremely large conductance.
+      <circuit>
+        <part type="battery" name="V1" value="9" from="0,0" to="0,4" />
+        <part type="resistor" value="1k" label="R1 1 kΩ" from="0,0" to="5,0" />
+        <part type="resistor" name="R3" value="1k" from="5,0" to="5,4" />
+        <part type="resistor" name="R2" value="1k" from="5,0" to="10,0" />
+        <part type="resistor" name="R4" value="1k" from="10,0" to="10,4" />
+        <wire path="0,4 10,4" />
+        <part type="ground" at="5,4" />
+      </circuit>
+      <fault part="R2" is="open">
+        The entry between the nodes became 0. Nothing feeds node 2, so it is at 0 V.
+        Node 1 has only R1 and R3 left, two equal resistors: 4.5 V.
+      </fault>
+      <fault part="R3" is="open">
+        Node 1 lost 1/R3 and rose to 6 V. Node 2 is still half of node 1, because R2 and R4 are fine.
+        Three equal resistors now share the 9 V.
+      </fault>
+      <fault part="R4" is="open">
+        Node 2 lost its only path to ground. No current flows in R2, so both nodes have the same voltage, 4.5 V.
+      </fault>
+      <fault part="R4" is="short">
+        Node 2 is tied to ground: 0 V.
+        But node 1 is only 3 V, lower than normal, because R2 now goes straight to ground.
+        With an open R2 node 1 would be higher.
+      </fault>
+      <hint>Compare node 2 with node 1 first. The healthy ratio is one half.</hint>
+    </find-fault>
+
+    <choose id="singular-matrix" skill="singular-system">
+      You draw a circuit in a simulator. It stops with the message "singular matrix".
+      Which mistake in the drawing is the most likely cause?
+      <option correct>
+        One part of the circuit has no path to ground
+        <why>
+          The voltages of that part could all be 1 V or all be 1000 V higher and every equation would still be true.
+          There is no single answer, so the determinant is zero.
+        </why>
+      </option>
+      <option>
+        One resistor is far too large, such as 10 MΩ
+        <why>
+          A large resistor gives a small conductance, but not zero. The equations still have exactly one solution.
+        </why>
+      </option>
+      <option>
+        The supply voltage is too high for the parts
+        <why>
+          The supply is on the right side of the equation and does not change the matrix.
+          A simulator does not know that a part would burn.
+        </why>
+      </option>
+      <option>
+        There are more resistors than voltage nodes
+        <why>
+          That is normal.
+          The size of the matrix depends on the number of nodes, and extra resistors only change the numbers in it.
+        </why>
+      </option>
+    </choose>
+
+    <calculate id="rotate-a-reading" skill="multiply-matrix" answer="x * cos(angleRad) - y * sin(angleRad)">
+      <let name="x" values="20, 50, 80" />
+      <let name="y" values="10, 30" />
+      <let name="angle" values="30, 40, 60" />
+      <let name="angleRad" value="angle * pi / 180" />
+      A distance sensor is mounted on a robot, turned {angle}° counterclockwise from the robot's forward direction.
+      The sensor sees an object at $x$ = {x} cm, $y$ = {y} cm in its own axes. To change to robot axes, multiply by
+
+      $$
+      \begin{bmatrix} \cos {{angle}}° & -\sin {{angle}}° \\ \sin {{angle}}° & \cos {{angle}}° \end{bmatrix}
+      $$
+
+      What is the <b>x coordinate in robot axes</b>, in cm? Type a plain number.
+      <hint>Only the first row of the matrix is needed for x. Is your calculator in degrees?</hint>
+      <solution>
+        First row times the vector:
+
+        $x'$ = {x} × cos {angle}° − {y} × sin {angle}° = {x * cos(angleRad) | 3 digits} − {y * sin(angleRad) | 3 digits}
+        = <b>{answer | 3 digits} cm</b>.
+      </solution>
+    </calculate>
+
+    <calculate id="eigenvalue-to-time" skill="eigenvalues-time" answer="1 / rate1" unit="s" repeat="3">
+      <let name="rate1" values="2, 5, 10" />
+      <let name="rate2" values="20, 40, 50, 100" />
+      A circuit with two energy stores follows
+
+      $$
+      \begin{bmatrix} \dot x_1 \\ \dot x_2 \end{bmatrix} = \begin{bmatrix} 0 & 1 \\ -{{rate1 * rate2}} & -{{rate1 + rate2}} \end{bmatrix}\begin{bmatrix} x_1 \\ x_2 \end{bmatrix}
+      $$
+
+      with time in seconds. Find both eigenvalues. What is the <b>longest time constant</b>?
+      <hint>$\lambda^2 - (a + d)\lambda + D = 0$. Look for two numbers with this sum and this product.</hint>
+      <solution>
+        $a + d$ = −{rate1 + rate2} and $D$ = 0 × (−{rate1 + rate2}) − 1 × (−{rate1 * rate2}) = {rate1 * rate2}.
+
+        $\lambda^2 + {{rate1 + rate2}}\lambda + {{rate1 * rate2}} = (\lambda + {{rate1}})(\lambda + {{rate2}}) = 0$, so
+        $\lambda$ = −{rate1} and −{rate2} per second.
+
+        The one closest to zero is the slowest: $\tau$ = 1 ÷ {rate1} = <b>{answer | s}</b>.
+        The other one dies out after {1 / rate2 | s}.
+      </solution>
+    </calculate>
+
+    <match id="words-to-circuits" skill="matrix-entries">
+      Match each mathematical idea to its meaning in a circuit.
+      <pair>The vector $v$ in $Gv = i$ <with>All unknown node voltages</with></pair>
+      <pair>A diagonal entry of $G$ <with>Total conductance connected to one node</with></pair>
+      <pair>A zero away from the diagonal of $G$ <with>Two nodes with no part directly between them</with></pair>
+      <pair>A small negative eigenvalue of $\dot x = Ax$ <with>A slow part of the response that dies out</with></pair>
+      <pair>A positive eigenvalue of $\dot x = Ax$ <with>A response that grows until something limits it</with></pair>
+      <solution>
+        $G$ describes how nodes are connected, so its zeros show missing connections.
+        The eigenvalues of $A$ describe time: each gives a term $e^{\lambda t}$.
+        A negative one decays, and the closer it is to zero, the slower it is.
+      </solution>
+    </match>
+
+    <calculate id="slowest-time-constant" skill="eigenvalues-time" answer="R * C * 2 / (3 - sqrt(5))" unit="s">
+      <let name="R" values="1k, 4.7k, 10k" />
+      <let name="C" values="100n, 1u, 10u" />
+      Two equal RC stages ({R | Ω}, {C | F}) are connected one after the other.
+      With the input at 0 V, the two capacitor voltages follow
+
+      $$
+      \begin{bmatrix} \dot v_1 \\ \dot v_2 \end{bmatrix} = \frac{1}{RC}\begin{bmatrix} -2 & 1 \\ 1 & -1 \end{bmatrix}\begin{bmatrix} v_1 \\ v_2 \end{bmatrix}
+      $$
+
+      What is the <b>slowest time constant</b> of this circuit?
+      <hint>Find the eigenvalues of the matrix without the factor 1/RC. The one closest to zero is the slowest.</hint>
+      <solution>
+        $a + d = -3$ and $D = (-2)(-1) - 1 \times 1 = 1$, so $\lambda^2 + 3\lambda + 1 = 0$.
+
+        $\lambda = \dfrac{-3 \pm \sqrt{5}}{2}$ = −0.382 and −2.618, each divided by $RC$ = {R * C | s}.
+
+        Slowest: $\tau = \dfrac{RC}{0.382}$ = 2.618 × {R * C | s} = <b>{answer | s}</b>.
+
+        Two stages that did not affect each other would each have $\tau = RC$.
+        Here it is slower, because the current of the second stage also flows through the first resistor.
+      </solution>
+    </calculate>
+
+    <build id="solve-a-ladder" skill="solve-nodes" simulator="blank">
+      Let the computer solve three nodes, then check it against a simulated circuit.
+      The circuit: 9 V feeds a chain of three 1 kΩ resistors. After each one there is a 2.2 kΩ resistor to ground.
+      In Colab:
+
+      <pre>
+        import numpy as np
+
+        a, b = 1 / 1000, 1 / 2200        # conductances in siemens
+        G = np.array([[2*a + b, -a,      0],
+                      [-a,      2*a + b, -a],
+                      [0,       -a,      a + b]])
+        i = np.array([9 * a, 0, 0])
+        print(np.linalg.solve(G, i))
+      </pre>
+      <step>
+        Draw the circuit on paper and number the nodes 1, 2, 3 from the battery. Explain each entry of G to yourself.
+        Why does the last diagonal entry have only one "a"?
+      </step>
+      <step>Run the code and write down the three voltages.</step>
+      <step>Build the same circuit in the simulator here. Point at each node to read its voltage.</step>
+      <step>Break it on purpose: replace the last row of G by zeros and run it again.</step>
+      <result unit="V" min="4.7" max="4.85">
+        Voltage at node 1 in the simulator
+        <low>Is the source 9 V? A 5 V source gives 2.65 V.</low>
+        <high>A higher voltage means that a 2.2 kΩ resistor is not connected to ground.</high>
+      </result>
+      <result unit="V" min="1.8" max="1.9">
+        Voltage at node 3 in the simulator
+        <low>Check the values of the chain: three times 1 kΩ. And is this the last node?</low>
+        <high>2.7 V is node 2. If all nodes are too high, look for a missing ground connection.</high>
+      </result>
+      <result>
+        What does Python say when the last row of G is all zeros?
+        <option correct>
+          An error: Singular matrix
+          <why>Node 3 has no equation any more, so no single answer exists.</why>
+        </option>
+        <option>
+          Zero volts for node 3
+          <why>
+            Zero volts would need an equation that says so. A row of zeros says nothing about node 3.
+            Is the whole row zero?
+          </why>
+        </option>
+        <option>
+          The same three voltages as before
+          <why>Then the changed matrix was not used. Run the cell with G again.</why>
+        </option>
+      </result>
+      <solution>
+        The voltages are 4.765 V, 2.697 V and 1.854 V. The simulator shows the same values.
+
+        Node 3 has only two resistors: one 1 kΩ to node 2 and one 2.2 kΩ to ground. That is why it has one "a".
+
+        With the last row at zero, Python answers "Singular matrix": node 3 no longer has an equation.
+
+        If the simulator differs, check that all three 2.2 kΩ resistors go to the same ground and that the battery has
+        its positive side on the chain.
+      </solution>
+    </build>
+
+    <calculate id="parallel-batteries" skill="solve-nodes" answer="(E2 - Vbus) / r2" unit="A">
+      <let name="E1" values="12.6, 12.8" />
+      <let name="E2" values="11.8, 12.1" />
+      <let name="r1" values="0.1, 0.12" />
+      <let name="r2" values="0.15, 0.2" />
+      <let name="RL" values="4.7, 10" />
+      <let name="sourceCurrent" value="E1 / r1 + E2 / r2" />
+      <let name="totalConductance" value="1 / r1 + 1 / r2 + 1 / RL" />
+      <let name="Vbus" value="sourceCurrent / totalConductance" />
+      Design decision. Someone connects two lead-acid batteries directly in parallel to feed a {RL} Ω load.
+      Battery 1 is full: {E1} V with {r1} Ω inside. Battery 2 is older: {E2} V with {r2} Ω inside.
+      What <b>current</b> does battery 2 deliver? Use a minus sign if current flows <b>into</b> it.
+      Then decide if this connection is acceptable.
+      <circuit>
+        <part type="battery" label="E1 {E1} V" from="0,3" to="0,6" />
+        <part type="resistor" label="{r1} Ω" from="0,0" to="0,3" />
+        <part type="battery" label="E2 {E2} V" from="6,3" to="6,6" />
+        <part type="resistor" label="{r2} Ω" from="6,0" to="6,3" />
+        <wire path="0,0 12,0" />
+        <wire path="0,6 12,6" />
+        <part type="resistor" label="Load {RL} Ω" from="12,0" to="12,6" />
+        <part type="junction" at="6,0" />
+        <part type="junction" at="6,6" />
+        <part type="ground" at="6,6" />
+      </circuit>
+      <hint>There is only one unknown node: the shared positive line. Find its voltage first.</hint>
+      <solution>
+        Node equation: $V = \dfrac{E_1/r_1 + E_2/r_2}{1/r_1 + 1/r_2 + 1/R_L}$ = {sourceCurrent | 2} ÷
+        {totalConductance | 3} = {Vbus | 3} V.
+
+        $I_2 = (E_2 - V)/r_2$ = ({E2} − {Vbus | 3}) ÷ {r2} = <b>{answer | A}</b>.
+
+        The sign is negative: the full battery <b>charges</b> the old one with an uncontrolled current instead of
+        sharing the load. Not acceptable without a part that blocks reverse current in each branch.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

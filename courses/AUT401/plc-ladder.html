@@ -1,0 +1,422 @@
+<lesson
+  title="PLCs and ladder logic"
+  goal="After this you can write, simulate and fault-find a small ladder program, and work out how fast a PLC can
+    react."
+>
+  <video id="uOtdWHMKhnw" focus="What a PLC is, why it replaced banks of relays, and how a simple AND rung works." />
+  <video
+    id="Q-JhuRxRGJU"
+    focus="How to read a rung: power rails, the two kinds of contact (called XIC and XIO here), coils and addresses."
+  />
+  <video
+    id="BHbOXDt5O3o"
+    focus="The difference between on-delay, off-delay and retentive timers, one worked example at a time."
+  />
+  <video
+    id="SMlhRSOTAsg"
+    focus="A tour of OpenPLC Editor v4 on an irrigation project; watch how variables and blocks are created."
+    optional
+  />
+
+  <skill id="scan-cycle" can="explain how the scan limits reaction time" />
+  <skill id="seal-in" can="keep a motor on with seal-in" />
+  <skill id="fail-safe-stop" can="use a fail-safe stop input" />
+  <skill id="timers-edges" can="use timers and count signal pulses" />
+
+  <notes>
+    <b>A PLC (programmable logic controller) is an industrial computer that repeats one loop forever: read inputs, run
+    the program, write outputs.</b> One pass is a <i>scan</i>, usually 1 to 20 ms.
+
+    During the scan the program sees a frozen copy of the inputs.
+    So an input change can miss the read and wait almost one scan:
+
+    $$t_{worst} = t_{filter} + 2\,T_{scan} + t_{output}$$
+
+    $t_{filter}$ is the input filter delay, $T_{scan}$ the scan time, $t_{output}$ the output switching time, all in
+    seconds.
+
+    <table>
+      <tr><th>Ladder symbol</th><th>Passes power when</th></tr>
+      <tr><td>Contact –| |–</td><td>its bit is 1</td></tr>
+      <tr><td>Negated contact –|/|–</td><td>its bit is 0</td></tr>
+      <tr><td>Coil –( )–</td><td>writes the rung result to its bit</td></tr>
+      <tr><td>TON timer</td><td>Q becomes 1 after IN stays 1 for time PT</td></tr>
+    </table>
+
+    <b>Start/stop with seal-in.</b> The motor bit holds its own rung on:
+
+    <pre>
+       |  Stop_OK    Start            Motor |
+       |---| |----+---| |---+----------( )--|
+       |          |  Motor  |               |
+       |          +---| |---+               |
+    </pre>
+
+    A real stop button is wired <b>normally closed</b>. Healthy input = 1.
+    Pressed or broken wire = 0, so both stop the motor.
+    Because of this, the program uses a plain contact, not a negated one.
+
+    <b>Common mistakes:</b> negating a stop that is already wired normally closed, and driving the same coil from two
+    rungs. The last rung wins.
+
+    <b>Free tools:</b> OpenPLC Editor (Windows, macOS, Linux) has a simulator inside.
+    CODESYS (Windows) is closer to large industrial systems.
+
+    A stop button in the program is not a safety function. See the last lesson of this module.
+  </notes>
+
+  <practice>
+    <order id="scan-order" skill="scan-cycle">
+      A PLC has just started a new scan. Put its work in order.
+      <item>Copy the state of every input terminal into the input image</item>
+      <item>Solve the rungs from top to bottom using that copy</item>
+      <item>Copy the output image to the real output terminals</item>
+      <item>Handle communication and self-checks, then restart the scan</item>
+      <solution>
+        The program works on a copy of the inputs, so every rung in one scan sees the same input values.
+        Outputs change together at the end, not in the middle of the program.
+      </solution>
+    </order>
+
+    <choose id="stop-contact" skill="fail-safe-stop">
+      A stop button is wired <b>normally closed</b> to input <code>Stop_OK</code>.
+      Nobody touches it and the wire is good. Which contact goes in the start/stop rung, and why?
+      <option correct>
+        A plain contact, because the healthy input bit is already 1
+        <why>
+          Current flows through the closed button, so the bit is 1 and the plain contact passes power.
+          A press or a cut wire makes it 0 and stops the motor.
+        </why>
+      </option>
+      <option>
+        A negated contact, because the button itself is normally closed
+        <why>
+          The input bit is 1 at rest.
+          A negated contact then blocks power, so the motor could run only while Stop is pressed.
+        </why>
+      </option>
+      <option>
+        A negated contact, because a stop must always invert its signal
+        <why>
+          The inversion was already done by the wiring: pressing gives 0.
+          Inverting again in the program reverses the button.
+        </why>
+      </option>
+      <option>
+        A plain contact, because the healthy input bit is normally 0
+        <why>
+          Right contact, wrong reason.
+          If the healthy bit were 0, a plain contact would block the rung and the motor would never start.
+        </why>
+      </option>
+      <hint>First decide if the input bit is 0 or 1 when nobody presses the button.</hint>
+    </choose>
+
+    <signals id="seal-in-timing" skill="seal-in" look="timing">
+      The start/stop rung of the notes runs in a PLC. Each column is one scan.
+      <b>START</b> is the start button, <b>STOP_OK</b> is the stop input (1 = not pressed). Draw the <b>MOTOR</b> bit.
+      It is 0 before the first scan.
+      <row label="START" given="0110000001100000" />
+      <row label="STOP_OK" given="1111110111011111" />
+      <row label="MOTOR" answer="0111110001000000" />
+      <hint>
+        In each column ask: is Stop_OK 1, and is there a path through START or through the motor bit of the scan before?
+      </hint>
+      <solution>
+        One scan of START is enough, because the motor bit holds its own rung.
+        When STOP_OK goes to 0 the motor stops and stays off.
+        In column 11 both buttons are pressed: stop wins, because its contact is in series with everything.
+      </solution>
+    </signals>
+
+    <logic
+      id="motor-rung-logic"
+      skill="seal-in"
+      inputs="START, M, STOP, OL"
+      answer="(START | M) & STOP & OL"
+      max-letters="4"
+    >
+      Write the motor rung as a logic expression.
+      <code>START</code> is the start button, <code>M</code> the motor bit of the last scan, <code>STOP</code> the stop
+      input (1 = healthy, normally closed wiring) and <code>OL</code> the overload input (1 = healthy).
+      A tripped overload must also stop the motor. Use each name once.
+      <hint>Contacts in series are AND, contacts in parallel are OR. Which two are in parallel?</hint>
+      <solution>
+        If the brackets are missing, <code>START | M & STOP & OL</code> lets the start button run the motor even with a
+        tripped overload. No input is negated: with fail-safe wiring a 1 always means "all is well".
+      </solution>
+    </logic>
+
+    <calculate id="worst-response" skill="scan-cycle" answer="tFilter + 2 * tScan + tOutput" unit="s">
+      <let name="tFilter" values="3m, 6m, 10m" />
+      <let name="tScan" values="5m, 8m, 12m" />
+      <let name="tOutput" values="500u, 10m" />
+      A sensor detects a jam.
+      The PLC input filter takes {tFilter | s}, one scan takes {tScan | s}, and the
+      {tOutput > 5m ? 'relay' : 'transistor'} output takes {tOutput | s} to switch.
+      What is the <b>worst-case time</b> from the sensor signal to the output switching?
+      <hint>
+        Imagine the filtered signal changes just after the inputs were read.
+        How many scans pass before an output is written?
+      </hint>
+      <solution>
+        The signal passes the filter just after the input read, so it waits one full scan.
+        The next scan reads it, solves the rungs and writes the output.
+
+        $$t = t_{filter} + 2\,T_{scan} + t_{output}$$
+
+        {tFilter | s} + 2 × {tScan | s} + {tOutput | s} = <b>{answer | s}</b>
+      </solution>
+    </calculate>
+
+    <signals id="ton-timing" skill="timers-edges" look="timing">
+      A TON timer has PT = 30 ms, and each column is a scan of 10 ms.
+      Q turns on when IN has already been 1 for three full columns, and it turns off at once with IN. Draw <b>Q</b>.
+      <row label="IN" given="0111110110111110" />
+      <row label="Q" answer="0000110000000110" />
+      <solution>
+        The first pulse is 5 columns long, so Q is on for its last two.
+        The short pulse of 2 columns never reaches the time and is ignored. The timer starts from zero again each time.
+        This makes a TON a simple filter for signals that shake.
+      </solution>
+    </signals>
+
+    <calculate id="longest-scan" skill="scan-cycle" answer="partLength / beltSpeed / 2" unit="s">
+      <let name="partLength" values="10m, 20m, 30m" />
+      <let name="beltSpeed" values="0.25, 0.5, 1" />
+      Small parts, each {partLength | m} long, pass a photoelectric sensor on a belt at {beltSpeed | m/s}.
+      A normal PLC input counts them. Your design rule is: every pulse must last at least <b>two scans</b>.
+      What is the <b>longest scan time</b> allowed? (The input filter delays both edges equally, so ignore it.)
+      <hint>How long is one part in front of the sensor?</hint>
+      <solution>
+        Pulse length = length ÷ speed = {partLength | m} ÷ {beltSpeed | m/s} = {partLength / beltSpeed | s}.
+
+        Two scans must fit in it, so $T_{scan}$ ≤ {partLength / beltSpeed | s} ÷ 2 = <b>{answer | s}</b>.
+
+        The gap between two parts must be at least this long too, or two parts count as one.
+      </solution>
+    </calculate>
+
+    <lab-task id="ladder-lab" skill="seal-in" lab="automation/ladder@1">
+      Choose the contacts of a motor rung and watch where power flows.
+      Discover what keeps the motor on after you release START, and which stop wiring still stops the motor when its
+      wire is cut.
+    </lab-task>
+
+    <find-fault id="stop-input-dead" skill="fail-safe-stop">
+      The motor cannot be started.
+      The PLC shows <code>Stop_OK</code> = 0, although nobody presses the stop button <code>S1</code> (normally closed).
+      <code>F1</code> is the fuse of the 24 V inputs and <code>X1</code> the terminal at the end of the cable.
+      The PLC reads 1 only above 11 V. Find the cause.
+      <circuit>
+        <part type="voltage-source" name="V1" value="24" from="0,0" to="0,6" />
+        <part type="fuse" name="F1" value="0.5" from="0,0" to="4,0" />
+        <part type="switch" name="S1" closed from="4,0" to="8,0" />
+        <part type="switch" name="X1" closed from="8,0" to="12,0" />
+        <part type="resistor" value="3.3k" label="PLC input 3.3 kΩ" from="12,0" to="12,6" />
+        <wire path="0,6 12,6" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <fault part="F1" is="open">
+        There are 24 V before the fuse and 0 V behind it.
+        All inputs on this fuse are dead too, so look at the other input lamps first: that saves the measurement.
+      </fault>
+      <fault part="S1" is="open">
+        The voltage arrives at the button and does not leave it. Its contact is broken or somebody locked the button.
+        The fail-safe wiring did its work: the machine refuses to start.
+      </fault>
+      <fault part="X1" is="open">
+        The button passes 24 V, but the PLC side of the terminal has nothing.
+        A loose wire has the same effect as a pressed stop, which is exactly what you want.
+      </fault>
+      <fault part="V1" is="wrong" value="9">
+        Only 9 V everywhere.
+        The path is healthy, but the supply is overloaded or broken, and 9 V is in the forbidden zone between 5 and 11
+        V, where the PLC may read anything.
+      </fault>
+      <hint>Measure at the PLC input first, then go back towards the supply.</hint>
+    </find-fault>
+
+    <code-task id="scan-in-c" skill="timers-edges">
+      A small controller without a ladder editor must do the same job in C. <code>scan()</code> runs every 10 ms.
+      Rung 1: <code>conveyor</code> with start, seal-in and <code>stop_ok</code>.
+      Rung 2: <code>feeder</code> turns on when the conveyor has run for 200 scans, and turns off with it.
+      Count in <code>timer</code>. All variables exist and start at 0, except <code>stop_ok</code>, which is 1.
+      <hidden>
+        bool start = 0, stop_ok = 1, conveyor = 0, feeder = 0;
+        int timer = 0;
+        void scan(void);
+        void run(int scans) { while (scans-- > 0) scan(); }
+        void press_start(void) { start = 1; scan(); start = 0; }
+      </hidden>
+      <start>
+        void scan(void) {
+          conveyor = start && stop_ok;
+          feeder = conveyor;
+        }
+      </start>
+      <test before="press_start(); run(50);" call="conveyor" expect="1">
+        One short press: the conveyor keeps running.
+      </test>
+      <test before="press_start(); run(198);" call="feeder" expect="0">After 199 scans the feeder still waits.</test>
+      <test before="press_start(); run(199);" call="feeder" expect="1">After 200 scans it runs.</test>
+      <test before="press_start(); run(300); stop_ok = 0; run(1);" call="conveyor + feeder" expect="0">
+        Stop turns both off in the same scan.
+      </test>
+      <test
+        before="press_start(); run(300); stop_ok = 0; run(1); stop_ok = 1; press_start(); run(100);"
+        call="feeder"
+        expect="0"
+      >
+        After stop and a new start the feeder waits again.
+      </test>
+      <test before="conveyor = 1; timer = 32767; run(2);" call="feeder" expect="1">
+        The timer does not run over after hours.
+      </test>
+      <hint>
+        Translate rung by rung, from top to bottom.
+        A TON is a counter that goes back to zero when its input is 0, and that stops counting at its preset.
+      </hint>
+      <solution>
+        <pre>
+          void scan(void) {
+            conveyor = (start || conveyor) && stop_ok;
+            if (!conveyor) timer = 0;
+            else if (timer < 200) timer++;
+            feeder = timer >= 200;
+          }
+        </pre>
+        The order of the lines matters, as in ladder: the feeder rung already sees the new conveyor bit.
+        That is why both stop in the same scan. The limit on the counter is what a TON block does for you.
+        A stop in software is for normal work only: the emergency stop needs its own hardware.
+      </solution>
+    </code-task>
+
+    <code-task id="count-the-parts" skill="timers-edges">
+      A sensor bit is 1 as long as a part stands in front of it, often for many scans.
+      <code>count(sensor)</code> runs once per scan.
+      It must add 1 to <code>parts</code> for each <b>part</b>, not for each scan.
+      Use the variable <code>old</code> for the state of the last scan.
+      <hidden>
+        bool old = 0;
+        int parts = 0;
+        void count(bool sensor);
+        void belt(const char *s) { while (*s) count(*s++ == '1'); }
+      </hidden>
+      <start>
+        void count(bool sensor) {
+          if (sensor) parts++;
+        }
+      </start>
+      <test before='belt("0011110");' call="parts" expect="1">One part for four scans.</test>
+      <test before='belt("0100111011110");' call="parts" expect="3">Three parts of different length.</test>
+      <test before='belt("0001111111");' call="parts" expect="1">A part that is still there is counted once.</test>
+      <test before='belt("0000");' call="parts" expect="0">An empty belt.</test>
+      <hint>Something must be different between the first scan of a part and the ones that follow.</hint>
+      <solution>
+        <pre>
+          void count(bool sensor) {
+            if (sensor && !old) parts++;
+            old = sensor;
+          }
+        </pre>
+        This is a rising edge, called R_TRIG in PLC languages.
+        Two parts without a gap still count as one, so the mechanics must keep a gap of at least one scan between them.
+      </solution>
+    </code-task>
+
+    <build id="openplc-start-stop" skill="seal-in">
+      Build a conveyor start/stop with a delayed second motor in <b>OpenPLC Editor</b> and run it in its simulator.
+      The feeder must start 2 s after the conveyor, so parts never fall on a belt that is still standing.
+      <step>Install OpenPLC Editor from autonomylogic.com and create a project with a Ladder Diagram program.</step>
+      <step>
+        Declare BOOL variables <code>start</code>, <code>stop_ok</code>, <code>conveyor</code>, <code>feeder</code>.
+        Give <code>stop_ok</code> the initial value TRUE. Declare <code>feeder_timer</code> of type TON.
+        Tick the Debug column for all of them.
+      </step>
+      <step>
+        Rung 1: contact <code>stop_ok</code> in series with (<code>start</code> in parallel with <code>conveyor</code>),
+        then coil <code>conveyor</code>. Use plain contacts only.
+      </step>
+      <step>
+        Rung 2: contact <code>conveyor</code> into input IN of the TON block, PT = <code>T#2s</code>, output Q to coil
+        <code>feeder</code>.
+      </step>
+      <step>
+        Choose the Simulator as target and press Start Simulator.
+        In the Debugger, right-click <code>start</code> and force it TRUE, then FALSE.
+      </step>
+      <step>Now imitate a broken stop wire: force <code>stop_ok</code> to FALSE, then back to TRUE.</step>
+      <result unit="s" min="1.7" max="2.6">
+        Time from conveyor on to feeder on, in seconds
+        <low>Check the preset: T#2s, not T#2ms or T#200ms.</low>
+        <high>
+          If it never comes, IN of the timer is not connected to the conveyor contact.
+          Otherwise you may have timed from the wrong moment.
+        </high>
+      </result>
+      <result>
+        You force stop_ok to FALSE and then back to TRUE. What do the two outputs do at the end?
+        <option correct>
+          Both stay FALSE until start is pressed again
+          <why>The seal-in was broken, so a returning stop wire cannot start the machine.</why>
+        </option>
+        <option>
+          The conveyor starts again by itself
+          <why>
+            Then start is still forced TRUE. Release the force and repeat the test.
+            On a real machine this would be dangerous.
+          </why>
+        </option>
+        <option>
+          The conveyor stays off, but the feeder comes back
+          <why>
+            The feeder must depend on the conveyor bit. Check that the contact before the TON is conveyor and not start.
+          </why>
+        </option>
+      </result>
+      <solution>
+        After the short pulse on <code>start</code>, <code>conveyor</code> stays TRUE and <code>feeder</code> follows
+        about 2 s later. With <code>stop_ok</code> FALSE both go FALSE at once, and they stay FALSE when it returns.
+        If <code>conveyor</code> drops when you release <code>start</code>, the seal-in contact is missing or sits in
+        series. If it never starts, check that <code>stop_ok</code> is TRUE and its contact is not negated.
+        If the motor restarts by itself when <code>stop_ok</code> returns, <code>start</code> is still forced TRUE.
+      </solution>
+    </build>
+
+    <choose id="fast-reject" skill="scan-cycle">
+      A belt moves at 2 m/s. An air jet must hit a bad part within ±2 mm.
+      The PLC scan is 10 ms and the normal input and output are used. The jet misses by a different amount each time.
+      What is the right design change?
+      <option correct>
+        Latch the sensor in hardware and time the output in hardware
+        <why>
+          In one 10 ms scan the part moves 20 mm.
+          High-speed inputs and timed outputs work without waiting for the scan, so the position error falls to the
+          hardware jitter.
+        </why>
+      </option>
+      <option>
+        Shorten the preset of the TON timer that fires the air jet
+        <why>
+          This moves every shot earlier by the same distance.
+          The error changes from part to part, so a fixed shift cannot remove it.
+        </why>
+      </option>
+      <option>
+        Move the sensor further upstream so there is more reaction time
+        <why>
+          More distance helps with a constant delay.
+          The random part, up to one scan or 20 mm at each end, stays the same.
+        </why>
+      </option>
+      <option>
+        Add a longer input filter so the sensor signal is more stable
+        <why>
+          A filter removes contact bounce and noise. It adds delay and does nothing about the wait for the next scan.
+        </why>
+      </option>
+      <hint>How far does a part move during one scan?</hint>
+    </choose>
+  </practice>
+</lesson>

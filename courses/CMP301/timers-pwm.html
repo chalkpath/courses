@@ -1,0 +1,635 @@
+<lesson
+  title="Timers, PWM and interrupts"
+  goal="After this you can make exact time intervals and PWM signals with a hardware timer, and write interrupt code
+    that is safe."
+>
+  <video id="BYKQ9rk0FEQ" focus="How to do things at certain times without stopping the program with delay()." />
+  <video
+    id="IdL0_ZJ7V2s"
+    focus="What a timer counts, what the prescaler and compare registers do, and how PWM comes out of them."
+  />
+  <video id="2kr5A350H7E" focus="A timer interrupt built step by step, with the calculation of the compare value." />
+  <video id="6tIWFEzzx9I" focus="What the keyword volatile tells the compiler and when you need it." optional />
+
+  <skill id="set-timer" can="set a timer to an exact rate" />
+  <skill id="pwm-duty" can="control the average voltage with PWM" />
+  <skill id="timer-resolution" can="get the finest steps from a timer" />
+  <skill id="no-waiting" can="time several jobs without waiting" />
+  <skill id="overflow" can="write code that handles number overflow" />
+  <skill id="safe-interrupts" can="write safe and short interrupt code" />
+
+  <notes>
+    A <b>timer</b> is a hardware counter fed by the system clock through a <b>prescaler</b> (a divider).
+    It keeps counting whatever the program does.
+
+    If it counts from 0 to TOP and starts again:
+
+    $$f = \frac{f_{clk}}{P \cdot (TOP + 1)}$$
+
+    $f_{clk}$ is the clock in hertz and $P$ the division factor. On an STM32, $P$ = PSC + 1 and TOP is called ARR.
+
+    <h3>PWM</h3>
+    Pulse-width modulation switches a pin on at the start of each period and off when the counter reaches a compare
+    value CCR. The <b>duty cycle</b> is $D = CCR / (TOP + 1)$. LEDs and motors respond to the average.
+    TOP + 1 is also the number of brightness steps: a higher PWM frequency gives fewer steps.
+
+    <h3>Interrupts</h3>
+    An <b>interrupt</b> stops the main program, runs a short function (the <b>ISR</b>, interrupt service routine), and
+    goes back.
+
+    <pre>
+      volatile uint8_t tick = 0;
+      ISR(TIMER1_COMPA_vect) { tick = 1; }   // short: only set a flag
+
+      void loop() {
+        if (tick) { tick = 0; update_display(); }
+      }
+    </pre>
+
+    <ul>
+      <li>
+        Mark every variable shared with an ISR <code>volatile</code>: it may change at any moment, so the compiler must
+        read it from memory every time.
+      </li>
+      <li>No <code>delay</code>, no printing, no waiting inside an ISR.</li>
+    </ul>
+
+    <h3>Time without waiting</h3>
+    <code>if (millis() - start >= 1000)</code> stays correct when <code>millis()</code> overflows after 49.7 days.
+    <code>if (millis() >= start + 1000)</code> does not.
+  </notes>
+
+  <practice>
+    <calculate id="compare-value" skill="set-timer" answer="16M / P / f - 1" tolerance="0" repeat="3">
+      <let name="P" values="64, 256" />
+      <let name="f" values="20, 50, 100, 125, 250, 500" />
+      An Arduino Uno has a 16 MHz clock.
+      A 16-bit timer uses the prescaler {P} and restarts after it reaches the compare value.
+      You want {f} interrupts per second. What compare value (TOP) do you write in the register?
+      <hint>The counter also spends one tick at 0.</hint>
+      <solution>
+        The timer counts at 16 MHz / {P} = {16M / P | Hz}.
+        One interval has {16M / P} / {f} = {16M / P / f} ticks, and the count starts at 0: TOP = <b>{answer}</b>.
+        It is below 65 535, so it fits in 16 bits.
+      </solution>
+    </calculate>
+
+    <code-task id="blink-without-delay" skill="no-waiting">
+      Make the LED on pin 13 change its state every 500 ms, without <code>delay()</code>.
+      <code>loop()</code> is called once per millisecond.
+      You can use <code>millis()</code> and <code>digitalWrite(pin, level)</code>.
+      <hidden>
+        #define LOW 0
+        #define HIGH 1
+        uint8_t level[20];
+        unsigned long now;
+        unsigned long millis(void) { return now; }
+        void digitalWrite(uint8_t pin, uint8_t v) { level[pin] = v; }
+        void loop(void);
+        void wait(int ms) { while (ms--) { now++; loop(); } }
+      </hidden>
+      <start>
+        bool on = false;
+        unsigned long last = 0;
+
+        void loop(void) {
+          // Is it 500 ms since the last change?
+          on = !on;
+          digitalWrite(13, on);
+        }
+      </start>
+      <test before="wait(499);" call="level[13]" expect="0">After 499 ms the LED is still off.</test>
+      <test before="wait(500);" call="level[13]" expect="1">After 500 ms it is on.</test>
+      <test before="wait(1000);" call="level[13]" expect="0">After 1000 ms it is off again.</test>
+      <test before="wait(10500);" call="level[13]" expect="1">After 10.5 s it is on.</test>
+      <hint>Keep the time of the last change and compare how much time has passed since then.</hint>
+      <solution>
+        <pre>
+          bool on = false;
+          unsigned long last = 0;
+
+          void loop(void) {
+            if (millis() - last >= 500) {
+              last += 500;
+              on = !on;
+              digitalWrite(13, on);
+            }
+          }
+        </pre>
+        The program looks at the clock and goes on when it is too early, so other jobs can run in the same loop.
+        <code>last += 500</code> keeps the rhythm exact even when one pass comes late.
+        <code>last = millis()</code> would add each delay to all later ones.
+      </solution>
+    </code-task>
+
+    <signals id="pwm-by-hand" skill="pwm-duty" look="timing" columns="0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7">
+      A timer counts 0 to 7 again and again (TOP = 7). The number under each column is its count.
+      The output is high while the count is <b>less than</b> CCR. Draw the output for two values of CCR.
+      <row label="CCR=2" answer="1100000011000000" />
+      <row label="CCR=6" answer="1111110011111100" />
+      <hint>Ask for each column: is the count smaller than CCR?</hint>
+      <solution>
+        CCR is the number of high ticks: 2 of 8 is 25 %, 6 of 8 is 75 %.
+        The period is TOP + 1 = 8 ticks and does not change with CCR. CCR = 0 gives always low.
+        To get always high, CCR must be larger than TOP.
+      </solution>
+    </signals>
+
+    <calculate id="average-voltage" skill="pwm-duty" answer="Vsupply * CCR / (ARR + 1)" unit="V" repeat="3">
+      <let name="Vsupply" values="5, 12, 24" />
+      <let name="ARR" values="999, 1199" />
+      <let name="CCR" values="150, 300, 750" />
+      A transistor switches a motor to {Vsupply} V with PWM. You read in the debugger: ARR = {ARR}, CCR = {CCR}.
+      What average voltage does the motor get?
+      <hint>The duty cycle comes first. How many ticks does one period have?</hint>
+      <solution>
+        $D$ = {CCR} / ({ARR} + 1) = {100 * CCR / (ARR + 1)} %.
+        Average = {Vsupply} V × {CCR} / {ARR + 1} = <b>{answer | V}</b>.
+        The motor still sees the full {Vsupply} V in each pulse. Only the average is lower.
+      </solution>
+    </calculate>
+
+    <code-task id="timeout-after-49-days" skill="overflow">
+      <code>expired</code> tells if <code>wait</code> milliseconds have passed since <code>start</code>.
+      All times come from <code>millis()</code>, which starts again at 0 after about 49.7 days.
+      A machine that ran for seven weeks skipped a waiting time completely. Repair the function.
+      <start>
+        bool expired(uint32_t start, uint32_t wait, uint32_t now) {
+          return now >= start + wait;
+        }
+      </start>
+      <test call="expired(1000, 500, 1499)" expect="0">499 of 500 ms have passed.</test>
+      <test call="expired(1000, 500, 1500)" expect="1">500 ms have passed.</test>
+      <test call="expired(0xFFFFFF00, 500, 0xFFFFFF10)" expect="0">
+        Started just before the overflow, 16 ms have passed.
+      </test>
+      <test call="expired(0xFFFFFF00, 500, 244)" expect="1">The clock has started again, 500 ms have passed.</test>
+      <hint>What is <code>start + wait</code> when <code>start</code> is near the end of the range?</hint>
+      <solution>
+        <pre>
+          bool expired(uint32_t start, uint32_t wait, uint32_t now) {
+            return now - start >= wait;
+          }
+        </pre>
+        <code>start + wait</code> overflows to a small number, and <code>now</code> is already larger, so the wait ends
+        at once.
+        The difference <code>now - start</code> overflows too, but in the right way: it is always the time that has
+        really passed. Compare durations, not moments.
+      </solution>
+    </code-task>
+
+    <choose id="flag-ignored" skill="safe-interrupts">
+      This works when compiled without optimisation, but with <code>-O2</code> the program never leaves the
+      <code>while</code>. The interrupt does run. What is wrong?
+
+      <pre>
+        uint8_t ready = 0;
+
+        ISR(INT0_vect) { ready = 1; }
+
+        int main(void) {
+          setup_interrupt();
+          while (!ready) { }
+          start_motor();
+        }
+      </pre>
+      <option correct>
+        <code>ready</code> must be <code>volatile</code>: the loop reads it only once
+        <why>
+          The compiler sees nothing in the loop that changes <code>ready</code>, so it reads it once and keeps the copy.
+          <code>volatile</code> forces a new read from memory every time.
+        </why>
+      </option>
+      <option>
+        <code>ready</code> must be <code>static</code>: the ISR changes a different copy
+        <why>
+          A global variable exists only once.
+          <code>static</code> limits who can see the name; it does not change how often it is read.
+        </why>
+      </option>
+      <option>
+        The ISR is too short: it ends before the loop can see the flag
+        <why>The variable keeps the value 1 after the ISR ends. The length of the ISR does not matter here.</why>
+      </option>
+      <option>
+        The loop is empty: it needs a <code>delay(1)</code> to let the ISR run
+        <why>
+          Interrupts stop any code, including an empty loop.
+          A function call may hide the problem by luck, but the repair is <code>volatile</code>.
+        </why>
+      </option>
+      <hint>What does the compiler know about who changes <code>ready</code>?</hint>
+    </choose>
+
+    <lab-task id="lab" skill="timer-resolution" lab="embedded/pwm-timer@1">
+      Reach each frequency and duty cycle with the prescaler, ARR and CCR.
+      Discover why a small prescaler gives finer steps, and when you are forced to use a larger one.
+    </lab-task>
+
+    <calculate id="pwm-compare" skill="pwm-duty" answer="D * fclk / fpwm" tolerance="0.2%" repeat="3">
+      <let name="fclk" values="48M, 64M" />
+      <let name="fpwm" values="20k, 25k" />
+      <let name="D" values="0.25, 0.4, 0.75" />
+      An STM32 timer runs at {fclk | Hz} with PSC = 0. You need PWM at {fpwm | Hz} with a duty cycle of {D * 100} %.
+      What value do you write to the compare register CCR?
+      <hint>First find how many ticks one PWM period has.</hint>
+      <solution>
+        One period has {fclk | Hz} / {fpwm | Hz} = {fclk / fpwm} ticks, so ARR = {fclk / fpwm - 1}.
+        CCR = $D \cdot (ARR + 1)$ = {D} × {fclk / fpwm} = <b>{round(D * (fclk / fpwm))}</b>.
+      </solution>
+    </calculate>
+
+    <code-task id="timer-from-registers" skill="set-timer">
+      Write <code>start_ticks(hz)</code> for timer 1 of an Arduino Uno (16 MHz).
+      It must give <code>hz</code> compare interrupts per second, for any whole number from 4 to 10 000:
+
+      <ul>
+        <li><code>TCCR1A</code> = 0,</li>
+        <li>
+          <code>TCCR1B</code>: restart at the compare value (<code>WGM12</code>) and clock / 64 (<code>CS11</code> and
+          <code>CS10</code>), nothing else,
+        </li>
+        <li><code>OCR1A</code>: the compare value,</li>
+        <li><code>TIMSK1</code>: set <code>OCIE1A</code> to enable the interrupt.</li>
+      </ul>
+
+      The registers and bit numbers exist.
+      The Arduino software has already used the timer, so the registers are not empty.
+      <hidden>
+        #define TCCR1A (*(volatile uint8_t *)0x80)
+        #define TCCR1B (*(volatile uint8_t *)0x81)
+        #define TCNT1  (*(volatile uint16_t *)0x84)
+        #define OCR1A  (*(volatile uint16_t *)0x88)
+        #define TIMSK1 (*(volatile uint8_t *)0x6F)
+        #define WGM12 3
+        #define CS12 2
+        #define CS11 1
+        #define CS10 0
+        #define OCIE1A 1
+      </hidden>
+      <start>
+        void start_ticks(uint16_t hz) {
+          TCCR1B |= (1 << WGM12) | (1 << CS11) | (1 << CS10);
+          OCR1A = 16000000 / 64 / hz;
+        }
+      </start>
+      <test before="start_ticks(1000);" call="OCR1A" expect="249">1000 Hz: compare value.</test>
+      <test before="start_ticks(4);" call="OCR1A" expect="62499">4 Hz: compare value.</test>
+      <test before="TCCR1A = 0x81; start_ticks(1000);" call="TCCR1A" expect="0">
+        The old settings are gone from <code>TCCR1A</code>.
+      </test>
+      <test before="TCCR1B = 0x04; start_ticks(1000);" call="TCCR1B" expect="0x0b">
+        <code>TCCR1B</code> has the right bits, whatever it was before.
+      </test>
+      <test before="start_ticks(1000);" call="TIMSK1 & (1 << OCIE1A)" expect="2">The interrupt is enabled.</test>
+      <hint>Do the calculation for 1000 Hz by hand. Then look at each register: does the old content matter?</hint>
+      <solution>
+        <pre>
+          void start_ticks(uint16_t hz) {
+            TCCR1A = 0;
+            TCCR1B = (1 << WGM12) | (1 << CS11) | (1 << CS10);
+            TCNT1 = 0;
+            OCR1A = 250000UL / hz - 1;
+            TIMSK1 |= (1 << OCIE1A);
+          }
+        </pre>
+        The control registers of this timer belong to you alone, so a plain <code>=</code> is right: <code>|=</code>
+        would keep an old prescaler bit and the speed would be wrong.
+        The count starts at 0, so the compare value is one less than the number of ticks.
+        <code>TIMSK1</code> keeps <code>|=</code>, because its other bits may be in use.
+        <code>TCNT1 = 0</code> starts the count at 0: if it is already above the new compare value, the first interval
+        lasts up to 0.26 s.
+      </solution>
+    </code-task>
+
+    <signals id="lost-ticks" skill="safe-interrupts" look="timing">
+      A timer interrupt (TICK) sets a flag.
+      The main loop toggles the LED and clears the flag, but only while it is not BUSY with a long job.
+      When it is free it reacts in the same column. Draw FLAG as it is at the end of each column, and the LED.
+      Both start at 0 before column 1.
+      <row label="TICK" given="1000100010001000" />
+      <row label="BUSY" given="0001111111100000" />
+      <row label="FLAG" answer="0000111111100000" />
+      <row label="LED" answer="1111111111101111" />
+      <hint>
+        In column 1 the loop is free: the flag is set and cleared in the same column, and the LED toggles.
+        In column 5 nobody clears it.
+      </hint>
+      <solution>
+        Four ticks came, but the LED toggled only three times. The flag can remember "at least one tick", not how many.
+        Count the ticks in the ISR (<code>ticks++</code>) if none may be lost, or make the long job shorter.
+      </solution>
+    </signals>
+
+    <choose id="slow-isr" skill="safe-interrupts">
+      An encoder disc gives 2000 pulses per second. Each pulse starts this ISR.
+      At 9600 baud a line of 12 characters takes about 12 ms to send. The measured speed is far too low.
+      What is the best repair?
+
+      <pre>
+        ISR(INT0_vect) {
+          count++;
+          Serial.println(count);
+        }
+      </pre>
+      <option correct>
+        Only count in the ISR, and print from the main loop
+        <why>
+          A pulse comes every 0.5 ms. While the ISR waits to print, new pulses are lost.
+          <code>count++</code> takes about a microsecond, and printing can wait.
+        </why>
+      </option>
+      <option>
+        Print only every tenth pulse, inside the same ISR
+        <why>
+          Ten pulses last 5 ms, but one line still needs 12 ms. The ISR blocks for a time, and pulses are still lost.
+        </why>
+      </option>
+      <option>
+        Raise the baud rate to 115200 and keep the ISR
+        <why>
+          The line then takes 1 ms, which is still two pulses long. The structure is the problem, not only the speed.
+        </why>
+      </option>
+      <option>
+        Enable interrupts again at the start of the ISR
+        <why>
+          Then ISRs interrupt each other faster than they finish. The stack grows until it overwrites other data.
+        </why>
+      </option>
+    </choose>
+
+    <calculate id="isr-load" skill="safe-interrupts" answer="100 * isrCycles * fisr / 16M" unit="%">
+      <let name="isrCycles" values="60, 120, 200" />
+      <let name="fisr" values="10k, 20k, 40k" />
+      A current controller runs inside a timer interrupt, {fisr / 1000} 000 times per second, on a 16 MHz processor.
+      With the way in and out, the ISR takes {isrCycles} clock cycles.
+      How much of the processor time does it use, in percent?
+      <hint>How many cycles does the processor have between two interrupts?</hint>
+      <solution>
+        Between two interrupts there are 16 MHz / {fisr | Hz} = {16M / fisr} cycles.
+        {isrCycles} / {16M / fisr} = <b>{answer} %</b>.
+        <if check="isrCycles * fisr / 16M > 0.3">
+          That is a lot: everything else becomes slower, and other interrupts have to wait.
+        </if>
+        <if check="isrCycles * fisr / 16M <= 0.3">That is fine. The rest is free for the main loop.</if>
+      </solution>
+    </calculate>
+
+    <code-task id="fade-up-and-down" skill="overflow">
+      <code>fade_step()</code> is called every 8 ms.
+      It must move <code>level</code> up from 0 to 255, then down to 0, and so on, one step per call.
+      Now the LED jumps from bright to dark. Repair it.
+      <hidden>
+        void fade_step(void);
+        void steps(int n) { while (n--) fade_step(); }
+      </hidden>
+      <start>
+        uint8_t level = 0;
+        int8_t step = 1;
+
+        void fade_step(void) {
+          level += step;
+          if (level > 255 || level < 0) step = -step;
+        }
+      </start>
+      <test before="steps(100);" call="level" expect="100">After 100 steps.</test>
+      <test before="steps(255);" call="level" expect="255">After 255 steps it is at the top.</test>
+      <test before="steps(256);" call="level" expect="254">The next step goes down.</test>
+      <test before="steps(510);" call="level" expect="0">After 510 steps it is dark.</test>
+      <test before="steps(513);" call="level" expect="3">And it goes up again.</test>
+      <hint>Which values can <code>level</code> have at all?</hint>
+      <solution>
+        <pre>
+          uint8_t level = 0;
+          int8_t step = 1;
+
+          void fade_step(void) {
+            level += step;
+            if (level == 255 || level == 0) step = -step;
+          }
+        </pre>
+        A <code>uint8_t</code> is never above 255 and never below 0, so the condition was never true and the value
+        wrapped round. Turn round when you <b>reach</b> the end, not after it.
+      </solution>
+    </code-task>
+
+    <sketch
+      id="filtered-pwm"
+      skill="pwm-duty"
+      answer="2 * (1 - exp(-x / 0.01))"
+      handles="0, 5m, 10m, 20m, 30m, 50m"
+      tolerance="0.15"
+    >
+      A 5 V pin gives PWM at 20 kHz with a duty cycle of 40 %.
+      An RC low-pass (10 kΩ, 1 µF) makes a steady voltage from it. The PWM starts at t = 0 with an empty capacitor.
+      Draw the voltage at the capacitor.
+      <x label="Time" min="0" max="50m" unit="s" />
+      <y label="Voltage" min="0" max="3" unit="V" />
+      <hint>Two questions: where does it end, and how long is one time constant?</hint>
+      <solution>
+        The capacitor goes to the average, 40 % of 5 V = 2 V, with τ = 10 kΩ × 1 µF = 10 ms. After 5 τ it is there.
+        The ripple is too small to see, because one PWM period (50 µs) is 200 times shorter than τ.
+        This is the cheapest way to get an analog voltage from a digital pin, but it is slow.
+      </solution>
+    </sketch>
+
+    <build id="timer-and-fade" skill="no-waiting">
+      Two jobs at once: an exact 1 s blink from a timer interrupt, and a smooth fade with PWM.
+      Use an Arduino Uno or an <a href="https://wokwi.com/projects/new/arduino-uno">Uno in Wokwi</a>.
+
+      <pre>
+        volatile uint8_t tick = 0;
+        ISR(TIMER1_COMPA_vect) { tick = 1; }
+
+        void setup() {
+          pinMode(13, OUTPUT);
+          noInterrupts();
+          TCCR1A = 0;
+          TCCR1B = (1 << WGM12) | (1 << CS12) | (1 << CS10);  // restart at OCR1A, clock / 1024
+          TCNT1 = 0;
+          OCR1A = 15624;
+          TIMSK1 = (1 << OCIE1A);
+          interrupts();
+        }
+
+        void loop() {
+          if (tick) { tick = 0; digitalWrite(13, !digitalRead(13)); }
+        }
+      </pre>
+      <step>Show with the formula that <code>OCR1A = 15624</code> gives exactly one interrupt per second.</step>
+      <step>Run it. Measure 30 changes of the LED with a stopwatch.</step>
+      <step>
+        Connect an LED with 330 Ω to pin 5. Fade it with <code>analogWrite(5, level)</code>.
+        Change <code>level</code> by 1 every 8 ms with <code>millis()</code>, and turn round at 0 and 255.
+      </step>
+      <step>
+        Add <code>delay(3000)</code> to the loop for a test. Watch which of the two jobs suffers. Then remove it.
+      </step>
+      <step>Move the LED write into the ISR, keep the delay, and compare.</step>
+      <result unit="s" min="29" max="31">
+        How many seconds did 30 changes of the LED on pin 13 take?
+        <low>
+          The compare value or the prescaler is too small.
+          Compare <code>OCR1A</code> and the three CS bits with the listing.
+        </low>
+        <high>
+          About 60 s means that you counted full blinks and not changes.
+          Much more means that ticks are lost: is there still a <code>delay</code> in the loop?
+        </high>
+      </result>
+      <result unit="s" min="2.7" max="3.4">
+        With <code>delay(3000)</code> in the loop and the LED write in the loop too: how many seconds are there between
+        two changes of the LED on pin 13?
+        <low>
+          If it is still 1 s, the LED write is already inside the ISR, or the delay is not in <code>loop()</code>.
+        </low>
+        <high>Is there more than one <code>delay</code> in the loop?</high>
+      </result>
+      <result>
+        With the LED write inside the ISR and the delay still in the loop, what do you see?
+        <option correct>
+          The blink is exact, the fade is still slow
+          <why>
+            The interrupt stops even a <code>delay</code>, so the blink does not care about the loop.
+            The fade still runs in the loop.
+          </why>
+        </option>
+        <option>
+          Both the blink and the fade are exact
+          <why>The fade is calculated in the loop, and the loop stands still for 3 s in every pass.</why>
+        </option>
+        <option>
+          Both change only every 3 s
+          <why>
+            Then the write is still in the loop.
+            Move <code>digitalWrite</code> into <code>ISR(TIMER1_COMPA_vect)</code>.
+          </why>
+        </option>
+      </result>
+      <solution>
+        16 MHz / 1024 / 15 625 = 1 Hz, so 30 changes take 30 s.
+        The full fade up and down takes about 4 s while the blink stays exact.
+        With the delay both jobs suffer: the fade moves one step every 3 s, and the LED on pin 13 changes every 3 s
+        instead of every 1 s. The main loop looks at the flag only once per pass, so two of every three ticks are lost.
+        With the write inside the ISR the blink stays exact.
+        If pin 13 does not change at all, check that the constants are written to <code>TCCR1B</code> and not to
+        <code>TCCR1A</code>.
+      </solution>
+    </build>
+
+    <code-task id="best-prescaler" skill="timer-resolution">
+      Write the function that every timer library contains.
+      A 16-bit timer runs from 16 MHz and can divide by 1, 8, 64, 256 or 1024.
+      <code>best_prescaler(hz)</code> returns the <b>smallest</b> factor with which one period fits in 65 536 ticks.
+      If <code>hz</code> is 0 or no factor is large enough, return 0.
+      <start>
+        const uint16_t factors[5] = {1, 8, 64, 256, 1024};
+
+        uint16_t best_prescaler(uint32_t hz) {
+          return 1024;
+        }
+      </start>
+      <test call="best_prescaler(1000)" expect="1">1 kHz: 16 000 ticks fit without a prescaler.</test>
+      <test call="best_prescaler(100)" expect="8">100 Hz.</test>
+      <test call="best_prescaler(10)" expect="64">10 Hz.</test>
+      <test call="best_prescaler(1)" expect="256">1 Hz.</test>
+      <test call="best_prescaler(245)" expect="1">245 Hz just fits.</test>
+      <test call="best_prescaler(244)" expect="8">244 Hz does not.</test>
+      <test call="best_prescaler(0)" expect="0">0 Hz is not possible.</test>
+      <hint>
+        Go through the table from small to large and return the first factor that fits. Which type can hold 65 536?
+      </hint>
+      <solution>
+        <pre>
+          const uint16_t factors[5] = {1, 8, 64, 256, 1024};
+
+          uint16_t best_prescaler(uint32_t hz) {
+            if (hz == 0) return 0;
+            for (int i = 0; i < 5; i++) {
+              if (16000000UL / factors[i] / hz <= 65536UL) return factors[i];
+            }
+            return 0;
+          }
+        </pre>
+        The smallest factor gives the most ticks per period, so the finest steps for the period and for the duty cycle.
+        The first hit in a sorted table is the smallest one. Refusing 0 at the start also avoids a division by zero.
+      </solution>
+    </code-task>
+
+    <code-task id="fan-speed" skill="overflow">
+      Measure the speed of a fan. It gives 2 pulses per turn.
+      At each pulse the hardware copies timer 1 into <code>ICR1</code> and starts the ISR.
+      The timer runs at 250 kHz and counts from 0 to 65 535 without a stop.
+
+      The speed is right most of the time, but wrong whenever the timer has started again at 0 between two pulses.
+      Repair the ISR. Then complete <code>rpm()</code>: turns per minute, and 0 as long as <code>period</code> is 0.
+      <hidden>
+        #define ICR1 (*(volatile uint16_t *)0x86)
+        ISR(TIMER1_CAPT_vect);
+        void pulse_at(uint16_t t) { ICR1 = t; TIMER1_CAPT_vect(); }
+      </hidden>
+      <start>
+        uint32_t last = 0;
+        volatile uint32_t period = 0;    // ticks between two pulses
+
+        ISR(TIMER1_CAPT_vect) {
+          period = ICR1 - last;
+          last = ICR1;
+        }
+
+        uint16_t rpm(void) {
+          return 0;
+        }
+      </start>
+      <test before="pulse_at(1000); pulse_at(6000);" call="rpm()" expect="1.5k">Two pulses, 5000 ticks apart.</test>
+      <test before="pulse_at(64000); pulse_at(3464);" call="rpm()" expect="1.5k">
+        The same distance across the overflow.
+      </test>
+      <test before="pulse_at(100); pulse_at(850);" call="rpm()" expect="10k">A fast fan.</test>
+      <test call="rpm()" expect="0">No pulse yet.</test>
+      <hint>
+        The counter has 16 bits. In which type is the difference right even after an overflow?
+        For the speed: how many ticks does a minute have, and how many pulses make one turn?
+      </hint>
+      <solution>
+        <pre>
+          uint16_t last = 0;
+          volatile uint16_t period = 0;    // ticks between two pulses
+
+          ISR(TIMER1_CAPT_vect) {
+            uint16_t t = ICR1;
+            period = t - last;
+            last = t;
+          }
+
+          uint16_t rpm(void) {
+            if (period == 0) return 0;
+            return 7500000UL / period;
+          }
+        </pre>
+        A minute has 60 × 250 000 = 15 million ticks and one turn is 2 pulses, so rpm = 7 500 000 / period.
+        The difference must have the same width as the counter: then 3464 − 64 000 wraps to 5000.
+        In 32 bits it is a huge number.
+        The method works as long as two pulses are less than 65 536 ticks (0.26 s) apart, so not below about 115 rpm.
+      </solution>
+    </code-task>
+
+    <calculate id="pwm-resolution" skill="timer-resolution" answer="floor(log2(fclk / fpwm))" tolerance="0">
+      <let name="fclk" values="16M, 48M, 170M" />
+      <let name="fpwm" values="20k, 50k, 100k" />
+      Design decision. A motor drive needs PWM at {fpwm | Hz} and the timer runs at {fclk | Hz}.
+      How many <b>whole bits</b> of duty-cycle resolution can you get at best?
+      <hint>How many ticks fit in one period? Which power of two is not larger than that?</hint>
+      <solution>
+        Ticks per period: {fclk | Hz} / {fpwm | Hz} = {fclk / fpwm}.
+        $2^{{{answer}}}$ = {2^answer} fits and $2^{{{answer + 1}}}$ = {2^(answer + 1)} does not, so <b>{answer}
+        bits</b>, or steps of {100 / (fclk / fpwm) | 2 digits} %.
+        <if check="answer < 10">
+          For fine current control this is coarse. Choose a faster timer clock or a lower PWM frequency.
+        </if>
+        <if check="answer >= 10">This is enough for most motor control, where 10 bits is a common target.</if>
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

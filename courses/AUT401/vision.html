@@ -1,0 +1,443 @@
+<lesson
+  title="Machine vision"
+  goal="After this you can choose camera, lens, exposure and lighting for an inspection job, and measure parts in an
+    image with OpenCV."
+>
+  <video
+    id="_EhY31MSbNM"
+    focus="The pinhole model: how a point in space lands on the image, and why far things look small."
+  />
+  <video
+    id="xz_KYfrtrQ0"
+    focus="Bright field, dark field, coaxial, diffuse and back lighting, and when each one is used."
+  />
+  <video
+    id="BA00xTv5-Z4"
+    focus="Turning a grey image into black and white in OpenCV, including automatic levels with Otsu."
+  />
+  <video
+    id="R848PB8SucA"
+    focus="The steps a lens supplier follows to choose a lens for a given camera and distance."
+    optional
+  />
+  <video id="nWxbEmhCunI" focus="An hour on lighting only: surfaces, wavelengths and filters." optional />
+
+  <skill id="enough-pixels" can="choose enough pixels for a defect" />
+  <skill id="measure-parts" can="measure size and position from pixels" />
+  <skill id="lens-exposure" can="calculate the lens and exposure time" />
+  <skill id="choose-light" can="choose and protect the right light" />
+  <skill id="use-threshold" can="separate parts from background by threshold" />
+  <skill id="remove-noise" can="ignore small specks in an image" />
+
+  <notes>
+    <b>A camera measures light, not objects. If good lighting makes the part clear, the software becomes easy.</b>
+
+    <b>Pinhole model.</b> A point at sideways distance $X$ and depth $Z$ lands on the sensor at
+
+    $$x = f\,\frac{X}{Z}$$
+
+    $f$ is the focal length. All lengths in the same unit.
+    So for a field of view (FOV) of width $W$ on a sensor of width $w$: $f \approx w\,Z/W$.
+    This holds when $Z$ is much larger than $f$.
+
+    <b>Resolution on the part:</b> $\text{mm per pixel} = W / N$, with $N$ pixels across.
+
+    <ul>
+      <li>To <i>find</i> a defect, it should cover at least 3 to 4 pixels.</li>
+      <li>Check width <b>and</b> height of the sensor.</li>
+    </ul>
+
+    <b>Motion blur</b> in pixels = speed × exposure time ÷ (mm per pixel). Keep it below about 0.5 to 1 pixel.
+
+    <table>
+      <tr><th>Light</th><th>What it shows</th></tr>
+      <tr><td>Backlight, behind the part</td><td>outline, holes, size</td></tr>
+      <tr><td>Low-angle (dark field)</td><td>scratches, engraved text</td></tr>
+      <tr><td>Dome, diffuse</td><td>print on shiny or curved surfaces</td></tr>
+      <tr><td>Coaxial, along the lens axis</td><td>flat mirror-like surfaces</td></tr>
+    </table>
+
+    <b>Thresholding</b> makes each pixel black or white: above the level = 255, else 0.
+    <i>Otsu</i> picks the level from the histogram. It works when part and background form two clear groups.
+    Uneven light breaks it: fix the light first, then try an adaptive threshold.
+
+    <b>Rule of thumb:</b> cover the station, use your own light, and lock exposure, gain and focus.
+
+    <b>Common mistake:</b> buying more megapixels to fix a bad picture.
+    More pixels of a reflection are still a reflection.
+  </notes>
+
+  <practice>
+    <calculate id="smallest-defect" skill="enough-pixels" answer="4 * W / N" unit="m">
+      <let name="W" values="0.1, 0.16, 0.32" />
+      <let name="N" values="1280, 1920, 2448" />
+      A camera with {N} pixels across looks at a field of view {W | m} wide.
+      Your rule is: a defect must cover at least 4 pixels to be found.
+      What is the <b>smallest defect width</b> you can promise?
+      <hint>How wide is one pixel on the part?</hint>
+      <solution>
+        One pixel covers {W | m} ÷ {N} = {W / N | m}.
+
+        4 pixels: <b>{answer | m}</b>
+
+        This assumes a sharp image with good contrast. A blurred or weak defect needs more.
+      </solution>
+    </calculate>
+
+    <calculate id="size-from-pixels" skill="measure-parts" answer="partPixels * W / N" unit="m" repeat="3">
+      <let name="W" values="0.12, 0.2, 0.3" />
+      <let name="N" values="1280, 1920" />
+      <let name="partPixels" values="48, 160, 325" />
+      A picture is {N} pixels wide and shows {W | m} of the belt. A part in it is {partPixels} pixels wide.
+      How <b>wide</b> is the part really?
+      <hint>First find how much one pixel covers.</hint>
+      <solution>
+        One pixel: {W | m} ÷ {N} = {W / N | m}. The part: {partPixels} × {W / N | m} = <b>{answer | m}</b>.
+
+        An error of one pixel at each edge is {2 * W / N | m}, or {200 / partPixels | 1} % of this part.
+        Small parts need more pixels for the same accuracy.
+      </solution>
+    </calculate>
+
+    <calculate id="focal-length" skill="lens-exposure" answer="sensorWidth * Z / W" unit="m">
+      <let name="sensorWidth" values="4.8m, 7.2m, 8.8m" />
+      <let name="Z" values="0.3, 0.4, 0.5" />
+      <let name="W" values="0.12, 0.15" />
+      <let name="focalMm" value="sensorWidth * Z * 1000 / W" />
+      <let name="stockLens" value="nextDown(focalMm, 6, 8, 12, 16, 25, 35, 50)" />
+      The sensor is {sensorWidth | m} wide. The lens is {Z | m} above the belt and must see a width of {W | m}.
+      Which <b>focal length</b> does the pinhole model give?
+      <hint>The two triangles on each side of the pinhole have the same shape.</hint>
+      <solution>
+        f = w × Z ÷ W = {sensorWidth | m} × {Z | m} ÷ {W | m} = <b>{focalMm / 1000 | m}</b>
+
+        Common lenses are 6, 8, 12, 16, 25, 35 and 50 mm. The {stockLens} mm lens shows the full width.
+        <if check="stockLens == focalMm">It fits exactly.</if>
+        <if check="stockLens != focalMm">
+          A shorter lens sees a little more than you need, a longer one would cut off the edges.
+        </if>
+      </solution>
+    </calculate>
+
+    <calculate id="exposure-limit" skill="lens-exposure" answer="0.5 * pixelSize / speed" unit="s">
+      <let name="speed" values="0.2, 0.5, 1" />
+      <let name="pixelSize" values="50u, 100u, 200u" />
+      Parts move under the camera at {speed | m/s}. One pixel covers {pixelSize | m} on the part.
+      The motion blur may be at most half a pixel. What is the <b>longest exposure time</b>?
+      <hint>How far may the part move while the shutter is open?</hint>
+      <solution>
+        Allowed movement: 0.5 × {pixelSize | m} = {0.5 * pixelSize | m}.
+
+        Time = distance ÷ speed = {0.5 * pixelSize | m} ÷ {speed | m/s} = <b>{answer | s}</b>
+
+        Such a short exposure needs a lot of light.
+        Use a strong LED that flashes together with the shutter, and a <i>global shutter</i> camera, which exposes all
+        rows at once.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="uneven-light"
+      skill="use-threshold"
+      answer="(x >= 100 and x <= 200 or x >= 400 and x <= 500 ? 190 : 60) * (0.3 + 0.7 * x / 640)"
+      handles="50, 150, 300, 450, 600"
+      tolerance="14"
+    >
+      In even light the background has the grey value 60 and the two parts have 190.
+      The parts cover the pixels <b>100 to 200</b> and <b>400 to 500</b>.
+      Now the light falls from 100 % at the right edge to 30 % at the left edge (dashed, in percent).
+      Every grey value shrinks with it. Draw the grey values along this line.
+      <x label="Pixel" min="0" max="640" />
+      <y label="Grey value" min="0" max="255" />
+      <curve label="light in %" y="100 * (0.3 + 0.7 * x / 640)" />
+      <hint>For each point: which value would it have in even light, and what part of the light is left there?</hint>
+      <solution>
+        The left part has only 88, the right one 151. The background goes from 21 to 57.
+        A fixed threshold of 125 from the even picture loses the left part completely.
+        A lower one of about 70 would still work here, but with little room.
+        Better light is worth more than a clever threshold.
+      </solution>
+    </sketch>
+
+    <lab-task id="threshold-lab" skill="use-threshold" lab="automation/threshold@1">
+      Find 8 parts in a grey picture.
+      Compare a lamp from above with a backlight, see how the threshold moves the edges of a part, and find out how few
+      pixels are enough.
+    </lab-task>
+
+    <match id="match-light" skill="choose-light">
+      Match each inspection with the light that makes it easy.
+      <pair>Measure the diameter of a hole through a metal plate <with>Backlight behind the part</with></pair>
+      <pair>Find fine scratches on a smooth dark surface <with>Low-angle light from the side</with></pair>
+      <pair>Read print on a shiny, curved can <with>Dome light from all directions</with></pair>
+      <pair>
+        See marks on a flat silicon wafer that acts like a mirror
+        <with>Coaxial light along the lens axis</with>
+      </pair>
+      <solution>
+        A backlight gives a pure black and white outline.
+        Low-angle light misses the lens except where a scratch throws it upwards.
+        A dome removes bright spots on curved, shiny parts.
+        Coaxial light comes straight back from a flat mirror surface, so marks look dark.
+      </solution>
+    </match>
+
+    <code-task id="count-in-a-row" skill="remove-noise">
+      A line camera gives one row of grey values. Write <code>count_parts(row, n, level)</code>.
+      A part is a group of neighbouring pixels <b>above</b> <code>level</code>.
+      Groups of 1 or 2 pixels are noise and do not count. A part may touch the end of the row.
+      <start>
+        int count_parts(const uint8_t *row, int n, uint8_t level) {
+          int parts = 0;
+          for (int i = 0; i < n; i++) {
+            if (row[i] > level) parts++;
+          }
+          return parts;
+        }
+      </start>
+      <test
+        before="uint8_t r[] = {20, 200, 210, 205, 20, 22, 199, 201, 200, 202, 21};"
+        call="count_parts(r, 11, 120)"
+        expect="2"
+      >
+        Two parts.
+      </test>
+      <test before="uint8_t r[] = {20, 200, 210, 205, 20, 250, 250, 20, 20};" call="count_parts(r, 9, 120)" expect="1">
+        A bright speck of two pixels is ignored.
+      </test>
+      <test before="uint8_t r[] = {20, 20, 20, 200, 210, 205};" call="count_parts(r, 6, 120)" expect="1">
+        The last part touches the edge.
+      </test>
+      <test before="uint8_t r[] = {120, 120, 120, 120};" call="count_parts(r, 4, 120)" expect="0">
+        The level itself is not above the level.
+      </test>
+      <test before="uint8_t r[] = {255, 255, 255, 255, 255};" call="count_parts(r, 5, 120)" expect="1">
+        A white row is one part.
+      </test>
+      <hint>
+        Count how many bright pixels in a row you have seen. At which width do you know that it is a real part?
+      </hint>
+      <solution>
+        <pre>
+          int count_parts(const uint8_t *row, int n, uint8_t level) {
+            int parts = 0, width = 0;
+            for (int i = 0; i < n; i++) {
+              if (row[i] > level) width++;
+              else width = 0;
+              if (width == 3) parts++;
+            }
+            return parts;
+          }
+        </pre>
+        Counting at the moment when the width reaches 3 needs no special case for the end of the row.
+        The minimum size is the simplest noise filter in vision, and in OpenCV it is the check of the contour area.
+      </solution>
+    </code-task>
+
+    <signals id="remove-the-specks" skill="remove-noise" look="timing">
+      Another way to remove noise from a black and white row.
+      <b>Erode</b>: a pixel stays 1 only if it and both neighbours are 1.
+      <b>Dilate</b> the result: a pixel becomes 1 if it or a neighbour is 1. Outside the row everything is 0.
+      <row label="image" given="0001111110001000" />
+      <row label="eroded" answer="0000111100000000" />
+      <row label="dilated" answer="0001111110000000" />
+      <hint>Erosion takes one pixel away at each edge. What is left of a group that is only one pixel wide?</hint>
+      <solution>
+        The speck has no pixel with two bright neighbours, so it disappears and cannot come back.
+        The large part loses one pixel at each side and gets it back.
+        In OpenCV this pair is called "opening", and its size must be smaller than your smallest part.
+      </solution>
+    </signals>
+
+    <code-task id="find-the-centre" skill="measure-parts">
+      A robot must grip a part in the middle.
+      Write <code>centre(row, n, level)</code>: the average <b>position</b> of all pixels above <code>level</code>, as a
+      float. Pixel 0 is the first one. Return −1 if there is no bright pixel.
+      The starter gives whole numbers only, and it crashes on an empty belt.
+      <start>
+        float centre(const uint8_t *row, int n, uint8_t level) {
+          int sum = 0, count = 0;
+          for (int i = 0; i < n; i++) {
+            if (row[i] > level) { sum += i; count++; }
+          }
+          return sum / count;
+        }
+      </start>
+      <test before="uint8_t r[] = {0, 0, 200, 200, 200, 0};" call="centre(r, 6, 100)" expect="3" tolerance="1m">
+        A part on the pixels 2, 3 and 4.
+      </test>
+      <test before="uint8_t r[] = {0, 0, 200, 200, 200, 200};" call="centre(r, 6, 100)" expect="3.5" tolerance="1m">
+        On 2 to 5 the middle lies between two pixels.
+      </test>
+      <test before="uint8_t r[] = {0, 0, 0};" call="centre(r, 3, 100)" expect="-1" tolerance="1m">An empty belt.</test>
+      <test
+        before="uint8_t r[400]; for (int i = 0; i < 400; i++) r[i] = i >= 100 ? 200 : 0;"
+        call="centre(r, 400, 100)"
+        expect="249.5"
+        tolerance="0.01"
+      >
+        A long part on a row of 400 pixels.
+      </test>
+      <hint>
+        Three things to repair: the kind of division, the case without pixels, and the largest number that fits into the
+        sum.
+      </hint>
+      <solution>
+        <pre>
+          float centre(const uint8_t *row, int n, uint8_t level) {
+            long sum = 0;
+            int count = 0;
+            for (int i = 0; i < n; i++) {
+              if (row[i] > level) { sum += i; count++; }
+            }
+            if (count == 0) return -1;
+            return (float)sum / count;
+          }
+        </pre>
+        The average of many pixels is finer than one pixel: with a clean edge a tenth of a pixel is realistic.
+        The sum of positions grows fast, 74 850 in the last test, so it needs a long.
+      </solution>
+    </code-task>
+
+    <choose id="afternoon-fault" skill="choose-light">
+      An inspection with a fixed threshold works every morning.
+      On sunny afternoons it rejects good parts near the window side of the image. The camera uses automatic exposure.
+      What is the best repair?
+      <option correct>
+        Cover the station, use its own light and lock the exposure
+        <why>
+          Sunlight changes the picture from one side.
+          Shielding it and fixing the camera settings removes the cause, so the old threshold is right all day.
+        </why>
+      </option>
+      <option>
+        Raise the fixed threshold until the afternoon parts pass
+        <why>Then the morning parts fail. One level cannot suit two different lighting conditions.</why>
+      </option>
+      <option>
+        Replace the camera with one that has twice the pixels
+        <why>
+          The part is large enough already, because it works in the morning. More pixels show the same uneven light.
+        </why>
+      </option>
+      <option>
+        Use Otsu, since it finds the right level for any picture
+        <why>
+          Otsu picks one level for the whole image.
+          With light falling from one side, no single level separates part and background everywhere.
+        </why>
+      </option>
+      <hint>What changed between morning and afternoon: the parts, the code, or the light?</hint>
+    </choose>
+
+    <build id="measure-discs" skill="use-threshold">
+      Measure five discs in a test image that the script draws itself. One disc is the wrong size.
+      The scale is 0.1 mm per pixel.
+
+      <pre>
+        import cv2
+        import numpy as np
+
+        img = np.full((480, 640), 60, np.uint8)
+        for x, y, radius in [(120, 120, 40), (320, 120, 40), (520, 120, 40), (220, 320, 40), (420, 320, 25)]:
+            cv2.circle(img, (x, y), radius, 190, -1)
+        noise = np.random.default_rng(1).normal(0, 12, img.shape)
+        img = np.clip(img + noise, 0, 255).astype(np.uint8)
+
+        # Step 3: img = np.clip(img * np.linspace(0.3, 1, 640), 0, 255).astype(np.uint8)
+
+        level, mask = cv2.threshold(img, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+        contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        print('level', level)
+        for c in contours:
+            if cv2.contourArea(c) > 200:
+                (x, y), radius = cv2.minEnclosingCircle(c)
+                print(round(x), round(y), f'{2 * radius * 0.1:.1f} mm', cv2.contourArea(c))
+        cv2.imwrite('mask.png', mask)
+      </pre>
+      <step>
+        Install the library with <code>python3 -m pip install opencv-python</code> (inside a virtual environment) and
+        run the script.
+      </step>
+      <step>Which disc is wrong? Open <code>mask.png</code> and find it there.</step>
+      <step>
+        Remove the text <code># Step 3: </code> to add light that is weak on the left. Run again and compare the areas.
+      </step>
+      <step>
+        Replace the threshold line by a fixed level:
+        <code>level, mask = cv2.threshold(img, 125, 255, cv2.THRESH_BINARY)</code>.
+        Try it with and without the uneven light.
+      </step>
+      <step>
+        Optional: photograph coins on dark paper from above, with a ruler in the picture.
+        Find your own mm per pixel and measure the coins.
+      </step>
+      <result unit="m" min="4.7m" max="5.3m">
+        Diameter of the wrong disc
+        <low>The script prints the diameter already. Do not divide by two again.</low>
+        <high>
+          8.0 mm is the good size. Look for the one line that is different. Type the unit too, for example 7 mm.
+        </high>
+      </result>
+      <result min="1.7k" max="3k">
+        Area of the disc at (120, 120) with the uneven light and Otsu, in square pixels
+        <low>If the disc is missing, the fixed level is active. Put the Otsu line back.</low>
+        <high>About 4900 is the value in even light. Check that the line of step 3 runs before the threshold.</high>
+      </result>
+      <result>
+        What does the fixed level of 125 do in the uneven light?
+        <option correct>
+          It loses the discs on the left and keeps those on the right
+          <why>On the left even a bright disc stays below 125, because less than half of the light is left there.</why>
+        </option>
+        <option>
+          It finds all discs, because the level does not change
+          <why>The level is the same, but the picture is not. Check that the light line is active in this run.</why>
+        </option>
+        <option>
+          It makes all discs smaller by the same amount
+          <why>The error depends on the place. The right side has almost full light and stays correct.</why>
+        </option>
+      </result>
+      <solution>
+        First run: level 112, four discs of 8.0 mm and one of 5.0 mm at (420, 320).
+        With uneven light, Otsu picks about 81 and the left disc at (120, 120) loses about half its area (roughly 2300
+        instead of 4900 square pixels), while the others stay correct. The part did not change, only the light.
+        Fixed level 125 works in even light and fails on the left side in uneven light.
+        With real coins, expect errors of a few percent if the camera is not exactly above them.
+      </solution>
+    </build>
+
+    <choose id="choose-camera" skill="enough-pixels">
+      You must find holes of 0.5 mm in plates.
+      The field of view is 240 mm × 180 mm, and each hole must cover at least 4 pixels.
+      All cameras are fast enough, and price rises with resolution. Which sensor do you order?
+      <option correct>
+        2448 × 2048 pixels
+        <why>
+          One pixel may cover 0.5 ÷ 4 = 0.125 mm. So you need 240 ÷ 0.125 = 1920 across and 180 ÷ 0.125 = 1440 down.
+          This sensor passes both with some margin.
+        </why>
+      </option>
+      <option>
+        1920 × 1200 pixels
+        <why>
+          The width is just enough, but the height needs 1440 pixels.
+          Seeing 180 mm with 1200 rows gives 0.15 mm per pixel, so a hole covers only 3.3 pixels.
+        </why>
+      </option>
+      <option>
+        1280 × 1024 pixels
+        <why>At 240 mm wide, one pixel covers 0.19 mm. A 0.5 mm hole is then only 2.7 pixels wide.</why>
+      </option>
+      <option>
+        5120 × 5120 pixels
+        <why>
+          It would find the holes, but it has about nine times the pixels you need.
+          You pay for the sensor, a larger lens and more computing without a benefit.
+        </why>
+      </option>
+      <hint>Calculate the needed pixels for the long side and also for the short side.</hint>
+    </choose>
+  </practice>
+</lesson>

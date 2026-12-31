@@ -1,0 +1,75 @@
+<course
+  title="PCB design"
+  why="The board is part of the circuit: its copper adds resistance, inductance and antennas that no schematic shows.
+    This is also the skill that employers and clients can see at once, because a finished board is proof."
+  lessons="schematic-capture, footprints-bom, layout, return-paths, decoupling, high-speed, fabrication-bringup"
+>
+  <project title="A USB-C microcontroller sensor board, from empty sheet to measured board">
+    Design, order and bring up a four-layer board of about 50 × 40 mm.
+    It takes 5 V from USB-C, makes 3.3 V, reads a temperature and humidity sensor over I²C and sends the values to a
+    computer over a serial port. It is small enough to finish and contains every step of a professional board.
+
+    <needs>USB-C receptacle (16 pins, USB 2.0) and 2 × 5.1 kΩ for CC1 and CC2</needs>
+    <needs>ESD protection array for the USB lines and a 500 mA resettable fuse</needs>
+    <needs>
+      3.3 V, 600 mA linear regulator in SOT-23-5 (for example AP2112K-3.3) with 2 × 1 µF or as its datasheet asks
+    </needs>
+    <needs>
+      STM32G0 microcontroller in an easy package, TSSOP-20 or LQFP-32, with 100 nF per supply pin and 4.7 µF bulk
+    </needs>
+    <needs>I²C temperature and humidity sensor (for example SHT31) with 100 nF and 2 × 4.7 kΩ pull-ups</needs>
+    <needs>USB to serial converter chip, or a 3-pin header for an external 3.3 V converter</needs>
+    <needs>Push button, LED with 1 kΩ, 5-pin debug header (3V3, SWDIO, SWCLK, NRST, GND)</needs>
+    <needs>Test points for 5V, 3V3, GND, SDA and SCL, and 4 mounting holes of 3.2 mm</needs>
+    <needs>Tools: KiCad, a current-limited bench supply, a multimeter, an oscilloscope, an ST-Link debugger</needs>
+
+    <step>Write one page of requirements and a block diagram, with the current of each block.</step>
+    <step>Capture the schematic, clean the ERC and get one other person to read the PDF.</step>
+    <step>Choose real parts with MPN and stock. Check every footprint against its datasheet and on paper.</step>
+    <step>
+      Use the stack-up signal + power / GND / GND / signal + power. Enter the maker limits before you place anything.
+    </step>
+    <step>
+      Place connectors, regulator, microcontroller and sensor in that order.
+      Keep the sensor away from the regulator, because heat falsifies the temperature.
+    </step>
+    <step>Route, pour ground, check return paths and decoupling loops, and run DRC.</step>
+    <step>Check the Gerbers in a viewer, order 5 boards with assembly of at least 2.</step>
+    <step>Bring the board up with a written log. Then flash firmware that prints one reading per second.</step>
+    <step>Write the list of changes for revision B, and publish the project with photos and measurements.</step>
+
+    <done>ERC and DRC show 0 errors, and each remaining warning has a written reason</done>
+    <done>3.3 V rail between 3.23 and 3.37 V at 5 mA and at 200 mA load, measured at the microcontroller pin</done>
+    <done>Ripple and noise on 3.3 V below 50 mV peak to peak, measured with a short ground spring</done>
+    <done>Input current within 30 % of the value you calculated before power-up</done>
+    <done>The sensor answers at its I²C address 100 times out of 100, at 400 kHz</done>
+    <done>No net of the USB pair or of a clock crosses a gap in the ground plane</done>
+    <done>
+      The regulator stays below 85 °C at 200 mA after 10 minutes in a 25 °C room (it loses 0.34 W, and the AP2112K
+      datasheet gives 184 °C/W without extra copper, so the copper around it matters)
+    </done>
+    <done>A bring-up log with expected and measured values, and a list of changes for revision B</done>
+  </project>
+
+  <resource
+    title="Getting Started in KiCad 10"
+    by="KiCad documentation team"
+    href="https://docs.kicad.org/10.0/en/getting_started_in_kicad/getting_started_in_kicad.html"
+  >
+    The official tutorial. Keep it open during your first board, and use the PCB Editor manual for details.
+  </resource>
+  <resource title="PCB manufacturing capabilities" by="JLCPCB" href="https://jlcpcb.com/capabilities/pcb-capabilities">
+    The real limits of a common low-cost maker.
+    Copy them into Board Setup, and compare with the page of the maker you choose.
+  </resource>
+  <resource
+    title="High-Speed Layout Guidelines (SCAA082)"
+    by="Texas Instruments"
+    href="https://www.ti.com/lit/pdf/scaa082"
+  >
+    Short application note on transmission lines, planes, decoupling and vias. Read it after lesson 6.
+  </resource>
+  <resource title="SimSurfing" by="Murata" href="https://ds.murata.co.jp/simsurfing/index.html">
+    Free tool with measured curves of real capacitors: impedance, and capacitance against DC voltage.
+  </resource>
+</course>

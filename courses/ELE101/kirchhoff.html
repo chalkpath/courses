@@ -1,0 +1,592 @@
+<lesson
+  title="Kirchhoff's laws"
+  goal="After this you can write the current equation of any junction and the voltage equation of any loop, with
+    correct signs, and solve for the unknowns."
+>
+  <video
+    id="MCGvIYecfNk"
+    focus="Kirchhoff's two laws are conservation of charge (currents) and conservation of energy (voltages)."
+  />
+  <video id="WBfAEeEzDlg" focus="How an engineer states and uses KCL and KVL on real circuit drawings." />
+  <video
+    id="Z2QDXjG2ynU"
+    focus="One full problem with the junction rule and the loop rule. Watch how current directions are chosen before
+      any calculation."
+  />
+  <video
+    id="d-a9Pr2z-qg"
+    focus="The conditions under which Kirchhoff's laws are valid, and why normal circuits meet them."
+    optional
+  />
+
+  <symbol tex="I_{in}" name="Currents into the node" unit="A" />
+  <symbol tex="I_{out}" name="Currents out of the node" unit="A" />
+  <symbol tex="V_{loop}" name="Voltages around the loop" unit="V" about="Rises count plus, drops count minus." />
+  <symbol tex="V_1" name="Voltage of supply V1" unit="V" />
+  <symbol tex="I_1" name="Current in R1" unit="A" about="Its arrow points into the node." />
+  <symbol tex="I_2" name="Current in R2" unit="A" about="Its arrow points into the node." />
+  <symbol tex="I_3" name="Current in R3" unit="A" about="Its arrow points out of the node." />
+  <symbol
+    tex="I_{bat}"
+    name="Current into the battery"
+    unit="A"
+    about="Positive: it charges. Negative: it discharges."
+  />
+  <symbol tex="R_w" name="Resistance of one wire" unit="Ω" />
+
+  <skill id="node-currents" can="use the current law at a node" />
+  <skill id="loop-voltages" can="use the voltage law in a loop" />
+  <skill id="current-signs" can="use the signs of currents correctly" />
+  <skill id="two-supplies" can="solve a circuit with two supplies" />
+  <skill id="choose-resistance" can="choose a resistance that meets a limit" />
+
+  <notes>
+    <b>Charge does not pile up, and energy balances around a loop.</b>
+
+    A <b>node</b> is a set of points joined by wire: all of it is at one voltage. A <b>loop</b> is any closed path.
+
+    <circuit title="Two batteries and three resistors that meet at one node">
+      <part type="battery" label="V1" from="0,0" to="0,4" />
+      <wire path="0,0 2,0" />
+      <part type="resistor" label="R1" from="2,0" to="5,0" />
+      <wire path="5,0 8,0" />
+      <part type="resistor" label="R2" from="8,0" to="11,0" />
+      <wire path="11,0 13,0" />
+      <part type="battery" label="V2" from="13,0" to="13,4" />
+      <wire path="13,4 0,4" />
+      <part type="junction" at="6,0" />
+      <part type="resistor" label="R3" from="6,0" to="6,4" />
+      <part type="junction" at="6,4" />
+      <part type="ground" at="6,4" />
+    </circuit>
+
+    <b>Current law (KCL):</b> current into a node = current out of it.
+
+    <b>Voltage law (KVL):</b> around any loop, the rises and drops of voltage add up to zero.
+
+    $$\sum I_{in} = \sum I_{out} \qquad \sum V_{loop} = 0$$
+
+    $\sum$ (sigma) means "the sum of all".
+
+    <b>Signs, always the same way</b>
+
+    <ol>
+      <li>Draw an arrow for each current. A guess is fine.</li>
+      <li>Mark each resistor + where the arrow enters and − where it leaves.</li>
+      <li>Walk around the loop. From − to + is a rise (+V). From + to − is a drop (−V).</li>
+    </ol>
+
+    A negative current in the result means that the real direction is opposite to your arrow.
+    Do not change the arrow halfway.
+
+    <formula
+      title="Three currents at a node"
+      tex="I_1 + I_2 = I_3"
+      notice="Make $I_2$ negative. Nothing is wrong then: this current really flows out of the node, against its arrow."
+    >
+      <quantity tex="I_1" min="-0.02" max="0.02" value="5m" is="I3 - I2" />
+      <quantity tex="I_2" min="-0.02" max="0.02" value="3m" is="I3 - I1" />
+      <quantity tex="I_3" min="-0.04" max="0.04" is="I1 + I2" />
+    </formula>
+
+    <b>Example.</b> 9 V, then 1 kΩ and 2 kΩ in one loop: $9 - 1000\,I - 2000\,I = 0$, so $I$ = 3 mA.
+
+    <b>Two batteries in one loop:</b> they help each other if both push the same way, and subtract if they push against
+    each other.
+
+    <b>Fault finding:</b> measure every drop in a loop.
+    If one part has the <i>whole</i> supply voltage and the others have 0 V, that part is open.
+  </notes>
+
+  <practice>
+    <calculate id="node-balance" skill="node-currents" answer="Iin - I1 - I2" unit="A" repeat="3">
+      <let name="Iin" values="40m, 55m, 65m" />
+      <let name="I1" values="8m, 12m" />
+      <let name="I2" values="15m, 22m" />
+      At one node, {Iin | A} arrives from the supply. Two wires take {I1 | A} and {I2 | A} away.
+      There is one more wire, going to a lamp. How much <b>current</b> goes into the lamp wire?
+      <hint>What arrives must leave.</hint>
+      <solution>
+        KCL: {Iin | A} = {I1 | A} + {I2 | A} + $I$.
+
+        $I$ = <b>{answer | A}</b>, flowing away from the node.
+      </solution>
+    </calculate>
+
+    <point-at id="parts-on-one-node" skill="node-currents" answer="R1, R2, R3, R5">
+      A node is everything that is joined by wire. Tap <b>every resistor that touches node A</b>.
+      There are more than you see at first.
+      <circuit>
+        <part type="battery" label="12 V" from="0,0" to="0,6" />
+        <wire path="0,0 1,0" />
+        <part type="resistor" name="R1" from="1,0" to="4,0" />
+        <wire path="4,0 13,0" />
+        <wire path="5,0 5,-1" />
+        <part type="terminal" label="A" at="5,-1" />
+        <part type="resistor" name="R2" from="5,0" to="5,6" />
+        <part type="resistor" name="R3" from="9,0" to="9,3" />
+        <part type="resistor" name="R4" from="9,3" to="9,6" />
+        <part type="resistor" name="R5" from="13,0" to="13,3" />
+        <wire path="9,3 13,3" />
+        <wire path="9,6 0,6" />
+      </circuit>
+      <hint>Put a finger on A and move it along the wire as far as you can without passing through a part.</hint>
+      <feedback if="R4">R4 goes from the lower ends of R3 and R5 to minus. Neither end is on the wire of A.</feedback>
+      <solution>
+        The whole upper wire is one node, however long it is drawn: R1, R2, R3 and R5 end on it.
+        So the current law for A has four terms. You also see that R3 and R5 are in parallel: they share both nodes.
+      </solution>
+    </point-at>
+
+    <sketch
+      id="walk-the-loop"
+      skill="loop-voltages"
+      answer="x < 1 ? 12 * x : x < 2 ? 12 : x < 3 ? 12 - 4 * (x - 2) : x < 4 ? 8 : x < 5 ? 8 - 8 * (x - 4) : 0"
+      handles="0, 1, 2, 3, 4, 5, 6"
+      tolerance="0.6"
+    >
+      A 12 V battery feeds R1 = 1 kΩ and then R2 = 2 kΩ, back to minus.
+      You walk once around the loop and note the voltage above minus.
+      The points: <b>0</b> battery minus, <b>1</b> battery plus, <b>2</b> start of R1, <b>3</b> end of R1, <b>4</b>
+      start of R2, <b>5</b> end of R2, <b>6</b> back at battery minus. Draw the voltage.
+      <x label="Point in the loop" min="0" max="6" />
+      <y label="Voltage" min="-1" max="14" unit="V" />
+      <hint>Along a wire the voltage does not change. How much does each resistor take?</hint>
+      <solution>
+        The battery lifts you by 12 V. Wires are flat. The current is 4 mA, so R1 takes 4 V and R2 takes 8 V.
+        You always return to the height where you started: that is the voltage law.
+      </solution>
+    </sketch>
+
+    <calculate id="missing-drop" skill="loop-voltages" answer="V - V1 - V3" unit="V">
+      <let name="V" values="12, 24" />
+      <let name="V1" values="1.8, 2.7, 3.3" />
+      <let name="V3" values="4.5, 5.1" />
+      You measured two of the three voltages in this loop. What is the <b>voltage across R2</b>, without measuring it?
+      <circuit>
+        <part type="battery" label="{V} V" from="0,0" to="0,6" />
+        <wire path="0,0 2,0" />
+        <part type="resistor" label="R1: {V1} V" from="2,0" to="5,0" />
+        <wire path="5,0 8,0" />
+        <part type="resistor" label="R2: ?" from="8,0" to="8,6" />
+        <wire path="8,6 5,6" />
+        <part type="resistor" label="R3: {V3} V" from="5,6" to="2,6" />
+        <wire path="2,6 0,6" />
+      </circuit>
+      <hint>One rise and three drops add up to zero.</hint>
+      <solution>
+        {V} − {V1} − $V_2$ − {V3} = 0, so $V_2$ = <b>{answer | V}</b>. The resistances are not needed.
+      </solution>
+    </calculate>
+
+    <calculate id="two-batteries" skill="loop-voltages" answer="(V1 - V2) / (R1 + R2)" unit="A">
+      <let name="V1" values="9, 12" />
+      <let name="V2" values="3, 5" />
+      <let name="R1" values="220, 330" />
+      <let name="R2" values="100, 470" />
+      The two supplies push against each other in one loop. Find the size of the <b>current</b>.
+      <circuit>
+        <part type="battery" label="V1 {V1} V" from="0,0" to="0,4" />
+        <wire path="0,0 1,0" />
+        <part type="resistor" label="R1 {R1 | Ω}" from="1,0" to="4,0" />
+        <wire path="4,0 5,0" />
+        <part type="resistor" label="R2 {R2 | Ω}" from="5,0" to="8,0" />
+        <wire path="8,0 9,0" />
+        <part type="battery" label="V2 {V2} V" from="9,0" to="9,4" />
+        <wire path="9,4 0,4" />
+      </circuit>
+      <hint>Walk around once, clockwise. You meet V1 from − to +, and V2 from + to −.</hint>
+      <solution>
+        Clockwise from the lower left: +{V1} − {R1}·$I$ − {R2}·$I$ − {V2} = 0.
+
+        $I$ = ({V1} − {V2}) V ÷ ({R1} + {R2}) Ω = <b>{answer | A}</b>, clockwise.
+        V1 is pushing current into V2: this is how a rechargeable battery is charged.
+        Never do it to a battery that is not rechargeable: it can leak or burst.
+      </solution>
+    </calculate>
+
+    <choose id="negative-current" skill="current-signs">
+      You drew an arrow for the current in R2 pointing to the right. Your equations are right, and the result is −4 mA.
+      What do you do with it?
+      <option correct>
+        Keep it: 4 mA really flows to the left through R2
+        <why>
+          The minus sign is information about direction. The arrow was only a guess, and the mathematics corrected it.
+        </why>
+      </option>
+      <option>
+        Start again: a current can never be negative
+        <why>
+          A negative value is normal. It compares the real direction with your arrow.
+          Starting again with the arrow reversed gives +4 mA, the same answer.
+        </why>
+      </option>
+      <option>
+        Drop the sign: 4 mA flows to the right through R2
+        <why>
+          Dropping the sign throws away the direction. The next equation that uses this current will then be wrong.
+        </why>
+      </option>
+      <option>
+        Change the sign of the voltage source and solve again
+        <why>The source is part of the real circuit. Changing it describes a different circuit.</why>
+      </option>
+    </choose>
+
+    <circuit-task id="charge-through-a-resistor" skill="choose-resistance">
+      V2 is a rechargeable battery that rises from 7.0 V (empty) to 8.4 V (full). A 12 V supply charges it through R1.
+      The current must never pass <b>100 mA</b>, but it must still be <b>60 mA</b> when the battery is nearly full.
+      R1 is a 1 W part at half of its rating or less. (A real charger also stops at the end.)
+      <circuit>
+        <part type="voltage-source" name="V1" value="12" from="0,0" to="0,4" />
+        <wire path="0,0 2,0" />
+        <part type="resistor" name="R1" value="10" from="2,0" to="5,0" />
+        <wire path="5,0 8,0" />
+        <part type="battery" name="V2" value="7.6" from="8,0" to="8,4" />
+        <wire path="8,4 0,4" />
+        <part type="ground" at="0,4" />
+      </circuit>
+      <adjust part="R1" min="1" max="1k" series="E12" solution="56" />
+      <goal current="R1" when="V2: 7" max="0.1">Empty battery (7.0 V): at most 100 mA</goal>
+      <goal current="R1" when="V2: 8.4" min="60m">Full battery (8.4 V): at least 60 mA</goal>
+      <goal power="R1" when="V2: 7" max="0.5">Empty battery: R1 makes at most 0.5 W</goal>
+      <hint>
+        Write the voltage law for both cases. The resistor only gets the difference between the supply and the battery.
+      </hint>
+    </circuit-task>
+
+    <calculate id="battery-or-charger" skill="current-signs" answer="Icharger - Iload" unit="A" repeat="3">
+      <let name="Icharger" values="0.5, 1.2, 2" />
+      <let name="Iload" values="0.3, 0.9, 1.5, 2.6" />
+      In a tablet, the charger input, the battery and the electronics meet at one node.
+      The charger delivers {Icharger | A} and the electronics take {Iload | A}.
+      What is the current <b>into the battery</b>? Positive means charging, negative means discharging.
+      <hint>
+        Write: current in = current out. Put the battery current on the "out" side and keep the sign that you get.
+      </hint>
+      <solution>
+        KCL: {Icharger} = {Iload} + $I_{bat}$, so $I_{bat}$ = {Icharger} − {Iload} = <b>{answer | A}</b>.
+        <if check="Icharger > Iload">The battery is charging.</if>
+        <if check="Icharger <= Iload">
+          The electronics take more than the charger gives, so the battery helps: it is discharging although the charger
+          is connected.
+        </if>
+      </solution>
+    </calculate>
+
+    <choose id="outer-loop" skill="current-signs">
+      $I_1$ flows to the right through R1 and $I_2$ flows to the <b>left</b> through R2, both into the middle node.
+      Walk clockwise around the <b>outer</b> loop, starting below V1. Which equation is right?
+      <circuit>
+        <part type="battery" label="V1" from="0,0" to="0,4" />
+        <wire path="0,0 2,0" />
+        <part type="resistor" label="R1" from="2,0" to="5,0" />
+        <wire path="5,0 8,0" />
+        <part type="resistor" label="R2" from="8,0" to="11,0" />
+        <wire path="11,0 13,0" />
+        <part type="battery" label="V2" from="13,0" to="13,4" />
+        <wire path="13,4 0,4" />
+        <part type="junction" at="6,0" />
+        <part type="resistor" label="R3" from="6,0" to="6,4" />
+        <part type="junction" at="6,4" />
+        <part type="ground" at="6,4" />
+      </circuit>
+      <option correct>
+        $V_1 - I_1 R_1 + I_2 R_2 - V_2 = 0$
+        <why>
+          You walk with the current in R1 (a drop) and against it in R2, from − to + (a rise).
+          You enter V2 at its plus, so it is a drop.
+        </why>
+      </option>
+      <option>
+        $V_1 - I_1 R_1 - I_2 R_2 - V_2 = 0$
+        <why>This counts R2 as a drop. It would be right if its arrow pointed to the right.</why>
+      </option>
+      <option>
+        $V_1 - I_1 R_1 + I_2 R_2 + V_2 = 0$
+        <why>You enter V2 at its plus and leave at its minus. That is a drop, so its sign is minus.</why>
+      </option>
+      <option>
+        $V_1 - I_1 R_1 - I_3 R_3 - V_2 = 0$
+        <why>R3 is not on the outer loop. The path goes through R1, R2 and V2.</why>
+      </option>
+      <hint>In R2 you walk against the arrow. On which side is its plus?</hint>
+    </choose>
+
+    <draw-circuit id="draw-two-supplies" skill="two-supplies">
+      Draw the most important circuit of this lesson from memory.
+      V1 feeds node A through <b>R1 = 1 kΩ</b>, V2 feeds node A through <b>R2 = 2.2 kΩ</b>, and <b>R3 = 3.3 kΩ</b> goes
+      from A to ground.
+      <circuit>
+        <part type="voltage-source" name="V1" value="12" from="0,0" to="0,6" />
+        <part type="voltage-source" name="V2" value="5" from="12,0" to="12,6" />
+        <wire path="0,6 12,6" />
+        <part type="ground" at="6,6" />
+        <part type="terminal" label="A" at="6,0" />
+      </circuit>
+      <box>
+        <part type="resistor" name="R1" value="1k" />
+        <part type="resistor" name="R2" value="2.2k" />
+        <part type="resistor" name="R3" value="3.3k" />
+      </box>
+      <probe at="A" name="A" />
+      <goal voltage="A" min="8.05" max="8.2">Node A is at 8.12 V</goal>
+      <goal power="R3" min="19.5m" max="20.5m">R3 makes 20 mW</goal>
+      <goal power="R1" min="14.5m" max="15.5m">R1 makes 15 mW</goal>
+      <hint>Every resistor has one end on node A. Only the other ends are different.</hint>
+      <solution>
+        <circuit>
+          <wire path="0,0 1,0" />
+          <part type="resistor" name="R1" value="1k" from="1,0" to="4,0" />
+          <wire path="4,0 8,0" />
+          <part type="resistor" name="R2" value="2.2k" from="8,0" to="11,0" />
+          <wire path="11,0 12,0" />
+          <part type="resistor" name="R3" value="3.3k" from="6,0" to="6,3" />
+          <wire path="6,3 6,6" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <calculate id="two-loops" skill="two-supplies" answer="I1 + I2" unit="A">
+      <let name="V1" values="9, 12" />
+      <let name="V2" values="5, 6" />
+      <let name="R1" values="1k, 2.2k" />
+      <let name="R2" values="1k, 1.5k" />
+      <let name="R3" values="470, 1k" />
+      <let name="determinant" value="(R1 + R3) * (R2 + R3) - R3^2" />
+      <let name="I1" value="(V1 * (R2 + R3) - V2 * R3) / determinant" />
+      <let name="I2" value="(V2 * (R1 + R3) - V1 * R3) / determinant" />
+      Two supplies share R3. Find the <b>current down through R3</b>. Use one KCL equation and two loops.
+      <circuit>
+        <part type="battery" label="V1 {V1} V" from="0,0" to="0,4" />
+        <wire path="0,0 2,0" />
+        <part type="resistor" label="R1 {R1 | Ω}" from="2,0" to="5,0" />
+        <wire path="5,0 8,0" />
+        <part type="resistor" label="R2 {R2 | Ω}" from="8,0" to="11,0" />
+        <wire path="11,0 13,0" />
+        <part type="battery" label="V2 {V2} V" from="13,0" to="13,4" />
+        <wire path="13,4 0,4" />
+        <part type="junction" at="6,0" />
+        <part type="resistor" label="R3 {R3 | Ω}" from="6,0" to="6,4" />
+        <part type="junction" at="6,4" />
+        <part type="ground" at="6,4" />
+      </circuit>
+      <hint>
+        Draw I1 from V1 and I2 from V2, both going into the node. Then R3 carries I1 + I2.
+        Use kΩ and mA together: the product is in volts.
+      </hint>
+      <solution>
+        With both currents going into the node, KCL gives $I_3 = I_1 + I_2$. Currents in mA, resistances in kΩ.
+
+        Left loop: {V1} = {R1 / 1000}·$I_1$ + {R3 / 1000}·($I_1 + I_2$), so {(R1 + R3) / 1000}·$I_1$ + {R3 / 1000}·$I_2$
+        = {V1}.
+
+        Right loop: {V2} = {R2 / 1000}·$I_2$ + {R3 / 1000}·($I_1 + I_2$), so {R3 / 1000}·$I_1$ +
+        {(R2 + R3) / 1000}·$I_2$ = {V2}.
+
+        Write $I_2$ from the second equation, put it into the first and solve: $I_1$ = {I1 | A, 4 digits}, $I_2$ =
+        {I2 | A, 4 digits}.
+
+        $I_3 = I_1 + I_2$ = <b>{answer | A}</b>.
+        Check: {answer | A, 4 digits} × {R3 | Ω} + {I1 | A, 4 digits} × {R1 | Ω} = {answer * R3 + I1 * R1 | V}.
+      </solution>
+    </calculate>
+
+    <build id="check-in-simulator" skill="two-supplies" simulator="blank">
+      Build the two-supply circuit with V1 = 9 V, R1 = 1 kΩ, V2 = 5 V, R2 = 1 kΩ and R3 = 1 kΩ.
+      Solve it on paper before you look at any reading.
+      <step>Place V1 on the left and V2 on the right, both with plus on top. Join both lower ends with a wire.</step>
+      <step>Put R1 from the top of V1 to a middle point and R2 from the top of V2 to the same point.</step>
+      <step>
+        Put R3 from the middle point down to the lower wire. A white dot on the lower wire shows that they are joined.
+      </step>
+      <step>Read the three currents and compare them with your paper solution.</step>
+      <step>Set V2 to 3 V. Predict the direction of the current in R2, then look.</step>
+      <result unit="A" min="4.6m" max="4.73m">
+        Current in R3 with V2 = 5 V (without a minus sign)
+        <low>
+          If it is 0, R3 is not joined to the middle point or to the lower wire. If it is 4.33 mA, you read R1.
+          If it is 4.5 mA, V2 is not connected.
+        </low>
+        <high>One of the resistors is too small or a source is too high. Check 9 V, 5 V and three times 1 kΩ.</high>
+      </result>
+      <result unit="A" min="970u" max="1.03m">
+        Current in R2 with V2 = 3 V (without a minus sign)
+        <low>About 0.33 mA belongs to V2 = 5 V. Change V2 to 3 V.</low>
+        <high>If it is 3 mA, R3 is not connected: the two supplies form a single loop.</high>
+      </result>
+      <result>
+        With V2 = 3 V, in which direction does the current in R2 flow?
+        <option correct>
+          From the middle point into V2
+          <why>
+            The middle point is at 4 V and V2 is at 3 V.
+            Current through a resistor flows from the higher to the lower voltage.
+          </why>
+        </option>
+        <option>
+          From V2 to the middle point
+          <why>That was true with V2 = 5 V, when the middle point was at 4.67 V. Compare the two voltages again.</why>
+        </option>
+        <option>
+          No current flows in R2
+          <why>That needs equal voltages at both ends of R2, so V2 = 4.5 V in this circuit.</why>
+        </option>
+      </result>
+      <solution>
+        With V2 = 5 V: 4.33 mA in R1, 0.33 mA in R2, 4.67 mA in R3, and the middle point is at 4.67 V.
+        With V2 = 3 V: the middle point is at 4 V, above V2, so 1 mA now flows backwards <b>into</b> V2.
+        Do not do this to a battery that is not rechargeable.
+      </solution>
+    </build>
+
+    <circuit-task id="rested-backup" skill="choose-resistance">
+      V2 is a 6 V backup battery.
+      While the main 12 V supply works, the battery should <b>rest</b>: neither charge nor discharge.
+      Choose R1 so that no current flows in R2.
+      <circuit>
+        <part type="voltage-source" name="V1" value="12" from="0,0" to="0,4" />
+        <wire path="0,0 2,0" />
+        <part type="resistor" name="R1" value="1k" from="2,0" to="5,0" />
+        <wire path="5,0 8,0" />
+        <part type="resistor" name="R2" value="470" from="8,0" to="11,0" />
+        <wire path="11,0 13,0" />
+        <part type="battery" name="V2" value="6" from="13,0" to="13,4" />
+        <wire path="13,4 0,4" />
+        <part type="resistor" name="R3" value="2.2k" from="6,0" to="6,4" />
+        <part type="ground" at="6,4" />
+      </circuit>
+      <probe at="6,0" name="A" />
+      <adjust part="R1" min="100" max="100k" series="E12" solution="2.2k" />
+      <goal current="R2" min="-100u" max="100u">Current in R2 between −0.1 mA and +0.1 mA</goal>
+      <hint>
+        No current in R2 means no voltage across R2. At what voltage must node A be?
+        Then R1 and R3 carry the same current.
+      </hint>
+    </circuit-task>
+
+    <calculate
+      id="between-two-branches"
+      skill="loop-voltages"
+      answer="V * (3.3k / (R1 + 3.3k) - 2.2k / (R3 + 2.2k))"
+      unit="V"
+    >
+      <let name="V" values="9, 12, 24" />
+      <let name="R1" values="1k, 2.2k" />
+      <let name="R3" values="1k, 4.7k" />
+      <let name="VA" value="V * 3.3k / (R1 + 3.3k)" />
+      <let name="VB" value="V * 2.2k / (R3 + 2.2k)" />
+      A voltmeter has its red lead on A and its black lead on B. It takes no current. What <b>voltage</b> does it show?
+      Give the sign.
+      <circuit>
+        <part type="voltage-source" label="{V} V" from="0,0" to="0,6" />
+        <wire path="0,0 11,0" />
+        <part type="resistor" label="R1 {R1 | Ω}" from="4,0" to="4,3" />
+        <part type="resistor" label="R2 3.3 kΩ" from="4,3" to="4,6" />
+        <part type="resistor" label="R3 {R3 | Ω}" from="11,0" to="11,3" />
+        <part type="resistor" label="R4 2.2 kΩ" from="11,3" to="11,6" />
+        <wire path="4,3 6,3" />
+        <part type="terminal" label="A" at="6,3" />
+        <wire path="11,3 9,3" />
+        <part type="terminal" label="B" at="9,3" />
+        <wire path="11,6 0,6" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <hint>Each branch is its own series circuit. Find A and B from ground, then walk from B to A.</hint>
+      <solution>
+        Left branch: {V} V ÷ {R1 + 3.3k | Ω} × 3.3 kΩ gives $V_A$ = {VA | V, 4 digits}.
+
+        Right branch: {V} V ÷ {R3 + 2.2k | Ω} × 2.2 kΩ gives $V_B$ = {VB | V, 4 digits}.
+
+        $V_{AB} = V_A - V_B$ = <b>{VA - VB | V}</b>. Two branches side by side like this are called a <i>bridge</i>.
+        Scales and temperature sensors use it.
+      </solution>
+    </calculate>
+
+    <find-fault id="the-branch-that-lies" skill="node-currents">
+      All six resistors are marked <b>1 kΩ</b>, so every volt across one of them means 1 mA.
+      The healthy circuit has 5 V at the middle node. The supplies are good and one resistor is bad.
+      Measure, calculate the current in all three branches, and find the part that breaks the rules.
+      <circuit>
+        <part type="voltage-source" value="12" label="12 V" from="0,3" to="0,6" />
+        <part type="resistor" name="R1" value="1k" from="0,3" to="0,0" />
+        <wire path="0,0 2,0" />
+        <part type="resistor" name="R2" value="1k" from="2,0" to="5,0" />
+        <wire path="5,0 9,0" />
+        <part type="resistor" name="R5" value="1k" from="7,0" to="7,3" />
+        <part type="resistor" name="R6" value="1k" from="7,3" to="7,6" />
+        <part type="resistor" name="R3" value="1k" from="9,0" to="12,0" />
+        <wire path="12,0 14,0" />
+        <part type="resistor" name="R4" value="1k" from="14,0" to="14,3" />
+        <part type="voltage-source" value="3" label="3 V" from="14,3" to="14,6" />
+        <wire path="0,6 14,6" />
+        <part type="ground" at="7,6" />
+      </circuit>
+      <fault part="R2" is="open">
+        R1 has 0 V across it, so the left branch carries no current.
+        Its 12 V reach R2 and stop there: the full difference stands across R2.
+      </fault>
+      <fault part="R4" is="wrong" value="10k">
+        R3 and R4 follow each other, so they carry the same current and should have equal voltages.
+        R4 has ten times as much, so it is 10 kΩ: an orange band instead of a red one.
+      </fault>
+      <fault part="R5" is="short">
+        R5 has 0 V across it.
+        The left branch brings 4.125 mA and the 3 V branch takes only 0.375 mA, so 3.75 mA must go down through R5 and
+        R6. A resistor with current and no voltage is a short.
+      </fault>
+      <fault part="R6" is="open">
+        The left branch brings 2.25 mA and the 3 V branch takes all of it, so nothing is left to flow to ground.
+        R5 is good: no current, no voltage.
+        The full 7.5 V of the middle node stands across R6 without any current: it is open.
+      </fault>
+      <hint>
+        Two resistors in one branch carry the same current, so equal resistors must show equal voltages.
+        In which branch are they different?
+        If one of them shows 0 V, use the current law to see whether that branch carries current.
+      </hint>
+    </find-fault>
+
+    <choose id="size-the-supply" skill="node-currents">
+      One 3.3 V supply feeds four parts: a processor (80 mA), a radio (120 mA while sending), a display (70 mA) and LEDs
+      (30 mA). All can be on together. You want at least 25% spare. Which supply do you choose?
+      <option correct>
+        One 3.3 V supply rated for 500 mA
+        <why>
+          KCL: 80 + 120 + 70 + 30 = 300 mA. With 25% spare that is 375 mA, and 500 mA is the next size above it.
+        </why>
+      </option>
+      <option>
+        One 3.3 V supply rated for 150 mA
+        <why>150 mA covers the biggest single part, but all four currents add at the supply node: 300 mA.</why>
+      </option>
+      <option>
+        One 3.3 V supply rated for 300 mA
+        <why>This matches the sum exactly, with no spare. Heat, tolerance or one extra LED puts it over the limit.</why>
+      </option>
+      <option>
+        Two 3.3 V supplies of 200 mA in parallel
+        <why>
+          Two supplies are never exactly equal.
+          The one with the slightly higher voltage gives most of the current and reaches its limit first.
+        </why>
+      </option>
+      <hint>Write KCL for the node where all four parts connect.</hint>
+    </choose>
+
+    <calculate id="cable-limit" skill="choose-resistance" answer="Vdrop / (2 * I)" unit="Ω">
+      <let name="V" values="12, 24" />
+      <let name="Vdrop" values="0.6, 1.2, 1.8" />
+      <let name="I" values="0.5, 0.8, 1.5" />
+      A camera takes {I | A} and works down to {V - Vdrop} V. It hangs on a long two-wire cable from a {V} V supply.
+      What <b>resistance</b> may <b>each</b> of the two wires have at most?
+      <hint>Write the voltage law for the whole loop: supply, wire out, camera, wire back.</hint>
+      <solution>
+        Loop: {V} − $I R_w$ − {V - Vdrop} − $I R_w$ = 0. The current also flows back, so the wire counts twice.
+
+        $R_w$ = {Vdrop} V ÷ (2 × {I} A) = <b>{answer | Ω}</b>.
+        In practice you choose a thicker cable and stay well below this.
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

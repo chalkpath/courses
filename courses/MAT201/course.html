@@ -1,0 +1,97 @@
+<course
+  title="Calculus, complex numbers and linear algebra"
+  why="Capacitors, coils, motors and controllers all react to how fast something changes. This maths lets you predict
+    what they will do before you build them."
+  lessons="derivatives, integrals, complex-numbers, differential-equations, linear-algebra"
+>
+  <project title="Predict a real circuit with your own simulator">
+    Build an RC circuit so slow that you can measure it with a multimeter and a clock.
+    Write a small program that predicts the curve, then find out how good your prediction is and why it is not perfect.
+
+    <needs>9 V battery with clip, or a 5 V USB supply with breakout</needs>
+    <needs>2 resistors of 100 kΩ (1% if possible)</needs>
+    <needs>2 electrolytic capacitors of 470 µF, 16 V or more</needs>
+    <needs>1 resistor of 1 kΩ, to discharge the capacitors</needs>
+    <needs>Breadboard, wires, digital multimeter, and a phone that films or a stopwatch</needs>
+    <needs>A computer with a browser for Google Colab or a spreadsheet</needs>
+
+    <step>
+      Measure and write down the real values: supply voltage and resistance.
+      Measure the capacitance too if your meter can do it.
+    </step>
+    <step>Calculate the time constant. The nominal value is 100 kΩ × 470 µF = 47 s.</step>
+    <step>
+      Discharge the capacitor through the 1 kΩ resistor for 5 s. Build the circuit: supply, 100 kΩ, capacitor to ground.
+      The stripe on the capacitor marks the negative side.
+    </step>
+    <step>
+      Film the multimeter across the capacitor while you connect the supply.
+      Write down the voltage every 10 s for 4 minutes, and once more after 8 minutes.
+      That last value is the final voltage.
+    </step>
+    <step>
+      Write an Euler simulation of the same circuit with a step of 0.5 s. Plot it together with your measurements.
+    </step>
+    <step>
+      Find the real time constant from your data.
+      The multimeter (about 10 MΩ) and the capacitor leakage lower the final voltage a little, so use the measured final
+      voltage $V_f$: plot $\ln(1 - v/V_f)$ against time for the first 2 minutes.
+      It is a straight line with the slope $-1/\tau$.
+    </step>
+    <step>
+      Add a second identical RC stage.
+      Write the 2×2 matrix equation, simulate both voltages in Python, and find the eigenvalues with
+      numpy.linalg.eigvals.
+    </step>
+    <step>Measure the second capacitor the same way. Compare it with the simulation.</step>
+
+    <done>At least 20 measured points and the simulated curve are in the same plot.</done>
+    <done>
+      With the time constant found from your data, the simulation is within 3% of the supply voltage at every point.
+    </done>
+    <done>
+      You can explain the difference between 47 s and your measured time constant with the tolerance of the parts
+      (electrolytic capacitors: often ±20%).
+    </done>
+    <done>
+      The slowest time constant of the two-stage circuit, from the eigenvalues, is about 2.6 times the time constant of
+      one stage.
+    </done>
+    <done>
+      The measured voltage of the second stage after 2 minutes is within 10% of your simulation when you use measured
+      part values.
+    </done>
+  </project>
+
+  <resource
+    title="OpenStax Calculus Volume 1"
+    by="OpenStax"
+    href="https://openstax.org/details/books/calculus-volume-1"
+  >
+    Free textbook with many exercises. Chapters 3 and 5 cover derivatives and integrals.
+  </resource>
+  <resource
+    title="Paul's Online Notes: Differential Equations"
+    by="Paul Dawkins, Lamar University"
+    href="https://tutorial.math.lamar.edu/Classes/DE/DE.aspx"
+  >
+    Clear worked examples. Read the first order and second order chapters.
+  </resource>
+  <resource
+    title="MIT OCW 18.03SC Differential Equations"
+    by="MIT OpenCourseWare"
+    href="https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/"
+  >
+    A full university course with problems and solutions, for when you want more depth.
+  </resource>
+  <resource
+    title="MIT OCW 18.06SC Linear Algebra"
+    by="MIT OpenCourseWare"
+    href="https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/"
+  >
+    Gilbert Strang's course with lecture videos and exams with solutions.
+  </resource>
+  <resource title="Google Colab" by="Google" href="https://colab.research.google.com/">
+    Runs Python in the browser with numpy and matplotlib already installed. Used in the builds of this module.
+  </resource>
+</course>

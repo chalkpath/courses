@@ -1,0 +1,567 @@
+<lesson
+  title="HDL and FPGAs"
+  goal="After this you can describe registers and a state machine in Verilog, and prove with a testbench that they
+    work."
+>
+  <video
+    id="lLg1AgA2Xoo"
+    focus="What is inside an FPGA and when an engineer chooses one instead of a microcontroller."
+  />
+  <video
+    id="2IReMT_zjK8"
+    focus="Gate-level, dataflow and behavioural style, and blocking against non-blocking assignment."
+  />
+  <video id="tzxaf-CNU3Q" focus="One state machine from diagram to Verilog to testbench to hardware." />
+  <video
+    id="NXlqdrYga9M"
+    focus="How to run a Verilog simulation in the browser with EDA Playground, the tool used in the build below."
+    optional
+  />
+  <video id="dXU1py-Od1g" focus="Metastability and moving signals between two clocks inside an FPGA." optional />
+
+  <skill id="clocked-code" can="predict what clocked registers do" />
+  <skill id="combinational-code" can="write logic without a latch" />
+  <skill id="repair-registers" can="find and repair register bugs" />
+  <skill id="counter-timing" can="design a counter that sets the pace" />
+  <skill id="state-machine" can="follow a state machine in Verilog" />
+  <skill id="design-flow" can="check a design before using it" />
+
+  <notes>
+    An <b>FPGA</b> is a chip full of small lookup tables (LUTs), flip-flops and programmable wires.
+    An <b>HDL</b> (hardware description language) such as Verilog describes the circuit you want.
+    Tools turn the text into LUTs and wires.
+
+    Verilog looks like a program, but it is not one.
+    Every <code>always</code> block is a piece of hardware, and all of them work at the same time.
+
+    <pre>
+      // combinational: a multiplexer
+      assign y = sel ? b : a;
+
+      // sequential: a register with synchronous reset and enable
+      always @(posedge clk)
+        if (rst)     q <= 0;
+        else if (en) q <= d;
+    </pre>
+
+    <h3>Rules that prevent most bugs</h3>
+    <ol>
+      <li>
+        In clocked blocks use <b>non-blocking</b> <code><=</code>.
+        All right-hand sides are read first, then all registers change together.
+      </li>
+      <li>
+        In combinational <code>always @(*)</code> blocks use <code>=</code>, and give every output a value on every
+        path. A missing value makes a <b>latch</b>.
+      </li>
+      <li>Use one clock edge everywhere. To go slower, use a counter that gives a one-cycle enable pulse.</li>
+      <li>Reset your registers. Until they get a value, the simulator shows <code>x</code> (unknown).</li>
+    </ol>
+
+    <h3>Workflow</h3>
+    Simulate with a <b>testbench</b> (code that drives the inputs and checks the outputs), then synthesise, place and
+    route, check timing, and load the chip. <b>Slack</b> is the clock period minus the delay of the slowest path.
+    Negative slack means the design can fail at that clock.
+
+    <h3>Free tools</h3>
+    EDA Playground and DigitalJS run in the browser. Icarus Verilog simulates on your computer; Yosys synthesises.
+  </notes>
+
+  <practice>
+    <signals id="wire-and-register" skill="clocked-code" look="timing">
+      Read this code and draw the waveforms it gives. <code>q</code> starts at 0. (<code>^</code> is XOR.)
+
+      <pre>
+        assign y = a ^ b;
+
+        always @(posedge clk)
+          q <= y;
+      </pre>
+      <row label="clk" given="0101010101010101" />
+      <row label="a" given="0011111100001100" />
+      <row label="b" given="0000110000111100" />
+      <row label="y" answer="0011001100110000" />
+      <row label="q" answer="0001100110011000" />
+      <hint>Which of the two outputs needs the clock? Do the other one first.</hint>
+      <solution>
+        <code>assign</code> is a gate: y changes in the same column as a or b.
+        <code>always @(posedge clk)</code> is a flip-flop: q takes the value of y at each rising edge and holds it.
+        Being able to see gates and flip-flops in the text is the first skill of an HDL designer.
+      </solution>
+    </signals>
+
+    <choose id="swap-registers" skill="clocked-code">
+      Before the clock edge, <code>a</code> is 3 and <code>b</code> is 7. What are they after one edge?
+
+      <pre>
+        always @(posedge clk) begin
+          a <= b;
+          b <= a;
+        end
+      </pre>
+      <option correct>
+        a = 7 and b = 3
+        <why>
+          With <code><=</code> both right-hand sides are read before anything changes.
+          The hardware is two flip-flops, each connected to the output of the other.
+        </why>
+      </option>
+      <option>
+        a = 7 and b = 7
+        <why>
+          This is what <code>=</code> gives: the second line would read the new value of <code>a</code>.
+          That is how a program works, not two registers.
+        </why>
+      </option>
+      <option>
+        a = 3 and b = 3
+        <why>
+          The arrow points from right to left: <code>a</code> receives <code>b</code>.
+          This answer copies in the other direction.
+        </why>
+      </option>
+      <option>
+        a = 3 and b = 7
+        <why>A conflict would leave the values alone, but there is none. Each register has exactly one driver.</why>
+      </option>
+      <hint>When is each right-hand side read?</hint>
+    </choose>
+
+    <signals id="two-assignments" skill="clocked-code" look="timing">
+      The same two lines, once with <code><=</code> and once with <code>=</code>. All registers start at 0.
+      Draw <code>q2</code> and <code>p2</code>.
+
+      <pre>
+        always @(posedge clk) begin
+          q1 <= d;
+          q2 <= q1;
+        end
+
+        always @(posedge clk) begin
+          p1 = d;
+          p2 = p1;
+        end
+      </pre>
+      <row label="clk" given="0101010101010101" />
+      <row label="d" given="0011110000001100" />
+      <row label="q2" answer="0000011110000001" />
+      <row label="p2" answer="0001111000000110" />
+      <hint>
+        With <code>=</code>, the second line runs after the first one is finished, inside the same clock edge.
+        Sketch q1 on paper.
+      </hint>
+      <solution>
+        With <code><=</code> you get two flip-flops in a row, a shift register, so q2 is two edges behind d.
+        With <code>=</code>, p2 already reads the new p1, so both get d at the same edge and one stage is gone.
+        The code compiles without any warning.
+        Two flip-flops for an external signal, written with <code>=</code>, do not protect anything.
+      </solution>
+    </signals>
+
+    <choose id="surprise-latch" skill="combinational-code">
+      The synthesis tool warns: "latch inferred for <code>y</code>". Why, and what is the right repair?
+
+      <pre>
+        always @(*) begin
+          if (enable) y = data;
+        end
+      </pre>
+      <option correct>
+        <code>y</code> has no value when <code>enable</code> is 0: add <code>else y = 0;</code>
+        <why>
+          Without an else, <code>y</code> must keep its old value, and that needs memory: a latch.
+          A value on every path makes the block purely combinational.
+        </why>
+      </option>
+      <option>
+        <code>=</code> was used: change the assignment to <code>y <= data;</code>
+        <why>
+          The kind of assignment does not create the latch here. The missing branch does, and it would still be missing.
+        </why>
+      </option>
+      <option>
+        <code>data</code> is not in the sensitivity list: write <code>@(enable or data)</code>
+        <why><code>@(*)</code> already includes every signal that the block reads.</why>
+      </option>
+      <option>
+        <code>y</code> is declared as <code>reg</code>: declare it as <code>wire</code> instead
+        <why>
+          A variable assigned in an always block must be a <code>reg</code>.
+          The word does not mean a hardware register, and it does not cause the latch.
+        </why>
+      </option>
+    </choose>
+
+    <signals id="latch-waves" skill="combinational-code" look="timing">
+      See for yourself what the forgotten <code>else</code> does. <code>y</code> and <code>z</code> start at 0.
+      Draw both.
+
+      <pre>
+        always @(*) begin
+          if (enable) y = data;
+        end
+
+        always @(*) begin
+          if (enable) z = data;
+          else        z = 0;
+        end
+      </pre>
+      <row label="enable" given="001100001110" />
+      <row label="data" given="010110110101" />
+      <row label="y" answer="000111110100" />
+      <row label="z" answer="000100000100" />
+      <hint>While enable is 1, both follow data. What does each block say about the time when enable is 0?</hint>
+      <solution>
+        y keeps the last value it had while enable was 1, here from column 4 to column 8.
+        That is memory, which you did not ask for. z is a plain AND gate.
+        In a simulation the latch looks harmless, but in the chip its timing is hard to check, so tools warn about it.
+        Read the warnings.
+      </solution>
+    </signals>
+
+    <signals id="reset-and-enable" skill="clocked-code" look="timing">
+      This is the most used register in FPGA design. <code>q</code> happens to be 1 at the start. Draw it.
+
+      <pre>
+        always @(posedge clk)
+          if (rst)     q <= 0;
+          else if (en) q <= d;
+      </pre>
+      <row label="clk" given="0101010101010101" />
+      <row label="rst" given="0011000000001100" />
+      <row label="en" given="0000000011001111" />
+      <row label="d" given="1111111111001111" />
+      <row label="q" answer="1110000001111001" />
+      <hint>
+        Only the columns where clk rises count: 2, 4, 6 ...
+        At each of them, read the <code>if</code> from top to bottom.
+      </hint>
+      <solution>
+        The reset is <b>synchronous</b>: rst goes high in column 3, but q waits for the edge in column 4.
+        At column 12 en is 0, so the 0 at d is ignored.
+        At column 14 both rst and en are 1, and rst wins because it is tested first.
+        The order of the <code>if</code> lines is the priority.
+      </solution>
+    </signals>
+
+    <logic id="code-to-lut" skill="combinational-code" inputs="s, a, b" answer="a & b | !s & (a | b)" max-letters="6">
+      The tool must turn this line into gates. Write the Boolean expression with at most <b>6 letters</b>.
+      <code>s ? p : q</code> means "p if s is 1, else q".
+
+      <pre>
+        assign y = s ? (a & b) : (a | b);
+      </pre>
+      <hint>Write the eight rows and draw the map. In which rows does s make no difference?</hint>
+      <solution>
+        If a and b are both 1, y is 1 for either s.
+        So a·b needs no s, and the rest is "s is 0 and at least one of them is 1". It is the majority of a, b and NOT s.
+        The synthesis tool does this for you and stores the eight results in one LUT.
+      </solution>
+    </logic>
+
+    <choose id="red-x" skill="repair-registers">
+      In simulation, <code>count</code> shows <code>x</code> (unknown) from the start and never becomes a number.
+      The clock runs. What is wrong?
+
+      <pre>
+        reg [3:0] count;
+        always @(posedge clk)
+          count <= count + 1;
+      </pre>
+      <option correct>
+        It never gets a first value: add a reset
+        <why>
+          The register starts unknown, and unknown + 1 is still unknown. After a reset puts it to 0, it counts.
+          Real flip-flops start at 0 or 1, but without a reset or an initial value you must not rely on which.
+        </why>
+      </option>
+      <option>
+        The addition is too wide: use <code>count + 1'b1</code>
+        <why>Extra bits are cut off without harm. The width of the constant does not make the value unknown.</why>
+      </option>
+      <option>
+        The assignment is wrong: use <code>count = count + 1</code>
+        <why>A blocking assignment also reads the unknown old value. The result is the same <code>x</code>.</why>
+      </option>
+      <option>
+        The counter overflows: make it 32 bits wide
+        <why>
+          A 4-bit counter wraps from 15 to 0, which are known values. The problem is there before the first count.
+        </why>
+      </option>
+      <hint>What is unknown plus one?</hint>
+    </choose>
+
+    <signals id="tick-counter" skill="counter-timing" look="timing">
+      Each column is one full clock period, so everything changes at the borders between columns.
+      <code>cnt</code> and <code>led</code> start at 0.
+      <code>==</code> asks if two values are equal, and <code>~</code> inverts.
+      Draw the two bits of <code>cnt</code>, <code>tick</code> and <code>led</code>.
+
+      <pre>
+        reg [1:0] cnt;
+        wire tick = (cnt == 2);
+
+        always @(posedge clk)
+          if (tick) cnt <= 0;
+          else      cnt <= cnt + 1;
+
+        always @(posedge clk)
+          if (tick) led <= ~led;
+      </pre>
+      <row label="cnt[1]" answer="001001001001" />
+      <row label="cnt[0]" answer="010010010010" />
+      <row label="tick" answer="001001001001" />
+      <row label="led" answer="000111000111" />
+      <hint>Write the decimal value of cnt over the columns first. How many different values does it take?</hint>
+      <solution>
+        cnt runs 0, 1, 2, 0: three states, because the comparison is with 2 and 0 counts too. tick is a gate, so it is
+        high <b>during</b> the 2. led is a register, so it changes one border later.
+        The whole design runs on one clock, and tick only says "now".
+        Replace the 2 by 24 999 999, make <code>cnt</code> wide enough for that number, and a 50 MHz clock blinks an LED
+        at 1 Hz.
+      </solution>
+    </signals>
+
+    <calculate id="blink-counter" skill="counter-timing" answer="ceil(log2(cycles))" tolerance="0">
+      <let name="fclk" values="12M, 25M, 50M, 100M" />
+      <let name="fblink" values="1, 2" />
+      <let name="cycles" value="fclk / (2 * fblink)" />
+      An FPGA board has a {fclk | Hz} clock.
+      A counter counts clock cycles and toggles an LED each time it finishes, so that the LED blinks at {fblink} Hz (one
+      full on and off cycle). How many bits must the counter have, at least?
+      <hint>The LED must toggle twice in each blink cycle.</hint>
+      <solution>
+        Two toggles per blink: {fclk} / (2 × {fblink}) = {cycles} cycles per toggle.
+        The counter runs from 0 to {cycles - 1}.
+        $2^{{{answer}}}$ = {2^answer} is the first power of two that is large enough, so <b>{answer} bits</b>:
+        <code live>reg [{answer - 1}:0] count;</code>.
+      </solution>
+    </calculate>
+
+    <order id="fpga-flow" skill="design-flow">
+      Put the FPGA workflow in order.
+      <item>Write the Verilog modules</item>
+      <item>Write a testbench and simulate until every check passes</item>
+      <item>Synthesise: turn the text into LUTs and flip-flops</item>
+      <item>Place and route: choose positions and wires on the chip</item>
+      <item>Read the timing report and check that the slack is positive</item>
+      <item>Load the bitstream (the configuration file) and test on the board</item>
+      <solution>
+        Simulation comes first because it shows every internal signal and takes seconds.
+        Real timing is known only after routing, because the wires add much of the delay.
+      </solution>
+    </order>
+
+    <choose id="two-drivers" skill="repair-registers">
+      The author wants <code>busy</code> to go to 1 at <code>start</code> and to 0 at <code>stop</code>.
+      In simulation the design looks almost right, but synthesis stops with the error "multiple drivers for net busy".
+      What is the correct repair?
+
+      <pre>
+        always @(posedge clk)
+          if (start) busy <= 1;
+
+        always @(posedge clk)
+          if (stop) busy <= 0;
+      </pre>
+      <option correct>
+        Put both conditions in one always block, with <code>else if</code>
+        <why>
+          Then there is one flip-flop with one D input, and the order of the conditions says who wins when start and
+          stop come together. Each register belongs to exactly one always block.
+        </why>
+      </option>
+      <option>
+        Change <code><=</code> to <code>=</code> in both of the always blocks
+        <why>
+          There are still two flip-flops whose outputs are joined.
+          The kind of assignment does not change how many drivers there are.
+        </why>
+      </option>
+      <option>
+        Use <code>posedge clk</code> in one block and <code>negedge</code> in the other
+        <why>
+          Two drivers remain, and now the design has two clock edges as well, which cuts the time for the logic in half.
+        </why>
+      </option>
+      <option>
+        Declare <code>busy</code> as <code>wire</code>, so that both may drive it
+        <why>
+          A wire cannot be assigned in an always block. And two outputs on one wire fight each other in real hardware.
+        </why>
+      </option>
+      <hint>
+        Every always block is a separate piece of hardware. What is connected to the wire <code>busy</code> here?
+      </hint>
+    </choose>
+
+    <signals id="handshake-waves" skill="state-machine" look="timing">
+      A state machine controls a slow measurement. Each column is one clock period.
+      The edge at the end of a column reads the inputs, and the new state shows in the next column. It starts in IDLE.
+      Draw <code>busy</code> and <code>done</code>.
+
+      <pre>
+        always @(posedge clk)
+          case (state)
+            IDLE:    if (start)  state <= RUN;
+            RUN:     if (finish) state <= DONE;
+            default: state <= IDLE;
+          endcase
+
+        assign busy = (state == RUN);
+        assign done = (state == DONE);
+      </pre>
+      <row label="start" given="011000011110" />
+      <row label="finish" given="001010000010" />
+      <row label="busy" answer="001000001110" />
+      <row label="done" answer="000100000001" />
+      <hint>Write the state name over each column. In each state, look only at the input that this state tests.</hint>
+      <solution>
+        The states are IDLE, IDLE, RUN, DONE, IDLE and so on.
+        The finish in column 5 arrives in IDLE and is ignored, and start is ignored while the machine runs.
+        DONE has no condition, so done is a pulse of exactly one period: the block that receives it can use it directly
+        as an enable.
+      </solution>
+    </signals>
+
+    <build id="traffic-verilog" skill="state-machine">
+      Simulate the traffic light from the state-machine lesson, now with a timer.
+      Open <a href="https://www.edaplayground.com/">EDA Playground</a> (a free account is needed to run) or use Icarus
+      Verilog on your computer.
+
+      Design:
+
+      <pre>
+        module traffic (input wire clk, input wire rst,
+                        output wire red, output wire green, output wire yellow);
+          localparam RED = 2'd0, GREEN = 2'd1, YELLOW = 2'd2;
+          reg [1:0] state;
+          reg [2:0] left;                    // clock cycles left in this state
+
+          always @(posedge clk)
+            if (rst) begin state <= RED; left <= 3; end
+            else if (left != 0) left <= left - 1;
+            else case (state)
+              RED:     begin state <= GREEN;  left <= 4; end
+              GREEN:   begin state <= YELLOW; left <= 1; end
+              default: begin state <= RED;    left <= 3; end
+            endcase
+
+          assign red    = (state == RED);
+          assign green  = (state == GREEN);
+          assign yellow = (state == YELLOW);
+        endmodule
+      </pre>
+
+      Testbench:
+
+      <pre>
+        module tb;
+          reg clk = 0, rst = 1;
+          wire red, green, yellow;
+          traffic dut (.clk(clk), .rst(rst), .red(red), .green(green), .yellow(yellow));
+
+          always #500 clk = ~clk;            // one cycle per second
+
+          initial begin
+            $dumpfile("dump.vcd"); $dumpvars(0, tb);
+            $monitor("%6d ms  red=%b green=%b yellow=%b", $time, red, green, yellow);
+            #1200 rst = 0;
+            #24000 $finish;
+          end
+
+          always @(negedge clk)
+            if (!rst && red + green + yellow != 1) $display("ERROR: not exactly one lamp");
+        endmodule
+      </pre>
+      <step>Before you run it, predict how many clock cycles each lamp stays on.</step>
+      <step>
+        Paste the design and the testbench in their panels.
+        Choose Icarus Verilog as the simulator and tick the option that opens the waveform viewer.
+        On your computer: <code>iverilog -g2012 -o sim design.v tb.v</code>, then <code>vvp sim</code>.
+      </step>
+      <step>
+        Compare the printed times with your prediction. Add <code>state</code> and <code>left</code> to the waveform.
+      </step>
+      <step>
+        Remove the <code>default</code> line, make the machine start in state 3 (change the reset value to
+        <code>2'd3</code>), and run again. Then undo it.
+      </step>
+      <step>
+        Add an input <code>night</code>. While it is 1, the machine goes to yellow and stays there.
+        Extend the testbench to test it.
+      </step>
+      <step>
+        Paste the design into <a href="https://digitaljs.tilk.eu/">DigitalJS</a> and find the two registers in the
+        drawing.
+      </step>
+      <result unit="s" min="9.4" max="9.6">
+        At what time does the lamp change from green to yellow for the first time?
+        <low>Between 8 and 9 s the counter was loaded with one less, or you read the start of green (4.5 s).</low>
+        <high>
+          At 11.5 s yellow already ends. If green lasts longer than 5 cycles, check the value that is loaded for GREEN.
+        </high>
+      </result>
+      <result min="1.9" max="2.1">
+        How many clock cycles does yellow last?
+        <low>
+          Count the time from the change to yellow until the change to red, in seconds.
+          The value 1 is what is loaded, and 0 is counted as well.
+        </low>
+        <high>Compare the number that is loaded together with YELLOW. It should be 1.</high>
+      </result>
+      <result>
+        You removed the <code>default</code> line and started in state 3. What did you see?
+        <option correct>
+          All lamps off for ever, with an ERROR line in every cycle
+          <why>
+            No case matches state 3, so nothing changes the state.
+            The testbench finds it because it checks a rule, not only a list of times.
+          </why>
+        </option>
+        <option>
+          All lamps off for one cycle, and then the normal sequence
+          <why>
+            Without <code>default</code> no line changes the state, so there is no way back.
+            With <code>default</code> in place the lamps would stay off until <code>left</code> has counted down, and
+            then red would come on.
+          </why>
+        </option>
+        <option>
+          The outputs show x, because state 3 is not defined
+          <why>State 3 is a known number: both bits are 1. It only has no name and no way out.</why>
+        </option>
+      </result>
+      <solution>
+        After reset the changes come at 4500 ms (green), 9500 ms (yellow), 11 500 ms (red), then every 11 s again.
+        Green lasts 5 cycles, yellow 2 and red 4: always one more than the number loaded, because 0 is also counted.
+        Before the first clock edge the outputs print <code>x</code>.
+        Without <code>default</code>, state 3 has no way out: all lamps stay off and your ERROR line prints on every
+        cycle.
+      </solution>
+    </build>
+
+    <calculate id="timing-slack" skill="design-flow" answer="1 / fclk - tcq - tlogic - tsu" unit="s">
+      <let name="fclk" values="48M, 100M" />
+      <let name="tlogic" values="6.8n, 11.3n" />
+      <let name="tcq" values="500p, 800p" />
+      <let name="tsu" values="400p" />
+      <let name="tneed" value="tcq + tlogic + tsu" />
+      <let name="slack" value="1 / fclk - tneed" />
+      Design decision. The clock of your design is {fclk | Hz}.
+      The slowest path has a clock-to-output delay of {tcq | s}, {tlogic | s} of logic and wires, and a setup time of
+      {tsu | s}. What is the slack? Give a negative number if the path is too slow.
+      <hint>Slack = the time you have minus the time you need.</hint>
+      <solution>
+        Period: 1 / {fclk | Hz} = {1 / fclk | s}. Needed: {tcq | s} + {tlogic | s} + {tsu | s} = {tneed | s}.
+        Slack = <b>{slack | s}</b>.
+        <if check="slack < 0">
+          It is negative, so this design is not safe.
+          Put a register in the middle of the long path (pipelining), simplify the logic, or lower the clock.
+        </if>
+        <if check="slack >= 0">It is positive, so the path is safe. Do not spend time making it faster.</if>
+      </solution>
+    </calculate>
+  </practice>
+</lesson>

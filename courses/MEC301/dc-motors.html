@@ -1,0 +1,527 @@
+<lesson
+  title="The brushed DC motor"
+  goal="After this you can predict the speed, torque, current and heat of a brushed DC motor from a few datasheet
+    numbers."
+>
+  <video
+    id="upAkPSRUgqQ"
+    focus="Where torque comes from, what back EMF is, and the simple electrical model of the motor."
+  />
+  <video
+    id="pxtRlKs0pAg"
+    focus="How to read the speed-torque line, and the difference between continuous and intermittent operation."
+  />
+  <video id="tVVup4SlQL0" focus="The same equations applied line by line to a sample motor datasheet." optional />
+
+  <skill id="stall" can="predict what happens at stall" />
+  <skill id="motor-model" can="use back EMF to find current" />
+  <skill id="speed-and-voltage" can="link speed, load and supply voltage" />
+  <skill id="load-limits" can="judge a gearmotor by its load" />
+  <skill id="find-motor-fault" can="recognise why a motor stands still" />
+  <skill id="motor-constants" can="find motor constants by measuring" />
+
+  <notes>
+    <b>A DC motor is a resistor in series with a voltage that grows with speed.
+    Current makes torque, speed makes voltage.</b>
+
+    <circuit title="Motor model with supply, winding resistance, inductance and back EMF">
+      <part type="voltage-source" label="V supply" from="0,0" to="0,6" />
+      <wire path="0,0 3,0" />
+      <part type="resistor" label="R winding" from="3,0" to="7,0" />
+      <part type="inductor" label="L winding" from="7,0" to="11,0" />
+      <part type="voltage-source" label="back EMF" from="11,0" to="11,6" />
+      <wire path="0,6 11,6" />
+    </circuit>
+
+    $$V = I R + K_e\,\omega \qquad T = K_t\,I$$
+
+    $V$ is the supply (V), $I$ the current (A), $R$ the winding resistance (Ω), $\omega$ the speed in rad/s, $T$ the
+    torque in N·m.
+    $K_e\omega$ is the <b>back EMF</b>: the motor is also a generator, and this voltage opposes the supply.
+    In SI units $K_t$ (N·m/A) and $K_e$ (V·s/rad) are the same number.
+
+    To convert: $\omega = 2\pi \cdot rpm / 60$. Datasheets often give a speed constant in rpm/V.
+
+    <b>Two ends of a straight line</b>
+
+    <ul>
+      <li>
+        <b>Stall</b> (not turning): no back EMF, so $I_{stall} = V/R$. Maximum torque, zero output power, all heat.
+      </li>
+      <li><b>No load</b>: the back EMF almost equals $V$, so only a small current $I_0$ flows, for friction.</li>
+    </ul>
+
+    $$n = n_0\left(1 - \frac{T}{T_{stall}}\right)$$
+
+    Output power is greatest at half the stall torque, but the motor overheats there.
+    For small gearmotors a common rule is to stay below 25 % of the stall torque.
+
+    <b>Example.</b> maxon RE 25 (118752) at 24 V: $R$ = 2.32 Ω, $K_t$ = 23.4 mN·m/A. Stall: 10.3 A and 0.24 N·m.
+    Continuous limit: only 26 mN·m at 1.16 A.
+
+    <b>Common mistake:</b> choosing the driver or supply from the running current.
+    At every start $\omega = 0$, so the motor asks for the full stall current for a moment.
+  </notes>
+
+  <practice>
+    <calculate id="stall-torque" skill="stall" answer="0.0234 * V / 2.32" unit="N·m">
+      <let name="V" values="9, 12, 18, 24" />
+      A maxon RE 25 has $R$ = 2.32 Ω and $K_t$ = 23.4 mN·m/A. You connect it to {V | V} and hold the shaft still.
+      What torque does it make, in N·m?
+      <hint>If the shaft does not turn, which term of the voltage equation is zero?</hint>
+      <solution>
+        No speed, so no back EMF: $I = V/R$ = {V} ÷ 2.32 = {V / 2.32 | A}.
+
+        $T = K_t I$ = 0.0234 × {V / 2.32 | 2} = <b>{answer | N·m}</b>.
+
+        The winding now makes {V * V / 2.32 | W} of heat in a 20 W motor. Hold it for a second or two at most.
+      </solution>
+    </calculate>
+
+    <draw-circuit id="draw-motor-model" skill="motor-model" time="0 to 5m">
+      Draw the electrical model of a motor from memory. The supply <code>V1</code> is on the board.
+      Add the winding resistance <code>R1</code>, the winding inductance <code>L1</code> and the back EMF
+      <code>E</code>, so that the motor takes <b>1 A</b> when it runs.
+      The terminal <b>E+</b> is the point between the winding and the back EMF.
+      <circuit>
+        <part type="voltage-source" name="V1" value="12" from="0,0" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="terminal" label="E+" at="12,0" />
+      </circuit>
+      <box>
+        <part type="resistor" name="R1" value="2" />
+        <part type="inductor" name="L1" value="1m" />
+        <part type="voltage-source" name="E" value="10" />
+      </box>
+      <probe at="E+" name="E+" />
+      <goal current="V1" take="end" min="-1.05" max="-0.95">
+        Supply current in steady state, 1 A (it leaves the plus pin, so it counts negative)
+      </goal>
+      <goal current="V1" take="highest" min="-50m">
+        At the instant of switch-on the current is still zero, because of the inductance
+      </goal>
+      <goal voltage="E+" take="end" min="9.8" max="10.2">E+ shows the back EMF, 10 V</goal>
+      <goal current="V1" take="end" when="E: 0" min="-6.2" max="-5.8">
+        With the shaft held (back EMF 0) the supply gives 6 A
+      </goal>
+      <hint>There is only one current path. Does the back EMF help the supply or work against it?</hint>
+      <solution>
+        <circuit>
+          <wire path="0,0 2,0" />
+          <part type="resistor" name="R1" value="2" from="2,0" to="5,0" />
+          <wire path="5,0 7,0" />
+          <part type="inductor" name="L1" value="1m" from="7,0" to="10,0" />
+          <wire path="10,0 12,0" />
+          <part type="voltage-source" name="E" value="10" from="12,0" to="12,6" />
+          <wire path="0,6 12,6" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <calculate id="back-emf-current" skill="motor-model" answer="(V - backEmf) / 2.32" unit="A" repeat="3">
+      <let name="V" values="12, 15, 18, 24" />
+      <let name="rpm" values="1k, 2k, 3k, 3.5k" />
+      <let name="backEmf" value="0.0234 * rpm * pi / 30" />
+      <let name="omega" value="rpm * pi / 30" />
+      The same RE 25 ($R$ = 2.32 Ω, $K_e$ = 23.4 mV·s/rad) turns at {rpm} rpm while {V | V} is connected.
+      What <b>current</b> flows in it?
+      <hint>Find the voltage that the turning motor makes itself. Watch the unit of the speed.</hint>
+      <solution>
+        $\omega$ = {rpm} × 2π ÷ 60 = {omega | 1} rad/s. Back EMF: 0.0234 × {omega | 1} = {backEmf | 2} V.
+
+        $I$ = ({V} − {backEmf | 2}) ÷ 2.32 = <b>{answer | A}</b>.
+
+        <if check="answer > 1.16">
+          This is more than the continuous 1.16 A, so it is fine only for a short time, for example while it speeds up.
+        </if>
+        <if check="answer <= 1.16">This is below the continuous 1.16 A, so it can stay like this.</if>
+      </solution>
+    </calculate>
+
+    <calculate id="loaded-speed" skill="speed-and-voltage" answer="backEmf * 408" unit="rpm" tolerance="3%">
+      <let name="V" values="18, 24" />
+      <let name="T" values="0.01, 0.015, 0.02, 0.026" />
+      <let name="I" value="T / 0.0234 + 0.0369" />
+      <let name="windingDrop" value="I * 2.32" />
+      <let name="backEmf" value="V - windingDrop" />
+      The same RE 25 runs from {V | V} and must deliver {T | N·m}. Friction costs an extra 36.9 mA.
+      The speed constant is 408 rpm/V. At how many rpm does it turn?
+      <hint>
+        Torque gives the current. Current times resistance is lost. What is left is back EMF, and that tells the speed.
+      </hint>
+      <solution>
+        Current: {T | N·m} ÷ 23.4 mN·m/A + 0.0369 A = {I | A}.
+
+        Lost in the winding: {I | 3} × 2.32 = {windingDrop | V}.
+
+        Back EMF: {V} − {windingDrop | 2} = {backEmf | 2} V.
+
+        Speed: {backEmf | 2} × 408 = <b>{answer | 0} rpm</b>.
+
+        The real motor is a few percent slower at high torque, because the winding warms up and its resistance rises.
+      </solution>
+    </calculate>
+
+    <lab-task id="dc-motor-lab" skill="speed-and-voltage" lab="motors/dc-motor@1">
+      Change the load torque and watch speed and current.
+      Discover which quantity depends only on the load, and what the supply voltage changes.
+      Then find the point of maximum output power and look at the efficiency there.
+    </lab-task>
+
+    <sketch
+      id="line-at-half-voltage"
+      skill="speed-and-voltage"
+      answer="(12 - x / 0.0234 * 2.32) * 408"
+      handles="0, 30m, 60m, 90m, 0.12"
+      tolerance="450"
+    >
+      The dashed line is the speed of the RE 25 at 24 V for different torques. Draw the line for <b>12 V</b>.
+      Friction is ignored.
+      <x label="Torque" min="0" max="0.12" unit="N·m" />
+      <y label="Speed" min="0" max="10.5k" unit="rpm" />
+      <curve label="24 V" y="(24 - x / 0.0234 * 2.32) * 408" />
+      <hint>
+        What happens to the no-load speed at half the voltage? And what sets how many rpm you lose for each N·m?
+      </hint>
+      <solution>
+        Half the voltage gives half the no-load speed (4900 rpm) and half the stall torque (0.12 N·m).
+        The slope is the same, because it depends only on the winding resistance and the motor constant.
+        This is why PWM shifts the line and does not tilt it.
+      </solution>
+    </sketch>
+
+    <find-fault id="motor-wont-turn" skill="find-motor-fault">
+      A battery machine stands still although <code>S1</code> is closed.
+      The shaft is clamped for this test, so a healthy motor behaves like its winding of 2.2 Ω.
+      <code>B1</code> is the contact between brushes and commutator. Find the broken part.
+      <circuit>
+        <part type="battery" name="V1" value="12" from="0,0" to="0,6" />
+        <part type="resistor" value="0.2" label="inside battery 0.2 Ω" from="0,0" to="4,0" />
+        <part type="fuse" name="F1" value="50m" from="4,0" to="7,0" />
+        <part type="switch" name="S1" closed from="7,0" to="10,0" />
+        <part type="resistor" name="K1" value="50m" label="K1 connector" from="10,0" to="14,0" />
+        <part type="motor" value="2.2" label="winding 2.2 Ω" from="14,0" to="14,3" />
+        <part type="switch" name="B1" label="B1 brush" closed from="14,3" to="14,6" />
+        <wire path="0,6 14,6" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <fault part="F1" is="open">
+        The full 12 V stand before the fuse and nothing behind it.
+        Look for the reason before you put in a new one: a jam or a short.
+      </fault>
+      <fault part="S1" is="open">
+        The voltage arrives at the switch and does not come out, although it is closed. Its contact is burnt.
+      </fault>
+      <fault part="B1" is="open">
+        Exactly 12.0 V arrive at the motor and also behind its winding.
+        No drop anywhere means that no current flows: a brush has lost contact.
+      </fault>
+      <fault part="K1" is="wrong" value="3">
+        The connector should lose a quarter of a volt.
+        A large part of the battery voltage is lost there, so a corroded or loose crimp has a few ohms.
+      </fault>
+      <fault part="V1" is="wrong" value="7">
+        All voltages are too low by the same factor, starting at the battery. It is empty.
+      </fault>
+      <hint>Start at the battery and walk along the current path. Where does the voltage disappear?</hint>
+    </find-fault>
+
+    <calculate id="ke-from-measurement" skill="motor-constants" answer="backEmf / omega" unit="N·m/A">
+      <let name="V" values="6, 9, 12" />
+      <let name="I0" values="80m, 0.12, 0.2" />
+      <let name="R" values="3.3, 5.1" />
+      <let name="rpm" values="5.2k, 6.8k" />
+      <let name="backEmf" value="V - I0 * R" />
+      <let name="omega" value="rpm * pi / 30" />
+      An unknown motor from the parts box runs without load from {V | V}. It takes {I0 | A} and turns at {rpm} rpm.
+      The winding has {R | Ω}. What is its <b>torque constant</b>, in N·m/A?
+      <hint>You cannot measure torque, but another constant has the same number in SI units.</hint>
+      <solution>
+        Back EMF: {V} − {I0} × {R} = {backEmf | 2} V. Speed: {rpm} rpm = {omega | 0} rad/s.
+
+        $K_e$ = {backEmf | 2} ÷ {omega | 0} = {answer * 1k | 3 digits} mV·s/rad, so $K_t$ = <b>{answer | N·m/A}</b>.
+
+        Two meters and a tachometer replace the missing datasheet.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="start-current-sketch"
+      skill="stall"
+      answer="0.25 + 4.75 * exp(-x / 0.1)"
+      handles="0, 50m, 0.1, 0.2, 0.3, 0.5"
+      tolerance="0.35"
+    >
+      A motor (2.4 Ω) with a flywheel is switched on to 12 V.
+      Its speed rises like the voltage of a charging capacitor, with a time constant of 0.1 s.
+      At full speed it takes 0.25 A for friction. Draw the <b>current</b> during the first 0.5 s.
+      The inductance is so small that you can ignore it.
+      <x label="Time" min="0" max="0.5" unit="s" />
+      <y label="Current" min="0" max="6" unit="A" />
+      <hint>How fast does the shaft turn at time zero, and what is the back EMF then?</hint>
+      <solution>
+        It starts at the stall current of 12 ÷ 2.4 = 5 A.
+        While the speed rises, the back EMF rises too and the current falls to 0.25 A with the same time constant.
+        The driver and the supply must survive this peak at every start.
+      </solution>
+    </sketch>
+
+    <circuit-task id="start-resistor" skill="stall">
+      An RE 25 on 24 V would take more than 10 A at the start.
+      Old cranes solve this with a starting resistor <code>RS</code> that a contact <code>S1</code> bridges when the
+      motor is fast. It is a large power resistor and works only for the seconds of the start.
+      Choose <code>RS</code>, so that the motor starts with <b>3 to 4 A</b>. The source <code>E</code> is the back EMF.
+      <circuit>
+        <part type="voltage-source" name="V1" value="24" from="0,0" to="0,6" />
+        <wire path="0,0 3,0" />
+        <part type="resistor" name="RS" value="1" from="3,0" to="7,0" />
+        <wire path="3,0 3,-3" />
+        <part type="switch" name="S1" from="3,-3" to="7,-3" />
+        <wire path="7,-3 7,0" />
+        <part type="resistor" name="RM" value="2.32" from="7,0" to="12,0" />
+        <part type="voltage-source" name="E" value="0" from="12,0" to="12,6" />
+        <wire path="0,6 12,6" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <probe at="12,0" name="E" />
+      <adjust part="RS" min="1" max="47" series="E12" solution="4.7" />
+      <goal current="RM" when="S1: off, E: 0" min="3" max="4">Start: shaft at rest, S1 open, 3 to 4 A</goal>
+      <goal current="RM" when="S1: on, E: 21.6" min="1">
+        Full speed, S1 closed, 21.6 V of back EMF: at least 1 A for the load
+      </goal>
+      <hint>With the shaft at rest only resistances limit the current. How many ohms are needed in total?</hint>
+    </circuit-task>
+
+    <calculate id="voltage-for-a-point" skill="speed-and-voltage" answer="windingDrop + backEmf" unit="V" repeat="3">
+      <let name="T" values="5m, 0.01, 0.02, 0.025" />
+      <let name="rpm" values="1.5k, 3k, 4.5k" />
+      <let name="windingDrop" value="T / 0.0234 * 2.32" />
+      <let name="backEmf" value="0.0234 * rpm * pi / 30" />
+      Your controller must run the RE 25 ($R$ = 2.32 Ω, $K_t$ = 23.4 mN·m/A) at {rpm} rpm against {T | N·m}.
+      Ignore friction. What average <b>voltage</b> must the PWM give?
+      <hint>The torque asks for one part of the voltage and the speed for another part.</hint>
+      <solution>
+        For the torque: {T | N·m} ÷ 23.4 mN·m/A = {T / 0.0234 | A}, times 2.32 Ω = {windingDrop | 2} V.
+
+        For the speed: 0.0234 × {rpm * pi / 30 | 0} rad/s = {backEmf | 2} V.
+
+        Together: <b>{answer | V}</b>, a duty cycle of {answer / 0.24 | 0} % on 24 V.
+      </solution>
+    </calculate>
+
+    <choose id="motor-hums" skill="find-motor-fault">
+      A 12 V gearmotor (no load 0.2 A, stall 5.5 A) does not turn. You measure 12 V directly at its terminals and 5.4 A.
+      What is the most likely fault?
+      <option correct>
+        The gearbox or the load is jammed. Switch it off within seconds
+        <why>
+          Full voltage and stall current mean the motor is electrically healthy and simply cannot turn.
+          About 65 W of heat goes into the winding.
+        </why>
+      </option>
+      <option>
+        A brush has lost contact with the commutator, so the circuit is open
+        <why>An open brush gives 12 V but almost 0 A. Here a large current flows.</why>
+      </option>
+      <option>
+        The driver is limiting the current, so there is not enough torque
+        <why>A limiting driver would reduce the voltage at the motor. You measure the full 12 V.</why>
+      </option>
+      <option>
+        The back EMF is too high and cancels the supply voltage
+        <why>Back EMF needs rotation. At standstill it is zero, and that is exactly why the current is so large.</why>
+      </option>
+    </choose>
+
+    <calculate id="gearmotor-current" skill="load-limits" answer="0.2 + 5.3 * loadTorque / 21" unit="A">
+      <let name="loadTorque" values="2, 3, 4, 5" />
+      A Pololu 37D 50:1 gearmotor at 12 V has: no load 200 rpm and 0.2 A, stall 21 kg·cm and 5.5 A.
+      Your load needs {loadTorque} kg·cm. Estimate the motor current, in amperes.
+      <hint>
+        Current rises in a straight line from the no-load value to the stall value as torque goes from zero to stall.
+      </hint>
+      <solution>
+        Share of stall torque: {loadTorque} ÷ 21 = {loadTorque / 21 * 100 | 1} %.
+
+        $I$ = 0.2 + (5.5 − 0.2) × {loadTorque / 21 | 3} = <b>{answer | A}</b>.
+
+        Speed at this load: 200 × (1 − {loadTorque / 21 | 3}) = {200 * (1 - loadTorque / 21) | 0} rpm.
+        <if check="loadTorque == 5">
+          The torque is just below 25 % of stall, so this is about the most it should do continuously.
+        </if>
+        <if check="loadTorque != 5">The torque is well below 25 % of stall, so it can run continuously.</if>
+      </solution>
+    </calculate>
+
+    <code-task id="duty-from-model" skill="speed-and-voltage">
+      Put the motor equation into firmware.
+      <code>duty(rpm, torque)</code> returns the PWM value (0 to 255) that gives this speed at this torque in N·m,
+      rounded to the nearest whole number and kept inside 0 to 255.
+      The names <code>SUPPLY</code> (24 V), <code>RES</code> (2.32 Ω), <code>KT</code> (0.0234 N·m/A) and
+      <code>RPM_PER_V</code> (408) exist already.
+      <hidden>
+        #define SUPPLY 24.0f
+        #define RES 2.32f
+        #define KT 0.0234f
+        #define RPM_PER_V 408.0f
+      </hidden>
+      <start>
+        int duty(float rpm, float torque) {
+          float volts = rpm / RPM_PER_V;   // what about the torque?
+          return volts / SUPPLY * 255;
+        }
+      </start>
+      <test call="duty(0, 0)" expect="0">Standing still without load needs nothing.</test>
+      <test call="duty(4080, 0)" expect="106">10 V of back EMF, no load.</test>
+      <test call="duty(4080, 0.0234)" expect="131">The same speed at 1 A of torque current.</test>
+      <test call="duty(9000, 0.05)" expect="255">More than the supply can give: full PWM, not a wrapped number.</test>
+      <test call="duty(408, -0.0234)" expect="0">A load that pulls the motor along must not give a negative PWM.</test>
+      <hint>Add the voltage that the winding resistance uses. A conversion to int cuts the decimals off.</hint>
+      <solution>
+        <pre>
+          int duty(float rpm, float torque) {
+            float volts = rpm / RPM_PER_V + torque / KT * RES;
+            float d = volts / SUPPLY * 255 + 0.5f;
+            if (d < 0) return 0;
+            if (d > 255) return 255;
+            return d;
+          }
+        </pre>
+        This is called feedforward: the model gives almost the right PWM at once, and a controller only has to correct
+        the small rest. The limits matter, because 287 written to an 8 bit PWM register becomes 31.
+      </solution>
+    </code-task>
+
+    <code-task id="jam-detector" skill="find-motor-fault">
+      A jammed motor burns in seconds. <code>jammed(pwm, rpm)</code> is called once per millisecond.
+      It must return true when the PWM has been <b>above 50</b> and the speed <b>below 10 rpm</b> for 300 calls in a
+      row. A normal start is slow for a moment and must not trigger it.
+      <hidden>
+        bool jammed(uint8_t pwm, int rpm);
+        bool run(int ms, int pwm, int rpm) { bool j = false; while (ms--) j = jammed(pwm, rpm); return j; }
+      </hidden>
+      <start>
+        bool jammed(uint8_t pwm, int rpm) {
+          return pwm > 50 && rpm < 10;
+        }
+      </start>
+      <test call="run(299, 200, 0)" expect="0">After 299 ms without movement: not yet.</test>
+      <test call="run(300, 200, 0)" expect="1">After 300 ms: jammed.</test>
+      <test before="run(250, 200, 0); run(1, 200, 80);" call="run(250, 200, 0)" expect="0">
+        The motor moved in between, so the time starts again.
+      </test>
+      <test call="run(1000, 0, 0)" expect="0">Standing still with the PWM off is normal.</test>
+      <test before="for (int i = 0; i < 120; i++) run(1000, 200, 0);" call="run(1, 200, 0)" expect="1">
+        It still says jammed after two minutes.
+      </test>
+      <hint>
+        A static variable can count how long the bad state has lasted.
+        What must happen to it when the motor moves, and after a very long jam?
+      </hint>
+      <solution>
+        <pre>
+          bool jammed(uint8_t pwm, int rpm) {
+            static int ms = 0;
+            if (pwm > 50 && rpm < 10) {
+              if (ms < 300) ms++;
+            } else {
+              ms = 0;
+            }
+            return ms >= 300;
+          }
+        </pre>
+        The counter needs a reset and an upper limit.
+        Without the limit an int wraps to a negative number after 32 767 ms, and the protection switches off while the
+        motor is still jammed.
+      </solution>
+    </code-task>
+
+    <choose id="choose-gear-ratio" skill="load-limits">
+      Design decision. Your mechanism needs 5 kg·cm at 100 rpm or more, continuously, from 12 V.
+      Your rule: use at most 25 % of stall torque. Which version of the 37D motor do you order?
+      <option correct>
+        50:1, no load 200 rpm, stall 21 kg·cm
+        <why>5 ÷ 21 = 24 % of stall, and the speed is 200 × (1 − 0.24) = 152 rpm. Both conditions are met.</why>
+      </option>
+      <option>
+        30:1, no load 330 rpm, stall 14 kg·cm
+        <why>It is fast enough at 212 rpm, but 5 kg·cm is 36 % of stall. It would run hot and wear out early.</why>
+      </option>
+      <option>
+        100:1, no load 100 rpm, stall 34 kg·cm
+        <why>
+          The torque is easy at 15 % of stall, but the loaded speed is only 85 rpm.
+          No-load speed is never available under load.
+        </why>
+      </option>
+      <option>
+        19:1, no load 530 rpm, stall 8.5 kg·cm
+        <why>Speed is plentiful, but 5 kg·cm is 59 % of stall. That is even past the point of maximum power.</why>
+      </option>
+    </choose>
+
+    <build id="measure-motor-constants" skill="motor-constants">
+      Find R and Kt of a small brushed motor (3 V to 12 V hobby type) with a bench supply and a multimeter.
+      Current limit: 1 A. Clamp the motor and keep hair, sleeves and fingers away from the shaft.
+      <step>
+        Hold the shaft with pliers. Set about 1 V and read voltage at the motor terminals and current.
+        Do it in under 3 seconds. Repeat at three shaft positions. R = V ÷ I, take the average.
+      </step>
+      <step>Release the shaft. Run it at its rated voltage with no load. Note voltage V and current I0.</step>
+      <step>Measure the speed: a cheap optical tachometer, or a paper flag filmed in slow motion.</step>
+      <step>Calculate the back EMF: V − I0 × R. Convert the speed to rad/s. Ke = back EMF ÷ speed.</step>
+      <step>Kt has the same value in N·m/A. Predict the stall current and stall torque at rated voltage.</step>
+      <step>Run it at half the voltage and compare the speed with your prediction.</step>
+      <result unit="Ω" min="0.4" max="40">
+        Winding resistance, average of three shaft positions
+        <low>
+          Below 0.4 Ω you probably measured the leads or the supply went into current limit with the voltage read at the
+          supply. Read the voltage directly at the motor terminals.
+        </low>
+        <high>
+          So much resistance in a small motor means a dirty commutator, a bad clip, or that the shaft was turning and
+          made back EMF.
+        </high>
+      </result>
+      <result min="0.8" max="1.08">
+        Speed at half voltage, divided by your prediction for half voltage
+        <low>
+          Friction takes a larger share at low voltage.
+          Check that nothing rubs, and that you used back EMF = V − I0 × R with the current measured at half voltage.
+        </low>
+        <high>
+          The motor cannot be much faster than its model.
+          Check the rpm to rad/s conversion and that both speeds came from the same method.
+        </high>
+      </result>
+      <result>
+        How did the no-load current change when you went to half the voltage?
+        <option correct>
+          It stayed almost the same or fell a little
+          <why>The current without load only covers friction, and friction depends little on speed.</why>
+        </option>
+        <option>
+          It fell to half, like in a resistor
+          <why>
+            A running motor is not a resistor: the back EMF halves too.
+            If you really saw half, the motor was close to stalling before.
+          </why>
+        </option>
+        <option>
+          It doubled, because the motor is slower
+          <why>
+            The current depends on torque, and there is no extra torque.
+            A doubled current means that something rubs or jams.
+          </why>
+        </option>
+      </result>
+      <solution>
+        A typical 130-size toy motor gives R of about 1 to 5 Ω and Kt of about 1 to 5 mN·m/A.
+        A 12 V gearmotor measured at the motor shaft gives 5 to 15 mN·m/A.
+        The speed at half voltage should be within about 10 % of the prediction, usually a little lower because friction
+        does not halve. If R jumps between positions, the brushes are dirty or worn.
+        If Ke comes out ten times wrong, check that you converted rpm to rad/s.
+      </solution>
+    </build>
+  </practice>
+</lesson>

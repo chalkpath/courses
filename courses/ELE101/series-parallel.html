@@ -1,0 +1,573 @@
+<lesson
+  title="Series and parallel resistors"
+  goal="After this you can reduce a network of resistors to one, then find the voltage and current of every part."
+>
+  <video
+    id="dEuBykX5_B4"
+    focus="Current is the same in series, voltage is the same in parallel. See both rules used with three resistors."
+  />
+  <video
+    id="-PiB2Xd3P94"
+    focus="The &quot;break it down, build it up&quot; method: combine to one resistor, then go back step by step to
+      every voltage and current."
+  />
+  <video
+    id="xn_Xnc97V4w"
+    focus="In a messy drawing, look for small parts that are clearly series or clearly parallel and reduce them one at
+      a time."
+  />
+
+  <symbol tex="R_{series}" name="Total in series" unit="Ω" about="The one resistor that could replace the chain." />
+  <symbol tex="R_{par}" name="Total in parallel" unit="Ω" about="The one resistor that could replace them all." />
+  <symbol tex="I" name="Total current" unit="A" about="What the supply gives, before it splits." />
+  <symbol tex="I_1" name="Current in R1" unit="A" />
+  <symbol tex="I_3" name="Current in R3" unit="A" />
+  <symbol tex="V_2" name="Voltage across R2" unit="V" />
+  <symbol tex="R_x" name="Resistance to find" unit="Ω" />
+  <symbol tex="n" name="Number of equal resistors" />
+
+  <skill id="see-connections" can="see what is series or parallel" />
+  <skill id="total-resistance" can="find the total resistance" />
+  <skill id="voltage-and-current" can="find the voltage and current of parts" />
+  <skill id="predict-change" can="explain what a change or fault does" />
+  <skill id="combine-resistors" can="combine resistors to get a needed value" />
+
+  <notes>
+    <b>Series</b> means one single path: the same current goes through every part.
+    <b>Parallel</b> means connected to the same two points: the same voltage is across every part.
+
+    $$R_{series} = R_1 + R_2 + \dots$$
+
+    $$\frac{1}{R_{par}} = \frac{1}{R_1} + \frac{1}{R_2} + \dots \qquad \text{for two: } R_{par} = \frac{R_1 R_2}{R_1 + R_2}$$
+
+    All resistances in Ω. We write $R_2 \parallel R_3$ for "R2 in parallel with R3".
+
+    <formula
+      title="Two resistors in parallel"
+      tex="R_{par} = \frac{R_1 R_2}{R_1 + R_2}"
+      notice="The total is smaller than both. Make $R_2$ a hundred times $R_1$: it hardly counts any more."
+    >
+      <quantity tex="R_{par}" min="10" max="100k" log is="R1 * R2 / (R1 + R2)" />
+      <quantity tex="R_1" min="100" max="100k" value="2.2k" log is="Rpar < R2 ? Rpar * R2 / (R2 - Rpar) : 0/0" />
+      <quantity tex="R_2" min="100" max="100k" value="3.3k" log is="Rpar < R1 ? Rpar * R1 / (R1 - Rpar) : 0/0" />
+    </formula>
+
+    <b>Quick checks</b>
+
+    <ul>
+      <li>A series total is bigger than the biggest resistor.</li>
+      <li>A parallel total is smaller than the smallest resistor.</li>
+      <li>Two equal resistors in parallel give half. $n$ equal ones give $R/n$.</li>
+      <li>If one is 100 times bigger, it decides a series total, and it hardly changes a parallel total.</li>
+      <li>In parallel, the smaller resistor takes the larger share of the current.</li>
+    </ul>
+
+    <b>Method for the circuit below</b> (9 V, 1 kΩ, 2.2 kΩ, 3.3 kΩ)
+
+    <circuit title="R1 in series with the parallel pair R2 and R3">
+      <part type="battery" label="9 V" from="0,0" to="0,4" />
+      <wire path="0,0 2,0" />
+      <part type="resistor" label="R1 1 kΩ" from="2,0" to="5,0" />
+      <wire path="5,0 11,0" />
+      <part type="junction" at="7,0" />
+      <part type="resistor" label="R2 2.2 kΩ" from="7,0" to="7,4" />
+      <part type="resistor" label="R3 3.3 kΩ" from="11,0" to="11,4" />
+      <wire path="11,4 0,4" />
+      <part type="junction" at="7,4" />
+      <part type="ground" at="0,4" />
+    </circuit>
+
+    <ol>
+      <li>$R_2 \parallel R_3$ = 2.2 × 3.3 ÷ 5.5 = 1.32 kΩ.</li>
+      <li>Total: 1 + 1.32 = 2.32 kΩ. Current: 9 V ÷ 2.32 kΩ = 3.88 mA.</li>
+      <li>Go back: R1 takes 3.88 V, so 5.12 V is left for R2 and R3.</li>
+    </ol>
+
+    <b>Common mistake:</b> calling two resistors parallel because they are <i>drawn</i> side by side, or series because
+    they touch. Two parts are in series only if nothing else connects between them.
+
+    <formula
+      title="How a current splits"
+      tex="I_1 = I \frac{R_2}{R_1 + R_2}"
+      notice="The other resistor is on top of the fraction: a large R2 sends the current through R1."
+    >
+      <quantity tex="I_1" min="10u" max="0.1" log is="I * R2 / (R1 + R2)" />
+      <quantity tex="I" min="1m" max="0.1" value="0.01" log is="I1 * (R1 + R2) / R2" />
+      <quantity tex="R_1" min="100" max="100k" value="1k" log />
+      <quantity tex="R_2" min="100" max="100k" value="2.2k" log />
+    </formula>
+  </notes>
+
+  <practice>
+    <calculate id="series-current" skill="voltage-and-current" answer="V * R2 / (R1 + R2)" unit="V">
+      <let name="V" values="9, 12" />
+      <let name="R1" values="470, 1k" />
+      <let name="R2" values="1.5k, 2.2k, 3.3k" />
+      R1 = {R1 | Ω} and R2 = {R2 | Ω} are in series across {V} V. What <b>voltage</b> is across R2?
+      <circuit>
+        <part type="battery" label="{V} V" from="0,0" to="0,6" />
+        <wire path="0,0 5,0" />
+        <part type="resistor" label="R1 {R1 | Ω}" from="5,0" to="5,3" />
+        <part type="resistor" label="R2 {R2 | Ω}" from="5,3" to="5,6" />
+        <wire path="5,6 0,6" />
+      </circuit>
+      <hint>There is only one current. Find it from the total resistance.</hint>
+      <solution>
+        Total: {R1} + {R2} = {R1 + R2} Ω.
+
+        Current: {V} V ÷ {R1 + R2} Ω = {V / (R1 + R2) | A, 4 digits}.
+
+        Across R2: $V_2 = I R_2$ = {V / (R1 + R2) | A, 4 digits} × {R2 | Ω} = <b>{answer | V}</b>.
+      </solution>
+    </calculate>
+
+    <point-at id="same-current-as-r1" skill="see-connections" answer="R5">
+      Which other resistor is in <b>series</b> with R1, so that it always carries exactly the same current? Tap it.
+      <circuit>
+        <part type="battery" label="12 V" from="0,0" to="0,6" />
+        <wire path="0,0 1,0" />
+        <part type="resistor" name="R1" from="1,0" to="4,0" />
+        <wire path="4,0 9,0" />
+        <part type="resistor" name="R2" from="6,0" to="6,3" />
+        <part type="resistor" name="R3" from="6,3" to="6,6" />
+        <part type="resistor" name="R4" from="9,0" to="9,6" />
+        <wire path="9,6 4,6" />
+        <part type="resistor" name="R5" from="4,6" to="1,6" />
+        <wire path="1,6 0,6" />
+      </circuit>
+      <hint>Follow all the charge that passes R1, back to the battery. Where does it all come together again?</hint>
+      <feedback if="R1">R1 is the one we compare with. Look for another resistor.</feedback>
+      <feedback if="R2">The current of R1 splits before it reaches R2. A part of it goes through R4.</feedback>
+      <feedback if="R3">R3 is in series with R2, not with R1. Both carry only one part of the current.</feedback>
+      <feedback if="R4">R4 takes only the part of the current that does not go through R2 and R3.</feedback>
+      <solution>
+        The current splits after R1 and joins again before R5.
+        Everything that passes R1 must pass R5, although the two do not touch.
+        Series is about the current, not about the place in the drawing.
+      </solution>
+    </point-at>
+
+    <calculate id="parallel-total" skill="total-resistance" answer="R1 * R2 / (R1 + R2)" unit="Ω" repeat="3">
+      <let name="R1" values="680, 1k, 2.2k, 4.7k" />
+      <let name="R2" values="3.3k, 10k, 100k" />
+      What single <b>resistance</b> replaces {R1 | Ω} in parallel with {R2 | Ω}? Estimate first, then calculate.
+      <hint>The result must be smaller than the smaller resistor.</hint>
+      <solution>
+        $R = \dfrac{R_1 R_2}{R_1 + R_2}$ = {R1 | Ω} × {R2 | Ω} ÷ {R1 + R2 | Ω, 4 digits} = <b>{answer | Ω}</b>.
+        It is below {R1 | Ω}, as it must be.
+      </solution>
+    </calculate>
+
+    <choose id="add-a-branch" skill="predict-change">
+      A good 12 V supply feeds one 1 kΩ resistor. You connect a second 1 kΩ resistor in <b>parallel</b> with it.
+      What happens?
+      <option correct>
+        The supply current doubles, each resistor still carries 12 mA
+        <why>
+          Both resistors have 12 V across them, so each takes 12 mA.
+          The supply gives 24 mA: the total resistance fell to 500 Ω.
+        </why>
+      </option>
+      <option>
+        The supply current halves, because there is more resistance
+        <why>
+          That is the series case. A parallel branch is an extra path, so the total resistance goes down, not up.
+        </why>
+      </option>
+      <option>
+        The supply current stays at 12 mA and is shared, 6 mA each
+        <why>
+          A supply does not give a fixed current.
+          It holds the voltage, and each resistor takes the current that Ohm's law asks for.
+        </why>
+      </option>
+      <option>
+        The voltage is shared, so each resistor now gets only 6 V
+        <why>
+          Voltage is shared in series.
+          In parallel both resistors are connected to the same two points, so both have the full 12 V.
+        </why>
+      </option>
+    </choose>
+
+    <draw-circuit id="one-and-a-half" skill="combine-resistors">
+      You need <b>1.5 kΩ</b>, but you only have three 1 kΩ resistors. Connect them so that the 12 V battery sees 1.5 kΩ.
+      S1 is closed and shows the total current. Decide first which current it must show.
+      <circuit>
+        <part type="battery" value="12" label="12 V" from="0,0" to="0,6" />
+        <wire path="0,0 2,0" />
+        <part type="switch" name="S1" closed from="2,0" to="5,0" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <box>
+        <part type="resistor" name="R1" value="1k" />
+        <part type="resistor" name="R2" value="1k" />
+        <part type="resistor" name="R3" value="1k" />
+      </box>
+      <goal current="S1" min="7.9m" max="8.1m">The battery sees 1.5 kΩ: 8 mA through S1</goal>
+      <hint>Which connection of two equal resistors gives half of one?</hint>
+      <solution>
+        <circuit>
+          <part type="resistor" name="R1" value="1k" from="5,0" to="5,3" />
+          <part type="resistor" name="R2" value="1k" from="5,3" to="5,6" />
+          <wire path="5,3 9,3" />
+          <part type="resistor" name="R3" value="1k" from="9,3" to="9,6" />
+          <wire path="9,6 0,6" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <calculate id="split-the-current" skill="voltage-and-current" answer="I * R2 / (R1 + R2)" unit="A" repeat="3">
+      <let name="I" values="10m, 20m, 50m" />
+      <let name="R1" values="1k, 2.2k" />
+      <let name="R2" values="470, 3.3k" />
+      <let name="Rpar" value="R1 * R2 / (R1 + R2)" />
+      <let name="Vpar" value="I * Rpar" />
+      A total of {I | A} arrives at two resistors in parallel: R1 = {R1 | Ω} and R2 = {R2 | Ω}.
+      What is the <b>current in R1</b>?
+      <hint>Both have the same voltage. Find it from the total current and the resistance of the pair.</hint>
+      <solution>
+        $R_1 \parallel R_2$ = {Rpar | Ω, 4 digits}.
+        Voltage across both: {I | A} × {Rpar | Ω, 4 digits} = {Vpar | V, 4 digits}.
+
+        $I_1$ = {Vpar | V, 4 digits} ÷ {R1 | Ω} = <b>{answer | A}</b>.
+
+        In one step: $I_1 = I \dfrac{R_2}{R_1 + R_2}$.
+        The <i>other</i> resistor is on top, because the smaller one takes more current.
+      </solution>
+    </calculate>
+
+    <calculate id="parallel-partner" skill="combine-resistors" answer="R1 * Rpar / (R1 - Rpar)" unit="Ω">
+      <let name="R1" values="1k, 2.2k" />
+      <let name="Rpar" values="470, 680, 820" />
+      A {R1 | Ω} resistor is soldered on a board, but the circuit needs {Rpar | Ω} there. You will not remove it.
+      What <b>resistance</b> do you add in parallel? Give the exact value.
+      <hint>Use the formula with 1/R. Put the unknown term alone on one side.</hint>
+      <solution>
+        $\dfrac{1}{R_x} = \dfrac{1}{R_{par}} - \dfrac{1}{R_1}$ = 1/{Rpar} − 1/{R1} = {1 / Rpar - 1 / R1 | S, 4 digits}.
+        (S, siemens, is the unit of 1/Ω.)
+
+        $R_x$ = <b>{answer | Ω}</b>. Check: it is larger than {Rpar | Ω}, as each branch must be.
+      </solution>
+    </calculate>
+
+    <point-at id="no-current-here" skill="see-connections" answer="R2, R5">
+      Two of these resistors carry <b>no current at all</b>, although nothing is broken. Tap both.
+      <circuit>
+        <part type="battery" label="12 V" from="0,0" to="0,6" />
+        <wire path="0,0 1,0" />
+        <part type="resistor" name="R1" from="1,0" to="4,0" />
+        <wire path="4,0 13,0" />
+        <part type="resistor" name="R2" from="5,0" to="5,3" />
+        <wire path="8,0 8,3" />
+        <wire path="5,3 8,3" />
+        <part type="resistor" name="R3" from="5,3" to="5,6" />
+        <part type="resistor" name="R4" from="11,0" to="11,6" />
+        <part type="resistor" name="R5" from="13,0" to="16,0" />
+        <part type="terminal" label="out" at="16,0" />
+        <wire path="11,6 0,6" />
+      </circuit>
+      <hint>
+        A resistor carries current only if its two ends are at different voltages and the current can go on at both
+        ends.
+      </hint>
+      <feedback if="R1">All the current from the battery passes R1.</feedback>
+      <feedback if="R3">
+        The top of R3 is connected to the upper wire through the wire beside R2, and its bottom goes to minus.
+        It has a voltage across it.
+      </feedback>
+      <feedback if="R4">R4 goes from the upper wire to the lower wire, so it has a voltage across it.</feedback>
+      <solution>
+        Both ends of R2 are joined by a wire.
+        The voltage across it is 0 V, so its current is zero: all current takes the wire.
+        R5 ends at an open terminal, so the current has nowhere to go. In your calculation you remove both.
+      </solution>
+    </point-at>
+
+    <calculate id="branch-current" skill="voltage-and-current" answer="V * Rpar / Rtotal / R3" unit="A">
+      <let name="V" values="9, 12, 24" />
+      <let name="R1" values="1k, 1.5k" />
+      <let name="R2" values="2.2k, 4.7k" />
+      <let name="R3" values="3.3k, 10k" />
+      <let name="Rpar" value="R2 * R3 / (R2 + R3)" />
+      <let name="Rtotal" value="R1 + Rpar" />
+      <let name="I" value="V / Rtotal" />
+      <let name="Vpar" value="I * Rpar" />
+      Find the <b>current through R3</b>.
+      <circuit>
+        <part type="battery" label="{V} V" from="0,0" to="0,4" />
+        <wire path="0,0 2,0" />
+        <part type="resistor" label="R1 {R1 | Ω}" from="2,0" to="5,0" />
+        <wire path="5,0 11,0" />
+        <part type="junction" at="7,0" />
+        <part type="resistor" label="R2 {R2 | Ω}" from="7,0" to="7,4" />
+        <part type="resistor" label="R3 {R3 | Ω}" from="11,0" to="11,4" />
+        <wire path="11,4 0,4" />
+        <part type="junction" at="7,4" />
+        <part type="ground" at="0,4" />
+      </circuit>
+      <hint>You need the voltage across R3. It is the same as the voltage across the pair R2 and R3.</hint>
+      <solution>
+        $R_2 \parallel R_3$ = {Rpar | Ω, 4 digits}. Total with R1: {Rtotal | Ω, 4 digits}.
+
+        Current from the battery: {V} V ÷ {Rtotal | Ω, 4 digits} = {I | A, 4 digits}.
+
+        Voltage across the pair: {I | A, 4 digits} × {Rpar | Ω, 4 digits} = {Vpar | V, 4 digits}.
+
+        $I_3$ = {Vpar | V, 4 digits} ÷ {R3 | Ω} = <b>{Vpar / R3 | A}</b>.
+      </solution>
+    </calculate>
+
+    <point-at id="hottest-part" skill="voltage-and-current" answer="R1">
+      Which of these resistors makes the <b>most heat</b>? Work it out, then tap it.
+      <circuit>
+        <part type="battery" value="12" label="12 V" from="0,0" to="0,4" />
+        <wire path="0,0 2,0" />
+        <part type="resistor" name="R1" value="100" from="2,0" to="5,0" />
+        <wire path="5,0 11,0" />
+        <part type="resistor" name="R2" value="220" from="7,0" to="7,4" />
+        <part type="resistor" name="R3" value="330" from="11,0" to="11,4" />
+        <wire path="11,4 0,4" />
+      </circuit>
+      <hint>Find the total current first. For R1 use the current, for R2 and R3 use the voltage they share.</hint>
+      <feedback if="R2">
+        R2 is second: 6.83 V across 220 Ω gives 0.21 W. It carries only a part of the current.
+      </feedback>
+      <feedback if="R3">
+        The largest resistance is not always the hottest.
+        In parallel, more resistance means less current and less heat: here 0.14 W.
+      </feedback>
+      <solution>
+        R2 and R3 in parallel are 132 Ω, so the total is 232 Ω and the current 51.7 mA. R1: (51.7 mA)² × 100 Ω = 0.27 W.
+        R2: 0.21 W. R3: 0.14 W. A ¼ W part is too small for R1.
+      </solution>
+    </point-at>
+
+    <build id="simulate-the-network" skill="predict-change" simulator="blank">
+      Build the circuit from the notes (9 V, R1 = 1 kΩ in series, then R2 = 2.2 kΩ and R3 = 3.3 kΩ in parallel).
+      First write down your prediction for all three currents.
+      <step>Place a 9 V source, then R1 from its top going right.</step>
+      <step>Place R2 and R3 side by side going down, and join their tops to the right end of R1 with wires.</step>
+      <step>Join both lower ends back to the bottom of the source.</step>
+      <step>Read the current of each resistor. Compare the current in R1 with the sum of the other two.</step>
+      <step>Delete R3. Predict first: does the current in R2 go up or down?</step>
+      <result unit="A" min="1.53m" max="1.57m">
+        Current in R3 with all three resistors in place (without a minus sign)
+        <low>If it is 1.38 mA, all three are in series. If it is 0, a wire misses an end point of R3.</low>
+        <high>
+          If it is 2.33 mA you read R2. If it is 2.73 mA, R3 is directly across the battery: R1 is not in the way.
+        </high>
+      </result>
+      <result unit="A" min="2.78m" max="2.84m">
+        Current in R2 after deleting R3 (without a minus sign)
+        <low>If it is still 2.33 mA, R3 is not gone. If it is 0, you also removed the path of R2.</low>
+        <high>If it is 4.09 mA, R2 has the full 9 V: something bridges R1.</high>
+      </result>
+      <result>
+        Why did the current in R2 change?
+        <option correct>
+          R1 carries less current now, so more voltage is left for R2
+          <why>The drop across R1 fell from 3.88 V to 2.81 V, and R2 gets the rest.</why>
+        </option>
+        <option>
+          The battery now sends the current of R3 through R2 as well
+          <why>
+            A battery does not hold its current constant.
+            The total fell from 3.88 mA to 2.81 mA, so the current of R3 is mostly gone.
+          </why>
+        </option>
+        <option>
+          The resistance of R2 became smaller without R3
+          <why>R2 is the same 2.2 kΩ. Only the voltage across it changed.</why>
+        </option>
+      </result>
+      <solution>
+        R1: 3.88 mA, R2: 2.33 mA, R3: 1.55 mA, and 2.33 + 1.55 = 3.88. The voltage across R2 is 5.12 V.
+        After deleting R3 the current in R2 rises to 2.81 mA (9 V ÷ 3.2 kΩ), because R1 now carries less current and
+        takes less voltage.
+      </solution>
+    </build>
+
+    <find-fault id="two-branches-one-fault" skill="predict-change">
+      The supply is good, one resistor is not.
+      Calculate the three voltages of the healthy circuit first and write them down. Then measure.
+      Voltages that are too high tell you as much as voltages that are too low.
+      <circuit>
+        <part type="voltage-source" value="12" label="12 V" from="0,0" to="0,6" />
+        <wire path="0,0 1,0" />
+        <part type="resistor" name="R1" value="470" from="1,0" to="4,0" />
+        <wire path="4,0 10,0" />
+        <part type="resistor" name="R2" value="1k" from="6,0" to="6,3" />
+        <part type="resistor" name="R3" value="1k" from="6,3" to="6,6" />
+        <part type="resistor" name="R4" value="2.2k" from="10,0" to="10,3" />
+        <part type="resistor" name="R5" value="1k" from="10,3" to="10,6" />
+        <wire path="10,6 0,6" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <fault part="R1" is="wrong" value="4.7k">
+        Both branches still divide correctly (half, and 1 to 2.2), so R2 to R5 are good.
+        Only the shared voltage is too low, so R1 takes too much.
+        Calculate its current and voltage: 4.7 kΩ, ten times the right value.
+      </fault>
+      <fault part="R2" is="open">
+        The point between R2 and R3 is at 0 V and the upper wire is higher than normal: this branch takes no current.
+        The break is above the point, in R2.
+        A short in R3 would also give 0 V there, but it would pull the upper wire down.
+      </fault>
+      <fault part="R4" is="short">
+        Both ends of R4 are at the same voltage although current flows in R5. That is a short.
+        The branch takes more current now, so the upper wire is lower than normal.
+        With R5 open the two ends would also be equal, but the upper wire would be higher.
+      </fault>
+      <fault part="R5" is="open">
+        The point between R4 and R5 has the same voltage as the upper wire, and the upper wire is higher than normal.
+        So this branch takes no current: the way to ground is broken in R5.
+        A short in R4 would also make the two voltages equal, but it would pull the upper wire down.
+      </fault>
+      <hint>
+        Measure the upper wire, then the middle of each branch.
+        In a good branch the middle is a fixed fraction of the upper wire. Which branch does not divide as it should?
+      </hint>
+    </find-fault>
+
+    <circuit-task id="trim-the-value" skill="combine-resistors">
+      A sensor circuit needs <b>4.2 kΩ ± 1%</b>, but the drawer has only standard values. Use two resistors in parallel.
+      The current from the 10 V supply is your ohmmeter: it must be 2.36 mA to 2.40 mA.
+      <circuit>
+        <part type="voltage-source" value="10" label="10 V" from="0,0" to="0,4" />
+        <wire path="0,0 2,0" />
+        <part type="switch" name="S1" closed from="2,0" to="5,0" />
+        <wire path="5,0 10,0" />
+        <part type="resistor" name="R1" value="4.7k" from="6,0" to="6,4" />
+        <part type="resistor" name="R2" value="100k" from="10,0" to="10,4" />
+        <wire path="10,4 0,4" />
+        <part type="ground" at="0,4" />
+      </circuit>
+      <adjust part="R1" min="1k" max="100k" series="E12" solution="4.7k" />
+      <adjust part="R2" min="1k" max="1M" series="E12" solution="39k" />
+      <goal current="S1" min="2.36m" max="2.4m">Current through S1: 2.36 mA to 2.40 mA</goal>
+      <hint>
+        Start with a standard value a little above the target.
+        The second, much larger resistor then pulls the total down a little.
+      </hint>
+    </circuit-task>
+
+    <calculate id="ladder-total" skill="total-resistance" answer="R1 + R2345" unit="Ω">
+      <let name="R1" values="470, 1k" />
+      <let name="R2" values="2.2k, 3.3k" />
+      <let name="R3" values="680, 1.5k" />
+      <let name="R4" values="4.7k" />
+      <let name="R5" values="1k, 10k" />
+      <let name="R45" value="R4 * R5 / (R4 + R5)" />
+      <let name="R345" value="R3 + R45" />
+      <let name="R2345" value="R2 * R345 / (R2 + R345)" />
+      What <b>resistance</b> do you see between A and B?
+      <circuit>
+        <part type="terminal" label="A" at="0,0" />
+        <wire path="0,0 1,0" />
+        <part type="resistor" label="R1 {R1 | Ω}" from="1,0" to="4,0" />
+        <wire path="4,0 7,0" />
+        <part type="resistor" label="R2 {R2 | Ω}" from="5,0" to="5,4" />
+        <part type="resistor" label="R3 {R3 | Ω}" from="7,0" to="10,0" />
+        <wire path="10,0 15,0" />
+        <part type="resistor" label="R4 {R4 | Ω}" from="11,0" to="11,4" />
+        <part type="resistor" label="R5 {R5 | Ω}" from="15,0" to="15,4" />
+        <wire path="15,4 0,4" />
+        <part type="terminal" label="B" at="0,4" />
+      </circuit>
+      <hint>Start at the far end, away from A and B. Which two resistors are clearly in parallel?</hint>
+      <solution>
+        From the far end:
+
+        $R_4 \parallel R_5$ = {R45 | Ω, 4 digits}. In series with R3: {R345 | Ω, 4 digits}.
+
+        That in parallel with R2: {R2345 | Ω, 4 digits}. In series with R1: <b>{answer | Ω}</b>.
+      </solution>
+    </calculate>
+
+    <choose id="measured-too-low" skill="see-connections">
+      With the power off, you measure resistance directly on a finished board.
+      The resistor is marked 4.7 kΩ, 1%, but the meter shows <b>3.2 kΩ</b>. What do you conclude first?
+      <option correct>
+        Other parts on the board are in parallel with it
+        <why>
+          The meter sees every path between its leads. A path of 10 kΩ beside 4.7 kΩ gives 3.2 kΩ.
+          Lift one leg of the resistor and measure again before you blame it.
+        </why>
+      </option>
+      <option>
+        The resistor is damaged and has lost resistance
+        <why>
+          Possible, but damaged resistors usually rise or go open.
+          A reading that is too <i>low</i> on a board is nearly always a parallel path.
+        </why>
+      </option>
+      <option>
+        Other parts on the board are in series with it
+        <why>
+          The leads are on both ends of this resistor.
+          A series part would only count if it were between the leads, and it would raise the reading.
+        </why>
+      </option>
+      <option>
+        The tolerance of the resistor explains the difference
+        <why>1% of 4.7 kΩ is 47 Ω. The reading is 32% too low.</why>
+      </option>
+    </choose>
+
+    <draw-circuit id="load-from-four" skill="combine-resistors">
+      Build a test load of <b>100 Ω</b> for a 7 V supply.
+      It makes about half a watt, but the drawer only has 100 Ω resistors of ¼ W.
+      Use all four, and keep every one of them at 125 mW or less.
+      <circuit>
+        <part type="voltage-source" value="7" label="7 V" from="0,0" to="0,6" />
+        <wire path="0,0 2,0" />
+        <part type="switch" name="S1" closed from="2,0" to="5,0" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <box>
+        <part type="resistor" name="R1" value="100" />
+        <part type="resistor" name="R2" value="100" />
+        <part type="resistor" name="R3" value="100" />
+        <part type="resistor" name="R4" value="100" />
+      </box>
+      <goal current="S1" min="69m" max="71m">The load is 100 Ω: 70 mA through S1</goal>
+      <goal power="R1" max="0.125">R1 makes 125 mW or less</goal>
+      <goal power="R2" max="0.125">R2 makes 125 mW or less</goal>
+      <goal power="R3" max="0.125">R3 makes 125 mW or less</goal>
+      <goal power="R4" max="0.125">R4 makes 125 mW or less</goal>
+      <hint>Two equal groups in parallel have half of the resistance of one group. How large must one group be?</hint>
+      <solution>
+        <circuit>
+          <part type="resistor" name="R1" value="100" from="6,0" to="6,3" />
+          <part type="resistor" name="R2" value="100" from="6,3" to="6,6" />
+          <part type="resistor" name="R3" value="100" from="10,0" to="10,3" />
+          <part type="resistor" name="R4" value="100" from="10,3" to="10,6" />
+          <wire path="5,0 10,0" />
+          <wire path="10,6 0,6" />
+        </circuit>
+      </solution>
+    </draw-circuit>
+
+    <circuit-task id="two-level-heater" skill="combine-resistors">
+      A 12 V heater has two levels and only one switch. RA always carries current.
+      Find out what S1 does to RB, then choose standard values: <b>about 1.2 A on high</b> (S1 closed) and <b>about 0.5
+      A on low</b> (S1 open).
+      <circuit>
+        <part type="voltage-source" value="12" label="12 V" from="0,0" to="0,6" />
+        <wire path="0,0 4,0" />
+        <part type="resistor" name="RA" value="22" from="4,0" to="4,3" />
+        <part type="resistor" name="RB" value="22" from="4,3" to="4,6" />
+        <wire path="4,3 8,3" />
+        <part type="switch" name="S1" from="8,3" to="8,6" />
+        <wire path="8,6 0,6" />
+        <part type="ground" at="0,6" />
+      </circuit>
+      <adjust part="RA" min="1" max="100" series="E12" solution="10" />
+      <adjust part="RB" min="1" max="100" series="E12" solution="15" />
+      <goal current="RA" when="S1: on" min="1.1" max="1.3">High (S1 closed): 1.1 A to 1.3 A</goal>
+      <goal current="RA" when="S1: off" min="0.45" max="0.55">Low (S1 open): 0.45 A to 0.55 A</goal>
+      <hint>With S1 closed only one resistor matters. Choose that one first.</hint>
+    </circuit-task>
+  </practice>
+</lesson>

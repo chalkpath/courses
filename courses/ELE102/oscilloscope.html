@@ -1,0 +1,312 @@
+<lesson
+  title="Using an oscilloscope"
+  goal="After this you can show a stable waveform, read its voltage and timing, and connect the ground clip without
+    destroying anything."
+>
+  <video
+    id="t_UTV_9dpTc"
+    focus="The tour of the instrument: scaling, probe calibration, measurements and triggering."
+  />
+  <video
+    id="SX4HGNWBe5M"
+    focus="What is inside a 10X probe, and how 1X and 10X change your circuit and your bandwidth."
+  />
+  <video id="xaELqAo4kkQ" focus="Which circuits you may clip the ground lead to. Learn the three scenarios by heart." />
+  <video id="N2novzfmVQ0" focus="What the trigger really does in analog and digital scopes." optional />
+
+  <skill id="read-screen" can="read voltage and timing from divisions" />
+  <skill id="connect-probe" can="connect a probe without disturbing the circuit" />
+  <skill id="true-edges" can="show signal edges without distortion" />
+  <skill id="wrong-setting" can="find the setting behind a wrong picture" />
+  <skill id="use-trigger" can="catch the right edge with the trigger" />
+
+  <notes>
+    An oscilloscope draws voltage (vertical) against time (horizontal). Count divisions, then multiply by the scale:
+
+    $$V_{pp} = \text{div} \times \text{V/div} \qquad T = \text{div} \times \text{s/div} \qquad f = \frac{1}{T}$$
+
+    $V_{pp}$ is peak-to-peak voltage in volts, $T$ the period in seconds, $f$ the frequency in hertz.
+    The <b>trigger</b> starts each picture at the same voltage crossing, so the trace stands still.
+    <b>DC coupling</b> shows the whole signal. <b>AC coupling</b> removes its steady (DC) part.
+
+    <b>Probe.</b> Use 10X: about 10 MΩ and only 10 to 15 pF. Set the channel to 10X too.
+    Adjust the probe on the scope's square-wave output until the corners are square.
+
+    <b>Bandwidth.</b> A scope of bandwidth $BW$ has its own rise time $t_r = 0.35/BW$.
+    For digital edges you want it about 3 times faster than the signal.
+
+    <b>The ground clip is mains earth.</b> All clips are joined, and through the plug to earth.
+    Clip only to 0 V of a battery circuit or an isolated supply, or to a point that is already earth.
+    A laptop on USB can be earthed through its charger.
+    To measure between two other points, use two probes and the maths function A − B.
+    <b>Never cut or lift the earth pin</b>, and never probe mains.
+
+    <table>
+      <tr><th>Tier</th><th>Scope</th></tr>
+      <tr><td>Starter</td><td>small USB or handheld scope, for signals up to a few hundred kHz</td></tr>
+      <tr><td>Solid</td><td>2 or 4 channels, 100 MHz, 1 GS/s bench scope, known brand</td></tr>
+      <tr><td>Later</td><td>more bandwidth, logic channels, differential probe</td></tr>
+    </table>
+  </notes>
+
+  <practice>
+    <calculate id="read-frequency" skill="read-screen" answer="1 / (divisions * timePerDiv)" unit="Hz" repeat="3">
+      <let name="divisions" values="2.5, 4, 5, 8" />
+      <let name="timePerDiv" values="20u, 100u, 500u, 2m" />
+      One full period covers {divisions} divisions. The horizontal scale is {timePerDiv | s}/div. What is the frequency?
+      <hint>Find the period in seconds first.</hint>
+      <solution>
+        $T$ = {divisions} × {timePerDiv | s} = {divisions * timePerDiv | s}. $f = 1/T$ = <b>{answer | Hz}</b>.
+        For better accuracy, measure several periods and divide.
+      </solution>
+    </calculate>
+
+    <calculate id="probe-mismatch" skill="wrong-setting" answer="divisions * voltsPerDiv * 10" unit="V">
+      <let name="divisions" values="2.4, 3.2, 5" />
+      <let name="voltsPerDiv" values="0.1, 0.2" />
+      The trace is {divisions} divisions high, peak to peak, at {voltsPerDiv | V}/div.
+      Then you notice: the probe switch is at 10X, but the channel menu says 1X. What is the real peak-to-peak voltage?
+      <hint>A 10X probe makes the signal ten times smaller. The scope was not told.</hint>
+      <solution>
+        Screen: {divisions} × {voltsPerDiv | V} = {divisions * voltsPerDiv | V}.
+        The probe divided the signal by 10 and nobody multiplied it back, so the real value is <b>{answer | V}</b>.
+        When a reading is wrong by exactly 10, check this setting first.
+      </solution>
+    </calculate>
+
+    <sketch
+      id="ac-coupling-sketch"
+      skill="wrong-setting"
+      answer="sin(2k * pi * x)"
+      handles="0, 250u, 500u, 750u, 1m, 1.25m, 1.5m"
+      tolerance="0.3"
+    >
+      The dashed trace shows a sensor signal with DC coupling: a 1 kHz sine wave that sits on a steady 2 V.
+      You switch the channel to <b>AC coupling</b>. Draw the trace you see then.
+      <x label="Time" min="0" max="1.5m" unit="s" />
+      <y label="Voltage" min="-2.5" max="4" unit="V" />
+      <curve label="DC coupling" y="2 + sin(2k * pi * x)" />
+      <hint>What is the average of the dashed trace?</hint>
+      <solution>
+        AC coupling removes the average, here 2 V, and keeps the change. The wave now swings from −1 V to +1 V.
+        This helps to see 10 mV of noise on a 12 V supply, but it hides the 12 V itself.
+      </solution>
+    </sketch>
+
+    <choose id="clip-on-node" skill="connect-probe">
+      The 12 V supply has its negative output joined to mains earth.
+      You want to see the voltage across R1, so you put the probe tip on the top of R1 and the ground clip on the node
+      between R1 and R2. What happens?
+      <circuit>
+        <part type="voltage-source" label="12 V" from="0,0" to="0,6" />
+        <wire path="0,0 5,0" />
+        <part type="resistor" label="R1 100 Ω" from="5,0" to="5,3" />
+        <part type="resistor" label="R2 220 Ω" from="5,3" to="5,6" />
+        <wire path="5,6 0,6" />
+        <part type="ground" label="earth" at="0,6" />
+        <part type="junction" at="5,3" />
+        <wire path="5,3 9,3" />
+        <part type="terminal" label="ground clip" at="9,3" />
+      </circuit>
+      <option correct>
+        The clip shorts R2 through earth, and R1 now gets the full 12 V
+        <why>
+          Both ends of R2 are now at earth.
+          R1 carries 120 mA and takes 1.44 W, about ten times what it had, so a small resistor burns.
+          In a circuit with less resistance the clip lead itself burns.
+        </why>
+      </option>
+      <option>
+        The scope shows the correct voltage of R1, since it measures between tip and clip
+        <why>
+          It does show tip minus clip, but the clip changed the circuit.
+          The clip is a wire to earth, not a free second probe.
+        </why>
+      </option>
+      <option>
+        Nothing flows in the clip, because a 10X probe has 10 MΩ
+        <why>The 10 MΩ are between the tip and the clip. The clip itself is a direct wire to earth, far below 1 Ω.</why>
+      </option>
+      <option>
+        The scope shows 0 V, because clip and supply share one earth
+        <why>
+          The tip is at 12 V and the clip is at 0 V, so the scope shows 12 V: a normal-looking but wrong result.
+        </why>
+      </option>
+      <hint>Where does the ground clip go inside the scope? Which part is now between two earthed points?</hint>
+    </choose>
+
+    <circuit-task id="make-a-10x-probe" skill="connect-probe" time="0 to 3m">
+      RIN is the input of a scope, 1 MΩ. The signal comes from a circuit with a high source resistance RS.
+      RP is the resistor inside the probe tip.
+      Choose RP so that the screen gets <b>one tenth</b> of the 10 V peak, and see why such a probe disturbs the circuit
+      less.
+      <circuit>
+        <part type="ac-source" name="V1" value="10" frequency="1k" from="0,0" to="0,6" />
+        <part type="ground" at="0,6" />
+        <part type="resistor" name="RS" value="100k" from="0,0" to="4,0" />
+        <part type="resistor" name="RP" value="100k" from="4,0" to="9,0" />
+        <part type="resistor" name="RIN" value="1M" from="9,0" to="9,6" />
+        <wire path="9,6 0,6" />
+      </circuit>
+      <probe at="4,0" name="Circuit" />
+      <probe at="9,0" name="Screen" />
+      <adjust part="RP" min="100k" max="20M" step="100k" solution="9M" />
+      <goal voltage="9,0" take="highest" min="0.97" max="1.03">Peak at the scope input, 0.97 to 1.03 V</goal>
+      <goal voltage="4,0" take="highest" min="9.8">Peak in the circuit with the probe on it, at least 9.8 V</goal>
+      <hint>The probe and the scope input are a voltage divider. Together they load the circuit.</hint>
+    </circuit-task>
+
+    <choose id="rounded-corners" skill="true-edges">
+      You connect a new 10X probe to the 1 kHz calibration output of a 100 MHz scope.
+      The square wave has slow, rounded corners. What do you do?
+      <option correct>
+        Turn the small trimmer on the probe until the corners are square
+        <why>
+          The probe capacitance does not match the input of this scope. The trimmer fixes it.
+          Repeat this when you move the probe to another scope or channel.
+        </why>
+      </option>
+      <option>
+        Get a scope with more bandwidth, since it cannot follow the edges
+        <why>
+          100 MHz means a rise time of 3.5 ns.
+          The period here is 1 ms, so bandwidth cannot round what you see at this scale.
+        </why>
+      </option>
+      <option>
+        Move the trigger level to the middle of the square wave
+        <why>The trigger decides where the picture starts. It never changes the shape of the waveform.</why>
+      </option>
+      <option>
+        Switch the channel to AC coupling to remove the slow part
+        <why>
+          AC coupling removes the DC level and makes flat tops slope. It hides the problem and adds a new error.
+        </why>
+      </option>
+    </choose>
+
+    <lab-task id="scope-lab" skill="read-screen" lab="electronics/scope@1">
+      Measure an unknown signal as on a real bench.
+      Lock the trace with the trigger level, then set the vertical and time scales for a large wave with 2 to 4 periods
+      on the screen.
+      Read the frequency, the peak-to-peak voltage and the DC offset (the voltage of the middle of the wave) from the
+      divisions.
+      Discover what happens when the trigger level is outside the signal, and which coupling hides the offset.
+    </lab-task>
+
+    <signals id="trigger-grid" skill="use-trigger" look="timing">
+      The scope watches a digital signal S. Mark with a 1 each column where a trigger event happens. RISE: rising edge.
+      FALL: falling edge.
+      HOLD: rising edge with <b>holdoff</b>, which means that after each trigger the scope ignores the next 5 columns.
+      An event belongs to the first column after the change.
+      <row label="S" given="0011010001101000" />
+      <row label="RISE" answer="0010010001001000" />
+      <row label="FALL" answer="0000101000010100" />
+      <row label="HOLD" answer="0010000001000000" />
+      <hint>For HOLD, start at the first rising edge, cross out five columns, then look for the next one.</hint>
+      <solution>
+        S is a group of pulses that repeats every 7 columns: a wide one, then a narrow one.
+        A plain edge trigger starts sometimes on the first pulse and sometimes on the second, so two pictures lie on top
+        of each other. With holdoff it always starts on the first pulse of the group.
+      </solution>
+    </signals>
+
+    <match id="wrong-picture" skill="wrong-setting">
+      Match each wrong picture to the control that repairs it.
+      <pair>The wave runs sideways and never stands still <with>Trigger level, or trigger source</with></pair>
+      <pair>The tops and bottoms are cut off by the screen <with>Volts per division, larger</with></pair>
+      <pair>A solid band of colour, no single waves visible <with>Time per division, shorter</with></pair>
+      <pair>A 5 V supply shows as a flat line at 0 V <with>Coupling, to DC</with></pair>
+      <pair>All voltages are ten times too small <with>Probe factor in the channel menu</with></pair>
+      <solution>
+        Repair in this order: vertical scale and coupling until the wave is on the screen, then time scale until you see
+        a few periods, then trigger until it stands still. The Auto button does the same, but it hides what went wrong.
+      </solution>
+    </match>
+
+    <calculate id="channel-delay" skill="read-screen" answer="360 * delayDivs / periodDivs" unit="°" repeat="3">
+      <let name="periodDivs" values="4, 5, 8, 10" />
+      <let name="delayDivs" values="0.4, 0.5, 1, 1.2" />
+      Two sine waves of the same frequency are on channels 1 and 2. One period covers {periodDivs} divisions.
+      Channel 2 crosses zero {delayDivs} divisions later than channel 1, at the same time scale.
+      By how many degrees does channel 2 lag?
+      <hint>A whole period is 360°. You do not need the time scale.</hint>
+      <solution>
+        $\varphi = 360° \times \Delta t / T$ = 360° × {delayDivs} / {periodDivs} = <b>{answer}°</b>.
+        The seconds per division cancel, because both distances use the same scale.
+      </solution>
+    </calculate>
+
+    <calculate id="choose-bandwidth" skill="true-edges" answer="0.35 / (riseTime / 3)" unit="Hz">
+      <let name="riseTime" values="5n, 10n, 20n" />
+      Design decision: your microcontroller output rises in {riseTime | s}.
+      You want a scope whose own rise time is 3 times faster than that. What is the minimum bandwidth?
+      <hint>Find the rise time the scope needs, then use $t_r = 0.35/BW$.</hint>
+      <solution>
+        The scope needs $t_r$ = {riseTime | s} / 3 = {riseTime / 3 | s}. $BW = 0.35/t_r$ = <b>{answer | Hz}</b>.
+        Buy the next standard size above: <if check="riseTime < 7n">250 or 350 MHz</if><if check="riseTime >= 7n and
+        riseTime < 15n">200 MHz (a 100 MHz scope is just below the target and still useful)</if><if check="riseTime >=
+        15n">70 or 100 MHz</if>. The probe needs at least the same bandwidth.
+      </solution>
+    </calculate>
+
+    <build id="bounce" skill="use-trigger">
+      Compensate your probe, then catch an event the eye cannot see: a push-button that bounces.
+      Use a battery box (3 AA cells, 4.5 V), a 10 kΩ resistor and a button.
+      If you have no scope yet, do the scope lab again and come back later.
+      <step>
+        Connect the probe at 10X to the calibration output. Set the channel to 10X.
+        Adjust the trimmer for square corners.
+      </step>
+      <step>Check amplitude and period against the values printed beside the output.</step>
+      <step>
+        On a breadboard, connect 10 kΩ from battery + to a node, and the button from this node to battery −.
+        The circuit is battery-powered, so the clip may go to battery −.
+      </step>
+      <step>Put the probe tip on the node. Set 1 V/div and 1 ms/div.</step>
+      <step>Trigger: falling edge, level about 2 V, mode Single. Press the button once.</step>
+      <step>Repeat ten times. Write down the longest time from the first edge to the last edge.</step>
+      <result unit="V" min="3.5" max="5">
+        Voltage of the node while the button is open?
+        <low>
+          A reading of about 0.45 V means that the 10X setting is missing in the channel.
+          0 V means that the button connects all the time: turn it by 90°.
+        </low>
+        <high>About 45 V means that the channel is at 10X but the probe is at 1X.</high>
+      </result>
+      <result unit="s" min="0" max="20m">
+        Longest time from the first to the last edge in ten presses (0 if it never bounced)?
+        <low>Give a positive time.</low>
+        <high>
+          More than 20 ms is usually a finger that pressed twice, or the release of the button.
+          Press once, firmly, and hold it.
+        </high>
+      </result>
+      <result>
+        A microcontroller counts falling edges of this button. What follows from your picture?
+        <option correct>
+          One press can count several times, so it must ignore edges for some milliseconds
+          <why>
+            Each bounce is a real falling edge for a fast input. Waiting longer than the longest bounce solves it.
+          </why>
+        </option>
+        <option>
+          It counts correctly, because the bounces are too short to matter
+          <why>A microcontroller reacts within microseconds. A bounce of 0.1 ms is very long for it.</why>
+        </option>
+        <option>
+          It counts too few presses, because the bounces cancel each other
+          <why>Bounces never cancel. Each one adds edges.</why>
+        </option>
+      </result>
+      <solution>
+        The calibration output is usually 1 kHz: a period of 1 ms, so 1 division at 1 ms/div.
+        The node sits at about 4.5 V and falls to 0 V when you press.
+        Most buttons show several extra pulses during the first 0.1 to 5 ms; a few are clean.
+        No picture: check that the mode is Single and the level is between 0 and 4.5 V.
+        A reading of 0.45 V means that the 10X setting is missing in the channel.
+      </solution>
+    </build>
+  </practice>
+</lesson>

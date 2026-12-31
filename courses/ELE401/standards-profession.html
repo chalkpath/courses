@@ -1,0 +1,330 @@
+<lesson
+  title="Standards, documentation and the profession"
+  goal="After this you can name the rules a product must meet in Brazil, Europe and the USA, keep documents under
+    control, and describe legally what you may call yourself and sign."
+>
+  <video id="A3jngDXShWE" focus="What IEC standards are, and when a voluntary standard becomes a practical duty." />
+  <video
+    id="weI2_qVxums"
+    focus="An overview of the certifications an electronic product may need: FCC, CE, UL and others."
+  />
+  <video id="djs7Jza62ng" focus="The quality classes that IPC uses for electronic assemblies, with examples." />
+  <video
+    id="CTPb7etzOmA"
+    focus="A long and practical interview about FCC and CE: modules, self-declaration, documents and costs."
+    optional
+  />
+  <video
+    id="afp4ES0_lYk"
+    focus="In Portuguese: the roles of engineer and technician in Brazil, seen from electrical installations (2021)."
+    optional
+  />
+
+  <skill id="legal-role" can="say what you may legally sign" />
+  <skill id="find-approvals" can="find the approvals a product needs" />
+  <skill id="approval-steps" can="plan the steps to legal sale" />
+  <skill id="control-documents" can="keep product documents under control" />
+
+  <notes>
+    A <b>standard</b> is an agreed method or limit. A <b>regulation</b> is law. Regulations often point to standards.
+
+    <table>
+      <tr><th>Mark</th><th>In outline</th></tr>
+      <tr>
+        <td><b>ANATEL</b> (Brazil)</td>
+        <td>Homologation before sale or use of telecom products, including Wi-Fi and Bluetooth</td>
+      </tr>
+      <tr>
+        <td><b>INMETRO</b> (Brazil)</td>
+        <td>Compulsory certification for <i>listed</i> products, such as plugs and many household appliances</td>
+      </tr>
+      <tr>
+        <td><b>CE</b> (EU)</td>
+        <td>The manufacturer assesses, documents and declares conformity; some products need a notified body</td>
+      </tr>
+      <tr>
+        <td><b>FCC</b> (USA)</td>
+        <td>Transmitters: certification. Most other digital devices: supplier's declaration (SDoC)</td>
+      </tr>
+    </table>
+
+    <h3>The profession in Brazil (checked December 2026)</h3>
+    <ul>
+      <li>
+        <b>Engineer:</b> the title is reserved.
+        It needs a recognised engineering degree <i>and</i> registration with the regional council, CREA
+        (<a href="https://www.planalto.gov.br/ccivil_03/leis/l5194.htm">Lei 5.194/1966</a>, arts.
+        2, 3 and 55; <a href="https://www.confea.org.br/">Confea</a>).
+        Contracts for engineering services need an
+        <a href="https://www.planalto.gov.br/ccivil_03/leis/l6496.htm">ART</a>, a record of who is responsible.
+      </li>
+      <li>
+        <b>Industrial technician</b> (<i>técnico</i>): a technical course diploma and registration with
+        <a href="https://www.cft.org.br/">CFT</a>/CRT
+        (<a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13639.htm">Lei 13.639/2018</a>).
+        May take responsibility for projects <i>compatible with the training</i>
+        (<a href="https://www.planalto.gov.br/ccivil_03/decreto/antigos/d90922.htm">Decreto 90.922/1985</a>) and signs a
+        TRT.
+      </li>
+      <li>
+        <b>Without registration:</b> people do work as PCB designers or assistants in companies where a registered
+        professional is responsible. Do not use a reserved title or sign as responsible.
+        Before you sell design services, ask the CREA or CRT of your state.
+      </li>
+    </ul>
+
+    Rules differ by country. This is a summary, not legal advice.
+
+    <b>Documents:</b> every file has a number, a revision and a date. A released revision never changes.
+    A correction becomes a new revision.
+  </notes>
+
+  <practice>
+    <choose id="title-engineer" skill="legal-role">
+      After this course you design boards well, but you have no degree.
+      You live in Brazil and write your online profile. Which headline is correct?
+      <option correct>
+        "PCB and embedded hardware designer", with links to your boards
+        <why>It describes what you do and shows proof. It uses no reserved title.</why>
+      </option>
+      <option>
+        "Electronics engineer", because you do the work of an engineer
+        <why>
+          Lei 5.194 reserves the title for people with a recognised degree, and the profession may be practised only
+          after registration with CREA. Skill does not replace either of them.
+        </why>
+      </option>
+      <option>
+        "Self-taught electronics engineer", since this is honest
+        <why>The added words do not free the reserved word. The title still needs the degree and the registration.</why>
+      </option>
+      <option>
+        "Technician registered with CFT", as you passed this course
+        <why>
+          Registration with CFT needs a diploma from a technical course at a recognised school.
+          An online course does not give one.
+        </why>
+      </option>
+    </choose>
+
+    <choose id="technician-route" skill="legal-role">
+      A friend has a diploma as <i>técnico em eletrônica</i> from a recognised school in Brazil.
+      She wants to be formally responsible for small electronic projects. Which route is right?
+      <option correct>
+        Register with CFT/CRT, and sign a TRT for work within her training
+        <why>
+          Lei 13.639/2018 gave industrial technicians their own councils.
+          Decreto 90.922/1985 lets them take responsibility for projects compatible with their training, and the TRT
+          records it.
+        </why>
+      </option>
+      <option>
+        Register with CREA as an engineer, after five years of practice
+        <why>
+          Years of practice do not turn into the title. CREA registers engineers on the basis of an engineering degree.
+        </why>
+      </option>
+      <option>
+        Sign an ART, because every project needs an ART and nothing else
+        <why>The ART belongs to the Confea/CREA system. For technicians the matching document is the TRT.</why>
+      </option>
+      <option>
+        Nothing: a diploma alone lets her sign any electronic project
+        <why>
+          The decree says that technicians may practise only after registration, and within the limits of their
+          training.
+        </why>
+      </option>
+    </choose>
+
+    <match id="marks-match" skill="find-approvals">
+      Match each situation to what it needs.
+      <pair>A Bluetooth speaker will be sold in São Paulo <with>ANATEL homologation</with></pair>
+      <pair>A new mains plug will be sold in Brazil <with>INMETRO certification</with></pair>
+      <pair>
+        A USB data logger without radio will be sold in Germany
+        <with>CE marking based on your own technical file</with>
+      </pair>
+      <pair>
+        A USB data logger without radio will be sold in the USA
+        <with>FCC supplier's declaration (SDoC)</with>
+      </pair>
+      <pair>A Wi-Fi transmitter of your own design will be sold in the USA <with>FCC certification</with></pair>
+      <solution>
+        The radio is the great divider: an intentional transmitter normally needs approval by a third party.
+        A digital device without radio can often follow a declaration route, but it must still pass the tests.
+      </solution>
+    </match>
+
+    <signals id="marks-table" skill="find-approvals" look="table">
+      Fill in a decision table for a <b>battery-powered electronic product</b>.
+      It has no cable connection to a telecom network, and it is not a phone accessory.
+      RADIO = 1 means that it has Wi-Fi or Bluetooth.
+      BR = 1 means that it is sold in Brazil, EU = 1 that it is sold in the EU.
+      In the EU, a radio product follows the Radio Equipment Directive (RED), and a product without radio follows the
+      EMC Directive.
+      <row label="RADIO" given="00001111" />
+      <row label="BR" given="00110011" />
+      <row label="EU" given="01010101" />
+      <row label="ANATEL" answer="00000011" />
+      <row label="CE mark" answer="01010101" />
+      <row label="RED" answer="00000101" />
+      <row label="EMC Dir." answer="01010000" />
+      <hint>The CE mark does not depend on the radio. The rule behind it does.</hint>
+      <solution>
+        ANATEL needs a radio <b>and</b> Brazil.
+        The CE mark is needed for every such product in the EU, and the radio only decides which directive stands behind
+        it. The RED contains the EMC and safety demands itself, so the EMC Directive does not apply on top.
+        The table is a first filter: a product with a mains plug, or a toy, or a medical device has more rows.
+        INMETRO has no row, because it depends on a list of products and not on the radio.
+        Always check that list: it also has battery products, such as robot vacuum cleaners.
+      </solution>
+    </signals>
+
+    <choose id="wifi-thermostat" skill="approval-steps">
+      You design a Wi-Fi thermostat for the Brazilian market. The Wi-Fi module on it is already homologated by ANATEL.
+      What do you do next?
+      <option correct>
+        Ask a designated certification body what the final product still needs
+        <why>
+          A homologated module helps, but the product with the module inside has its own duties.
+          Also check the INMETRO lists for a mains-connected product. Asking early costs little.
+          Asking after production costs a redesign.
+        </why>
+      </option>
+      <option>
+        Nothing: the homologation of the module covers all products with it
+        <why>
+          The homologation belongs to its holder and to the tested product.
+          Your antenna position, enclosure and supply are different.
+        </why>
+      </option>
+      <option>
+        Put the ANATEL number of the module on your label and start selling
+        <why>
+          The code belongs to its holder and cannot stand for your product.
+          The sentence "Incorpora produto homologado pela Anatel sob número ..." is for products that need no
+          homologation themselves, and you must first find out if yours is one.
+        </why>
+      </option>
+      <option>
+        Obtain the CE marking, which Brazil accepts instead of ANATEL
+        <why>
+          CE is a European declaration.
+          Test reports can sometimes be useful, but the mark does not replace homologation in Brazil.
+        </why>
+      </option>
+    </choose>
+
+    <order id="ce-steps" skill="approval-steps">
+      Put the way to a CE marking for a simple product in order.
+      <item>Find out which EU directives and regulations apply to the product</item>
+      <item>Choose the harmonised standards and make a risk assessment</item>
+      <item>Test the product, and involve a notified body if the rules ask for it</item>
+      <item>Complete the technical documentation with design, risks and results</item>
+      <item>Sign the EU declaration of conformity</item>
+      <item>Put the CE marking on the product and start selling</item>
+      <solution>
+        The mark comes last, because it stands for everything before it.
+        By signing, the manufacturer takes the full legal responsibility.
+        As a general rule the documentation is kept for 10 years.
+      </solution>
+    </order>
+
+    <choose id="revision-control" skill="control-documents">
+      Revision B of a board is in production. You find that R14 should be 4.7 kΩ and not 47 kΩ.
+      What do you do with the documents?
+      <option correct>
+        Write a change note, release revision C, and list which units have it
+        <why>
+          Everybody can see what changed, why, and in which serial numbers.
+          In two years a repair technician will need exactly this.
+        </why>
+      </option>
+      <option>
+        Correct the value in the revision B files, since it is only one part
+        <why>
+          Then two different boards exist with the name "revision B", and nobody can know which one is on the table.
+        </why>
+      </option>
+      <option>
+        Tell the assembly company by phone, and update the files next year
+        <why>
+          The next order will use the old files and repeat the error. The knowledge exists only in a phone call.
+        </why>
+      </option>
+      <option>
+        Keep the files, and add the correct value in a comment in the firmware
+        <why>The firmware is not where the assembly company or the buyer looks. The BOM must be right.</why>
+      </option>
+    </choose>
+
+    <build id="compliance-plan" skill="control-documents">
+      Write a one-page compliance and documentation plan for your capstone controller, as if you wanted to sell it in
+      Brazil and in the EU. (You are practising. Do not sell it.)
+      <step>Describe the product in three lines: supply voltage, radio or no radio, who uses it and where.</step>
+      <step>
+        For ANATEL and INMETRO, open the official pages.
+        Write "applies", "does not apply" or "must ask", with the link and the date.
+      </step>
+      <step>For the EU, do the same with the EMC, RoHS, Low Voltage, Radio Equipment and Machinery rules.</step>
+      <step>
+        List the documents you already have and those that are missing: schematic, BOM, risk assessment, test reports,
+        manual.
+      </step>
+      <step>Give each document a number and a revision. Create a release folder "Rev A" and make it read-only.</step>
+      <step>Write one sentence about who is technically responsible, and with which registration.</step>
+      <result>
+        What did you write for the EU rules on EMC and RoHS?
+        <option correct>
+          Both apply
+          <why>
+            It is an electronic product with switching power stages, and RoHS limits substances in nearly all electronic
+            equipment.
+          </why>
+        </option>
+        <option>
+          Neither applies, because it is only 12 V
+          <why>EMC and RoHS have no lower voltage limit. The Low Voltage Directive has one.</why>
+        </option>
+        <option>
+          Only RoHS applies, because it has no radio
+          <why>The EMC Directive is exactly for products without radio. PWM edges make noise too.</why>
+        </option>
+      </result>
+      <result>
+        And for the Low Voltage Directive?
+        <option correct>
+          It does not apply, because it starts at 75 V DC
+          <why>
+            Its range is 50 to 1000 V AC and 75 to 1500 V DC. The product must still be safe under the general rules.
+          </why>
+        </option>
+        <option>
+          It applies, because 12 V is a low voltage
+          <why>The name is misleading. "Low voltage" here means 75 V to 1500 V DC.</why>
+        </option>
+        <option>
+          It applies, because the supply is connected to the mains
+          <why>The certified supply has its own declaration. Your board starts at its 12 V output.</why>
+        </option>
+      </result>
+      <result min="5" max="100">
+        How many of your answers have a link to an official page and a date?
+        <low>
+          An answer without a source cannot be checked next year.
+          Add the link and the date to each one: ANATEL, INMETRO and the EU rules.
+        </low>
+        <high>Check the number.</high>
+      </result>
+      <solution>
+        For a 12 V controller without radio, the likely result is: ANATEL does not apply. INMETRO: must check the list.
+        EU: EMC and RoHS apply. The Low Voltage Directive starts at 75 V DC, so it does not apply.
+        The Machinery rules may apply to the complete machine that contains your board.
+        If you add Wi-Fi, ANATEL and the Radio Equipment Directive become the main topics.
+        The last sentence is honest if it says "none yet". Each "must ask" needs a name and an address to ask.
+        If all your answers are "does not apply", read the list again.
+      </solution>
+    </build>
+  </practice>
+</lesson>

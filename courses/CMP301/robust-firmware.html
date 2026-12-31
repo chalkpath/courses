@@ -1,0 +1,707 @@
+<lesson
+  title="Watchdogs, low power and robust firmware"
+  goal="After this you can write firmware that recovers from faults, and design a battery device that reaches its
+    planned lifetime."
+>
+  <video id="jeWLei8C0S0" focus="How a watchdog works, how to choose its time, and how it helps to find bugs." />
+  <video id="UtQhc4XV8k4" focus="Putting an STM32 in stop mode and waking it by a pin or by the clock." />
+  <video
+    id="o3eyz1gEqGU"
+    focus="Why large firmware becomes tangled, and what a main loop and an RTOS each do about it."
+    optional
+  />
+  <video
+    id="NTEHRjiAY2I"
+    focus="Writing a real state machine in C for a robot. The first half shows the method."
+    optional
+  />
+
+  <skill id="watchdog-time" can="choose a safe watchdog time" />
+  <skill id="catch-hangs" can="make a watchdog catch every hang" />
+  <skill id="current-budget" can="plan the current of a battery device" />
+  <skill id="protect-data" can="protect stored and shared data" />
+  <skill id="handle-broken-parts" can="deal with a broken part" />
+
+  <notes>
+    A product runs for years without you. Plan for the day when something goes wrong.
+
+    <h3>Watchdog</h3>
+    A <b>watchdog</b> is a timer that resets the chip unless the program restarts it in time ("kicks" it).
+    Kick it in <b>one</b> place, only after you know that every important part of the program still works.
+    At start-up, read and save the reason for the reset.
+
+    For the independent watchdog of many STM32 chips, with its clock of about 32 kHz:
+
+    $$t = \frac{P \cdot (RLR + 1)}{32\,000\ \mathrm{Hz}}$$
+
+    $t$ is in seconds, $P$ is the prescaler, and RLR is the reload value (0 to 4095).
+    This clock is not exact, so leave a margin.
+
+    <h3>Average current</h3>
+    $$I_{avg} = \frac{I_{on}\,t_{on} + I_{sleep}\,(T - t_{on})}{T}$$
+
+    Battery life in hours is the capacity in mAh divided by $I_{avg}$ in mA.
+    In most sensor nodes the sleep current matters as much as the active current.
+
+    <h3>Habits of robust code</h3>
+    <ul>
+      <li>Give every wait a <b>timeout</b>, and decide what happens after it.</li>
+      <li>Check the range and the checksum of all data from outside.</li>
+      <li>
+        Put the outputs in a safe state before anything else. Add pull-downs on the board: pins float during a reset.
+      </li>
+      <li>Enable the <b>brown-out reset</b> (BOR): at low voltage a processor makes mistakes.</li>
+      <li>Copy data shared with an ISR while interrupts are off, for a very short time.</li>
+    </ul>
+
+    <h3>Common mistake</h3>
+    Kicking the watchdog from a timer interrupt.
+    The interrupt still runs when the main program hangs, so the watchdog never helps.
+  </notes>
+
+  <practice>
+    <calculate id="watchdog-reload" skill="watchdog-time" answer="t * 32k / P - 1" tolerance="0" repeat="3">
+      <let name="t" values="0.5, 1, 2, 4" />
+      <let name="P" values="32, 64, 128" />
+      The independent watchdog of an STM32 has a 32 kHz clock and the prescaler {P}.
+      It must reset the chip {t} s after the last kick. What reload value RLR do you write?
+      <hint>How many ticks per second are left after the prescaler?</hint>
+      <solution>
+        32 000 / {P} = {32k / P} ticks per second. × {t} s = {t * 32k / P} ticks.
+        The count includes 0, so RLR = <b>{answer}</b>, below the limit of 4095.
+        If this clock runs 10 % fast, the reset comes after {t / 1.1 | 2} s, so your slowest loop must be clearly
+        shorter than that.
+      </solution>
+    </calculate>
+
+    <signals id="when-does-it-reset" skill="watchdog-time" look="timing">
+      A watchdog resets the chip when <b>4 columns</b> have passed since the last kick or since the last reset.
+      So after a kick in column 1 and no other, the reset comes in column 5.
+      Draw RESET as 1 in each column where the chip is reset.
+      After a reset, the program needs some time to start before it kicks again.
+      <row label="KICK" given="1010010000000010" />
+      <row label="RESET" answer="0000000001000100" />
+      <hint>Find the last kick before the long gap and count four columns. The watchdog counts again from there.</hint>
+      <solution>
+        The last kick was in column 6, so the reset comes in column 10.
+        But the start takes 5 columns, one longer than the watchdog allows, so a second reset comes in column 14 before
+        the first kick in column 15. In a real product this can go on for ever.
+        The watchdog time must be longer than the slowest start, not only longer than the slowest loop.
+      </solution>
+    </signals>
+
+    <choose id="useless-watchdog" skill="catch-hangs">
+      A pump controller hangs in the field, although it has a watchdog of 2 s. In the hang, the display is frozen.
+      What is wrong?
+
+      <pre>
+        void TIM3_IRQHandler(void) {     // every 100 ms
+          TIM3->SR = ~TIM_SR_UIF;        // clear the interrupt flag
+          kick_watchdog();
+        }
+
+        int main(void) {
+          init_all();
+          while (1) { read_sensor(); control_pump(); update_display(); }
+        }
+      </pre>
+      <option correct>
+        The kick proves only that the timer runs: move it to the main loop
+        <why>
+          If <code>read_sensor</code> waits for ever, TIM3 still interrupts and kicks.
+          In the main loop, after all three jobs, the kick shows that the whole chain works.
+        </why>
+      </option>
+      <option>
+        The watchdog time is too long: make it shorter than 100 ms
+        <why>The kick would then come too late in normal operation. The controller would reset all the time.</why>
+      </option>
+      <option>
+        The kick comes too often: kick only once in every 2 s
+        <why>
+          Kicking often is allowed for this type of watchdog. The problem is where the kick is, not how often it comes.
+        </why>
+      </option>
+      <option>
+        The flag must be cleared last: swap the two lines in the ISR
+        <why>Clearing the flag first is good practice. The order has no effect on the main program that hangs.</why>
+      </option>
+    </choose>
+
+    <code-task id="all-must-report" skill="catch-hangs">
+      A pump controller has three jobs: 0 sensor, 1 pump, 2 display.
+      Each calls <code>check_in(job)</code> when it has done its work.
+      <code>watchdog_service()</code> runs once per second.
+      It may call <code>kick()</code> only if <b>all three</b> have checked in since the last kick.
+      Now it kicks even when two of them hang.
+      <hidden>
+        int kicks;
+        void kick(void) { kicks++; }
+      </hidden>
+      <start>
+        uint8_t alive = 0;
+
+        void check_in(uint8_t job) {
+          alive = 1;
+        }
+
+        void watchdog_service(void) {
+          if (alive) kick();
+        }
+      </start>
+      <test before="check_in(0); check_in(1); check_in(2); watchdog_service();" call="kicks" expect="1">
+        All three have reported.
+      </test>
+      <test before="check_in(0); check_in(1); watchdog_service();" call="kicks" expect="0">The display hangs.</test>
+      <test before="check_in(1); check_in(1); check_in(1); watchdog_service();" call="kicks" expect="0">
+        One job that reports three times is not enough.
+      </test>
+      <test
+        before="check_in(0); check_in(1); check_in(2); watchdog_service(); watchdog_service();"
+        call="kicks"
+        expect="1"
+      >
+        An old report does not count twice.
+      </test>
+      <test
+        before="check_in(0); check_in(1); watchdog_service(); check_in(2); watchdog_service();"
+        call="kicks"
+        expect="1"
+      >
+        A slow job may report one second later.
+      </test>
+      <hint>Give each job its own bit. What does the byte look like when all three have reported?</hint>
+      <solution>
+        <pre>
+          uint8_t alive = 0;
+
+          void check_in(uint8_t job) {
+            alive |= 1 << job;
+          }
+
+          void watchdog_service(void) {
+            if (alive == 0x07) {
+              alive = 0;
+              kick();
+            }
+          }
+        </pre>
+        One bit per job shows exactly who is missing.
+        Save this byte before the reset if you can, and you know the next morning which job was hanging.
+        With an RTOS or with interrupts, protect <code>|=</code>, because it is a read and a write.
+      </solution>
+    </code-task>
+
+    <code-task id="wait-with-timeout" skill="handle-broken-parts">
+      A sensor sets <code>ready()</code> to true when it has finished.
+      If the sensor is broken, this function waits for ever.
+      Rewrite it: return <code>true</code> as soon as the sensor is ready, or <code>false</code> after
+      <code>max_ms</code> milliseconds. <code>millis()</code> gives the time and <code>wait_ms(1)</code> waits for 1 ms.
+      <hidden>
+        uint32_t now_ms, ready_at;
+        uint32_t millis(void) { return now_ms; }
+        void wait_ms(int n) { now_ms += n; }
+        bool ready(void) { return ready_at != 0xFFFFFFFF && now_ms >= ready_at; }
+      </hidden>
+      <start>
+        bool wait_ready(uint16_t max_ms) {
+          while (!ready()) wait_ms(1);
+          return true;
+        }
+      </start>
+      <test before="ready_at = 30;" call="wait_ready(100)" expect="1">Ready after 30 ms.</test>
+      <test before="ready_at = 30; wait_ready(100);" call="now_ms <= 31" expect="1">
+        It does not wait longer than needed.
+      </test>
+      <test before="ready_at = 0xFFFFFFFF;" call="wait_ready(100)" expect="0">A broken sensor.</test>
+      <test before="ready_at = 0xFFFFFFFF; wait_ready(100);" call="now_ms >= 99 && now_ms <= 101" expect="1">
+        It gives up after 100 ms, not earlier and not later.
+      </test>
+      <test
+        before="ready_at = 0xFFFFFFFF; now_ms = 0xFFFFFFF0; wait_ready(100);"
+        call="now_ms >= 83 && now_ms <= 85"
+        expect="1"
+      >
+        The same when <code>millis()</code> starts again at 0 during the wait.
+      </test>
+      <test before="ready_at = 0;" call="wait_ready(0)" expect="1">
+        It was ready before: true, even with a limit of 0.
+      </test>
+      <hint>Remember the time at the start, and look at the clock inside the loop.</hint>
+      <solution>
+        <pre>
+          bool wait_ready(uint16_t max_ms) {
+            uint32_t start = millis();
+            while (!ready()) {
+              if (millis() - start >= max_ms) return false;
+              wait_ms(1);
+            }
+            return true;
+          }
+        </pre>
+        The sensor is asked first and the clock second, so a sensor that is ready never gives a false alarm.
+        The caller must now decide: try again, use the last value, or go to a safe state.
+        A timeout without such a decision only moves the problem.
+      </solution>
+    </code-task>
+
+    <choose id="torn-read" skill="protect-data">
+      An 8-bit AVR counts encoder pulses in an interrupt.
+      About once an hour the main loop reads a position that is wrong by exactly 256, and the next reading is right
+      again. What is the repair?
+
+      <pre>
+        volatile uint16_t position;            // changed in the ISR
+
+        void loop() {
+          uint16_t p = position;
+          move_to(p);
+        }
+      </pre>
+      <option correct>
+        Switch interrupts off while you copy <code>position</code>, then on again
+        <why>
+          The two bytes are read one after the other.
+          If the ISR changes 0x00FF to 0x0100 in between, you get one old and one new byte: 0x0000 or 0x01FF.
+          The copy must not be interrupted.
+        </why>
+      </option>
+      <option>
+        Remove <code>volatile</code>, so that the compiler reads it in one step
+        <why>
+          The processor has only 8-bit loads, with or without <code>volatile</code>.
+          Without it you would also risk old values.
+        </why>
+      </option>
+      <option>
+        Filter the readings, and ignore every jump of exactly 256
+        <why>This hides one symptom. The same fault can also give wrong values that look possible.</why>
+      </option>
+      <option>
+        Use <code>int16_t</code>, because the position can also be negative
+        <why>A signed type has the same two bytes and the same gap between the two reads.</why>
+      </option>
+      <hint>How many memory reads does an 8-bit processor need for 16 bits?</hint>
+    </choose>
+
+    <calculate id="battery-life" skill="current-budget" answer="(Ion * ton + Isleep * (T - ton)) / T" unit="A">
+      <let name="Ion" values="8m, 15m" />
+      <let name="ton" values="50m, 0.2" />
+      <let name="T" values="10, 60" />
+      <let name="Isleep" values="3u, 20u" />
+      <let name="activePart" value="Ion * ton / T" />
+      <let name="sleepPart" value="Isleep * (T - ton) / T" />
+      <let name="Iavg" value="activePart + sleepPart" />
+      <let name="lifeHours" value="1 / Iavg" />
+      A sensor node wakes every {T} s, uses {Ion | A} for {ton | s}, and sleeps at {Isleep | A} for the rest of the
+      time. What is its average current?
+      <hint>Add the charge of the two phases, then divide by the whole period.</hint>
+      <solution>
+        Active part: {Ion | A} × {ton | s} / {T} s = {activePart | A}.
+        Sleep part: {Isleep | A} × {T - ton} s / {T} s = {sleepPart | A}. Together <b>{Iavg | A}</b>.
+        A cell with 1000 mAh would last {round(lifeHours)} hours, about {lifeHours / 8760 | 2 digits} years on paper.
+        <if check="activePart > sleepPart">The active part is larger, so shorten the awake time first.</if>
+        <if check="activePart <= sleepPart">
+          The sleep part is larger, so look for leaks: regulators, dividers and pull-ups.
+        </if>
+      </solution>
+    </calculate>
+
+    <sketch
+      id="sleep-longer"
+      skill="current-budget"
+      answer="4u + 1m / x"
+      handles="10, 20, 50, 100, 300, 1k"
+      tolerance="6u"
+    >
+      A sensor node sleeps at 4 µA. Each time it wakes, it uses 10 mA for 100 ms.
+      Draw the average current against the time between two wake-ups, from 10 s to 1000 s.
+      <x label="Wake-up period" min="10" max="1k" unit="s" log />
+      <y label="Average current" min="0" max="120u" unit="A" />
+      <curve label="sleep current" y="4u" />
+      <hint>One wake-up needs a fixed charge: 10 mA × 100 ms. Spread it over the period.</hint>
+      <solution>
+        Each wake-up costs 1 mC. Every 10 s that is 100 µA, every 100 s it is 10 µA.
+        The curve comes down to the sleep current and stays there.
+        From about 300 s on, waking less often gains almost nothing: then only a lower sleep current helps.
+        Find out on which side of the curve you are before you change the code.
+      </solution>
+    </sketch>
+
+    <circuit-task id="battery-divider" skill="current-budget">
+      A node measures its lithium cell (up to 4.2 V) with a divider by 2, which is connected all the time.
+      Two demands fight each other: the divider may use at most 2.5 µA, but the input of the converter leaks like a 20
+      MΩ resistor (RL) and pulls the reading down.
+      (On a real board, a capacitor of about 100 nF at the ADC pin gives the short current for each sample.)
+      Choose <code>R1</code> and <code>R2</code>.
+      <circuit>
+        <part type="battery" name="V1" value="4.2" from="0,0" to="0,6" />
+        <wire path="0,0 4,0" />
+        <part type="resistor" name="R1" value="100k" from="4,0" to="4,3" />
+        <part type="resistor" name="R2" value="100k" from="4,3" to="4,6" />
+        <wire path="0,6 9,6" />
+        <part type="ground" at="0,6" />
+        <wire path="4,3 9,3" />
+        <part type="resistor" name="RL" value="20M" from="9,3" to="9,6" />
+        <part type="terminal" label="ADC" at="7,3" />
+      </circuit>
+      <probe at="ADC" name="ADC" />
+      <adjust part="R1" min="10k" max="10M" series="E12" solution="1M" />
+      <adjust part="R2" min="10k" max="10M" series="E12" solution="1M" />
+      <goal voltage="ADC" min="2.03" max="2.17">Voltage at the converter, 2.03 to 2.17 V</goal>
+      <goal current="R1" max="2.5u">Current from the cell through R1, at most 2.5 µA</goal>
+      <hint>First find the total resistance that the current allows. Then see how much RL disturbs it.</hint>
+    </circuit-task>
+
+    <choose id="lost-settings" skill="protect-data">
+      A battery device sometimes loses its calibration, which is stored in the internal flash or EEPROM.
+      It happens only when the battery slowly runs empty, never when you pull the battery out quickly.
+      What is the best repair?
+      <option correct>
+        Enable the brown-out reset, and store the data with a checksum
+        <why>
+          As the voltage falls slowly, the processor stays in a range where it executes wrong instructions, and some of
+          them can write to memory. BOR holds it in reset. The checksum finds damage from any other cause.
+        </why>
+      </option>
+      <option>
+        Enable the watchdog, and choose the shortest possible time
+        <why>
+          A watchdog reacts to a program that is late.
+          A processor with too little voltage can do damage long before that.
+        </why>
+      </option>
+      <option>
+        Add a large capacitor, so that the voltage falls more slowly
+        <why>A slower fall means more time in the dangerous range. This makes the fault more likely.</why>
+      </option>
+      <option>
+        Write the calibration again every minute to keep it fresh
+        <why>More writes mean more chances that a write happens at low voltage, and they wear out the memory.</why>
+      </option>
+      <hint>What does a processor do when its supply is below the minimum for its clock?</hint>
+    </choose>
+
+    <code-task id="load-settings" skill="protect-data">
+      Settings in EEPROM can be damaged, or the memory can be new (all bytes 0xFF).
+      <code>load</code> gets the stored bytes and fills <code>s</code>:
+
+      <ul>
+        <li><code>check</code> must be the lowest 8 bits of limit + speed + 0x5A,</li>
+        <li><code>speed</code> must be at most 100.</li>
+      </ul>
+
+      If something is wrong, put the safe values limit 60 and speed 0 into <code>s</code> and return <code>false</code>.
+      Now any garbage is accepted.
+      <start>
+        typedef struct {
+          uint8_t limit;    // degrees
+          uint8_t speed;    // percent
+          uint8_t check;
+        } Settings;
+
+        bool load(const Settings *stored, Settings *s) {
+          *s = *stored;
+          return true;
+        }
+      </start>
+      <test before="Settings e = {80, 50, 220}, s = {0, 0, 0};" call="load(&e, &s)" expect="1">Good data.</test>
+      <test before="Settings e = {80, 50, 220}, s = {0, 0, 0}; load(&e, &s);" call="s.limit" expect="80">
+        Good data is copied.
+      </test>
+      <test before="Settings e = {200, 100, 134}, s = {0, 0, 0};" call="load(&e, &s)" expect="1">
+        Good data whose sum is above 255.
+      </test>
+      <test before="Settings e = {81, 50, 220}, s = {0, 0, 0}; load(&e, &s);" call="s.limit" expect="60">
+        One byte is damaged.
+      </test>
+      <test before="Settings e = {0xFF, 0xFF, 0xFF}, s = {0, 0, 0}; load(&e, &s);" call="s.speed" expect="0">
+        A new, empty memory: the motor stays off.
+      </test>
+      <test before="Settings e = {80, 150, 64}, s = {0, 0, 0};" call="load(&e, &s)" expect="0">
+        The checksum is right, but the speed is impossible.
+      </test>
+      <test
+        before="Settings e = {80, 150, 64}, s = {0, 1, 0}; load(&e, &s);"
+        call="s.limit == 60 && s.speed == 0"
+        expect="1"
+      >
+        Then the safe values are in <code>s</code>.
+      </test>
+      <hint>Calculate the sum in a <code>uint8_t</code>, so that it is cut to 8 bits like the stored one.</hint>
+      <solution>
+        <pre>
+          typedef struct {
+            uint8_t limit;    // degrees
+            uint8_t speed;    // percent
+            uint8_t check;
+          } Settings;
+
+          bool load(const Settings *stored, Settings *s) {
+            uint8_t sum = stored->limit + stored->speed + 0x5A;
+            if (sum == stored->check && stored->speed <= 100) {
+              *s = *stored;
+              return true;
+            }
+            s->limit = 60;
+            s->speed = 0;
+            return false;
+          }
+        </pre>
+        The checksum finds damaged bytes.
+        The range check finds data that was written wrong in the first place, for example by an older version of the
+        program. The constant 0x5A makes sure that a memory full of zeros is not valid.
+        Real products use a CRC and keep two copies.
+      </solution>
+    </code-task>
+
+    <find-fault id="pump-dead" skill="handle-broken-parts">
+      The firmware says that the pump is on, and the pin (V1) should be at 3.3 V. The pump does not turn.
+      Before you blame the code, measure.
+      <circuit>
+        <part type="voltage-source" name="V1" value="3.3" from="0,6" to="0,9" />
+        <part type="ground" at="0,9" />
+        <part type="resistor" name="R1" value="100" from="0,6" to="4,6" />
+        <wire path="4,6 7,6" />
+        <part type="resistor" value="10k" label="R2 10 kΩ" from="4,6" to="4,9" />
+        <part type="ground" at="4,9" />
+        <part type="nmos" name="Q1" value="1.5" k="2" at="7,6" />
+        <wire path="8,7 8,9" />
+        <part type="ground" at="8,9" />
+        <part type="supply" name="VP" value="12" at="8,1" />
+        <part type="motor" value="24" label="Pump" from="8,1" to="8,5" />
+        <wire path="8,1 12,1" />
+        <wire path="8,5 12,5" />
+        <part type="diode" value="0.7" label="D1" from="12,5" to="12,1" />
+      </circuit>
+      <fault part="V1" is="open">
+        The pin gives no voltage. The chip may be in reset, or the pin is still an input.
+        The pull-down R2 keeps the pump safely off in this case, which is exactly its job.
+      </fault>
+      <fault part="R1" is="open">
+        The pin is at 3.3 V but the gate is at 0 V. The firmware is innocent: the signal stops at R1.
+      </fault>
+      <fault part="Q1" is="open">The gate has its 3.3 V, but the drain is at 12 V: the MOSFET does not conduct.</fault>
+      <fault part="VP" is="open">
+        Everything on the control side is right, but there is no 12 V at the pump. Check the fuse and the plug.
+      </fault>
+      <hint>Follow the signal from the pin to the gate to the drain. The first wrong voltage shows the place.</hint>
+    </find-fault>
+
+    <build id="force-a-hang" skill="catch-hangs">
+      Let a program hang on purpose and watch the watchdog save it.
+      Use an Arduino Uno or an <a href="https://wokwi.com/projects/new/arduino-uno">Uno in Wokwi</a>.
+
+      <pre>
+        #include <avr/wdt.h>
+
+        unsigned long passes = 0;
+
+        void setup() {
+          wdt_disable();
+          pinMode(2, INPUT_PULLUP);
+          Serial.begin(9600);
+          Serial.println("start");
+          wdt_enable(WDTO_2S);
+        }
+
+        void loop() {
+          if (digitalRead(2) == LOW) while (1) { }   // the "bug"
+          passes++;
+          Serial.println(passes);
+          delay(500);
+          wdt_reset();                                // the kick
+        }
+      </pre>
+      <step>Run it for 10 s without pressing the button. <code>start</code> must appear only once.</step>
+      <step>
+        Hold the button on pin 2 for about 1 s, then release it.
+        Measure the time from the press until <code>start</code> appears again.
+      </step>
+      <step>
+        Change <code>delay(500)</code> to <code>delay(3000)</code>. Predict what happens before you run it.
+        Then put it back.
+      </step>
+      <step>
+        Add a second <code>wdt_reset();</code> inside the braces of the endless loop, and keep the first one.
+        Hold the button again for 1 s and explain the result.
+      </step>
+      <step>
+        Replace the bug with a wait that has a timeout: wait for the button to be released, but at most 1 s, then print
+        an error and go on.
+      </step>
+      <result unit="s" min="1.7" max="3.1">
+        How many seconds passed from the moment you pressed the button until <code>start</code> appeared again?
+        <low>
+          If it came back at once, you may have pressed the reset button of the board, or <code>WDTO_2S</code> was
+          changed to a shorter time.
+        </low>
+        <high>
+          The button was probably still pressed after the first reset, so the program hung again. Release it earlier.
+        </high>
+      </result>
+      <result>
+        What happens with <code>delay(3000)</code>?
+        <option correct>
+          It starts again and again, and never gets past 1
+          <why>
+            The loop is slower than the watchdog, so a healthy program is reset.
+            The watchdog time must be longer than the slowest loop.
+          </why>
+        </option>
+        <option>
+          It counts more slowly, but without a reset
+          <why>
+            The kick comes only every 3 s, and the watchdog waits for 2 s. Is <code>wdt_enable</code> still in the code?
+          </why>
+        </option>
+        <option>
+          It hangs after the first number until you press reset
+          <why>The watchdog ends every hang. If yours stays silent, it is not switched on.</why>
+        </option>
+      </result>
+      <result>
+        What happens with a second kick inside the endless loop?
+        <option correct>
+          The program hangs, and no reset ever comes
+          <why>The kick no longer proves that the program works. Many real products have this fault.</why>
+        </option>
+        <option>
+          The reset still comes, but after 4 s
+          <why>Each kick starts the full 2 s again. There is no limit on the number of kicks.</why>
+        </option>
+        <option>
+          The program goes on when you release the button
+          <why>Nothing in <code>while (1) { }</code> looks at the button again.</why>
+        </option>
+      </result>
+      <solution>
+        The program reads the button only once every 0.5 s, so a short press can be missed.
+        After it sees the press the output stops, and about 2 s after the last kick you read <code>start</code> and the
+        count begins at 1 again: 2 to 2.5 s after your press.
+        The watchdog has its own clock, which is not exact, so 10 % more or less is normal.
+        With <code>delay(3000)</code> it restarts about every 2 s and never gets past 1.
+        With a kick inside the endless loop it hangs for ever, even after you release the button: the watchdog believes
+        that all is well. If <code>start</code> comes again and again after one press, the button is still pressed.
+        A Nano or Pro Mini with the old bootloader can also get stuck in endless resets after a watchdog reset, so use
+        an Uno.
+      </solution>
+    </build>
+
+    <calculate id="time-budget" skill="current-budget" answer="T * Ispare / (Ion - 4u)" unit="s">
+      <let name="years" values="2, 3, 5" />
+      <let name="Ion" values="10m, 25m" />
+      <let name="T" values="30, 60" />
+      <let name="Iavg" value="2 / (years * 8760)" />
+      <let name="Ispare" value="Iavg - 4u" />
+      Design decision. A node must run {years} years from a battery with 2000 mAh of usable capacity.
+      It sleeps at 4 µA and wakes every {T} s. Awake it uses {Ion | A}. How long may it be awake each time, at most?
+      Count a year as 8760 h.
+      <hint>First find the average current you can afford. The sleep current uses a part of it.</hint>
+      <solution>
+        Allowed average: 2000 mAh / ({years} × 8760 h) = {Iavg | A}.
+        From $I_{avg} T = I_{on} t_{on} + I_{sleep}(T - t_{on})$:
+        $t_{on} = T (I_{avg} - I_{sleep}) / (I_{on} - I_{sleep})$ = {T} s × {Ispare | A} / {Ion - 4u | A, 4 digits} =
+        <b>{answer | s}</b>.
+        Batteries lose charge by themselves and deliver less in the cold, so plan with half of this time.
+      </solution>
+    </calculate>
+
+    <code-task id="safe-pump" skill="handle-broken-parts">
+      Real work: a pump fills a tank.
+      <code>pump_step(low, full)</code> runs once per second with the two level switches.
+
+      <ul>
+        <li>IDLE: the pump is off. When <code>low</code> is true, go to FILLING.</li>
+        <li>
+          FILLING: the pump is on. When <code>full</code> is true, go to IDLE.
+          If the tank is not full after 60 s, go to FAULT: a pipe is open or the switch is broken.
+        </li>
+        <li>
+          <code>low</code> and <code>full</code> together are impossible, so a switch is broken: go to FAULT from every
+          state.
+        </li>
+        <li>FAULT: the pump is off, until a person repairs it.</li>
+        <li><code>state</code> can be damaged by a disturbance. An unknown value also means FAULT.</li>
+      </ul>
+
+      <code>pump</code> must have its right value when the function returns.
+      <hidden>
+        void pump_step(bool low, bool full);
+        void run(bool low, bool full, int seconds) { while (seconds--) pump_step(low, full); }
+      </hidden>
+      <start>
+        enum { IDLE, FILLING, FAULT };
+        uint8_t state = IDLE;
+        uint8_t seconds = 0;
+        bool pump = false;
+
+        void pump_step(bool low, bool full) {
+          if (low)  pump = true;
+          if (full) pump = false;
+        }
+      </start>
+      <test before="run(true, false, 1);" call="pump" expect="1">Low level: the pump starts.</test>
+      <test before="run(true, false, 5); run(false, false, 20);" call="pump" expect="1">
+        It goes on between the two switches.
+      </test>
+      <test before="run(true, false, 5); run(false, false, 20); run(false, true, 1);" call="pump" expect="0">
+        Full: the pump stops.
+      </test>
+      <test before="run(true, false, 55);" call="pump" expect="1">After 55 s it still runs.</test>
+      <test before="run(true, false, 65);" call="pump" expect="0">After 65 s it has given up.</test>
+      <test
+        before="run(true, false, 3600); run(false, true, 5); run(false, false, 5); run(true, false, 1);"
+        call="state == FAULT && !pump"
+        expect="1"
+      >
+        A fault stays, whatever the switches do later.
+      </test>
+      <test before="run(true, false, 40); run(false, true, 5); run(true, false, 40);" call="pump" expect="1">
+        Two fills of 40 s are fine.
+      </test>
+      <test before="run(true, false, 5); run(true, true, 1);" call="state == FAULT && !pump" expect="1">
+        Both switches on: fault, and the pump is off at once.
+      </test>
+      <test before="run(true, true, 1);" call="state == FAULT && !pump" expect="1">
+        The same when the pump was idle.
+      </test>
+      <test before="pump = true; state = 77; run(true, false, 1);" call="state == FAULT && !pump" expect="1">
+        A damaged state variable is a fault.
+      </test>
+      <hint>
+        First decide the new state, with a <code>switch</code>.
+        After it, write the output in one single line that depends only on the state.
+      </hint>
+      <solution>
+        <pre>
+          enum { IDLE, FILLING, FAULT };
+          uint8_t state = IDLE;
+          uint8_t seconds = 0;
+          bool pump = false;
+
+          void pump_step(bool low, bool full) {
+            switch (state) {
+              case IDLE:
+                if (low) { state = FILLING; seconds = 0; }
+                break;
+              case FILLING:
+                seconds++;
+                if (full) state = IDLE;
+                else if (seconds >= 60) state = FAULT;
+                break;
+              default:
+                state = FAULT;
+            }
+            if (low && full) state = FAULT;
+            pump = (state == FILLING);
+          }
+        </pre>
+        The output is set in one place, so no path can leave the pump on by mistake.
+        The time limit protects against a fault that no switch can report.
+        <code>default</code> catches FAULT and every damaged value. Ask for each input: what if it lies?
+        That question separates a product from a demo.
+      </solution>
+    </code-task>
+  </practice>
+</lesson>
