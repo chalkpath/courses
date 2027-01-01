@@ -3,6 +3,8 @@
   to: "Espaço de estados, observadores e LQR"
 - from: "After this you can describe a servo with a state vector, calculate its feedback gains, and use LQR to trade speed against control effort."
   to: "Depois desta lição, você consegue descrever um servo com um vetor de estado, calcular os ganhos de realimentação e usar o LQR para equilibrar rapidez e esforço de controle."
+- from: "Angle and speed together are one point, and two gains decide its way to the goal."
+  to: "O ângulo e a velocidade juntos são um único ponto, e dois ganhos decidem o caminho dele até o alvo."
 - from: "What a state is, and how one matrix equation holds the whole system."
   to: "O que é um estado e como uma única equação matricial descreve o sistema inteiro."
 - from: "LQR chooses the gains from what you say is expensive: error or effort."

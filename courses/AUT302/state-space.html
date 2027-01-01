@@ -3,11 +3,17 @@
   goal="After this you can describe a servo with a state vector, calculate its feedback gains, and use LQR to trade
     speed against control effort."
 >
-  <video id="hpeKrMG-WP0" focus="What a state is, and how one matrix equation holds the whole system." />
-  <video id="E_RDCFOlJx4" focus="LQR chooses the gains from what you say is expensive: error or effort." />
+  <animation
+    class="control/state-space-story@1"
+    focus="Angle and speed together are one point, and two gains decide its way to the goal."
+    replaces="hpeKrMG-WP0, E_RDCFOlJx4, 4OerJmPpkRg"
+  />
+  <video id="hpeKrMG-WP0" focus="What a state is, and how one matrix equation holds the whole system." optional />
+  <video id="E_RDCFOlJx4" focus="LQR chooses the gains from what you say is expensive: error or effort." optional />
   <video
     id="4OerJmPpkRg"
     focus="An observer runs a model beside the real system and corrects it with the measurement."
+    optional
   />
   <video
     id="FXSpHy8LvmY"

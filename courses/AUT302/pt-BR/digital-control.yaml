@@ -3,6 +3,8 @@
   to: "Controle digital em um microcontrolador"
 - from: "After this you can write a PID controller in C with anti-windup, run it in a timer interrupt, and choose its sample rate."
   to: "Ao final, você saberá escrever um controlador PID em C com anti-windup, executá-lo em uma interrupção de temporizador e escolher a frequência de amostragem."
+- from: "Why a controller on a chip always acts a little late, what that costs in phase margin, and how to choose the sample rate."
+  to: "Por que um controlador em um chip sempre age um pouco atrasado, quanto isso custa em margem de fase e como escolher a taxa de amostragem."
 - from: "What changes when a controller works in steps instead of continuously."
   to: "O que muda quando um controlador atua em instantes discretos em vez de atuar continuamente."
 - from: "How a PID controller becomes C code. Compare it with the shorter code in the notes."

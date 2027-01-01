@@ -2,9 +2,14 @@
   title="PID control and tuning"
   goal="After this you can explain what P, I and D each do, tune them from a step test, and stop integral windup."
 >
-  <video id="wkfEZmsQqiA" focus="P looks at the present error, I at the past, D at where the error is going." />
-  <video id="NVLXCwc8HzM" focus="What happens to the integral when the actuator is at its limit, and how to stop it." />
-  <video id="sFOEsA0Irjs" focus="Which tuning method fits which situation, before you start turning knobs." />
+  <animation
+    class="control/pid-story@1"
+    focus="P answers the error now, I its sum so far, and D its slope; a simple step test gives you the gain to start with."
+    replaces="wkfEZmsQqiA, NVLXCwc8HzM, sFOEsA0Irjs"
+  />
+  <video id="wkfEZmsQqiA" focus="P looks at the present error, I at the past, D at where the error is going." optional />
+  <video id="NVLXCwc8HzM" focus="What happens to the integral when the actuator is at its limit, and how to stop it." optional />
+  <video id="sFOEsA0Irjs" focus="Which tuning method fits which situation, before you start turning knobs." optional />
   <video id="7dUVdrs1e18" focus="Why the derivative needs a filter on real signals." optional />
   <video id="XfAt6hNV8XM" focus="More examples to build a feeling for the three terms." optional />
 

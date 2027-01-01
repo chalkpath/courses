@@ -3,6 +3,8 @@
   to: "Estabilidade, lugar das raízes e margens"
 - from: "After this you can tell how far a loop is from oscillation, and choose a gain that keeps a safe distance."
   to: "Depois desta lição, você sabe dizer a que distância uma malha está da oscilação e escolher um ganho que mantenha uma distância segura."
+- from: "Why a late answer turns help into a push, and how much phase margin keeps a loop calm."
+  to: "Por que uma resposta atrasada transforma ajuda em empurrão, e quanta margem de fase mantém uma malha calma."
 - from: "Why a loop made of stable parts can still become unstable."
   to: "Por que uma malha feita de partes estáveis ainda pode ficar instável."
 - from: "What the gain margin and the phase margin measure, and how to read them."

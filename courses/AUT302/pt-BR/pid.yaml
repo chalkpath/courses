@@ -3,6 +3,8 @@
   to: "Controle PID e sintonia"
 - from: "After this you can explain what P, I and D each do, tune them from a step test, and stop integral windup."
   to: "Ao final, você vai saber explicar o que P, I e D fazem, sintonizar os três a partir de um ensaio ao degrau e evitar o windup do integrador."
+- from: "P answers the error now, I its sum so far, and D its slope; a simple step test gives you the gain to start with."
+  to: "P responde ao erro de agora, I à soma até aqui e D à inclinação; um ensaio ao degrau simples dá o ganho para começar."
 - from: "P looks at the present error, I at the past, D at where the error is going."
   to: "P olha para o erro presente, I para o passado, D para onde o erro está indo."
 - from: "What happens to the integral when the actuator is at its limit, and how to stop it."
