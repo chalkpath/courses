@@ -3,6 +3,8 @@
   to: "Reguladores lineares e calor"
 - from: "After this you can decide if a linear regulator will hold its output and survive its own heat."
   to: "Depois desta lição, você consegue decidir se um regulador linear vai manter a saída e sobreviver ao próprio calor."
+- from: "The voltage that a linear regulator takes, times the current, becomes heat, and this heat sets the current you can really use."
+  to: "A tensão que fica no regulador linear, vezes a corrente, vira calor, e é esse calor que define a corrente que dá para usar de verdade."
 - from: "What dropout voltage is and why it sets the lowest usable input voltage."
   to: "O que é a tensão de dropout e por que ela define a menor tensão de entrada utilizável."
 - from: "The regulator turns the extra voltage into heat, so the package matters as much as the current rating."

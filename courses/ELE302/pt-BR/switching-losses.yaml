@@ -3,6 +3,8 @@
   to: "Acionamento de gate e perdas de chaveamento"
 - from: "After this you can calculate how fast a gate driver switches a MOSFET, what the edges cost in heat, and which driver you need."
   to: "Depois desta lição, você sabe calcular com que rapidez um driver de gate chaveia um MOSFET, quanto calor as bordas custam e de qual driver você precisa."
+- from: "Why a MOSFET gets hot in the short moment while it switches, and how the gate current makes that moment shorter."
+  to: "Por que um MOSFET esquenta no curto momento em que chaveia, e como a corrente do gate encurta esse momento."
 - from: "Why the gate voltage stops rising for a moment (the Miller plateau) while the drain voltage moves."
   to: "Por que a tensão de gate para de subir por um instante (o platô de Miller) enquanto a tensão de dreno varia."
 - from: "Voltage and current overlap during each edge, and that overlap is the switching loss."

@@ -3,6 +3,8 @@
   to: "Boost, buck-boost e flyback"
 - from: "After this you can pick the right switching topology, and size the switch and inductor of a boost and a flyback."
   to: "Depois desta lição, você escolhe a topologia chaveada certa e dimensiona a chave e o indutor de um boost e de um flyback."
+- from: "Why a boost gives more voltage the longer its switch is closed, and why the cell pays for it with current."
+  to: "Por que um boost dá mais tensão quanto mais tempo a chave fica fechada, e por que a célula paga por isso com corrente."
 - from: "How an inductor stores energy from a low voltage and releases it at a higher one."
   to: "Como um indutor armazena energia de uma tensão baixa e a libera em uma tensão mais alta."
 - from: "The buck-boost: its two states and where its output voltage equation comes from."
