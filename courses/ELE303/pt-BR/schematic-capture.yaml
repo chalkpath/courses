@@ -3,6 +3,8 @@
   to: "Captura de esquema no KiCad"
 - from: "After this you can draw a clean schematic in KiCad, pass the electrical rules check for the right reasons, and hand it over to layout."
   to: "Depois desta lição, você desenha um esquema limpo no KiCad, passa na verificação de regras elétricas pelos motivos certos e entrega o esquema para o layout."
+- from: "How the computer reads a schematic as a list of nets, and why a person must still check the values."
+  to: "Como o computador lê um esquema como uma lista de nets, e por que uma pessoa ainda precisa conferir os valores."
 - from: "The whole KiCad 10 path on one board; for this lesson watch the first 13 minutes: project, symbols, wires and labels."
   to: "Todo o caminho do KiCad 10 em uma placa só; para esta lição, assista aos primeiros 13 minutos: projeto, símbolos, fios e rótulos."
 - from: "Habits that keep a schematic readable: sheets, the three label types, net names, power flags and annotation."
