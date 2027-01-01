@@ -3,6 +3,8 @@
   to: "Posicionamento, roteamento e largura de trilha"
 - from: "After this you can place parts in a sensible order, choose trace widths and vias from the current, and pass a design rules check."
   to: "Depois desta lição, você sabe posicionar os componentes numa ordem sensata, escolher larguras de trilha e vias pela corrente e passar numa verificação de regras de projeto."
+- from: "Why a trace is a row of squares, and how to choose its width, its length and its vias from the current."
+  to: "Por que uma trilha é uma fileira de quadrados e como escolher a largura, o comprimento e as vias pela corrente."
 - from: "A first board in the KiCad PCB editor: rules, placement, outline and routing."
   to: "Uma primeira placa no editor de PCB do KiCad: regras, posicionamento, contorno e roteamento."
 - from: "What a trace really is: resistance, inductance, heating, and how to size it for power or for signals."

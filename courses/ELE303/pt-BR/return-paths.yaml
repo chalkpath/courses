@@ -3,6 +3,8 @@
   to: "Planos de terra e caminhos de retorno"
 - from: "After this you can draw the return current of any signal on your board and spot the places where it is forced into a detour."
   to: "Depois desta lição, você sabe desenhar a corrente de retorno de qualquer sinal da placa e achar os pontos em que ela é obrigada a fazer um desvio."
+- from: "Why a fast current returns right under its trace, and what a slot in the ground plane does to it."
+  to: "Por que uma corrente rápida volta bem embaixo da trilha, e o que uma fenda no plano de terra faz com ela."
 - from: "How a signal and its return travel together, and how the return path changes with frequency."
   to: "Como um sinal e seu retorno andam juntos, e como o caminho de retorno muda com a frequência."
 - from: "Eric Bogatin explains why the return current flows under the track. The most useful hour of this module."

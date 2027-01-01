@@ -3,6 +3,8 @@
   to: "Desacoplamento e distribuição de alimentação"
 - from: "After this you can choose and place decoupling capacitors from loop inductance and charge, instead of from folklore."
   to: "Ao final, você saberá escolher e posicionar capacitores de desacoplamento com base na indutância da malha e na carga elétrica, sem recorrer a receitas prontas."
+- from: "Why a larger capacitor does not help against a sudden pulse, and how the length of its loop decides how far the voltage dips."
+  to: "Por que um capacitor maior não ajuda em um pulso repentino e como o comprimento da malha determina quanto a tensão afunda."
 - from: "What a bypass capacitor does, why each one has inductance, and measurements that test the whiteboard theory."
   to: "O que faz um capacitor de bypass, por que todo capacitor tem indutância e medições que põem à prova a teoria do quadro."
 - from: "When the position of the capacitor matters and when it does not: it depends on the stack-up and the package."
