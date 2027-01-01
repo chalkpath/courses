@@ -3,6 +3,8 @@
   to: "Vetores, matrizes e sistemas de equações"
 - from: "After this you can write a circuit as a matrix equation, solve it by hand or in Python, and read what its eigenvalues say about time."
   to: "Depois desta lição, você consegue escrever um circuito como equação matricial, resolver essa equação à mão ou em Python e entender o que os autovalores dizem sobre o tempo."
+- from: "A matrix writes down how the voltages of a circuit depend on each other, and its eigenvalues say how fast they die out."
+  to: "Uma matriz descreve como as tensões de um circuito dependem umas das outras, e os autovalores dizem com que rapidez elas somem."
 - from: "A matrix is a machine that moves space. Its columns show where the basic arrows land."
   to: "Uma matriz é uma máquina que move o espaço. As colunas mostram onde as setas básicas vão parar."
 - from: "Solve a system of equations by hand by removing one unknown at a time."

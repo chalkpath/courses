@@ -3,6 +3,8 @@
   to: "MOSFETs"
 - from: "After this you can choose a MOSFET for a load, drive its gate properly and predict its temperature."
   to: "Depois desta lição, você saberá escolher um MOSFET para uma carga, acionar a porta corretamente e prever a temperatura do componente."
+- from: "Why the gate voltage decides the resistance of a MOSFET, and with it the heat."
+  to: "Por que a tensão na porta decide a resistência do MOSFET e, com ela, o calor."
 - from: "How the gate voltage opens a channel between drain and source without any gate current."
   to: "Como a tensão na porta abre um canal entre o dreno e a fonte sem que passe corrente pela porta."
 - from: "The datasheet parameters you compare when you select a MOSFET for switching."

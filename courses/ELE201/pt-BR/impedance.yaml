@@ -3,6 +3,8 @@
   to: "Impedância e fasores"
 - from: "After this you can treat R, L and C in an AC circuit with one tool, and find the size and the phase of any current."
   to: "Depois desta lição, você consegue tratar R, L e C em um circuito CA com uma só ferramenta e achar o tamanho e a fase de qualquer corrente."
+- from: "Why voltages in an AC circuit add up as arrows, and how resistance and reactance make the impedance."
+  to: "Por que as tensões em um circuito CA se somam como setas e como resistência e reatância formam a impedância."
 - from: "Impedance measured on a bench: how coils and capacitors change the size and the phase of a current."
   to: "Impedância medida na bancada: como bobinas e capacitores mudam o tamanho e a fase de uma corrente."
 - from: "Why the current shifts, and how resistance and reactance form a right triangle."

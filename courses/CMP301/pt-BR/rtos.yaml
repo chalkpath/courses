@@ -3,6 +3,8 @@
   to: "Sistemas operacionais de tempo real"
 - from: "After this you can decide when an RTOS helps, split a program into tasks, and share data between them safely."
   to: "Ao final, você saberá decidir quando um RTOS é útil, dividir um programa em tarefas e compartilhar dados entre elas com segurança."
+- from: "How a scheduler chooses which task runs, and why a lock must cover everything from the read to the write."
+  to: "Como o escalonador escolhe a tarefa que roda e por que a trava precisa cobrir tudo, da leitura até a gravação."
 - from: "What an RTOS adds compared with one big loop, and when you do not need it."
   to: "O que um RTOS oferece em comparação com um único laço grande e quando dá para dispensá-lo."
 - from: "How the scheduler chooses a task. Note the correction in the description: a ready task with higher priority starts at once, not at the next tick."

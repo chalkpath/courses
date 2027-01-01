@@ -3,6 +3,8 @@
   to: "Divisores de tensão e efeito de carga"
 - from: "After this you can design a two-resistor divider and predict how far its output drops when something is connected to it."
   to: "Depois desta lição, você sabe projetar um divisor com dois resistores e prever quanto a saída cai quando algo é ligado a ela."
+- from: "The output gets the same part of the volts as R2 has of the ohms, and every load beside R2 makes that part smaller."
+  to: "A saída fica com a mesma parte dos volts que R2 tem dos ohms, e toda carga ao lado de R2 diminui essa parte."
 - from: "Two resistors in series give a fixed fraction of the input. At about 3:00 the spoken 91 mV should be 910 mV."
   to: "Dois resistores em série dão uma fração fixa da entrada. Por volta de 3:00, onde se ouve 91 mV, o certo é 910 mV."
 - from: "Uses, rules of thumb and the loading trap. The part from 10:56 to 17:29 uses Thévenin and Norton, which come in lesson 7: watch it again then."
