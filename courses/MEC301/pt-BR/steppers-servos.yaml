@@ -3,6 +3,8 @@
   to: "Motores de passo e servos"
 - from: "After this you can set up a stepper driver, calculate step rates and holding stiffness, and choose a hobby servo."
   to: "Depois desta lição, você sabe configurar um driver de motor de passo, calcular frequências de passo e rigidez de retenção e escolher um servo de modelismo."
+- from: "Why a stepper follows its field like a magnet on a spring, how it loses steps without knowing, and how many pulses move a slide."
+  to: "Por que o motor de passo segue o campo como um ímã preso a uma mola, como ele perde passos sem saber e quantos pulsos movem um carro."
 - from: "How energising the coils in sequence pulls the toothed rotor round in fixed steps."
   to: "Como a energização das bobinas em sequência faz o rotor dentado girar em passos fixos."
 - from: "What the coil currents look like in full, half and microstepping."

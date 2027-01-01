@@ -3,6 +3,8 @@
   to: "Motores sem escovas e controle orientado pelo campo"
 - from: "After this you can read a brushless motor specification and follow the three phase currents through the Clarke and Park transforms."
   to: "Ao final, você saberá ler as especificações de um motor sem escovas e acompanhar as correntes das três fases nas transformadas de Clarke e Park."
+- from: "How three currents make one arrow, and why only the part of it across the magnet makes torque."
+  to: "Como três correntes formam uma única seta e por que só a parte perpendicular ao ímã produz torque."
 - from: "How a brushless motor is built, and how a speed controller switches its three phases."
   to: "Como é construído um motor sem escovas e como o controlador de velocidade comuta as três fases."
 - from: "Why keeping the stator field at 90° to the rotor field gives the most torque."
