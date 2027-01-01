@@ -3,6 +3,8 @@
   to: "EMC, proteção contra ESD e ensaios de conformidade"
 - from: "After this you can predict which part of a product will radiate, protect its connectors, and find problems on your own bench before the test lab does."
   to: "Depois disto, você consegue prever qual parte de um produto vai irradiar, proteger os conectores e achar problemas na sua bancada antes do laboratório de ensaios."
+- from: "Why a few microamps on a cable are enough to fail the test, and why the TVS diode belongs on the line, right at the plug."
+  to: "Por que poucos microamperes em um cabo bastam para reprovar no ensaio, e por que o diodo TVS fica em cima da linha, bem junto do conector."
 - from: "The vocabulary: conducted and radiated, common mode and differential mode, limits and tests."
   to: "O vocabulário: conduzido e irradiado, modo comum e modo diferencial, limites e ensaios."
 - from: "A low-cost conducted emissions test with a LISN and a spectrum analyser, for DC-powered products only."

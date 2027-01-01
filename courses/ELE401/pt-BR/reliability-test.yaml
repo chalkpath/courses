@@ -3,6 +3,8 @@
   to: "Derating, confiabilidade e projeto para teste"
 - from: "After this you can choose ratings with margin, rank the ways your board can fail, and design it so that a test finds the faults."
   to: "Depois desta lição, você vai saber escolher valores nominais com margem, ordenar os modos de falha da placa e projetá-la de modo que um teste encontre os defeitos."
+- from: "Why ten degrees less double the life of a capacitor, what an MTBF really says, and which fault comes first."
+  to: "Por que dez graus a menos dobram a vida útil de um capacitor, o que um MTBF realmente diz e qual falha vem primeiro."
 - from: "Failure rate, MTBF, the bathtub curve and the exponential distribution, with worked examples."
   to: "Taxa de falhas, MTBF, a curva da banheira e a distribuição exponencial, com exemplos resolvidos."
 - from: "How to do an FMEA in ten steps, for a design or for a process."

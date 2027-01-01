@@ -3,6 +3,8 @@
   to: "Fabricação, montagem e primeiros testes da placa"
 - from: "After this you can order a board that the factory can build without questions, and power it for the first time without destroying it."
   to: "Depois desta lição, você vai saber encomendar uma placa que a fábrica consiga produzir sem precisar tirar dúvidas e ligá-la pela primeira vez sem danificá-la."
+- from: "How to power a new board for the first time: say what it should take, set the limit, and find a fault from what the supply and the meter show."
+  to: "Como ligar uma placa nova pela primeira vez: prever o consumo, ajustar o limite e localizar um defeito pelo que a fonte e o multímetro mostram."
 - from: "Ten practical design-for-manufacturing tips: maker limits, solder mask, vias, traces and silkscreen."
   to: "Dez dicas práticas de projeto para facilitar a fabricação: limites do fabricante, máscara de solda, vias, trilhas e serigrafia."
 - from: "How the KiCad files, BOM and position file become an assembled order; menus have moved a little since then."
