@@ -3,6 +3,8 @@
   to: "Logaritmos e decibéis"
 - from: "After this you can change ratios to decibels and back, and add up the gains and losses of a signal chain."
   to: "Depois desta lição, você sabe converter razões em decibéis e de volta, e somar os ganhos e as perdas de uma cadeia de sinal."
+- from: "On a log scale, multiplying becomes adding, so the decibels of a chain are added up."
+  to: "Em uma escala logarítmica, multiplicar vira somar, e por isso os decibéis de uma cadeia se somam."
 - from: "A logarithm asks: which power of this base gives this number?"
   to: "Um logaritmo pergunta: qual potência desta base dá este número?"
 - from: "Decibels are not only for sound. They describe how much larger or smaller one value is than another."
