@@ -3,6 +3,8 @@
   to: "C para microcontroladores"
 - from: "After this you can read and write small C programs with variables, conditions, loops, functions, arrays and simple pointers."
   to: "Depois desta lição, você vai saber ler e escrever pequenos programas em C com variáveis, condições, laços, funções, vetores e ponteiros simples."
+- from: "See what each line of C does to the boxes of memory: when a value no longer fits, where a loop must stop, and which box a pointer changes."
+  to: "Veja o que cada linha de C faz com as caixas da memória: quando um valor não cabe mais, onde um laço tem que parar e qual caixa um ponteiro muda."
 - from: "C from zero. Type along with every example, over several days. You need variables, data types, arithmetic, arrays, functions, if, switch, structs, loops, memory addresses and pointers; skip the Mad Libs game and the chapters on files."
   to: "C do zero. Digite o código de cada exemplo à medida que avança. Distribua o estudo por vários dias. Estude variáveis, tipos de dados, aritmética, vetores, funções, if, switch, structs, laços, endereços de memória e ponteiros. Pule o jogo Mad Libs e os capítulos sobre arquivos."
 - from: "A second look at pointers, the part of C most beginners find hardest."

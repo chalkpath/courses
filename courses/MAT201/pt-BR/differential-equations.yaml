@@ -3,6 +3,8 @@
   to: "Equações diferenciais de primeira e de segunda ordem"
 - from: "After this you can write the equation of an RC circuit or a moving mass, predict its response over time, and let a computer solve it step by step."
   to: "Depois disto você consegue escrever a equação de um circuito RC ou de uma massa em movimento, prever a resposta ao longo do tempo e deixar um computador resolver a equação passo a passo."
+- from: "A differential equation gives the slope of a voltage, and start, goal and τ give you the whole curve."
+  to: "Uma equação diferencial dá a inclinação de uma tensão, e o começo, o alvo e τ dão a curva inteira."
 - from: "What a differential equation is, and how to solve one by separating the variables."
   to: "O que é uma equação diferencial e como resolver uma separando as variáveis."
 - from: "The same method on a real RC circuit. Stop the video and do each step on paper."

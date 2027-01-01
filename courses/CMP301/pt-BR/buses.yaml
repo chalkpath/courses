@@ -3,6 +3,8 @@
   to: "UART, SPI e I²C"
 - from: "After this you can choose a serial bus, calculate its speed, and find the fault when two chips do not talk."
   to: "Ao final desta lição, você vai saber escolher um barramento serial, calcular sua velocidade e encontrar o defeito quando dois chips não se comunicam."
+- from: "How the receiver knows when to look at the wire: by its own clock on a UART, by a clock wire on SPI and I²C."
+  to: "Como o receptor sabe quando olhar para o fio: pelo próprio clock na UART, por um fio de clock no SPI e no I²C."
 - from: "The shape of a UART frame, and why both sides must agree on the speed."
   to: "A estrutura de um quadro UART e por que os dois lados precisam usar a mesma velocidade."
 - from: "The four SPI signals and how the clock moves data in both directions."

@@ -3,6 +3,8 @@
   to: "GPIO: acionamento de LEDs e leitura de botões"
 - from: "After this you can connect LEDs and buttons to a microcontroller safely and read a button without false presses."
   to: "Depois desta lição, você vai saber ligar LEDs e botões a um microcontrolador com segurança e ler o estado de um botão sem detectar falsos acionamentos."
+- from: "Why an input needs a pull-up, and how a program counts one press of a springing button only once."
+  to: "Por que uma entrada precisa de um pull-up e como o programa conta uma só vez o aperto de um botão que trepida."
 - from: "Your first circuit and program: wire an LED, upload the code, then change it."
   to: "Seu primeiro circuito e seu primeiro programa: ligue um LED, carregue o código e depois altere-o."
 - from: "Why a button needs a pull-up or pull-down resistor, and what the pin reads in each case."

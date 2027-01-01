@@ -3,6 +3,8 @@
   to: "A junção pn e o diodo"
 - from: "After this you can predict the voltage, current and heat of a diode in a circuit and pick a part from its ratings."
   to: "Depois desta lição, você vai saber prever a tensão, a corrente e o calor de um diodo em um circuito e escolher um componente pelos valores nominais."
+- from: "See why a diode keeps about 0.7 V for itself, why it blocks the other way round, and how the resistor sets the current."
+  to: "Veja por que um diodo fica com cerca de 0,7 V, por que bloqueia a corrente no sentido contrário e como o resistor define a corrente."
 - from: "How doping makes n-type and p-type silicon, and why the junction between them conducts in only one direction."
   to: "Como a dopagem produz silício do tipo n e do tipo p e por que a junção entre eles conduz em um só sentido."
 - from: "Solve the same circuit with the ideal diode and with the constant voltage drop model, and see which methods to avoid."
