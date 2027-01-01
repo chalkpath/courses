@@ -3,6 +3,8 @@
   to: "Como usar um osciloscópio"
 - from: "After this you can show a stable waveform, read its voltage and timing, and connect the ground clip without destroying anything."
   to: "Depois desta lição, você consegue mostrar uma forma de onda estável, ler tensão e tempos e ligar a garra de terra sem destruir nada."
+- from: "Why the trigger makes a wave stand still, how to read voltage and frequency from the squares, and where the ground clip may go."
+  to: "Por que o trigger faz a onda ficar parada, como ler tensão e frequência pelos quadrados e onde a garra de terra pode ser ligada."
 - from: "The tour of the instrument: scaling, probe calibration, measurements and triggering."
   to: "Um passeio pelo instrumento: escalas, calibração da ponta de prova, medições e trigger."
 - from: "What is inside a 10X probe, and how 1X and 10X change your circuit and your bandwidth."
