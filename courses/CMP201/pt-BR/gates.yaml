@@ -3,6 +3,8 @@
   to: "Portas lógicas e álgebra booleana"
 - from: "After this you can turn a rule in words into gates, simplify it with Boolean algebra, and explain how CMOS transistors make a gate."
   to: "Ao final desta lição, você saberá transformar uma regra escrita em palavras em um circuito de portas lógicas, simplificá-la com a álgebra booleana e explicar como os transistores CMOS formam uma porta."
+- from: "How switches in line and side by side make AND and OR, and how four transistors make a NAND."
+  to: "Como chaves em série e em paralelo formam AND e OR, e como quatro transistores formam uma NAND."
 - from: "What each gate does, and how switches made of transistors build it."
   to: "O que faz cada porta e como montá-la com transistores que funcionam como chaves."
 - from: "The laws you use to simplify expressions. Pause and prove two of them with a truth table."
