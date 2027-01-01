@@ -3,6 +3,8 @@
   to: "Realimentação e modelagem de sistemas"
 - from: "After this you can describe a motor or a heater with two numbers, close a loop around it, and calculate how much error is left."
   to: "Depois desta lição, você sabe descrever um motor ou um aquecedor com dois números, fechar uma malha em torno dele e calcular quanto erro sobra."
+- from: "Why a proportional loop always leaves something missing, and how the loop gain tells you how much."
+  to: "Por que uma malha proporcional sempre deixa faltar alguma coisa, e como o ganho de malha diz quanto."
 - from: "The difference between open loop and closed loop, and what feedback gives you."
   to: "A diferença entre malha aberta e malha fechada, e o que a realimentação traz de bom."
 - from: "Learn to read and draw a block diagram. Every later lesson uses this language."

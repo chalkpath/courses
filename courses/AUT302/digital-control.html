@@ -3,11 +3,17 @@
   goal="After this you can write a PID controller in C with anti-windup, run it in a timer interrupt, and choose its
     sample rate."
 >
-  <video id="14cMhrp5wlk" focus="What changes when a controller works in steps instead of continuously." />
-  <video id="zOByx3Izf5U" focus="How a PID controller becomes C code. Compare it with the shorter code in the notes." />
+  <animation
+    class="control/digital-control-story@1"
+    focus="Why a controller on a chip always acts a little late, what that costs in phase margin, and how to choose the sample rate."
+    replaces="14cMhrp5wlk, zOByx3Izf5U, yetLPW9sQaI"
+  />
+  <video id="14cMhrp5wlk" focus="What changes when a controller works in steps instead of continuously." optional />
+  <video id="zOByx3Izf5U" focus="How a PID controller becomes C code. Compare it with the shorter code in the notes." optional />
   <video
     id="yetLPW9sQaI"
     focus="The zero-order hold: the output stays constant between samples, and what that costs."
+    optional
   />
   <video id="rL_1oWrOplk" focus="Ways to change a continuous controller into a discrete one." optional />
   <video id="RZW1PsfgVEI" focus="A basic PID controller written from nothing on an Arduino." optional />

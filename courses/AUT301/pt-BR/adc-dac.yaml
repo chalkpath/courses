@@ -3,6 +3,8 @@
   to: "ADCs, DACs e amostragem"
 - from: "After this you can choose resolution, sampling rate and anti-alias filter, and add up the errors of a measurement."
   to: "Ao final, você saberá escolher a resolução, a frequência de amostragem e o filtro antialiasing, além de somar os erros de uma medição."
+- from: "Why more bits only make finer steps, and why looking too slowly puts a frequency in your data that does not exist."
+  to: "Por que mais bits só deixam os passos mais finos e por que olhar devagar demais põe nos dados uma frequência que não existe."
 - from: "Why sampling too slowly makes a fast signal look like a slow one that does not exist."
   to: "Por que uma frequência de amostragem baixa demais faz um sinal rápido parecer um sinal lento que não existe."
 - from: "What the main lines of an ADC datasheet mean when you choose a part."

@@ -3,6 +3,8 @@
   to: "Filtros digitais"
 - from: "After this you can write a small FIR or IIR filter in C, choose its numbers, and say what delay it costs."
   to: "Depois desta lição, você sabe escrever um pequeno filtro FIR ou IIR em C, escolher os números dele e dizer que atraso ele custa."
+- from: "How a filter calms noisy numbers, what delay it costs, and which one fits wrong numbers, hum or noise."
+  to: "Como um filtro acalma números com ruído, que atraso ele custa e qual deles serve para números errados, zumbido ou ruído."
 - from: "The one-line low-pass filter: where it comes from, how to code it, and how it behaves on real signals."
   to: "O filtro passa-baixas de uma linha: de onde ele vem, como programar e como se comporta com sinais reais."
 - from: "The definitions of FIR and IIR filters and the basic properties that separate them."

@@ -3,6 +3,8 @@
   to: "Circuitos somadores, subtratores e integradores"
 - from: "After this you can add, subtract and integrate voltages with op-amps, and tell how much resistor errors spoil a subtraction."
   to: "Ao final, você saberá somar, subtrair e integrar tensões com amplificadores operacionais e calcular quanto os erros dos resistores afetam uma subtração."
+- from: "How currents that meet at one still point let you add, subtract and integrate voltages."
+  to: "Como as correntes que se encontram em um ponto parado permitem somar, subtrair e integrar tensões."
 - from: "How one virtual ground point lets you add several input currents."
   to: "Como somar várias correntes de entrada em um único ponto de terra virtual."
 - from: "How four resistors make an op-amp subtract one voltage from another."

@@ -3,6 +3,8 @@
   to: "Engrenagens, fusos, correias e rolamentos"
 - from: "After this you can choose a mechanism that turns motor speed into the force and movement a machine needs, and pick a bearing that lasts."
   to: "Depois desta lição, você sabe escolher um mecanismo que transforma a rotação do motor na força e no movimento de que a máquina precisa, e um rolamento que dura."
+- from: "A gear or a screw trades speed for torque or force, and friction takes its part: it never makes power."
+  to: "Uma engrenagem ou um fuso troca rotação por torque ou força, e o atrito fica com uma parte: potência nunca se cria."
 - from: "Levers, pulleys and gears are one idea: exchange movement for force."
   to: "Alavancas, polias e engrenagens são uma ideia só: trocar movimento por força."
 - from: "How torque on a screw becomes force along it, and where friction enters."

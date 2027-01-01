@@ -3,6 +3,8 @@
   to: "Pontes H e drivers de motor"
 - from: "After this you can choose a motor driver, set its current limit, and say where the motor current flows at every moment."
   to: "Depois desta lição, você sabe escolher um driver de motor, ajustar o limite de corrente dele e dizer por onde passa a corrente do motor a cada instante."
+- from: "Where the motor current flows when the switches of an H-bridge open or close, and how long they have to be on."
+  to: "Por onde passa a corrente do motor quando as chaves de uma ponte H abrem ou fecham, e por quanto tempo elas têm que ficar ligadas."
 - from: "How four switches reverse a motor, and what driver chips and modules add."
   to: "Como quatro chaves invertem o sentido de um motor, e o que os chips e módulos de driver acrescentam."
 - from: "Why the motor current must have a path when the switch opens, with the voltages worked out."

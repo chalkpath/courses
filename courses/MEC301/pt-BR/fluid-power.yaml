@@ -3,6 +3,8 @@
   to: "Solenoides, pneumática e hidráulica"
 - from: "After this you can drive a solenoid or valve coil safely and size an air or oil cylinder for a given force."
   to: "Depois desta lição, você sabe acionar com segurança a bobina de um solenoide ou de uma válvula e dimensionar um cilindro de ar ou de óleo para uma força dada."
+- from: "Why force is pressure times area, what a valve does when the electricity fails, and why you let the air out before you reach in."
+  to: "Por que a força é pressão vezes área, o que uma válvula faz quando falta eletricidade e por que se deixa o ar sair antes de pôr a mão."
 - from: "Why a coil makes a voltage spike when you switch it off, and how the diode stops it."
   to: "Por que uma bobina gera um pico de tensão quando é desligada, e como o diodo acaba com ele."
 - from: "The parts of an industrial air system, and how to read its symbols."

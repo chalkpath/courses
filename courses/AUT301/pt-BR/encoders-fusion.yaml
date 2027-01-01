@@ -3,6 +3,8 @@
   to: "Encoders, IMUs e fusão de sensores"
 - from: "After this you can turn encoder edges into distance and speed, and combine a gyroscope with an accelerometer to get a steady angle."
   to: "Depois desta lição você sabe transformar bordas do encoder em distância e velocidade, e combinar um giroscópio com um acelerômetro para obter um ângulo estável."
+- from: "Why an encoder needs two channels, and how a gyroscope and an accelerometer together give a steady angle."
+  to: "Por que um encoder precisa de dois canais, e como um giroscópio e um acelerômetro juntos dão um ângulo estável."
 - from: "How the two encoder channels show direction, how to read them, and the mistakes to avoid."
   to: "Como os dois canais do encoder mostram o sentido de rotação, como ler esses canais e quais erros evitar."
 - from: "What accelerometers and gyroscopes measure, and why neither gives a good angle alone."

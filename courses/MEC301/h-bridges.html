@@ -3,12 +3,18 @@
   goal="After this you can choose a motor driver, set its current limit, and say where the motor current flows at
     every moment."
 >
-  <video id="6HUs4ERsVkE" focus="How four switches reverse a motor, and what driver chips and modules add." />
+  <animation
+    class="motors/h-bridges-story@1"
+    focus="Where the motor current flows when the switches of an H-bridge open or close, and how long they have to be on."
+    replaces="6HUs4ERsVkE, 6R_3jHeimiE, JPPTRj0KWbg"
+  />
+  <video id="6HUs4ERsVkE" focus="How four switches reverse a motor, and what driver chips and modules add." optional />
   <video
     id="6R_3jHeimiE"
     focus="Why the motor current must have a path when the switch opens, with the voltages worked out."
+    optional
   />
-  <video id="JPPTRj0KWbg" focus="A MOSFET driver in practice, compared with the old L298N." />
+  <video id="JPPTRj0KWbg" focus="A MOSFET driver in practice, compared with the old L298N." optional />
   <video id="-M_pQDIOcNo" focus="Two ways to apply PWM to an H-bridge: bipolar and unipolar drive." optional />
 
   <skill id="control-switches" can="control the switches of an H-bridge" />
