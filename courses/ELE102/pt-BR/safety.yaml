@@ -3,6 +3,8 @@
   to: "Segurança elétrica, rede elétrica e ESD"
 - from: "After this you can decide which jobs are safe for you, and set up a bench where one mistake does not hurt you or your parts."
   to: "Depois desta lição, você sabe decidir quais trabalhos são seguros para você e montar uma bancada em que um único erro não machuca você nem estraga os componentes."
+- from: "How voltage, the resistance of the body and the way back decide how large a shock gets, and which accident an RCD cannot see."
+  to: "Como a tensão, a resistência do corpo e o caminho de volta decidem o tamanho de um choque, e que acidente um DR não enxerga."
 - from: "Why &quot;volts or amps&quot; is the wrong question: voltage, body resistance, path and time act together. Watch the demonstrations, never copy them."
   to: "Por que &quot;volts ou amperes&quot; é a pergunta errada: tensão, resistência do corpo, caminho e tempo agem juntos. Assista às demonstrações, nunca as imite."
 - from: "How an RCD (called GFCI in the USA, DR in Brazil) compares two currents, and what it cannot detect."
