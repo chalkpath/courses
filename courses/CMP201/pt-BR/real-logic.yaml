@@ -3,6 +3,8 @@
   to: "Níveis lógicos, temporização e pull-ups"
 - from: "After this you can check that two chips understand each other, find the maximum clock, and choose a pull-up resistor."
   to: "Depois desta lição, você vai saber verificar se dois chips se entendem, determinar a frequência máxima de clock e escolher um resistor de pull-up."
+- from: "When a voltage really counts as a one, why it also has to arrive in time, and how to choose a pull-up between two limits."
+  to: "Quando uma tensão realmente vale como nível alto, por que ela também precisa chegar a tempo e como escolher um pull-up entre dois limites."
 - from: "What VOH, VOL, VIH and VIL mean, and how to compare a driver with a receiver."
   to: "O que significam VOH, VOL, VIH e VIL e como comparar um driver com um receptor."
 - from: "Setup time, hold time, propagation delay and what metastability is."

@@ -3,12 +3,18 @@
   goal="After this you can make exact time intervals and PWM signals with a hardware timer, and write interrupt code
     that is safe."
 >
-  <video id="BYKQ9rk0FEQ" focus="How to do things at certain times without stopping the program with delay()." />
+  <animation
+    class="embedded/timers-pwm-story@1"
+    focus="How a counter with two numbers, TOP and CCR, makes an exact rate and a PWM signal while the program does other work."
+    replaces="BYKQ9rk0FEQ, IdL0_ZJ7V2s, 2kr5A350H7E"
+  />
+  <video id="BYKQ9rk0FEQ" focus="How to do things at certain times without stopping the program with delay()." optional />
   <video
     id="IdL0_ZJ7V2s"
     focus="What a timer counts, what the prescaler and compare registers do, and how PWM comes out of them."
+    optional
   />
-  <video id="2kr5A350H7E" focus="A timer interrupt built step by step, with the calculation of the compare value." />
+  <video id="2kr5A350H7E" focus="A timer interrupt built step by step, with the calculation of the compare value." optional />
   <video id="6tIWFEzzx9I" focus="What the keyword volatile tells the compiler and when you need it." optional />
 
   <skill id="set-timer" can="set a timer to an exact rate" />

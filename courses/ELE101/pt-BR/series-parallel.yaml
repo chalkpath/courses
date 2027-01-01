@@ -3,6 +3,8 @@
   to: "Resistores em série e em paralelo"
 - from: "After this you can reduce a network of resistors to one, then find the voltage and current of every part."
   to: "Depois desta lição, você consegue reduzir uma rede de resistores a um só e então achar a tensão e a corrente de cada componente."
+- from: "In series the resistors share the volts, in parallel they share the current. Make one resistor of all, then go back step by step."
+  to: "Em série os resistores dividem os volts, em paralelo dividem a corrente. Reduza tudo a um resistor só e depois volte passo a passo."
 - from: "Current is the same in series, voltage is the same in parallel. See both rules used with three resistors."
   to: "Em série a corrente é a mesma, em paralelo a tensão é a mesma. Veja as duas regras em ação com três resistores."
 - from: "The &quot;break it down, build it up&quot; method: combine to one resistor, then go back step by step to every voltage and current."

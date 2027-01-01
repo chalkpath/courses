@@ -3,6 +3,8 @@
   to: "HDL e FPGAs"
 - from: "After this you can describe registers and a state machine in Verilog, and prove with a testbench that they work."
   to: "Ao final, você saberá descrever registradores e uma máquina de estados em Verilog e comprovar com um testbench que funcionam."
+- from: "Why each line of Verilog is a piece of hardware, what all registers do together at a clock edge, and how a counter sets the pace."
+  to: "Por que cada linha de Verilog é uma peça de hardware, o que todos os registradores fazem juntos na borda do clock e como um contador dita o ritmo."
 - from: "What is inside an FPGA and when an engineer chooses one instead of a microcontroller."
   to: "O que há dentro de um FPGA e quando um engenheiro prefere usar um FPGA a um microcontrolador."
 - from: "Gate-level, dataflow and behavioural style, and blocking against non-blocking assignment."
