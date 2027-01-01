@@ -3,6 +3,8 @@
   to: "Pontes, amplificação e 4-20 mA"
 - from: "After this you can turn the tiny signal of a load cell, a shunt or an industrial transmitter into a voltage that fills your ADC range."
   to: "Depois desta lição, você consegue transformar o sinal minúsculo de uma célula de carga, de um shunt ou de um transmissor industrial em uma tensão que ocupa toda a faixa do ADC."
+- from: "Why a small signal is first freed from what is always there, and only then amplified or read."
+  to: "Por que primeiro se tira de um sinal pequeno o que está sempre lá, e só depois se amplifica ou se lê o resto."
 - from: "How a strain gauge changes resistance, why it needs a bridge, and how a load cell becomes a scale."
   to: "Como a resistência de um extensômetro varia, por que ele precisa de uma ponte e como uma célula de carga vira uma balança."
 - from: "Why industry sends 4 to 20 mA instead of a voltage, and what the 4 mA &quot;live zero&quot; tells you."
