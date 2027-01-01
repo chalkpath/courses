@@ -3,8 +3,13 @@
   goal="After this you can write firmware that recovers from faults, and design a battery device that reaches its
     planned lifetime."
 >
-  <video id="jeWLei8C0S0" focus="How a watchdog works, how to choose its time, and how it helps to find bugs." />
-  <video id="UtQhc4XV8k4" focus="Putting an STM32 in stop mode and waking it by a pin or by the clock." />
+  <animation
+    class="embedded/robust-firmware-story@1"
+    focus="Why a watchdog helps only when its kick proves that every job works, and how to choose its time."
+    replaces="jeWLei8C0S0, UtQhc4XV8k4"
+  />
+  <video id="jeWLei8C0S0" focus="How a watchdog works, how to choose its time, and how it helps to find bugs." optional />
+  <video id="UtQhc4XV8k4" focus="Putting an STM32 in stop mode and waking it by a pin or by the clock." optional />
   <video
     id="o3eyz1gEqGU"
     focus="Why large firmware becomes tangled, and what a main loop and an RTOS each do about it."

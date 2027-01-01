@@ -3,6 +3,8 @@
   to: "Integrais como acumulação"
 - from: "After this you can add up a changing current, speed or power over time, and size a capacitor that keeps a circuit alive."
   to: "Depois desta lição, você vai saber somar ao longo do tempo uma corrente, uma velocidade ou uma potência que varia, e dimensionar um capacitor que mantém um circuito funcionando."
+- from: "Why the area under a current is the charge, and how a capacitor turns it into voltage."
+  to: "Por que a área sob uma corrente é a carga, e como um capacitor a transforma em tensão."
 - from: "Why the area under a speed curve is the distance, and why this undoes the derivative."
   to: "Por que a área sob uma curva de velocidade é a distância, e por que isso desfaz a derivada."
 - from: "Practise the basic rules until powers of the variable feel easy."
