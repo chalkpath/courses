@@ -3,6 +3,8 @@
   to: "Simulação com Falstad e LTspice"
 - from: "After this you can test a circuit in two simulators, and decide whether to trust the result."
   to: "Depois desta lição, você consegue testar um circuito em dois simuladores e decidir se dá para confiar no resultado."
+- from: "What a simulator does to find a voltage, and what it never warns you about: a wrong letter, heat and real parts."
+  to: "O que um simulador faz para achar uma tensão e o que ele nunca avisa: uma letra errada, o calor e os componentes reais."
 - from: "How to draw, change values and read currents in Falstad."
   to: "Como desenhar, mudar valores e ler correntes no Falstad."
 - from: "The full LTspice path: draw, set values, run a transient simulation, measure."
