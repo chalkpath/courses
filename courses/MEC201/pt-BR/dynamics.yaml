@@ -3,6 +3,8 @@
   to: "Dinâmica linear e rotacional"
 - from: "After this you can calculate the force, torque and power needed to accelerate a load, also through a gearbox."
   to: "Ao fim desta lição, você saberá calcular a força, o torque e a potência necessários para acelerar uma carga, inclusive com um redutor."
+- from: "Why a force changes speed, and why distance from the axis and a gear count squared."
+  to: "Por que uma força muda a velocidade, e por que a distância ao eixo e a redução contam ao quadrado."
 - from: "Force, mass and acceleration: the one law behind everything in this lesson."
   to: "Força, massa e aceleração: a lei que serve de base para toda a lição."
 - from: "Moment of inertia and how torque causes angular acceleration."

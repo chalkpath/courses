@@ -3,6 +3,8 @@
   to: "Forças, momentos e diagramas de corpo livre"
 - from: "After this you can draw every force on a part at rest and calculate what its supports, joints or motors must hold."
   to: "Depois disto, você desenha todas as forças sobre uma peça em repouso e calcula quanto os apoios, as juntas ou os motores precisam segurar."
+- from: "Why equal forces are not enough for rest, and how moments around one support give the force at the other."
+  to: "Por que forças iguais não bastam para o repouso e como os momentos em relação a um apoio dão a força no outro."
 - from: "How to isolate one object and draw only the forces that act on it."
   to: "Como isolar um objeto e desenhar só as forças que agem sobre ele."
 - from: "How to calculate a moment in two dimensions, with the short scalar method and with vectors."
