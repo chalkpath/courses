@@ -3,15 +3,22 @@
   goal="After this you can find where a two-link arm points, which joint angles reach a target, and how joint speeds
     and torques relate to the tip."
 >
+  <animation
+    class="automation/kinematics-story@1"
+    focus="How two joint angles give the tip position, how the distance to a target gives the elbow angle, and why a straight arm is a problem."
+    replaces="mO7JJxaVtkE, 1-FJhmey7vk, Wud3aCXiSm8"
+  />
   <video
     id="mO7JJxaVtkE"
     focus="Forward kinematics: multiply one transformation matrix per joint to get the gripper position."
+    optional
   />
   <video
     id="1-FJhmey7vk"
     focus="Inverse kinematics: start from the target, solve for the angles, and see why two answers appear."
+    optional
   />
-  <video id="Wud3aCXiSm8" focus="The Jacobian matrix turns joint speeds into tip speed." />
+  <video id="Wud3aCXiSm8" focus="The Jacobian matrix turns joint speeds into tip speed." optional />
   <video
     id="6tj8QLF69Ok"
     focus="The same Jacobian also turns tip forces into joint torques, and shows where the arm becomes singular."

@@ -3,6 +3,8 @@
   to: "Integração de sistemas e segurança de máquinas"
 - from: "After this you can explain how a machine is made to stop safely, start up a new cabinet in the right order, and remove noise problems caused by wiring."
   to: "Depois desta lição, você vai saber explicar como se faz uma máquina parar com segurança, colocar um painel novo em funcionamento na ordem certa e eliminar problemas de ruído causados pela fiação."
+- from: "Why a stop needs two channels and a check that finds the first fault, and how far from the danger a light curtain must stand."
+  to: "Por que uma parada precisa de dois canais e de uma verificação que encontre o primeiro defeito, e a que distância do perigo a cortina de luz precisa ficar."
 - from: "Why safety circuits use two channels, and how a safety relay checks buttons, light curtains and outputs."
   to: "Por que os circuitos de segurança usam dois canais e como um relé de segurança verifica botões, cortinas de luz e saídas."
 - from: "How ISO 13849 goes from a danger to a required performance level, and then to a checked design."

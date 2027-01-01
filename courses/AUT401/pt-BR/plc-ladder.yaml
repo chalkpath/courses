@@ -3,6 +3,8 @@
   to: "CLPs e lógica ladder"
 - from: "After this you can write, simulate and fault-find a small ladder program, and work out how fast a PLC can react."
   to: "Ao final, você sabe escrever e simular um pequeno programa ladder, buscar defeitos nele e calcular a rapidez com que um CLP consegue reagir."
+- from: "How a PLC reads, solves and writes in every scan, why a stop button is wired normally closed, and how long an answer can take."
+  to: "Como um CLP lê, executa e escreve a cada varredura, por que o botão de parada é normalmente fechado e quanto uma resposta pode demorar."
 - from: "What a PLC is, why it replaced banks of relays, and how a simple AND rung works."
   to: "O que é um CLP, por que ele substituiu os painéis cheios de relés e como funciona um degrau simples com lógica E."
 - from: "How to read a rung: power rails, the two kinds of contact (called XIC and XIO here), coils and addresses."

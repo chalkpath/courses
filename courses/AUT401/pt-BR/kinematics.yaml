@@ -3,6 +3,8 @@
   to: "Cinemática de robôs"
 - from: "After this you can find where a two-link arm points, which joint angles reach a target, and how joint speeds and torques relate to the tip."
   to: "Depois disto, você consegue descobrir para onde aponta um braço de dois elos, quais ângulos das juntas alcançam um alvo e como as velocidades e os torques das juntas se relacionam com a ponta."
+- from: "How two joint angles give the tip position, how the distance to a target gives the elbow angle, and why a straight arm is a problem."
+  to: "Como dois ângulos das juntas dão a posição da ponta, como a distância até o alvo dá o ângulo do cotovelo e por que o braço esticado é um problema."
 - from: "Forward kinematics: multiply one transformation matrix per joint to get the gripper position."
   to: "Cinemática direta: multiplique uma matriz de transformação por junta para obter a posição da garra."
 - from: "Inverse kinematics: start from the target, solve for the angles, and see why two answers appear."
