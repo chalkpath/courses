@@ -3,6 +3,8 @@
   to: "Máquinas de estados finitos"
 - from: "After this you can draw a state diagram for a small controller and turn it into flip-flops and gates."
   to: "Depois desta lição, você saberá desenhar o diagrama de estados de um controlador simples e montar o circuito com flip-flops e portas lógicas."
+- from: "Why a circuit with one button needs states, and how circles and arrows become codes, gates and flip-flops."
+  to: "Por que um circuito com um só botão precisa de estados, e como círculos e setas viram códigos, portas lógicas e flip-flops."
 - from: "What a state machine is, with a traffic light and a second example."
   to: "O que é uma máquina de estados, com o exemplo de um semáforo e mais um exemplo."
 - from: "How a state diagram becomes a truth table and then a circuit."
