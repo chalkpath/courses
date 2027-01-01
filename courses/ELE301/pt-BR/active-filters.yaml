@@ -3,6 +3,8 @@
   to: "Filtros ativos"
 - from: "After this you can design a second-order Sallen-Key low-pass with standard parts and choose an op-amp that is fast enough."
   to: "Ao final, você saberá projetar um filtro passa-baixas Sallen-Key de segunda ordem com componentes de valores comerciais e escolher um amplificador operacional rápido o bastante."
+- from: "Why a capacitor led back to the output keeps the corner of a filter up, and how to choose C1, C2 and R."
+  to: "Por que um capacitor ligado de volta à saída sustenta o ganho na frequência de corte e como escolher C1, C2 e R."
 - from: "First-order low-pass and high-pass filters with an op-amp, and what the op-amp adds to a plain RC filter."
   to: "Filtros passa-baixas e passa-altas de primeira ordem com amplificador operacional e o que ele acrescenta a um filtro RC simples."
 - from: "How to choose the parts of a Sallen-Key filter."
