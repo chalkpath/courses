@@ -3,6 +3,8 @@
   to: "CA, valor eficaz e fator de potência"
 - from: "After this you can convert between peak and RMS values, calculate the true current of an AC load, and correct a poor power factor on paper."
   to: "Ao final, você vai saber converter valores de pico em valores eficazes e vice-versa, calcular a corrente que uma carga em CA realmente consome e corrigir um fator de potência baixo no papel."
+- from: "Why 220 V is the steady voltage that gives the same heat, and why a motor's cable carries more current than its watts suggest."
+  to: "Por que 220 V é a tensão contínua que produz o mesmo calor e por que o cabo de um motor leva mais corrente do que os watts sugerem."
 - from: "Why the RMS value gives the same heat as DC, and where the square root of 2 comes from."
   to: "Por que o valor eficaz produz o mesmo calor que a CC e de onde vem a raiz quadrada de 2."
 - from: "Active, reactive and apparent power, the power triangle, and how a capacitor corrects the power factor."

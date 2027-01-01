@@ -3,6 +3,8 @@
   to: "Temporizadores, PWM e interrupções"
 - from: "After this you can make exact time intervals and PWM signals with a hardware timer, and write interrupt code that is safe."
   to: "Ao final desta lição, você saberá gerar intervalos de tempo exatos e sinais PWM com um temporizador de hardware e escrever código seguro para interrupções."
+- from: "How a counter with two numbers, TOP and CCR, makes an exact rate and a PWM signal while the program does other work."
+  to: "Como um contador com dois números, TOP e CCR, gera uma frequência exata e um sinal PWM enquanto o programa faz outra coisa."
 - from: "How to do things at certain times without stopping the program with delay()."
   to: "Como executar tarefas em momentos determinados sem parar o programa com delay()."
 - from: "What a timer counts, what the prescaler and compare registers do, and how PWM comes out of them."

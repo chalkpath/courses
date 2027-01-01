@@ -3,6 +3,8 @@
   to: "Indutores e energia magnética"
 - from: "After this you can predict how current rises in an inductor, protect a switch from its voltage kick, and choose a part that does not saturate."
   to: "Depois desta lição, você sabe prever como a corrente sobe em um indutor, proteger uma chave do pico de tensão que ele gera e escolher um componente que não satura."
+- from: "Why the current of a coil climbs instead of jumping, and why it needs a way out when a switch opens."
+  to: "Por que a corrente de uma bobina sobe aos poucos, sem dar saltos, e por que ela precisa de um caminho quando a chave abre."
 - from: "Why a coil resists a change of current, where the energy goes, and why switching it off makes a voltage spike."
   to: "Por que uma bobina resiste a uma variação de corrente, para onde vai a energia e por que desligá-la gera um pico de tensão."
 - from: "A short demonstration of a coil blocking fast signals and passing slow ones."

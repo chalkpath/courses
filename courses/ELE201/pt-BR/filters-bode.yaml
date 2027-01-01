@@ -3,6 +3,8 @@
   to: "Filtros e diagramas de Bode"
 - from: "After this you can read a Bode plot, choose the right kind of filter, and calculate an RC filter that does the job."
   to: "Depois desta lição, você sabe ler um diagrama de Bode, escolher o tipo certo de filtro e calcular um filtro RC que dê conta do recado."
+- from: "Why a resistor and a capacitor let only some tones through, how to read the Bode plot, and how to place the corner frequency."
+  to: "Por que um resistor e um capacitor só deixam passar alguns tons, como ler o diagrama de Bode e onde colocar a frequência de corte."
 - from: "The low-pass filter in action: an audio example, a Bode plot, and turning pulses into a DC level."
   to: "O filtro passa-baixas em ação: um exemplo de áudio, um diagrama de Bode e como transformar pulsos em um nível CC."
 - from: "Where the cut-off frequency comes from, a worked example, and what happens when you connect stages one after another."

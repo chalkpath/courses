@@ -3,6 +3,8 @@
   to: "Funções, gráficos e inclinação"
 - from: "After this you can read a graph from a datasheet, find the slope with its unit, and write the equation of a straight line."
   to: "Depois disto, você vai saber ler um gráfico de um datasheet, encontrar a inclinação com a unidade e escrever a equação de uma reta."
+- from: "The slope tells how much each step to the right adds, and the start value tells where the line begins. Two points are enough to find both."
+  to: "A inclinação diz quanto cada passo para a direita acrescenta, e o valor inicial diz onde a reta começa. Dois pontos bastam para achar os dois."
 - from: "A function is a machine: one input gives one output. See it as a formula, a table and a graph."
   to: "Uma função é uma máquina: uma entrada dá uma saída. Veja a função como fórmula, tabela e gráfico."
 - from: "Find the slope (British English: gradient) of a line from any two of its points, also when it falls."

@@ -3,6 +3,8 @@
   to: "Simplificação com mapas de Karnaugh"
 - from: "After this you can turn a truth table with up to four inputs into the simplest sum of products, using don't-cares."
   to: "Ao final, você saberá transformar uma tabela-verdade de até quatro entradas na soma de produtos mais simples, usando as condições indiferentes."
+- from: "Why neighbouring cells let a letter drop out, and how to find the largest group, also over the edges and with an X."
+  to: "Por que células vizinhas permitem eliminar uma letra e como encontrar o maior grupo, inclusive passando pelas bordas e usando um X."
 - from: "How the map is laid out and why neighbouring cells can be combined."
   to: "Como o mapa é organizado e por que dá para combinar células vizinhas."
 - from: "The same method with four variables."
