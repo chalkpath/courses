@@ -3,6 +3,8 @@
   to: "O motor CC com escovas"
 - from: "After this you can predict the speed, torque, current and heat of a brushed DC motor from a few datasheet numbers."
   to: "Depois disto, você consegue prever a velocidade, o torque, a corrente e o calor de um motor CC com escovas a partir de alguns números do datasheet."
+- from: "Why a slower motor takes more current, and how torque and speed each need their own part of the supply voltage."
+  to: "Por que um motor mais lento puxa mais corrente, e como o torque e a velocidade pedem, cada um, a sua parte da tensão da fonte."
 - from: "Where torque comes from, what back EMF is, and the simple electrical model of the motor."
   to: "De onde vem o torque, o que é a força contraeletromotriz e o modelo elétrico simples do motor."
 - from: "How to read the speed-torque line, and the difference between continuous and intermittent operation."

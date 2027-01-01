@@ -3,6 +3,8 @@
   to: "Footprints, escolha de componentes e lista de materiais (BOM)"
 - from: "After this you can check or draw a footprint from a datasheet, and choose parts that fit, survive and can be bought."
   to: "Ao final, você saberá conferir ou desenhar um footprint com base no datasheet e escolher componentes que caibam na placa, aguentem as condições de uso e estejam disponíveis para compra."
+- from: "Why a small pitch error makes the last lead miss its pad, and what to check before you order a part."
+  to: "Por que um pequeno erro no passo faz o último terminal errar a ilha, e o que conferir antes de comprar um componente."
 - from: "How to assign footprints in KiCad, add part-number fields for the BOM, and draw a custom footprint."
   to: "Como atribuir footprints no KiCad, adicionar campos de código de componente para a BOM e desenhar um footprint personalizado."
 - from: "What each layer of a good footprint is for: land, solder mask, paste, courtyard, outline and pin 1 mark."

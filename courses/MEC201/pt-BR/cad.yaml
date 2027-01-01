@@ -3,6 +3,8 @@
   to: "CAD e desenho técnico"
 - from: "After this you can model a parametric part, check it by its mass, and read or make the drawing a workshop needs."
   to: "Ao final, você vai saber modelar uma peça paramétrica, conferir o modelo pela massa e ler ou fazer o desenho de que a oficina precisa."
+- from: "A part is a list of rules: leave nothing free, write what you mean, and check the model by its mass."
+  to: "Uma peça é uma lista de regras: não deixe nada livre, escreva o que você quer dizer e confira o modelo pela massa."
 - from: "A first complete part in FreeCAD. Follow along with the program open, and pause often."
   to: "Sua primeira peça completa no FreeCAD. Acompanhe com o programa aberto e faça pausas frequentes."
 - from: "How to read an engineering drawing: its views, sections and dimensions."

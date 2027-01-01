@@ -3,6 +3,8 @@
   to: "Requisitos, diagramas de blocos e revisão de projeto"
 - from: "After this you can turn a wish into testable requirements, split it into blocks with budgets, and run a design review."
   to: "Depois desta lição, você consegue transformar um desejo em requisitos testáveis, dividir o projeto em blocos com orçamentos e conduzir uma revisão de projeto."
+- from: "How a wish becomes a number that can be tested, and why a design is checked at its worst case."
+  to: "Como um desejo vira um número que dá para testar e por que um projeto se verifica no pior caso."
 - from: "What makes a requirement valid, and how requirements form a hierarchy."
   to: "O que torna um requisito válido e como os requisitos formam uma hierarquia."
 - from: "A real path from aims to requirements, block diagram and parts; watch the first 11 minutes for this lesson."

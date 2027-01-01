@@ -3,6 +3,8 @@
   to: "Amplificadores de instrumentação e ruído"
 - from: "After this you can amplify a millivolt signal that sits on a large common voltage, and calculate how much noise you will see."
   to: "Depois desta lição, você vai saber amplificar um sinal de milivolts sobreposto a uma tensão de modo comum alta e calcular quanto ruído vai aparecer."
+- from: "How three op-amps amplify only the gap between two wires, how one resistor sets the gain, and why less bandwidth means less noise."
+  to: "Como três amplificadores operacionais amplificam só a diferença entre dois fios, como um único resistor define o ganho e por que menos largura de banda significa menos ruído."
 - from: "How three op-amps form an instrumentation amplifier, and why it is better than a single difference amplifier."
   to: "Como três amplificadores operacionais formam um amplificador de instrumentação e por que ele é melhor que um amplificador diferencial simples."
 - from: "How to go from the noise density in a datasheet to RMS noise."

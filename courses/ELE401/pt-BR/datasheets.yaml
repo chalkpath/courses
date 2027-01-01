@@ -3,6 +3,8 @@
   to: "Ler datasheets e escolher componentes"
 - from: "After this you can find the numbers that decide a design in a datasheet, and tell a guaranteed value from an advertisement."
   to: "Depois desta lição, você encontra em um datasheet os números que decidem um projeto e distingue um valor garantido de uma propaganda."
+- from: "Why only MIN and MAX hold for every chip, and how heat, not the first page, decides the current you can use all day."
+  to: "Por que só MÍN e MÁX valem para todos os chips, e como o calor, e não a primeira página, decide a corrente que você pode usar o dia todo."
 - from: "A tour of the sections of a datasheet, and which ones matter for hardware and for firmware."
   to: "Um passeio pelas seções de um datasheet, e quais delas importam para o hardware e para o firmware."
 - from: "Recommended against maximum values, block diagrams, pin tables and derating curves on a real datasheet."
