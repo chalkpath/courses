@@ -3,6 +3,8 @@
   to: "Registradores, bits e o datasheet"
 - from: "After this you can find a register in the datasheet, and set or clear the right bits without disturbing the others."
   to: "Ao fim desta lição, você saberá localizar um registrador no datasheet e ativar ou zerar os bits certos sem alterar os demais."
+- from: "How a mask changes only the bits you want, and why a field is cleared before it is written."
+  to: "Como uma máscara muda só os bits que você quer, e por que se zera um campo antes de escrever nele."
 - from: "What AND, OR, XOR, NOT and shifts do to the bits of a number."
   to: "O que as operações AND, OR, XOR, NOT e os deslocamentos fazem com os bits de um número."
 - from: "The C patterns that set, clear and toggle one bit."

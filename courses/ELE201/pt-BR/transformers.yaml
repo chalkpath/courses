@@ -3,6 +3,8 @@
   to: "Transformadores e fontes ligadas à rede elétrica"
 - from: "After this you can choose the voltage, power rating and fuse of a mains transformer on paper, and explain what isolates and what does not."
   to: "Depois desta lição, você consegue escolher no papel a tensão, a potência nominal e o fusível de um transformador de rede, e explicar o que isola e o que não isola."
+- from: "Why every turn on the same iron has the same voltage, why this needs AC, and which transformer separates you from the mains."
+  to: "Por que toda espira no mesmo ferro tem a mesma tensão, por que isso exige CA e qual transformador separa você da rede elétrica."
 - from: "How two coils on one core pass energy without a wire between them, and why this needs AC."
   to: "Como duas bobinas em um mesmo núcleo passam energia sem nenhum fio entre elas, e por que isso exige CA."
 - from: "Many short calculations with turns, voltage, current, power and efficiency."

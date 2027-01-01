@@ -3,6 +3,8 @@
   to: "Retificadores, filtragem e limitadores com Zener"
 - from: "After this you can size the bridge, the smoothing capacitor and the Zener or TVS clamp of a small DC supply."
   to: "Ao final, você saberá dimensionar a ponte, o capacitor de filtro e o limitador com Zener ou TVS de uma pequena fonte CC."
+- from: "See how four diodes and a capacitor turn a wave into an almost steady voltage, and how a Zener diode holds it at a fixed value."
+  to: "Veja como quatro diodos e um capacitor transformam uma onda em uma tensão quase constante e como um diodo Zener a mantém em um valor fixo."
 - from: "Follow the current through half-wave and full-wave bridge rectifiers, then see what the capacitor does to the output."
   to: "Acompanhe o caminho da corrente em um retificador de meia onda e em uma ponte retificadora de onda completa. Depois, veja o efeito do capacitor na saída."
 - from: "See a complete small AC to DC supply built from diodes."
