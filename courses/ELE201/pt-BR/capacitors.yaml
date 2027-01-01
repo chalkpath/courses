@@ -3,6 +3,8 @@
   to: "Capacitores"
 - from: "After this you can calculate charge, energy and voltage change of a capacitor, and choose its type and value for a job."
   to: "Depois desta lição, você consegue calcular a carga, a energia e a variação de tensão de um capacitor e escolher o tipo e o valor certos para cada aplicação."
+- from: "Why charge on two plates makes a voltage that cannot jump, and how current, time and capacitance set how far it changes."
+  to: "Por que a carga em duas placas cria uma tensão que não pode dar saltos, e como a corrente, o tempo e a capacitância definem quanto ela muda."
 - from: "What a capacitor is made of, what the insulator does, and how its voltage and current are related."
   to: "Do que é feito um capacitor, o que o isolante faz e como a tensão e a corrente dele se relacionam."
 - from: "Worked numbers for charge and for capacitors in parallel and in series. The charging times at the end prepare the transients lesson."

@@ -3,6 +3,8 @@
   to: "Transitórios RC e RL"
 - from: "After this you can predict any voltage or current in an RC or RL circuit after a switch changes, and choose R and C for a wanted delay."
   to: "Ao final, você saberá prever qualquer tensão ou corrente em um circuito RC ou RL depois que uma chave muda de posição e escolher R e C para o atraso desejado."
+- from: "Why a capacitor fills more and more slowly, and how start, end and τ give you its voltage at every moment."
+  to: "Por que um capacitor enche cada vez mais devagar, e como início, fim e τ dão a tensão dele em cada instante."
 - from: "Where the exponential curve comes from: the differential equation of the RC circuit and its solution."
   to: "De onde vem a curva exponencial: a equação diferencial do circuito RC e sua solução."
 - from: "Charging and discharging with numbers, and what one, two and five time constants mean."

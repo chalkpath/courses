@@ -3,6 +3,8 @@
   to: "O conversor buck"
 - from: "After this you can choose the inductor, capacitors and switches of a buck converter and check every rating."
   to: "Depois desta lição, você sabe escolher o indutor, os capacitores e as chaves de um conversor buck e conferir cada valor nominal."
+- from: "Why pulses and a coil give D times the input, where the current flows when the switch opens, and how L sets the ripple."
+  to: "Por que pulsos e uma bobina dão D vezes a entrada, por onde a corrente passa quando a chave abre e como L define a ondulação."
 - from: "Why chopping the input and smoothing it with an inductor gives an output equal to duty cycle times input."
   to: "Por que recortar a entrada e alisá-la com um indutor dá uma saída igual ao ciclo de trabalho vezes a entrada."
 - from: "A first design pass: how the values of the components follow from ripple and current."
