@@ -3,6 +3,8 @@
   to: "STM32: ferramentas de desenvolvimento, clocks e depuração"
 - from: "After this you can create an STM32 project, set its clocks, and use a debugger to find a fault instead of guessing."
   to: "Ao final, você vai saber criar um projeto com STM32, configurar os clocks e usar um depurador para encontrar um defeito sem precisar adivinhar."
+- from: "How one crystal sets every clock in the chip, and how one measurement at a pin shows that the crystal is wrong."
+  to: "Como um único cristal define todos os clocks do chip e como uma só medição em um pino revela que o cristal está errado."
 - from: "A first project with CubeMX and CubeIDE, from pin setup to a blinking LED."
   to: "Um primeiro projeto com o CubeMX e o CubeIDE, da configuração dos pinos até o LED piscar."
 - from: "How the clock sources, the PLL and the bus dividers fit together."

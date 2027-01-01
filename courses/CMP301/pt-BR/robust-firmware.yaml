@@ -3,6 +3,8 @@
   to: "Watchdogs, baixo consumo e firmware robusto"
 - from: "After this you can write firmware that recovers from faults, and design a battery device that reaches its planned lifetime."
   to: "Ao final, você saberá escrever firmware que se recupera de falhas e projetar um dispositivo a bateria que alcance a autonomia prevista."
+- from: "Why a watchdog helps only when its kick proves that every job works, and how to choose its time."
+  to: "Por que um watchdog só ajuda quando alimentá-lo prova que todas as tarefas funcionam, e como escolher o tempo limite."
 - from: "How a watchdog works, how to choose its time, and how it helps to find bugs."
   to: "Como funciona um watchdog, como escolher o tempo limite e como ele ajuda a encontrar erros no programa."
 - from: "Putting an STM32 in stop mode and waking it by a pin or by the clock."
