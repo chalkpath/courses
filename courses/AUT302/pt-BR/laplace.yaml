@@ -3,6 +3,8 @@
   to: "Transformada de Laplace e funções de transferência"
 - from: "After this you can turn a differential equation into a transfer function and read its speed, its final value and its stability from it."
   to: "Depois desta lição, você transforma uma equação diferencial em uma função de transferência e lê nela a velocidade, o valor final e a estabilidade."
+- from: "Why every pole is a motion, how its place tells whether it fades, swings or grows, and how a loop moves it."
+  to: "Por que cada polo é um movimento, como o lugar dele diz se o movimento decai, oscila ou cresce, e como uma malha o desloca."
 - from: "What the transform is, with the first three examples. You will use a table later, but see once where it comes from."
   to: "O que é a transformada, com os três primeiros exemplos. Mais tarde você vai usar uma tabela, mas veja uma vez de onde ela vem."
 - from: "Go back from $s$ to time by splitting a fraction into simple parts."

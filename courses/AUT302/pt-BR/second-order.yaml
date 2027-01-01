@@ -3,6 +3,8 @@
   to: "Resposta de primeira e de segunda ordem"
 - from: "After this you can read damping and natural frequency from a measured step response, and choose a gain that gives the overshoot you accept."
   to: "Depois desta lição você consegue ler o amortecimento e a frequência natural em uma resposta ao degrau medida e escolher um ganho que dê o sobressinal que você aceita."
+- from: "Why more gain makes an arm faster but lets it overshoot, and how ζ and ωₙ describe the whole curve."
+  to: "Por que mais ganho deixa o braço mais rápido, mas aumenta o sobressinal, e como ζ e ωₙ descrevem a curva inteira."
 - from: "Why engineers test with a step, and which numbers they read from the curve."
   to: "Por que os engenheiros testam com um degrau e quais números eles leem na curva."
 - from: "The names for the parts of the response: rise time, peak time, overshoot, settling time."
