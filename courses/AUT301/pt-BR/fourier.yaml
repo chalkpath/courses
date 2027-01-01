@@ -3,6 +3,8 @@
   to: "Série de Fourier e FFT"
 - from: "After this you can choose the sampling rate, record length and window for an FFT, and read the spectrum without being fooled."
   to: "Depois desta lição, você sabe escolher a taxa de amostragem, a duração da gravação e a janela de uma FFT, e ler o espectro sem se deixar enganar."
+- from: "What a sharp edge is made of, why only a longer recording separates close tones, and how a window tames leakage."
+  to: "Do que é feita uma borda íngreme, por que só uma gravação mais longa separa tons próximos e como uma janela reduz o vazamento."
 - from: "The picture to keep: wind the signal around a circle and see at which frequency it no longer balances."
   to: "A imagem para guardar: enrole o sinal em volta de um círculo e veja em que frequência ele deixa de se equilibrar."
 - from: "How the discrete Fourier transform works on samples, and why the FFT is the fast way to compute it."

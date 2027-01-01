@@ -3,6 +3,8 @@
   to: "Escolher sensores: faixa de medição, resolução, exatidão"
 - from: "After this you can read a sensor datasheet, turn its output into a physical value, and say whether it is good enough for the job."
   to: "Depois desta lição, você vai saber ler o datasheet de um sensor, converter a saída dele em um valor físico e dizer se ele dá conta do serviço."
+- from: "How a chip gets from volts back to degrees or amperes, and which sensor errors one number can repair."
+  to: "Como um chip volta dos volts aos graus ou aos amperes, e quais erros do sensor um único número corrige."
 - from: "The difference between accuracy (close to the truth) and precision (close to each other)."
   to: "A diferença entre exatidão (leituras perto do valor verdadeiro) e precisão (leituras perto umas das outras)."
 - from: "A complete NTC thermometer: divider, ADC reading, then the conversion to temperature in code."
