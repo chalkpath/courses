@@ -3,11 +3,17 @@
   goal="After this you can create an STM32 project, set its clocks, and use a debugger to find a fault instead of
     guessing."
 >
-  <video id="rLtWj2y9niM" focus="A first project with CubeMX and CubeIDE, from pin setup to a blinking LED." />
-  <video id="CUgPXt4JE_c" focus="How the clock sources, the PLL and the bus dividers fit together." />
+  <animation
+    class="embedded/stm32-story@1"
+    focus="How one crystal sets every clock in the chip, and how one measurement at a pin shows that the crystal is wrong."
+    replaces="rLtWj2y9niM, CUgPXt4JE_c, wgoxaknslw8"
+  />
+  <video id="rLtWj2y9niM" focus="A first project with CubeMX and CubeIDE, from pin setup to a blinking LED." optional />
+  <video id="CUgPXt4JE_c" focus="How the clock sources, the PLL and the bus dividers fit together." optional />
   <video
     id="wgoxaknslw8"
     focus="Breakpoints, stepping, and watching variables and registers while the chip is stopped."
+    optional
   />
   <video id="Hffw-m9fuxc" focus="Registers and the HAL library side by side, then a blink on two boards." optional />
   <video id="txnViYePocg" focus="What the generated code does, and how HAL and bare-metal code compare." optional />
