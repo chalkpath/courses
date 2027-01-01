@@ -3,6 +3,8 @@
   to: "Análise nodal e análise de malhas"
 - from: "After this you can solve any two-node or two-loop resistor circuit with a fixed method, without guessing."
   to: "Depois desta lição, você resolve qualquer circuito de resistores com dois nós ou duas malhas usando um método fixo, sem adivinhar."
+- from: "The current law alone decides how high a node is: write what leaves through each resistor, set the sum to zero, and solve."
+  to: "A lei dos nós, sozinha, decide a tensão de um nó: escreva o que sai por cada resistor, iguale a soma a zero e resolva."
 - from: "Nodal analysis: choose ground, then write KCL at every node whose voltage you do not know."
   to: "Análise nodal: escolha o terra e escreva a KCL (LKC) em cada nó de tensão desconhecida."
 - from: "Mesh analysis: give each loop its own current and write KVL around it."

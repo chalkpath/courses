@@ -3,6 +3,8 @@
   to: "Leis de Kirchhoff"
 - from: "After this you can write the current equation of any junction and the voltage equation of any loop, with correct signs, and solve for the unknowns."
   to: "Depois desta lição, você escreve a equação das correntes de qualquer nó e a equação das tensões de qualquer malha, com os sinais certos, e calcula as incógnitas."
+- from: "What flows into a node flows out of it, and around every loop the ups and downs add up to zero. A minus only means: the other way."
+  to: "O que entra em um nó sai dele, e em toda malha as subidas e descidas somam zero. Um sinal de menos só quer dizer: no outro sentido."
 - from: "Kirchhoff's two laws are conservation of charge (currents) and conservation of energy (voltages)."
   to: "As duas leis de Kirchhoff são a conservação da carga (correntes) e a conservação da energia (tensões)."
 - from: "How an engineer states and uses KCL and KVL on real circuit drawings."
