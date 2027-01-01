@@ -3,6 +3,8 @@
   to: "Thévenin, Norton e máxima potência"
 - from: "After this you can replace any two-terminal circuit of sources and resistors with one source and one resistor, on paper and by measurement."
   to: "Depois disto, você consegue substituir qualquer circuito de dois terminais, feito de fontes e resistores, por uma fonte e um resistor, no papel e por medição."
+- from: "How two measurements replace a whole circuit by one source and one resistor, and which load gets the most power."
+  to: "Como duas medições permitem trocar um circuito inteiro por uma fonte e um resistor, e qual carga recebe a maior potência."
 - from: "The steps to find a Thévenin equivalent, two worked examples and a check in a simulator."
   to: "Os passos para achar um equivalente de Thévenin, dois exemplos resolvidos e uma verificação no simulador."
 - from: "Real voltage and current sources, and how the Thévenin and Norton models describe them."

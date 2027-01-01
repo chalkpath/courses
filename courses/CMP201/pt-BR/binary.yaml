@@ -3,6 +3,8 @@
   to: "Binário, hexadecimal e complemento de dois"
 - from: "After this you can read a register value in binary or hex, convert signed bytes, and choose how many bits a counter needs."
   to: "Depois desta lição, você vai saber ler o valor de um registrador em binário ou hexadecimal, converter bytes com sinal e escolher quantos bits um contador precisa ter."
+- from: "Why the same eight bits can be 220 or −36, and how the weight of each bit gives you the number."
+  to: "Por que os mesmos oito bits podem valer 220 ou −36 e como o peso de cada bit dá o número."
 - from: "How place value works in base 2 and base 16, and how to move a number between bases."
   to: "Como funciona o valor posicional nas bases 2 e 16 e como converter um número de uma base para outra."
 - from: "Why negative numbers are stored as two's complement, and how to negate a number by hand."

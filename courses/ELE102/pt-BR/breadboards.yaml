@@ -3,6 +3,8 @@
   to: "Leitura de esquemas e montagem na protoboard"
 - from: "After this you can turn a schematic into a neat breadboard circuit and find a fault by measuring, not by guessing."
   to: "Ao final, você vai saber montar um circuito organizado na protoboard a partir de um esquema e encontrar defeitos com medições, sem adivinhar."
+- from: "Which holes are one strip of metal, how each net of the schematic gets its strip, and how two voltage readings show which part is wrong."
+  to: "Quais furos formam uma única lâmina de metal, como cada nó do esquema ganha a sua lâmina e como duas medições de tensão mostram qual componente está com defeito."
 - from: "How symbols, wires and the ground sign on paper become real connections."
   to: "Como os símbolos, os fios e o símbolo de terra no papel se traduzem em ligações reais."
 - from: "Which holes are joined, how the power rails work, and how to go from schematic to board. The LED circuit at the start is enough; the transistor circuits are a preview."
