@@ -1,6 +1,19 @@
 <!-- of f2b5cc09 -->
 # Novidades
 
+<!-- of 30d59de1 -->
+## 1º de janeiro de 2027
+
+### Cada lição tem sua própria aula
+
+**Você não precisa mais aprender com vídeos de outras pessoas.** Cada uma das 109 lições, em todos os 17 cursos, agora começa com uma aula animada que fizemos para ela. A aula dura cerca de três minutos, explica uma ideia desde o começo e para algumas vezes para você fazer alguma coisa: aumentar uma tensão, arrastar um polo pelo mapa ou adivinhar o que vem a seguir.
+
+Três para começar: [série e paralelo](courses/ELE101/series-parallel.html), [por que um braço passa do alvo](courses/AUT302/second-order.html) e [o que uma engrenagem dá e o que ela cobra](courses/MEC201/gears-mechanisms.html).
+
+- **Em inglês e em português**, com voz e com legendas. A voz é de um computador. Se alguma palavra soar errada, conte para nós.
+- **Você escolhe o ritmo.** Cada pergunta espera por você. **Dica** ajuda a continuar, e **Pular** mostra a solução.
+- **Os vídeos continuam lá**, em **Vídeos relacionados**. Você não precisa de nenhum deles para concluir uma lição. O que você já tinha concluído continua concluído.
+
 <!-- of 6b43ccad -->
 ## Boas-vindas, 31 de dezembro de 2026
 

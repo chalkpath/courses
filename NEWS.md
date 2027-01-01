@@ -1,5 +1,17 @@
 # News
 
+## 1 January 2027
+
+### Every lesson has a class of its own
+
+**You no longer learn from videos of others.** Each of the 109 lessons, in all 17 courses, now begins with an animated class that we made for it. It takes about three minutes, explains one idea from the start, and stops a few times so that you can do something: turn up a voltage, pull a pole across the map, or guess what happens next.
+
+Three to begin with: [series and parallel](courses/ELE101/series-parallel.html), [why an arm shoots past its goal](courses/AUT302/second-order.html), and [what a gear gives and what it takes](courses/MEC201/gears-mechanisms.html).
+
+- **In English and in Portuguese**, with a voice and with captions. The voice comes from a computer. If a word sounds wrong, tell us.
+- **You set the pace.** A question waits for you. **Hint** helps you on, and **Skip** shows you the solution.
+- **The videos are still there**, under **Related videos**. None of them is needed to finish a lesson. What you had finished stays finished.
+
 ## Welcome, 31 December 2026
 
 **Ohm's law moves now.** In our first [animated class](courses/ELE101/ohms-law.html) you see the charge flow, turn the voltage up yourself and watch what happens, while a voice explains it.
