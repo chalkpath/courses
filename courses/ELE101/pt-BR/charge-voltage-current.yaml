@@ -3,6 +3,8 @@
   to: "Carga, tensão e corrente"
 - from: "After this you can say what charge, voltage and current are, calculate one from the others, and estimate how long a battery lasts."
   to: "Depois desta lição, você sabe dizer o que são carga, tensão e corrente, calcular uma a partir das outras e estimar quanto tempo dura uma bateria."
+- from: "Current counts how many coulombs pass each second, and voltage counts how many joules each of them brings."
+  to: "A corrente conta quantos coulombs passam a cada segundo, e a tensão, quantos joules cada um deles traz."
 - from: "Voltage is a push between two points, and it can exist even when no current flows."
   to: "A tensão é um empurrão entre dois pontos e pode existir mesmo quando não passa corrente."
 - from: "Where the definitions of charge, voltage and current come from, starting with forces between charges."
