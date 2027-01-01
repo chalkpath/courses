@@ -3,6 +3,8 @@
   to: "Flip-flops, registradores e contadores"
 - from: "After this you can explain what a flip-flop stores and when, and design frequency dividers, counters and shift-register outputs."
   to: "Ao final, você saberá explicar o que um flip-flop armazena e em que momento, além de projetar divisores de frequência, contadores e saídas com registradores de deslocamento."
+- from: "How a ring of two gates holds a bit, and why a flip-flop changes it only at the clock edge."
+  to: "Como um anel de duas portas lógicas guarda um bit e por que o flip-flop só o muda na borda do clock."
 - from: "How two gates that feed each other can remember one bit."
   to: "Como duas portas lógicas, cada uma com a saída ligada à entrada da outra, conseguem guardar um bit."
 - from: "How storing only at the clock edge differs from a latch that stays open."

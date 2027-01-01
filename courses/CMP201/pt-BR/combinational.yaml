@@ -3,6 +3,8 @@
   to: "Somadores, decodificadores e multiplexadores"
 - from: "After this you can use adders, decoders and multiplexers as building blocks, and drive a 7-segment display."
   to: "Depois desta lição, você saberá usar somadores, decodificadores e multiplexadores como blocos básicos de um circuito e acionar um display de 7 segmentos."
+- from: "How a row of full adders adds with carries, why a long row is slow, and how one line makes the same boxes subtract."
+  to: "Como uma fileira de somadores completos soma com transportes, por que uma fileira longa é lenta e como uma única linha faz as mesmas caixas subtraírem."
 - from: "How a half adder grows into a full adder, and how four of them add 4-bit numbers."
   to: "Como passar de um meio somador a um somador completo e como quatro somadores completos somam números de 4 bits."
 - from: "What multiplexers and decoders do, and how many select lines they need."
