@@ -3,6 +3,8 @@
   to: "Como usar o multímetro"
 - from: "After this you can measure voltage, current and resistance safely, and say how far the reading can be from the truth."
   to: "Depois desta lição, você mede tensão, corrente e resistência com segurança e sabe dizer quanto a leitura pode se afastar do valor real."
+- from: "Why a meter becomes a part of the circuit, when that changes the reading, and which forgotten plug makes a short circuit."
+  to: "Por que o multímetro passa a fazer parte do circuito, quando isso muda a leitura e qual ponta esquecida no borne errado causa um curto-circuito."
 - from: "What each function and specification of a meter means, and what matters when you choose your first one."
   to: "O que significa cada função e cada especificação de um multímetro, e o que importa na hora de escolher o primeiro."
 - from: "The practical steps for voltage, continuity, resistance and current, including why current is the risky one."
