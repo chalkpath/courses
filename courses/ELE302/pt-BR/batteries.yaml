@@ -3,6 +3,8 @@
   to: "Baterias, carga e proteção"
 - from: "After this you can charge a lithium cell correctly, check its protection, and size a pack for a given run time."
   to: "Depois desta lição, você carrega uma célula de lítio do jeito certo, confere a proteção dela e dimensiona um pack para uma autonomia dada."
+- from: "Why a charger first holds the current and then the voltage, and which limits keep a lithium cell safe."
+  to: "Por que o carregador mantém primeiro a corrente e depois a tensão, e quais limites mantêm uma célula de lítio segura."
 - from: "Constant current first, then constant voltage: what happens to the cell in each phase."
   to: "Primeiro corrente constante, depois tensão constante: o que acontece com a célula em cada fase."
 - from: "Which protections a lithium product needs, and why one layer is not enough."

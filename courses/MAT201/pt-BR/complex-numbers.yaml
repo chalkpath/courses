@@ -3,6 +3,8 @@
   to: "Números complexos e a fórmula de Euler"
 - from: "After this you can change a complex number between its two forms, multiply and divide it, and use it to describe the size and the shift of a sine wave."
   to: "Depois desta lição, você sabe passar um número complexo de uma forma para a outra, multiplicar e dividir, e usar esse número para descrever o tamanho e o deslocamento de uma onda senoidal."
+- from: "See a complex number as an arrow: add the parts, multiply by turning and stretching, and read a whole wave from one number."
+  to: "Veja um número complexo como uma seta: some as partes, multiplique girando e esticando, e leia uma onda inteira em um só número."
 - from: "Learn to add, multiply and use the conjugate. You can ignore the part about factoring polynomials."
   to: "Aprenda a somar, multiplicar e usar o conjugado. Pule a parte sobre fatoração de polinômios."
 - from: "Change from real and imaginary parts to length and angle, step by step."

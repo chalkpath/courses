@@ -3,6 +3,8 @@
   to: "O BJT como chave"
 - from: "After this you can switch a relay, lamp or LED from a logic pin with a transistor that saturates in the worst case."
   to: "Depois desta lição, você saberá acionar um relé, uma lâmpada ou um LED a partir de um pino lógico com um transistor que satura mesmo no pior caso."
+- from: "Why a transistor used as a switch gets a tenth of the load current at its base, and how to find the resistor for it."
+  to: "Por que um transistor usado como chave recebe na base um décimo da corrente da carga e como calcular o resistor para isso."
 - from: "What happens inside a bipolar transistor when a small base current lets a large collector current through."
   to: "O que acontece dentro de um transistor bipolar quando uma pequena corrente de base permite a passagem de uma grande corrente de coletor."
 - from: "Follow a complete design: a small signal source that controls a load through one transistor."

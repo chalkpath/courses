@@ -2,9 +2,14 @@
   title="UART, SPI and I²C"
   goal="After this you can choose a serial bus, calculate its speed, and find the fault when two chips do not talk."
 >
-  <video id="sTHckUyxwp8" focus="The shape of a UART frame, and why both sides must agree on the speed." />
-  <video id="0nVNwozXsIc" focus="The four SPI signals and how the clock moves data in both directions." />
-  <video id="CAvawEcxoPU" focus="Start, address, acknowledge and stop on the two I²C wires." />
+  <animation
+    class="embedded/buses-story@1"
+    focus="How the receiver knows when to look at the wire: by its own clock on a UART, by a clock wire on SPI and I²C."
+    replaces="sTHckUyxwp8, 0nVNwozXsIc, CAvawEcxoPU"
+  />
+  <video id="sTHckUyxwp8" focus="The shape of a UART frame, and why both sides must agree on the speed." optional />
+  <video id="0nVNwozXsIc" focus="The four SPI signals and how the clock moves data in both directions." optional />
+  <video id="CAvawEcxoPU" focus="Start, address, acknowledge and stop on the two I²C wires." optional />
   <video id="MCi7dCBhVpQ" focus="SPI explained slowly with real hardware and signals." optional />
   <video id="jocVpFqlpOo" focus="Decoding UART and I²C captures with a logic analyzer." optional />
 

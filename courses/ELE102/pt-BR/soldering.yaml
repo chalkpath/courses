@@ -3,6 +3,8 @@
   to: "Soldagem through-hole e SMD"
 - from: "After this you can make reliable through-hole and surface-mount joints, recognise a bad one and repair it, without harming your lungs."
   to: "Depois desta lição, você faz juntas through-hole e de montagem em superfície confiáveis, reconhece uma junta ruim e sabe consertá-la, sem prejudicar os pulmões."
+- from: "Why solder flows only where pad and leg are both hot, and how you recognise and repair a joint that only looks good."
+  to: "Por que a solda só escorre onde a ilha e o terminal estão quentes, e como reconhecer e consertar uma junta que só parece boa."
 - from: "The classic lesson on what solder and flux do, what wetting is, and how to control heat."
   to: "A lição clássica sobre o que a solda e o fluxo fazem, o que é molhagem e como controlar o calor."
 - from: "Watch the order of actions for 0805 parts first, then small chips. The 100-pin chip is for later."

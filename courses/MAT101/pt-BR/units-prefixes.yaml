@@ -3,6 +3,8 @@
   to: "Unidades, prefixos e notação científica"
 - from: "After this you can read values like 4.7 kΩ, 22 µF and 8 MHz, and calculate with them without losing a zero."
   to: "Depois desta lição, você lê valores como 4,7 kΩ, 22 µF e 8 MHz e calcula com eles sem perder um zero."
+- from: "Move the point three places at a time: each stop has a prefix, and the value stays the same."
+  to: "Ande com a vírgula de três em três casas: cada parada tem um prefixo, e o valor continua o mesmo."
 - from: "Scientific notation: write any number as a value times a power of ten."
   to: "Notação científica: escreva qualquer número como um valor vezes uma potência de dez."
 - from: "Move between two prefixes by comparing their powers of ten."

@@ -2,13 +2,19 @@
   title="Real-time operating systems"
   goal="After this you can decide when an RTOS helps, split a program into tasks, and share data between them safely."
 >
-  <video id="F321087yYy4" focus="What an RTOS adds compared with one big loop, and when you do not need it." />
+  <animation
+    class="embedded/rtos-story@1"
+    focus="How a scheduler chooses which task runs, and why a lock must cover everything from the read to the write."
+    replaces="F321087yYy4, 95yUbClyf3E, I55auRpbiTs"
+  />
+  <video id="F321087yYy4" focus="What an RTOS adds compared with one big loop, and when you do not need it." optional />
   <video
     id="95yUbClyf3E"
     focus="How the scheduler chooses a task. Note the correction in the description: a ready task with higher priority
       starts at once, not at the next tick."
+    optional
   />
-  <video id="I55auRpbiTs" focus="What a race condition is and how a mutex prevents it." />
+  <video id="I55auRpbiTs" focus="What a race condition is and how a mutex prevents it." optional />
   <video id="pHJ3lxOoWeI" focus="Sending data between tasks with a queue." optional />
   <video id="C2xKhxROmhA" focus="Priority inversion: how a low-priority task can block a high-priority one." optional />
 
