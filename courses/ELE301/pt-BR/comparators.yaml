@@ -3,6 +3,8 @@
   to: "Comparadores e histerese"
 - from: "After this you can turn a slow or noisy analog voltage into one clean logic edge at the level you choose."
   to: "Ao final desta lição, você saberá transformar uma tensão analógica que varia devagar ou tem ruído em uma única transição lógica limpa, no nível que escolher."
+- from: "Why a noisy signal switches a comparator many times, and how a third resistor makes two thresholds whose gap you can calculate."
+  to: "Por que um sinal com ruído faz o comparador comutar várias vezes, e como um terceiro resistor cria dois limiares com uma distância que você sabe calcular."
 - from: "What a comparator does, shown with a small practical circuit."
   to: "Como funciona um comparador, com um pequeno circuito de exemplo."
 - from: "How positive feedback creates two thresholds, and how to calculate them."
