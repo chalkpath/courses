@@ -3,6 +3,8 @@
   to: "Materiais, tensão e vigas"
 - from: "After this you can check whether a bracket or arm will break or bend too much, and choose its thickness."
   to: "Depois disto, você sabe verificar se um suporte ou braço vai quebrar ou fletir demais, e escolher a espessura dele."
+- from: "Why stress decides if a bar breaks, stiffness decides how far it moves, and height changes both so much."
+  to: "Por que a tensão decide se uma barra quebra, a rigidez decide quanto ela se desloca, e a altura muda tanto as duas coisas."
 - from: "What stress and strain are and how the stress-strain curve of a material is read."
   to: "O que são tensão e deformação e como se lê a curva tensão-deformação de um material."
 - from: "Strength, ductility and toughness are three different properties; know which one your part needs."

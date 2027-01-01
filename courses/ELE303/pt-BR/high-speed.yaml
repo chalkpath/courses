@@ -3,6 +3,8 @@
   to: "Impedância controlada e sinais de alta velocidade"
 - from: "After this you can decide when a trace is a transmission line, choose a stack-up and a width for its impedance, and terminate it."
   to: "Depois desta lição, você sabe decidir quando uma trilha é uma linha de transmissão, escolher um empilhamento de camadas e uma largura para a impedância dela e fazer a terminação."
+- from: "Why a fast edge comes back from the end of a trace, and how one resistor at the driver stops the ringing."
+  to: "Por que uma borda rápida volta da ponta da trilha e como um único resistor junto ao driver acaba com a oscilação."
 - from: "The criteria, rise time and wavelength, that tell you when a trace must be treated as a transmission line."
   to: "Os critérios, tempo de subida e comprimento de onda, que dizem quando uma trilha precisa ser tratada como linha de transmissão."
 - from: "What a board is made of, and how to choose which layer is ground, power or signal."

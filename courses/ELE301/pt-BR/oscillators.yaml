@@ -3,6 +3,8 @@
   to: "Osciladores e o temporizador 555"
 - from: "After this you can make a square wave, a timed pulse or a sine wave, and choose the right kind of clock for a job."
   to: "Ao fim desta lição, você vai saber gerar uma onda quadrada, um pulso de duração definida ou uma onda senoidal e escolher o tipo de clock adequado para cada aplicação."
+- from: "How a capacitor that runs between two marks sets the time of a 555, and what a sine and an accurate clock need instead."
+  to: "Como um capacitor que vai e volta entre duas marcas define o tempo de um 555, e do que uma senoide e um clock preciso precisam."
 - from: "How a Wien bridge oscillator works and how to design one."
   to: "Como funciona um oscilador em ponte de Wien e como projetar um."
 - from: "What is inside a 555 and how its parts work together."

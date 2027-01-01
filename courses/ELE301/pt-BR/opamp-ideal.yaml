@@ -3,6 +3,8 @@
   to: "O amplificador operacional ideal e a realimentação negativa"
 - from: "After this you can find the gain of an op-amp circuit with two rules, and choose resistors for the gain you want."
   to: "Depois desta lição, você vai saber usar duas regras para calcular o ganho de um circuito com amplificador operacional e escolher os resistores para obter o ganho desejado."
+- from: "Why one wire back to the minus input makes both inputs equal, and how two resistors then set the gain."
+  to: "Por que um fio de volta à entrada menos iguala as duas entradas, e como dois resistores definem o ganho."
 - from: "A method for understanding most op-amp circuits from a few simple rules."
   to: "Um método para entender a maioria dos circuitos com amplificadores operacionais a partir de algumas regras simples."
 - from: "The full story from the bare amplifier to feedback. Watch until you can explain why feedback makes the two inputs equal."

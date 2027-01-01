@@ -3,6 +3,8 @@
   to: "Dimensionamento de motor e redutor"
 - from: "After this you can turn a motion requirement into a torque, speed and inertia, and choose a motor and gear ratio that fit."
   to: "Depois desta lição, você sabe transformar um requisito de movimento em torque, velocidade e inércia e escolher um motor e uma relação de redução adequados."
+- from: "Why a gearbox helps only up to a point, and how to check that the motor stays cool."
+  to: "Por que um redutor só ajuda até certo ponto, e como verificar se o motor não esquenta demais."
 - from: "Practical ways to find out how much torque and speed a project really needs."
   to: "Maneiras práticas de descobrir quanto torque e quanta velocidade um projeto realmente exige."
 - from: "The four numbers of motor sizing: peak torque, RMS torque, inertia ratio and speed."
