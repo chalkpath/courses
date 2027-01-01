@@ -3,6 +3,8 @@
   to: "Derivadas como taxas de variação"
 - from: "After this you can turn a graph or a formula into its rate of change, and use that rate to find a current, a speed or a frequency limit."
   to: "Depois desta lição, você transforma um gráfico ou uma fórmula na taxa de variação correspondente e usa essa taxa para achar uma corrente, uma velocidade ou um limite de frequência."
+- from: "A derivative is the slope at one moment: a capacitor's current follows how fast the voltage changes, not how high it is."
+  to: "A derivada é a inclinação em um dado momento: a corrente de um capacitor depende da rapidez com que a tensão varia, não do valor dela."
 - from: "What a derivative really is: the slope over a very small time step, not a change &quot;at one instant&quot;."
   to: "O que uma derivada é de verdade: a inclinação em um passo de tempo muito pequeno, não uma variação “em um instante”."
 - from: "Learn the power rule and the chain rule well. You need the product and quotient rules much less in circuits."

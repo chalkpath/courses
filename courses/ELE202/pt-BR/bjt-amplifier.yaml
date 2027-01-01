@@ -3,6 +3,8 @@
   to: "Polarização de BJTs e amplificadores"
 - from: "After this you can bias a transistor so that its working point does not depend on the sample, and set the gain of a one-transistor amplifier."
   to: "Ao final, você saberá polarizar um transistor para que o ponto de operação não varie de uma unidade para outra e ajustar o ganho de um amplificador com um só transistor."
+- from: "Why a divider and an emitter resistor keep the resting point in place, and how two resistors set the gain."
+  to: "Por que um divisor de tensão e um resistor no emissor mantêm o ponto de repouso no lugar, e como dois resistores definem o ganho."
 - from: "Work out the DC currents and voltages of a transistor biased with a voltage divider."
   to: "Calcule as correntes e tensões em CC de um transistor polarizado por um divisor de tensão."
 - from: "Practical shortcuts for choosing the parts of a common emitter amplifier."

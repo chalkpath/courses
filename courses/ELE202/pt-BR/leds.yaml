@@ -3,6 +3,8 @@
   to: "LEDs, limitação de corrente e optoacopladores"
 - from: "After this you can drive LEDs with a safe current and pass a signal between two isolated circuits."
   to: "Depois desta lição, você saberá alimentar LEDs com uma corrente segura e transmitir um sinal entre dois circuitos isolados."
+- from: "Why the resistor, not the LED, sets the current, and how light carries a signal where no wire may go."
+  to: "Por que é o resistor, e não o LED, que define a corrente, e como a luz leva um sinal para onde nenhum fio pode ir."
 - from: "What the forward voltage of an LED is and how to work with it."
   to: "O que é a tensão direta de um LED e como usá-la nos cálculos."
 - from: "Why an LED needs something that limits its current."
