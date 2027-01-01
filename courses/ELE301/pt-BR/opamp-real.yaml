@@ -3,6 +3,8 @@
   to: "Amplificadores operacionais reais: offset, GBW, slew rate e estabilidade"
 - from: "After this you can check an op-amp against an error budget, a speed budget, its input range and its load, and pick the right one."
   to: "Depois desta lição, você vai saber verificar se um amplificador operacional atende aos requisitos de erro e velocidade, se aceita a faixa de tensões de entrada e se suporta a carga. Assim, vai saber qual escolher."
+- from: "What an op-amp really gives: an error from its offset, a bandwidth that it shares with the gain, and a top speed for large signals."
+  to: "O que um amplificador operacional entrega de verdade: um erro causado pelo offset, uma largura de banda que ele divide com o ganho e uma velocidade máxima para sinais grandes."
 - from: "The two speed limits of an op-amp: gain-bandwidth product for small signals and slew rate for large ones."
   to: "Os dois limites de velocidade de um amplificador operacional: produto ganho-banda para pequenos sinais e slew rate para grandes sinais."
 - from: "What offset voltage and bias current mean in the datasheet."
