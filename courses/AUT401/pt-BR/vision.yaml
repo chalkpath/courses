@@ -3,6 +3,8 @@
   to: "Visão de máquina"
 - from: "After this you can choose camera, lens, exposure and lighting for an inspection job, and measure parts in an image with OpenCV."
   to: "Depois desta lição, você sabe escolher câmera, lente, tempo de exposição e iluminação para uma tarefa de inspeção e medir peças em uma imagem com o OpenCV."
+- from: "Why good light comes before software, how a threshold finds a part, and how many pixels a small hole needs."
+  to: "Por que a boa luz vem antes do software, como um limiar encontra uma peça e de quantos pixels um furo pequeno precisa."
 - from: "The pinhole model: how a point in space lands on the image, and why far things look small."
   to: "O modelo pinhole: como um ponto do espaço vai parar na imagem e por que o que está longe parece pequeno."
 - from: "Bright field, dark field, coaxial, diffuse and back lighting, and when each one is used."

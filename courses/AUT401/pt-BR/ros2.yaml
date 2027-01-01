@@ -3,6 +3,8 @@
   to: "ROS 2"
 - from: "After this you can split a robot program into ROS 2 nodes, connect them with the right kind of message, and find out why two nodes do not hear each other."
   to: "Depois desta lição, você divide o programa de um robô em nós do ROS 2, liga os nós com o tipo certo de mensagem e descobre por que dois nós não se escutam."
+- from: "Why two nodes can run and still not hear each other, and how a robot stops when the commands stop."
+  to: "Por que dois nós podem rodar e mesmo assim não se escutar, e como um robô para quando os comandos param."
 - from: "What ROS 2 is for, how nodes pass messages, and what packages and tools you get with it."
   to: "Para que serve o ROS 2, como os nós trocam mensagens e quais pacotes e ferramentas vêm com ele."
 - from: "Topics on their own: one node publishes, any number of nodes subscribe."

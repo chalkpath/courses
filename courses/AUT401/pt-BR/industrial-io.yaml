@@ -3,6 +3,8 @@
   to: "E/S industrial e redes de campo"
 - from: "After this you can wire 24 V sensors to a PLC, read a Modbus RTU frame, terminate a bus correctly and choose between Modbus, CAN and EtherCAT."
   to: "Depois disto, você vai saber ligar sensores de 24 V a um CLP, ler um quadro Modbus RTU, fazer corretamente a terminação de um barramento e escolher entre Modbus, CAN e EtherCAT."
+- from: "Why a sensor and a PLC input must form a path from +24 V to 0 V, and how many devices share two wires."
+  to: "Por que o sensor e a entrada do CLP precisam formar um caminho de +24 V a 0 V, e como muitos dispositivos dividem dois fios."
 - from: "Which way the current flows in sinking and sourcing inputs, and how PNP and NPN sensors fit them."
   to: "Para que lado a corrente flui nas entradas sink e source, e como os sensores PNP e NPN combinam com elas."
 - from: "RS-485 is the wiring and Modbus is the language on it: device addresses, function codes and registers."
