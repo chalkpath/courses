@@ -20,11 +20,11 @@
   />
   <video id="KtuYqAZXx-8" focus="A repeatable way to go from a block diagram to a chosen part, with less risk." optional />
 
-  <skill id="footprint-sizes" can="work out the sizes in a footprint" />
-  <skill id="check-footprint" can="check a footprint against the datasheet" />
-  <skill id="capacitance-loss" can="predict capacitance loss under DC voltage" />
-  <skill id="safe-rating" can="choose a safe rating" />
-  <skill id="plan-buying" can="prepare a parts list for buying" />
+  <skill id="footprint-sizes" can="work out the sizes in a footprint" practice="2" />
+  <skill id="check-footprint" can="check a footprint against the datasheet" practice="1" />
+  <skill id="capacitance-loss" can="predict capacitance loss under DC voltage" practice="1" />
+  <skill id="safe-rating" can="choose a safe rating" practice="2" />
+  <skill id="plan-buying" can="prepare a parts list for buying" practice="1" />
 
   <notes>
     A <b>footprint</b> is the copper, mask and drawing that one part needs on the board.
@@ -158,6 +158,38 @@
         <why>A gate resistor slows the edges. A missing one does not hold the pin near ground.</why>
       </option>
     </choose>
+
+    <calculate id="last-lead" skill="check-footprint" answer="gaps * pitchError" unit="m">
+      <let name="pins" values="14, 16, 20" />
+      <let name="drawn" values="600u, 635u, 700u" />
+      <let name="gaps" value="pins / 2 - 1" />
+      <let name="pitchError" value="abs(650u - drawn)" />
+      You check a downloaded footprint for a {pins}-pin chip with two rows of pins.
+      The datasheet gives a pitch of 0.65 mm. In the footprint you measure {drawn * 1000} mm.
+      You put the first lead of a row on the centre of its pad.
+      How far is the <b>last lead of this row</b> from the centre of its pad? Type the unit too, for example 0.2 mm.
+      <hint>How large is the error from one pad to the next?</hint>
+      <hint>The error is added once for each gap. Count the gaps in one row.</hint>
+      <feedback if="near(typed, pitchError)">That is the error of one gap. It adds up along the whole row.</feedback>
+      <feedback if="near(typed, pins / 2 * pitchError)">
+        You counted the pads. Between {pins / 2} pads there are fewer gaps.
+      </feedback>
+      <feedback if="near(typed, (pins - 1) * pitchError)">The {pins} pins stand in two rows. Count only one row.</feedback>
+      <feedback if="near(typed, gaps * 650u) or near(typed, gaps * drawn)">
+        That is the length of the row. Compare the length in the datasheet with the length in the footprint.
+      </feedback>
+      <solution>
+        Error of one gap: the difference between 0.65 mm and {drawn * 1000} mm is {pitchError * 1000} mm.
+
+        One row has {pins / 2} pads and {gaps} gaps: {gaps} × {pitchError * 1000} mm = <b>{answer * 1000} mm</b>.
+
+        Now compare it with the pad. Say the pad is 0.40 mm wide and the lead 0.30 mm.
+        Then the lead may be only 0.05 mm off the centre before it stands over the edge.
+        This footprint does not fit, so correct the pitch.
+        If you centre the chip, half of the error is at each end, {answer * 500} mm, and that is still too much
+        {answer * 500 > 0.05 ? 'for this pad' : 'when the placement is not perfect'}.
+      </solution>
+    </calculate>
 
     <sketch
       id="bias-sketch"

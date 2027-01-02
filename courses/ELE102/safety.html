@@ -28,10 +28,10 @@
   />
   <video id="n3urBpFIBgY" focus="What the ratings on a lithium pack mean, and where and how to charge it." optional />
 
-  <skill id="shock-current" can="find the current through a body" />
-  <skill id="earth-fault" can="tell when an RCD or breaker trips" />
-  <skill id="stored-energy" can="explain how to discharge a capacitor safely" />
-  <skill id="safe-bench" can="choose safe habits for your bench" />
+  <skill id="shock-current" can="find the current through a body" practice="2" />
+  <skill id="earth-fault" can="tell when an RCD or breaker trips" practice="2" />
+  <skill id="stored-energy" can="explain how to discharge a capacitor safely" practice="3" />
+  <skill id="safe-bench" can="choose safe habits for your bench" practice="1" />
 
   <notes>
     Current through the body does the harm, and voltage drives it: $I = V/R$, with $I$ in amperes, $V$ in volts and body
@@ -238,6 +238,55 @@
         <why>Swelling is gas from internal damage. Normal voltage does not prove the cell is healthy.</why>
       </option>
     </choose>
+
+    <match id="right-habit" skill="safe-bench">
+      Five things happen around your bench. Match each one with the right habit.
+      <pair name="shock">
+        A friend holds a broken mains lamp and cannot let go
+        <with>Cut the power first, then call 192 or 193 (Brazil)</with>
+      </pair>
+      <pair name="cell">
+        A loose lithium cell on the table begins to smoke
+        <with>Leave, close the door and call 193 (Brazil)</with>
+      </pair>
+      <pair name="flux">
+        White smoke rises from the joint that you are soldering
+        <with>Let a small fan pull it away from your face</with>
+      </pair>
+      <pair name="supply">
+        A mains power supply lies there without its cover, and its plug is out
+        <with>Keep your hands off: it can still hold a dangerous charge</with>
+      </pair>
+      <pair name="chip">
+        You want to put a sensitive chip on a board that has no power
+        <with>Wear a wrist strap that is clipped to the ESD mat</with>
+      </pair>
+      <hint>Ask each time: what can be hurt here, and by what?</hint>
+      <hint>Two of them smoke. One is normal work, the other is the start of a fire.</hint>
+      <feedback if="not shock">
+        Current flows through your friend. If you touch him, it can flow through you too. What must happen first?
+      </feedback>
+      <feedback if="not cell">
+        A lithium cell that smokes can burst into flames at any moment. Do not stay to save the bench.
+      </feedback>
+      <feedback if="not supply">
+        What do the capacitors inside do after the plug is out?
+        A wrist strap does not help here: it protects a chip from you, not you from a capacitor.
+      </feedback>
+      <solution>
+        <b>Shock:</b> you can help only when the current is off. Until then, do not touch the person.
+
+        <b>Cell:</b> the fire can grow in seconds, and its smoke is poisonous. Take everybody out with you.
+
+        <b>Soldering:</b> this smoke comes from the flux. It is normal, but it harms the lungs.
+
+        <b>Power supply:</b> capacitors stay charged after unplugging.
+        In this course you never work inside mains equipment, also when the plug is out.
+
+        <b>Chip:</b> a spark that you do not even feel can kill it.
+        The strap is only for unpowered low-voltage work.
+      </solution>
+    </match>
 
     <choose id="strap-resistor" skill="shock-current">
       An ESD wrist strap has a 1 MΩ resistor in its cord. Your multimeter confirms 1 MΩ. Why is it there?
