@@ -20,12 +20,12 @@
   <video id="ablcp1ulGwg" focus="More practice in changing the subject of a formula, one step per line." optional />
   <video id="oZ-k71dW6do" focus="Twenty minutes of extra examples, if you need more practice." optional />
 
-  <skill id="rearrange" can="get any letter in a formula alone" />
-  <skill id="light-resistor" can="find the resistor for a light" />
-  <skill id="one-over" can="solve formulas with one-over fractions" />
-  <skill id="two-unknowns" can="find two unknowns from two conditions" />
-  <skill id="squares" can="work with squares in power formulas" />
-  <skill id="check-algebra" can="check your algebra and find mistakes" />
+  <skill id="rearrange" can="get any letter in a formula alone" practice="4" />
+  <skill id="light-resistor" can="find the resistor for a light" practice="2" />
+  <skill id="one-over" can="solve formulas with one-over fractions" practice="3" />
+  <skill id="two-unknowns" can="find two unknowns from two conditions" practice="3" />
+  <skill id="squares" can="work with squares in power formulas" practice="1" />
+  <skill id="check-algebra" can="check your algebra and find mistakes" practice="1" />
 
   <notes>
     <b>You may do anything to one side of an equation if you do the same to the other side.</b>
@@ -317,6 +317,34 @@
         <why>Line A is given and right: the battery loses some voltage inside when current flows.</why>
       </option>
     </choose>
+
+    <calculate id="put-it-back" skill="check-algebra" answer="2 * I * r" unit="V">
+      <let name="V" values="8.4, 11.2, 12.6" />
+      <let name="I" values="0.2, 0.3, 0.5" />
+      <let name="r" values="1, 1.5, 2" />
+      <let name="E" value="V - I * r" />
+      A student wants $E$ from $V = E - I r$. He writes $E = V - I r$.
+      With $V$ = {V} V, $I$ = {I} A and $r$ = {r} Ω he gets $E$ = {E} V.
+      Put his $E$ back in the <b>original</b> formula. By how many volts do its two sides differ?
+      <hint>The left side is $V$. Calculate the right side, $E - I r$, with the $E$ of the student.</hint>
+      <hint>$I r$ = {I} × {r} = {I * r} V. Subtract it from {E} V, then compare with {V} V.</hint>
+      <feedback if="near(typed, I * r)">
+        That is the difference between his $E$ and $V$. First put his $E$ in $E - I r$, then compare the result with $V$.
+      </feedback>
+      <feedback if="near(typed, E - I * r)">That is the right side. How far is it from the left side, {V} V?</feedback>
+      <feedback if="near(-typed, 2 * I * r)">The size is right. Give the difference without a minus sign.</feedback>
+      <feedback if="typed == 0">
+        You used his own formula again. It always agrees with itself. Use the original, $V = E - I r$.
+      </feedback>
+      <solution>
+        Left side: {V} V. Right side: {E} − {I} × {r} = {E - I * r} V. They differ by <b>{answer | V}</b>.
+
+        The two sides must be equal, so his formula is wrong. He should <i>add</i> $I r$ to both sides:
+        $E = V + I r$ = {V + I * r} V.
+
+        Check: {V + I * r} − {I * r} = {V}. Now both sides agree.
+      </solution>
+    </calculate>
 
     <build id="solver-sheet" skill="check-algebra">
       Make a spreadsheet that proves your rearranging is right.

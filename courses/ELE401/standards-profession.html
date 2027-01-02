@@ -26,10 +26,10 @@
     optional
   />
 
-  <skill id="legal-role" can="say what you may legally sign" />
-  <skill id="find-approvals" can="find the approvals a product needs" />
-  <skill id="approval-steps" can="plan the steps to legal sale" />
-  <skill id="control-documents" can="keep product documents under control" />
+  <skill id="legal-role" can="say what you may legally sign" practice="1" />
+  <skill id="find-approvals" can="find the approvals a product needs" practice="1" />
+  <skill id="approval-steps" can="plan the steps to legal sale" practice="1" />
+  <skill id="control-documents" can="keep product documents under control" practice="1" />
 
   <notes>
     A <b>standard</b> is an agreed method or limit. A <b>regulation</b> is law. Regulations often point to standards.
@@ -264,6 +264,35 @@
         <why>The firmware is not where the assembly company or the buyer looks. The BOM must be right.</why>
       </option>
     </choose>
+
+    <order id="revision-b-to-c" skill="control-documents">
+      Revision B of a board is released. The BOM says 16 V for capacitor C7, but it needs a 50 V part.
+      Put the way to revision C in order.
+      <item name="note">Write a change note: what is wrong in revision B, and why it must change</item>
+      <item name="copy">When the note is approved, copy the files of revision B to a draft of revision C</item>
+      <item name="fix">Correct C7 in the draft</item>
+      <item name="check">Let a second person compare the corrected draft with the change note</item>
+      <item name="release">Release the checked files as revision C, with a date, and make them read-only</item>
+      <item name="send">Send the released files to the assembly company, and note the first serial number built</item>
+      <hint>Which files may you change, and which ones never again?</hint>
+      <hint>A release is a lock. What must be finished before you close it?</hint>
+      <feedback if="fix < copy">Then you would change the files of revision B. A released revision never changes.</feedback>
+      <feedback if="release < fix or release < check">
+        After the release nothing may change. A mistake that is found then needs revision D.
+      </feedback>
+      <feedback if="send < release">The company would build from a draft that can still change.</feedback>
+      <feedback if="copy < note">
+        First write down the reason. Without it nobody can approve the change or check it.
+      </feedback>
+      <solution>
+        The note comes first, because it says what the change must do. The check later uses it.
+        The work happens in a copy, so revision B stays as it was built.
+        The check comes before the release, because a released revision never changes.
+        Only released files go to the company.
+
+        The serial number shows later which units have the old C7. Those units may need a repair.
+      </solution>
+    </order>
 
     <build id="compliance-plan" skill="control-documents">
       Write a one-page compliance and documentation plan for your capstone controller, as if you wanted to sell it in

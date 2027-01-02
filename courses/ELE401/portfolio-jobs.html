@@ -23,10 +23,10 @@
   />
   <video id="mN_YGKt_ijk" focus="Five career tips for new electronics engineers." optional />
 
-  <skill id="show-proof" can="present a project with proof" />
-  <skill id="basic-circuits" can="solve basic circuit questions aloud" />
-  <skill id="decide-with-numbers" can="support a decision with numbers" />
-  <skill id="find-fault" can="find a fault with few measurements" />
+  <skill id="show-proof" can="present a project with proof" practice="1" />
+  <skill id="basic-circuits" can="solve basic circuit questions aloud" practice="3" />
+  <skill id="decide-with-numbers" can="support a decision with numbers" practice="2" />
+  <skill id="find-fault" can="find a fault with few measurements" practice="1" />
 
   <notes>
     An employer asks one thing: "can this person finish a board that works?" A portfolio answers with proof.
@@ -83,6 +83,48 @@
         <why>This shows patience, but the reader needs to see what you can build after them.</why>
       </option>
     </choose>
+
+    <match id="claim-and-proof" skill="show-proof">
+      Your project page makes five claims about a motor controller. Match each claim with the proof that belongs to it.
+      <pair name="rail">
+        The 3.3 V supply stays steady while the motor starts
+        <with>A scope picture of that moment, with both scales</with>
+      </pair>
+      <pair name="limits">
+        The board meets all its requirements
+        <with>A table with limit, measured value, and pass or fail</with>
+      </pair>
+      <pair name="decision">
+        A buck converter was the right choice here
+        <with>A calculation: an LDO would lose 1.7 W as heat</with>
+      </pair>
+      <pair name="fault">
+        I can find my own mistakes
+        <with>The story of a fault in revision A, and the measurement that showed it</with>
+      </pair>
+      <pair name="rebuild">
+        Another person can build this board
+        <with>A public folder with source files, PDF schematic and BOM</with>
+      </pair>
+      <hint>For each claim, ask: what would a reader who does not believe me want to see?</hint>
+      <hint>One claim is about a short moment, one about a choice, and one about the whole list of requirements.</hint>
+      <feedback if="not rail">
+        A motor start takes only a moment. Which proof shows how a voltage changes with time?
+      </feedback>
+      <feedback if="not decision">
+        A choice needs a reason with a number. Which proof compares it with another solution?
+      </feedback>
+      <feedback if="not limits">"All" is a big word. Which proof shows every requirement beside its result?</feedback>
+      <solution>
+        A dip that lasts a millisecond is visible on a scope picture, but a multimeter can miss it.
+        The table answers for all requirements at once, and an honest "fail" in it makes the rest believable.
+        The calculation shows why you decided, not only what you decided.
+        The fault story shows how you work when something goes wrong.
+        With the files, a reader can check or build the board himself.
+
+        If you find no proof for a claim, measure it or take the claim out.
+      </solution>
+    </match>
 
     <calculate id="interview-divider" skill="basic-circuits" answer="Vin * Rparallel / (R + Rparallel)" unit="V">
       <let name="Vin" values="5, 12" />

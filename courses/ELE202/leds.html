@@ -16,12 +16,12 @@
   />
   <video id="eHevtwPn27w" focus="A second explanation of the optocoupler, closer to the circuit side." optional />
 
-  <skill id="series-resistor" can="choose a series resistor for an LED" />
-  <skill id="worst-case" can="check the highest and lowest current" />
-  <skill id="share-current" can="connect several LEDs correctly" />
-  <skill id="find-fault" can="find a fault by measuring" />
-  <skill id="use-ctr" can="calculate with the CTR" />
-  <skill id="keep-isolation" can="keep two circuits isolated" />
+  <skill id="series-resistor" can="choose a series resistor for an LED" practice="2" />
+  <skill id="worst-case" can="check the highest and lowest current" practice="2" />
+  <skill id="share-current" can="connect several LEDs correctly" practice="1" />
+  <skill id="find-fault" can="find a fault by measuring" practice="1" />
+  <skill id="use-ctr" can="calculate with the CTR" practice="2" />
+  <skill id="keep-isolation" can="keep two circuits isolated" practice="1" />
 
   <notes>
     An LED is a diode that gives light.
@@ -279,6 +279,43 @@
         An optocoupler isolates only when nothing else connects the two sides.
       </solution>
     </point-at>
+
+    <signals id="signal-or-isolation" skill="keep-isolation" look="table">
+      An optocoupler has a machine on its LED side and a logic board on the other side.
+      Each side has its own supply and its own ground. The LED is on and gets enough current.
+      Each column is one case, and 1 means yes.
+
+      WIRE: a wire joins the two grounds.
+      CLIPS: you measure both sides with one oscilloscope, with one ground clip on each ground.
+      Inside the oscilloscope all ground clips are joined.
+
+      Fill in SIGNAL (does the phototransistor conduct?) and ISOLATED (are the two sides still isolated?).
+      <row label="WIRE" given="0011" />
+      <row label="CLIPS" given="0101" />
+      <row label="SIGNAL" answer="1111" />
+      <row label="ISOLATED" answer="1000" />
+      <hint>What makes the phototransistor conduct? Does a wire between the grounds change that?</hint>
+      <hint>For ISOLATED, look for a path of metal from one side to the other.</hint>
+      <feedback if="ISOLATED == '1100'">
+        Follow the metal from one clip, through the oscilloscope, to the other clip. Where does it end?
+      </feedback>
+      <feedback if="ISOLATED == '1110'">
+        One path of metal is enough. Look at the cases with only a wire or only the clips.
+      </feedback>
+      <feedback if="SIGNAL != '1111'">
+        The LED is on in every case, and its light still reaches the phototransistor. Joined grounds do not stop light.
+      </feedback>
+      <solution>
+        SIGNAL is 1 in every case, because the light crosses the gap each time.
+        ISOLATED is 1 only in the first case. A wire joins the sides, and the two clips do the same.
+
+        This is why the mistake is hard to see: the circuit works normally, but nothing is isolated any more.
+        So test the isolation itself: take off all supplies and the oscilloscope, then measure the resistance between
+        the two grounds.
+        With an ordinary oscilloscope, measure one side at a time, and only on a safe low voltage.
+        Its ground clip is wired to mains earth.
+      </solution>
+    </signals>
 
     <calculate id="measure-ctr" skill="use-ctr" answer="IC / IF * 100" unit="%">
       <let name="IF" values="2m, 5m" />
